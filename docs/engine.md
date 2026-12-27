@@ -66,7 +66,7 @@ A packet has no data, only a table of functions (`r_packet_driver_t`) that give 
 | streams of vertices | `recache_v` → `gprocess` → `src/p3shared/r_ops.cpp` | most only pass a pointer on; `color_vertex` asks for the nearest lamps (`rend_get_light_set`) and calls `light_e::luminate` for each vertex |
 | draw | `update_state`, `hw_flush` | the device: `src/gl`, `src/dx8`, `port/platform/render.cpp` |
 
-All of it works in one structure, `ireg_t reg` of the device: the current proto, packets, streams and state.
+All of it works in one structure, `ireg_t reg` of the device: the current proto, packets, streams and state. The port draws most meshes of a level without the interpreter (`draw_level` in `port/platform/render.cpp`, [measurements](../port/docs/ARCHITECTURE.md)).
 
 ## Where the work is
 

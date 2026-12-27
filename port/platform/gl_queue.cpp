@@ -1,7 +1,12 @@
-// A second thread for OpenGL ES. The driver of a small device takes a third of the time of the engine and more; here it works on another core while the engine
-// goes on. render.cpp calls OpenGL through a table of functions, and port_gl_thread puts others into it: they write the call down, and the thread makes it later,
-// in the same order. A call that answers something, or reads memory of which nobody knows how long it stays, waits until it is done.
-// Off where the driver itself has such a thread (Windows, macOS, Linux on a PC). DUKEMP_THREAD=1 or 0 decides otherwise. See docs/ARCHITECTURE.md, "What it costs".
+// The queue of calls of OpenGL. render.cpp calls through a table of functions, and port_gl_queue puts others into it: they write the call down, and it is made later, in
+// the same order. A call that answers something, or reads memory of which nobody knows how long it stays, waits until it is done. This gives two things that do not
+// depend on each other:
+// - Draws that follow each other with no other call between them have the same state, so they are written as one: most have a few triangles, and each costs the
+//   driver as much as a large one. DUKEMP_JOIN=0 keeps them apart.
+// - A second thread can make the calls. The driver of a small device takes a third of the time of the engine and more; there it works on another core while the
+//   engine goes on. Off where the driver itself has such a thread (Windows, macOS, Linux on a PC). DUKEMP_THREAD=1 or 0 decides otherwise.
+// See docs/ARCHITECTURE.md, "What it costs".
+#include <stdlib.h>
 #include <SDL3/SDL.h>
 #include "gl_api.h"
 #include "port.h"
@@ -10,20 +15,34 @@ void vita_cores(bool opengl);  // vita.cpp
 
 namespace {
 
-// Calls go to the thread in blocks. What a call points to lies in the same block, so it is there when the call is made; what does not fit is waited for instead.
-enum { BLOCKS = 6, BLOCK = 256 << 10, ENOUGH = 64 << 10 };
+// Calls are played in blocks. What a call points to lies in the same block, so it is there when the call is made; what does not fit is waited for instead.
+// The vertices of the draws have a place of their own: vertex n of the block is the n-th in each array, also in those that a draw does not use.
+enum { BLOCKS = 6, BLOCK = 128 << 10, VERTICES = 4096, INDICES = VERTICES * 3, ENOUGH = 1024 };
 struct block_t {
 	char *data;
 	unsigned int used;
+	char *arrays;            // all of the first array, then all of the second one
+	unsigned short *index;
+	int v_room, i_room, v_used, i_used;
+	unsigned int has;        // the arrays that were used
 };
 struct entry_t {
 	void (*play)(char *values);
 	unsigned int size;  // with this
 };
+struct draw_t {
+	GLuint mode;
+	unsigned int has;
+	int v, v_count, i, i_count;  // the first and how many; no indices: i_count is 0
+};
 
 port_gl_t real;                  // the functions of the driver
-block_t blocks[BLOCKS];
+bool buffers;                    // vertices have to lie in buffers of OpenGL, not in the memory of the engine
+bool queued, joining;
+block_t blocks[BLOCKS];          // only the first without the thread
 int writing;
+block_t *playing;
+draw_t *open;                    // the last entry, if it is a draw that others may join
 SDL_Thread *thread;
 SDL_Semaphore *filled, *empty, *done, *shown;
 bool ours;                       // the thread has the context
@@ -31,73 +50,54 @@ bool taken;                      // and could take it
 SDL_Window *window;
 SDL_GLContext context;
 
-// Most draws have a few triangles, and each costs the driver as much as a large one. Those that follow each other with no other call between them have the same
-// state, so they are made as one.
-struct joined_t {
-	enum { SMALL = 512, MOST = 4096 };
-	int draws, v_count, i_count;
-	port_draw_t first;
-	char array[PORT_ARRAYS][MOST * 12];
-	unsigned short index[MOST * 3];
-	void add(const port_draw_t &d);
-	bool take(const port_draw_t &d);
-	void flush();
-} joined;
+const unsigned int array_place[PORT_ARRAYS + 1] = { 0, 12, 24, 28, 36, 44, 52, 60 };  // times v_room; the last: of all
 
-void joined_t::add(const port_draw_t &d)
+// OpenGL ES takes the arrays from the memory of the engine: the driver of an Adreno 750 sleeps about 0.9 ms in each glMapBufferRange. The other one has only
+// buffers; they are filled once for a block.
+void fill_buffers(const block_t *b)
 {
-	int count = d.i_count ? d.i_count : d.v_count;
-	for (int k = 0; k < PORT_ARRAYS; k++)
-		if (d.has >> k & 1)
-			SDL_memcpy(array[k] + v_count * port_array_size[k], d.array[k], d.v_count * port_array_size[k]);
-	for (int k = 0; k < count; k++)
-		index[i_count + k] = v_count + (d.i_count ? d.index[k] : k);
-	v_count += d.v_count;
-	i_count += count;
-}
-
-// false: it has to be made alone, after the others
-bool joined_t::take(const port_draw_t &d)
-{
-	int count = d.i_count ? d.i_count : d.v_count;
-	if (d.mode != GL_TRIANGLES || d.v_count > SMALL || count > SMALL * 3)
-		return false;
-	if (!draws) {  // copied only if another one follows
-		first = d;
-		draws = 1;
-		v_count = i_count = 0;
-		return true;
-	}
-	int v = draws == 1 ? first.v_count : v_count, i = draws > 1 ? i_count : first.i_count ? first.i_count : first.v_count;
-	if (d.has != first.has || v + d.v_count > MOST || i + count > MOST * 3)
-		return false;
-	if (draws++ == 1)
-		add(first);
-	add(d);
-	return true;
-}
-
-void joined_t::flush()
-{
-	if (draws > 1) {
-		port_draw_t d = { GL_TRIANGLES, v_count, i_count, first.has };
+	real.BufferData(GL_ARRAY_BUFFER, b->v_room * array_place[PORT_ARRAYS], 0, GL_STREAM_DRAW);
+	char *to = (char *)real.MapBufferRange(GL_ARRAY_BUFFER, 0, b->v_room * array_place[PORT_ARRAYS], GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
+	if (to) {
 		for (int k = 0; k < PORT_ARRAYS; k++)
-			d.array[k] = array[k];
-		d.index = index;
-		port_gl_draw(real, d);
-	} else if (draws)
-		port_gl_draw(real, first);
-	draws = 0;
+			if (b->has >> k & 1)
+				SDL_memcpy(to + b->v_room * array_place[k], b->arrays + b->v_room * array_place[k], b->v_used * port_array_size[k]);
+		real.UnmapBuffer(GL_ARRAY_BUFFER);
+	}
+	if (b->i_used)
+		real.BufferData(GL_ELEMENT_ARRAY_BUFFER, b->i_used * 2, b->index, GL_STREAM_DRAW);
 }
 
 void play_draw(char *p)
 {
-	const port_draw_t &d = *(port_draw_t *)p;
-	if (joined.take(d))
-		return;
-	joined.flush();
-	if (!joined.take(d))
-		port_gl_draw(real, d);
+	const draw_t &d = *(draw_t *)p;
+	const block_t *b = playing;
+	const char *arrays = buffers ? 0 : b->arrays;
+	const unsigned short *index = (buffers ? 0 : b->index) + d.i;
+
+	for (int k = 0; k < PORT_ARRAYS; k++)
+		if (d.has >> k & 1) {
+			bool color = port_array_size[k] == 4;
+			real.VertexAttribPointer(k, color ? 4 : port_array_size[k] / 4, color ? GL_UNSIGNED_BYTE : GL_FLOAT, color, 0, arrays + b->v_room * array_place[k] + d.v * port_array_size[k]);
+		}
+	if (!d.i_count)
+		real.DrawArrays(d.mode, 0, d.v_count);
+	else if (real.DrawRangeElements)  // tells the driver what it otherwise looks for in the indices
+		real.DrawRangeElements(d.mode, 0, d.v_count - 1, d.i_count, GL_UNSIGNED_SHORT, index);
+	else
+		real.DrawElements(d.mode, d.i_count, GL_UNSIGNED_SHORT, index);
+}
+
+void play(block_t *b)
+{
+	playing = b;
+	if (buffers && b->v_used)
+		fill_buffers(b);
+	for (unsigned int at = 0; at < b->used;) {
+		entry_t *e = (entry_t *)(b->data + at);
+		e->play((char *)(e + 1));
+		at += e->size;
+	}
 }
 
 int SDLCALL work(void *)
@@ -107,27 +107,24 @@ int SDLCALL work(void *)
 #endif
 	for (int k = 0;; k = (k + 1) % BLOCKS) {
 		SDL_WaitSemaphore(filled);
-		block_t *b = &blocks[k];
-		if (!b->used)  // port_gl_stop
+		if (!blocks[k].used)  // port_gl_stop
 			return 0;
-		for (unsigned int at = 0; at < b->used;) {
-			entry_t *e = (entry_t *)(b->data + at);
-			if (e->play != play_draw)
-				joined.flush();
-			e->play((char *)(e + 1));
-			at += e->size;
-		}
-		joined.flush();  // its data lie in this block
+		play(&blocks[k]);
 		SDL_SignalSemaphore(empty);
 	}
 }
 
 void hand_over()
 {
-	SDL_SignalSemaphore(filled);
-	writing = (writing + 1) % BLOCKS;
-	SDL_WaitSemaphore(empty);
-	blocks[writing].used = 0;
+	if (thread) {
+		SDL_SignalSemaphore(filled);
+		writing = (writing + 1) % BLOCKS;
+		SDL_WaitSemaphore(empty);
+	} else
+		play(&blocks[writing]);
+	block_t *b = &blocks[writing];
+	b->used = b->v_used = b->i_used = b->has = 0;
+	open = 0;
 }
 
 unsigned int whole(unsigned int size) { return (size + sizeof(entry_t) + 7) & ~7; }
@@ -137,6 +134,7 @@ void *enter(void (*play)(char *), unsigned int size)
 	size = whole(size);
 	if (blocks[writing].used + size > BLOCK)
 		hand_over();
+	open = 0;
 	block_t *b = &blocks[writing];
 	entry_t *e = (entry_t *)(b->data + b->used);
 	e->play = play;
@@ -147,11 +145,14 @@ void *enter(void (*play)(char *), unsigned int size)
 
 void signal_done(char *) { SDL_SignalSemaphore(done); }
 
+// Until all calls are made
 void finish()
 {
-	enter(signal_done, 0);
+	if (thread)
+		enter(signal_done, 0);
 	hand_over();
-	SDL_WaitSemaphore(done);
+	if (thread)
+		SDL_WaitSemaphore(done);
 }
 
 struct job_t {
@@ -185,7 +186,7 @@ void take_job(int on)
 
 void take()
 {
-	if (ours)
+	if (ours || !thread)
 		return;
 	ours = true;
 	window = SDL_GL_GetCurrentWindow();
@@ -336,36 +337,57 @@ void PORT_GL_CALL texture_part(GLuint target, GLint level, GLint x, GLint y, GLi
 	SDL_memcpy(t + 1, data, (size_t)size);
 }
 
-// Everything that port_gl_thread has made, also if that was not all
+// Room for the vertices of a block; what lies there is lost
+bool make_room(block_t *b, int vertices, int indices)
+{
+	SDL_free(b->arrays);
+	SDL_free(b->index);
+	b->arrays = (char *)SDL_malloc((size_t)vertices * array_place[PORT_ARRAYS]);
+	b->index = (unsigned short *)SDL_malloc((size_t)indices * 2);
+	b->v_room = vertices;
+	b->i_room = indices;
+	return b->arrays && b->index;
+}
+
+// Everything that port_gl_queue has made, also if that was not all
 void clean()
 {
 	SDL_Semaphore **all[] = { &filled, &empty, &done, &shown };
 	for (SDL_Semaphore **s : all) {
-		SDL_DestroySemaphore(*s);
+		if (*s)  // without the thread there were none, and SDL for Windows does not bear a 0 then
+			SDL_DestroySemaphore(*s);
 		*s = 0;
 	}
 	for (block_t &b : blocks) {
 		SDL_free(b.data);
-		b.data = 0;
+		SDL_free(b.arrays);
+		SDL_free(b.index);
+		SDL_zero(b);
 	}
 	thread = 0;
+	open = 0;
+	writing = 0;
+	queued = ours = false;
 }
 
-bool start()
+bool make_blocks(int count)
+{
+	bool all = true;
+	for (int k = 0; k < count; k++) {
+		if (!blocks[k].data)
+			blocks[k].data = (char *)SDL_malloc(BLOCK);
+		all &= blocks[k].data && (blocks[k].arrays || make_room(&blocks[k], VERTICES, INDICES));
+	}
+	return all;
+}
+
+bool start_thread()
 {
 	filled = SDL_CreateSemaphore(0);
 	empty = SDL_CreateSemaphore(BLOCKS - 1);
 	done = SDL_CreateSemaphore(0);
 	shown = SDL_CreateSemaphore(1);
-	bool all = filled && empty && done && shown;
-	for (block_t &b : blocks) {
-		b.data = (char *)SDL_malloc(BLOCK);
-		b.used = 0;
-		all &= b.data != 0;
-	}
-	writing = 0;
-	ours = false;
-	if (!all)
+	if (!filled || !empty || !done || !shown || !make_blocks(BLOCKS))
 		return false;
 	SDL_PropertiesID p = SDL_CreateProperties();
 	SDL_SetPointerProperty(p, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)work);
@@ -378,9 +400,9 @@ bool start()
 
 }
 
-bool port_gl_thread(port_gl_t *gl)
+bool port_gl_queue(port_gl_t *gl, bool es)
 {
-	const char *wanted = SDL_getenv("DUKEMP_THREAD");
+	const char *wanted = SDL_getenv("DUKEMP_THREAD"), *join = SDL_getenv("DUKEMP_JOIN");
 #ifdef __vita__
 	bool on = !wanted || *wanted != '0';  // SDL does not know its three cores
 #elif defined(__ANDROID__) || (defined(__linux__) && (defined(__arm__) || defined(__aarch64__)))  // the second: a Raspberry Pi, which has only OpenGL ES
@@ -388,20 +410,37 @@ bool port_gl_thread(port_gl_t *gl)
 #else
 	bool on = wanted && *wanted == '1';
 #endif
-	if (!on)
-		return false;
-	if (!start()) {
-		SDL_Log("GL thread: %s", SDL_GetError());
+	real = *gl;
+	buffers = !es;
+	joining = !join || *join != '0';
+	if (!make_blocks(1)) {
 		clean();
 		return false;
 	}
-	take();
-	finish();
-	if (!taken) {  // a driver that keeps the context to one thread
-		port_gl_stop();
-		return false;
+	queued = true;
+	if (buffers) {  // one of each kind, bound for good
+		GLuint id[3];
+		real.GenVertexArrays(1, &id[0]);
+		real.BindVertexArray(id[0]);
+		real.GenBuffers(2, &id[1]);
+		real.BindBuffer(GL_ARRAY_BUFFER, id[1]);
+		real.BindBuffer(GL_ELEMENT_ARRAY_BUFFER, id[2]);
 	}
-	real = *gl;
+	if (on) {
+		if (start_thread()) {
+			take();
+			finish();
+			if (!taken)  // a driver that keeps the context to one thread
+				port_gl_stop();
+		} else {
+			SDL_Log("GL thread: %s", SDL_GetError());
+			clean();
+		}
+		if (!queued)
+			queued = make_blocks(1);
+		if (!queued)
+			return false;
+	}
 #define WAIT(result, name, args) \
 	if (gl->name) \
 		gl->name = CALL(name)::wait;
@@ -410,10 +449,10 @@ bool port_gl_thread(port_gl_t *gl)
 #define LATER(name) \
 	if (gl->name) \
 		gl->name = CALL(name)::later;
-	LATER(ActiveTexture) LATER(BindBuffer) LATER(BindFramebuffer) LATER(BindTexture) LATER(BlendFunc) LATER(BlitFramebuffer) LATER(Clear) LATER(ClearColor)
-	LATER(CullFace) LATER(DepthFunc) LATER(DepthMask) LATER(DepthRangef) LATER(Disable) LATER(DisableVertexAttribArray) LATER(DrawArrays) LATER(Enable)
+	LATER(ActiveTexture) LATER(BindFramebuffer) LATER(BindTexture) LATER(BlendFunc) LATER(BlitFramebuffer) LATER(Clear) LATER(ClearColor)
+	LATER(CullFace) LATER(DepthFunc) LATER(DepthMask) LATER(DepthRangef) LATER(Disable) LATER(DisableVertexAttribArray) LATER(Enable)
 	LATER(EnableVertexAttribArray) LATER(FramebufferTexture2D) LATER(GenerateMipmap) LATER(PolygonOffset) LATER(TexParameteri) LATER(Uniform1f) LATER(Uniform1i)
-	LATER(Uniform4f) LATER(UseProgram) LATER(VertexAttrib4f) LATER(VertexAttribPointer) LATER(Viewport)
+	LATER(Uniform4f) LATER(UseProgram) LATER(VertexAttrib4f) LATER(Viewport)
 #undef LATER
 	gl->UniformMatrix4fv = matrix;
 	gl->Uniform4fv = vectors;
@@ -422,50 +461,50 @@ bool port_gl_thread(port_gl_t *gl)
 	return true;
 }
 
-void port_gl_draw(const port_gl_t &gl, const port_draw_t &d)
-{
-	for (int k = 0; k < PORT_ARRAYS; k++)
-		if (d.has >> k & 1) {
-			bool color = port_array_size[k] == 4;
-			gl.VertexAttribPointer(k, color ? 4 : port_array_size[k] / 4, color ? GL_UNSIGNED_BYTE : GL_FLOAT, color, 0, d.array[k]);
-		}
-	if (!d.i_count)
-		gl.DrawArrays(d.mode, 0, d.v_count);
-	else if (gl.DrawRangeElements)  // tells the driver what it otherwise looks for in the indices
-		gl.DrawRangeElements(d.mode, 0, d.v_count - 1, d.i_count, GL_UNSIGNED_SHORT, d.index);
-	else
-		gl.DrawElements(d.mode, d.i_count, GL_UNSIGNED_SHORT, d.index);
-}
+bool port_gl_threaded() { return thread != 0; }
 
-void port_gl_draw_later(const port_draw_t &d)
+void port_gl_draw(GLuint mode, unsigned int has, int v_count, int i_count, port_draw_t *to)
 {
-	unsigned int size = sizeof(d) + d.i_count * 2;
-	for (int k = 0; k < PORT_ARRAYS; k++)
-		if (d.has >> k & 1)
-			size += d.v_count * port_array_size[k];
-	if (whole(size) > BLOCK) {
-		*(port_draw_t *)call(play_draw, sizeof(d)) = d;
-		finish();
-		return;
-	}
 	take();
-	if (blocks[writing].used > ENOUGH)
+	block_t *b = &blocks[writing];
+	bool more = joining && open && mode == GL_TRIANGLES && open->mode == mode && open->has == has && !open->i_count == !i_count && open->v_count + v_count <= 0x10000;
+	if (b->v_used + v_count > b->v_room || b->i_used + i_count > b->i_room ||
+		!more && (b->used + whole(sizeof(draw_t)) > BLOCK || thread && b->v_used > ENOUGH)) {  // the thread need not wait for a full block
 		hand_over();
-	port_draw_t *copy = (port_draw_t *)enter(play_draw, size);
-	char *to = (char *)(copy + 1);
-	*copy = d;
+		more = false;
+	}
+	if (v_count > blocks[writing].v_room || i_count > blocks[writing].i_room) {
+		finish();
+		b = &blocks[writing];
+		if (!make_room(b, SDL_max(v_count, b->v_room), SDL_max(i_count, b->i_room)))
+			abort();
+	}
+	b = &blocks[writing];
+	if (!more) {
+		open = 0;
+		draw_t *d = (draw_t *)enter(play_draw, sizeof(draw_t));
+		d->mode = mode;
+		d->has = has;
+		d->v = b->v_used;
+		d->i = b->i_used;
+		d->v_count = d->i_count = 0;
+		open = d;
+	}
+	to->first = open->v_count;
 	for (int k = 0; k < PORT_ARRAYS; k++)
-		if (d.has >> k & 1) {
-			unsigned int bytes = d.v_count * port_array_size[k];
-			copy->array[k] = SDL_memcpy(to, d.array[k], bytes);
-			to += bytes;
-		}
-	if (d.i_count)
-		copy->index = (unsigned short *)SDL_memcpy(to, d.index, d.i_count * 2);
+		to->array[k] = b->arrays + b->v_room * array_place[k] + b->v_used * port_array_size[k];
+	to->index = b->index + b->i_used;
+	open->v_count += v_count;
+	open->i_count += i_count;
+	b->v_used += v_count;
+	b->i_used += i_count;
+	b->has |= has;
 }
 
 void port_gl_release()
 {
+	if (queued && !thread)
+		finish();
 	if (!thread || !ours)
 		return;
 	job(take_job, 0, 0);
@@ -477,8 +516,12 @@ void port_gl_release()
 
 void port_gl_stop()
 {
-	if (!thread)
+	if (!thread) {
+		if (queued)
+			finish();
+		clean();
 		return;
+	}
 	port_gl_release();
 	if (blocks[writing].used)
 		finish();
@@ -490,6 +533,8 @@ void port_gl_stop()
 void port_gl_do(void (*f)(int), int value)
 {
 	if (!thread) {
+		if (queued)
+			finish();
 		f(value);
 		return;
 	}
@@ -502,6 +547,8 @@ void port_gl_do(void (*f)(int), int value)
 void port_gl_show(void (*f)(int), int value)
 {
 	if (!thread) {
+		if (queued)
+			finish();
 		f(value);
 		return;
 	}

@@ -71,17 +71,17 @@ struct port_gl_t {
 #undef PORT_GL_MEMBER
 };
 
-// A draw. For each vertex a place, and what else it has of normal, color and four texture coordinates; in the memory of the engine (OpenGL ES) or places in the buffers
+// A draw. For each vertex a place, and what else it has of normal, color and four texture coordinates; a bit of has for each. port_gl_draw makes room for one, and
+// the caller writes the vertices and the indices there, to each index first is added. No indices: i_count is 0.
 enum { PORT_ARRAYS = 7 };
-struct port_draw_t {
-	GLuint mode;
-	GLint v_count, i_count;
-	unsigned int has;  // a bit for each array
-	const void *array[PORT_ARRAYS];
-	const unsigned short *index;
-};
 const unsigned int port_array_size[PORT_ARRAYS] = { 12, 12, 4, 8, 8, 8, 8 };
-void port_gl_draw(const port_gl_t &gl, const port_draw_t &d);  // at once
-void port_gl_draw_later(const port_draw_t &d);                 // by the thread; it joins draws with nothing between them
+struct port_draw_t {
+	char *array[PORT_ARRAYS];
+	unsigned short *index;
+	int first;
+};
+bool port_gl_queue(port_gl_t *gl, bool es);  // gl_queue.cpp: from here on the calls are written down and made later
+bool port_gl_threaded();                     // by a thread of its own
+void port_gl_draw(GLuint mode, unsigned int has, int v_count, int i_count, port_draw_t *to);
 
 #endif

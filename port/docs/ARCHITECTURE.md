@@ -94,9 +94,35 @@ With OpenGL ES the engine draws into the window itself. With OpenGL 3.3, where a
 | State that OpenGL already had was sent for each draw (`apply_state`) | the driver's part of the processor time fell from 83% to 66% of the game's own |
 
 With `r_scale` 50 a frame had taken 38 ms, so the scale seemed to do nothing: these costs did not depend on it. What is left is the game's own work, spread over many functions.
-**A second thread** (`platform/gl_thread.cpp`). A third of the time of the engine was the driver's. On Android, the Vita and Linux on ARM the calls of OpenGL ES are written down, with the vertices they need, and made by another thread, at most one picture later.
-`render.cpp` knows of it in few places; calls that answer something wait. SDL takes the context of the thread that asks for events when an app goes to the background, so it is given back before (`port_gl_release`). `DUKEMP_THREAD=0` turns it off, `1` on with OpenGL ES elsewhere.
-That thread also joins draws: those that follow each other with no other call between them have the same state and are made as one (`joined_t`).
+**One queue for all calls of OpenGL** (`platform/gl_queue.cpp`), on every system. The calls are written down with the vertices they need. It does two things that have nothing to do with each other, each with a switch of its own:
+
+- *Joining* (`DUKEMP_JOIN=0` turns it off): draws that follow each other with no other call between them have the same state and are made as one.
+- *A second thread* (`DUKEMP_THREAD`): it plays the queue, at most one picture later. On with OpenGL ES on Android, the Vita and Linux on ARM; without it the same queue is played by the engine.
+
+`render.cpp` knows of it in few places; calls that answer something wait. SDL takes the context of the thread that asks for events when an app goes to the background, so it is given back before (`port_gl_release`).
+
+Million instructions for a frame on the Raspberry Pi 5, engine + thread of OpenGL:
+
+| | `demo003` | `demo002` |
+|---|---|---|
+| neither | 7.8 | 6.6 |
+| joined | 6.0 | 5.6 |
+| joined, second thread | 3.75 + 2.2 | 4.1 + 1.6 |
+
+Joining removes work, a quarter and a seventh of all. The thread removes none and adds none; it only takes the driver's part off the engine.
+
+**The meshes of a level have a way of their own** (`draw_level` in `render.cpp`). The interpreter of the original (`r_device_t::render_bucket`, see [`docs/engine.md`](../../docs/engine.md)) runs several small programs for each mesh, and a mesh of a level has 9 vertices.
+Counted over the whole game (all levels up to the credits):
+
+| | draws in a frame | vertices | |
+|---|---|---|---|
+| level | 131 | 1,150 | 48 kinds of shaders, 24 programs for vertices; four of these make 96% of the draws |
+| models | 50 | 8,190 | 30 programs; seven make 87% |
+| effects and text | 74 | 1,170 | 18 programs; one makes 68% |
+
+The four are: places with one or two textures, with the colors of the vertices or without, and these with the light of lamps. They differ in so little that one function does them all (`level_pass`, `draw_mesh`): the state is made once for a shader, a new light map only changes the texture, and the vertices go from the mesh to the queue without a copy between.
+Everything else is given to the interpreter: moving textures, water, flames, models, effects. Which meshes are drawn, and their order, is decided before and is as it was.
+It takes 10% off the engine's thread in `demo003` and 5% in `demo002` (4.18 to 3.75, 4.28 to 4.06). `DUKEMP_DIRECT=0` turns it off, to compare; the pictures of the four demos are the same to the last bit.
 
 **What the game gives the renderer** (2026-12-27; the four demos of the disc). The numbers decide what is worth doing:
 

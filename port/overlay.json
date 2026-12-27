@@ -1984,6 +1984,17 @@
    ]
   },
   {
+   "why": "port/platform/render.cpp draws the meshes of a level in a shorter way (draw_level), and gives this one the rest",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/p3/p3_render.h",
+     "    P3_API void render_bucket(r_bucket_t *const );\n",
+     "    P3_API virtual void render_bucket(r_bucket_t *const );\n"
+    ]
+   ]
+  },
+  {
    "why": "environment maps in the vertex shader: the original has this way (uv_environment_hw), but looks for it in the first instruction, which only makes room, and wants that one to be \"turb\" as well, so it never takes it. Only waves (turb) need the coordinates on the processor",
    "port_only": true,
    "edits": [

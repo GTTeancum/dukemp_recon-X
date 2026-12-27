@@ -73,9 +73,7 @@ void port_store_begin();                                                      //
 bool port_store_end();                                                        // false: something since then could not be written
 void port_store_flush();                                                      // before anything else is done with a file
 long port_store_write(int fd, const void *data, unsigned int size);
-// gl_thread.cpp: the calls of OpenGL ES on a thread of their own
-struct port_gl_t;
-bool port_gl_thread(port_gl_t *gl);                                          // false: not here, gl stays as it is
+// gl_queue.cpp: the calls of OpenGL are made later, on some devices by a thread of their own
 void port_gl_do(void (*f)(int), int value);                                  // calls f where the context is, and waits
 void port_gl_show(void (*f)(int), int value);                                // the same for the end of a picture, does not wait for it
 void port_gl_release();                                                      // the context is again that of the caller, until the next call of OpenGL

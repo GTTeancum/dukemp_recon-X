@@ -22,6 +22,8 @@
 #include "p3/if_cvar.h"
 #include "p3/if_cmd.h"
 #include "p3/if_cdl.h"
+#include "game/map_resources.h"
+#include "p3shared/r_ops.h"
 #include "gl_api.h"
 #include "port.h"
 
@@ -95,6 +97,7 @@ struct texture_t {  // what c_item_t::hw_data of a picture points to
 	float scale[2], offset[2];  // from its own texture coordinates to those of the page
 
 	GLuint name() const;
+	void to_page(float *to, const float *from, int count) const;
 };
 
 // All light maps of a level in one texture. There are hundreds, most a few pixels large, and one for each mesh: with textures of their own no two meshes could be
@@ -121,6 +124,16 @@ struct page_t {
 
 GLuint texture_t::name() const { return on_page ? page->id : id; }
 
+void texture_t::to_page(float *to, const float *from, int count) const
+{
+	float u = scale[0], v = scale[1], x = offset[0], y = offset[1];
+
+	for (; count; count--, to += 2, from += 2) {
+		to[0] = from[0] * u + x;
+		to[1] = from[1] * v + y;
+	}
+}
+
 struct program_t {
 	unsigned int key;
 	GLuint id;
@@ -130,16 +143,17 @@ struct program_t {
 	} has;
 };
 
+// A pass of a shader that draw_level knows: places, colors of the vertices with or without the light of lamps, one or two textures. See level_pass.
+struct level_pass_t {
+	unsigned int has;               // as in port_gl_draw
+	bool lamps, moving_only;
+	int layers, light_map;          // light_map: which layer it is, or -1
+	unsigned int coords[UNITS];     // of the mesh
+};
+
 struct target_t {  // a picture to draw into
 	GLuint id, color, depth;
 	int width, height;
-};
-
-// A buffer that is filled from the start to the end and then given back to the driver.
-struct stream_t {
-	GLuint target, id;
-	unsigned int size, used;
-	char *open;                     // memory for the data of one draw, from used on
 };
 
 class render_proc_t : public dlguard_proc_t {
@@ -173,6 +187,7 @@ public:
 	virtual void recache_v(unsigned int pass);
 	virtual void recache_i() {}
 	virtual void hw_pass_context(unsigned int) {}
+	virtual void render_bucket(r_bucket_t *const bucket);
 	virtual void hw_load(c_item_t *item);
 	virtual void hw_free(c_item_t *item);
 	virtual void begin_frame() {}
@@ -182,16 +197,13 @@ protected:
 private:
 	port_gl_t gl;
 	bool es;                        // OpenGL ES, 3.0 or 2.0
-	bool threaded;                  // gl_thread.cpp makes the calls
 	bool es2;                       // only 2.0
-	GLuint vertex_array;
 	GLint max_anisotropy;           // 0: the driver has no such filter
 	GLuint depth_format;            // of the buffers, with ES 2.0 only; nothing uses a stencil
 	target_t frame, world;          // world: only if r_scale is not 100
 	target_t *target;               // where the engine draws now: world until something of the 2D layer comes, then frame
 	int scale;                      // r_scale that the buffers were made for
 	int view[4];                    // in pixels of the frame
-	stream_t vertices, indices;
 	float projection[16], modelview[16];
 	program_t programs[256];        // hash table over the key
 	program_t *program;             // the one in use
@@ -231,9 +243,6 @@ private:
 	bool can_be_straight(int w, int h);
 	void finish_world();
 	void copy_depth();
-	void open_stream(stream_t *s, unsigned int size);
-	size_t put(stream_t *s, const void *data, unsigned int size);
-	void close_stream(stream_t *s);
 	void bind(unsigned int unit, GLuint texture);
 	void load_texture(texture_t *texture, unsigned int unit, hbmp_t *bmp);
 	void put_on_page(page_t *page, const place_t *p, hbmp_t *bmp);
@@ -248,7 +257,11 @@ private:
 	void cover(GLuint id);
 	void show(target_t *t, float gamma);
 	void make_control(int k, const port_control_t &c, float line);
+	bool prepare(unsigned int has);
 	void draw(GLuint mode, int v_count, const unsigned short *index, int i_count);
+	bool draw_level(r_bucket_t *bucket);
+	bool take_light_map(unsigned int unit, c_item_t *item);
+	void draw_mesh(const mesh_t *mesh, const level_pass_t &pass);
 	void present();
 	void draw_controls(target_t *t);
 };
@@ -354,9 +367,8 @@ bool render_device_t::load_functions()
 	if (!es2) {
 		PORT_GL_FUNCTIONS_3(PORT_GL_LOAD)
 	}
-	threaded = es && port_gl_thread(&gl);
 #undef PORT_GL_LOAD
-	return true;
+	return port_gl_queue(&gl, es);
 }
 
 // The shaders are written once. IN, OUT, TEXTURE, TEXTURE_PROJ and RESULT stand for what the language of ES 2.0 has other words for; what it does not have at all
@@ -629,11 +641,9 @@ void render_device_t::set_value(unsigned int k, float x, float y, float z, float
 		gl.VertexAttrib4f(k, x, y, z, w);
 }
 
-// Makes ready to draw all of the viewport with a program: glDrawArrays(GL_TRIANGLES, 0, 3), one triangle that goes beyond the edges
+// Makes ready to draw all of the viewport with a program (fill)
 void render_device_t::cover(GLuint id)
 {
-	static const float corners[6] = { -1.0f, -1.0f, 3.0f, -1.0f, -1.0f, 3.0f };
-
 	gl.Disable(GL_DEPTH_TEST);
 	gl.Disable(GL_CULL_FACE);
 	gl.UseProgram(id);
@@ -641,9 +651,16 @@ void render_device_t::cover(GLuint id)
 	sent_known = false;
 	for (int k = A_NORMAL; k < A_TEXCOORD + UNITS; k++)
 		use_array(k, false);
-	open_stream(&vertices, sizeof(corners));
-	gl.VertexAttribPointer(A_POSITION, 2, GL_FLOAT, 0, 0, (void *)put(&vertices, corners, sizeof(corners)));
-	close_stream(&vertices);
+}
+
+// One triangle that goes beyond the edges
+static void fill()
+{
+	static const float corners[9] = { -1.0f, -1.0f, 0.0f, 3.0f, -1.0f, 0.0f, -1.0f, 3.0f, 0.0f };
+	port_draw_t to;
+
+	port_gl_draw(GL_TRIANGLES, 1 << A_POSITION, 3, 0, &to);
+	memcpy(to.array[A_POSITION], corners, sizeof(corners));
 }
 
 // Fills the viewport with the picture of a buffer.
@@ -656,7 +673,7 @@ void render_device_t::show(target_t *t, float gamma)
 	gl.ActiveTexture(GL_TEXTURE0);
 	gl.BindTexture(GL_TEXTURE_2D, t->color);
 	bound[0] = 0;
-	gl.DrawArrays(GL_TRIANGLES, 0, 3);
+	fill();
 }
 
 // Brings the world to the size of the window, with its depth, because some models of the menus come after 2D. The rest of the frame is drawn there.
@@ -723,7 +740,7 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 		gl.GetIntegerv(GL_NUM_EXTENSIONS, &count);
 	gl_extensions.ptr(count ? (const char *)gl.GetStringi(GL_EXTENSIONS, 0) : "");
 	message("<gl> %s, %s, %s", gl_hw.get_value(), gl_vendor.get_value(), gl_version.get_value());
-	message("<gl> drawing with OpenGL %s%s", es2 ? "ES 2.0" : es ? "ES 3.0" : "3.3", threaded ? ", on a thread of its own" : "");
+	message("<gl> drawing with OpenGL %s%s", es2 ? "ES 2.0" : es ? "ES 3.0" : "3.3", port_gl_threaded() ? ", on a thread of its own" : "");
 	gl.GetIntegerv(GL_MAX_TEXTURE_SIZE, &renderer->max_texture_size);
 	GLint depth = 0, stencil = 0;
 	if (es) {
@@ -749,22 +766,6 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	for (int k = 0; k < UNITS; k++)
 		reg.current.t_state[k].texenv.mode = EN_MODULATE;  // as OpenGL begins
 	default_clear_color = 0;
-	if (!es) {
-		gl.GenVertexArrays(1, &vertex_array);
-		gl.BindVertexArray(vertex_array);
-	}
-	vertices.target = GL_ARRAY_BUFFER;
-	vertices.size = 8 << 20;
-	indices.target = GL_ELEMENT_ARRAY_BUFFER;
-	indices.size = 2 << 20;
-	vertices.used = vertices.size;  // the first use asks for the memory
-	indices.used = indices.size;
-	if (!es) {
-		gl.GenBuffers(1, &vertices.id);
-		gl.GenBuffers(1, &indices.id);
-		gl.BindBuffer(vertices.target, vertices.id);
-		gl.BindBuffer(indices.target, indices.id);
-	}
 	arrays = 0;
 	for (unsigned int k = 0; k < A_TEXCOORD + UNITS; k++) {  // as OpenGL begins
 		values[k][0] = values[k][1] = values[k][2] = 0.0f;
@@ -906,7 +907,7 @@ void render_device_t::make_control(int k, const port_control_t &c, float line)
 	if (c.line_count)
 		gl.Uniform4fv(control_line, c.line_count, p.lines[0]);
 	gl.Uniform4f(control_look, p.look[0], p.look[1], p.look[2], p.look[3]);
-	gl.DrawArrays(GL_TRIANGLES, 0, 3);
+	fill();
 }
 
 // Into the finished picture: t, or the window
@@ -932,7 +933,7 @@ void render_device_t::draw_controls(target_t *t)
 		gl.Viewport((GLint)(c.x - c.r), (GLint)(h - c.y - c.r), size, size);
 		gl.BindTexture(GL_TEXTURE_2D, c.shade > 0.0f ? shade_texture : control_pictures[k].texture);
 		gl.Uniform1f(stamp_alpha, c.shade > 0.0f ? c.shade : c.alpha);
-		gl.DrawArrays(GL_TRIANGLES, 0, 3);
+		fill();
 	}
 }
 
@@ -1604,105 +1605,258 @@ void render_device_t::apply_state()
 	sent_known = true;
 }
 
-// Opens the buffer for up to size bytes, once for a draw: each time may cost a call of the system.
-// Not in OpenGL ES: the driver of an Adreno 750 sleeps about 0.9 ms in each glMapBufferRange, although it is unsynchronized: 3 frames a second instead of
-// 120. There the driver takes the data from the memory of the engine during the draw; OpenGL ES 3 allows that while no buffer and no vertex array is bound.
-void render_device_t::open_stream(stream_t *s, unsigned int size)
+// Everything for a draw but the vertices; has: which arrays it will have
+bool render_device_t::prepare(unsigned int has)
 {
-	if (es)
-		return;
-	if (s->used + size > s->size) {
-		gl.BufferData(s->target, s->size, 0, GL_STREAM_DRAW);
-		s->used = 0;
-	}
-	s->open = (char *)gl.MapBufferRange(s->target, s->used, size, GL_MAP_WRITE_BIT | GL_MAP_INVALIDATE_RANGE_BIT | GL_MAP_UNSYNCHRONIZED_BIT);
-}
-
-// Copies data into the open buffer; gives its place there, in OpenGL ES the address of the data.
-size_t render_device_t::put(stream_t *s, const void *data, unsigned int size)
-{
-	if (es)
-		return (size_t)data;
-	unsigned int place = s->used, step = (size + 3) & ~3;
-
-	if (s->open) {
-		memcpy(s->open, data, size);
-		s->open += step;
-	}
-	s->used += step;
-	return place;
-}
-
-void render_device_t::close_stream(stream_t *s)
-{
-	if (!es)
-		gl.UnmapBuffer(s->target);
-}
-
-void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index, int i_count)
-{
-	const r_state_t::s_state_s &s = reg.current.s_state;
-	unsigned int need = v_count * (12 + 12 + 4 + 8 * UNITS) + 64;
-
-	if (v_count <= 0 || !s.vertex_state || !s.vertex_ptr || need > vertices.size || i_count * 2u + 4 > indices.size)
-		return;
 	if (projection_mode == PM_ORTHO)
 		finish_world();
 	else if (target == &frame && world.id && !depth_copied)
 		copy_depth();
 	apply_state();
 	if (!program)
+		return false;
+	for (unsigned int k = 0; k < PORT_ARRAYS; k++) {
+		bool on = has >> k & 1;
+		use_array(k, on);
+		if (on)
+			continue;
+		if (k == A_NORMAL)
+			set_value(k, 0.0f, 0.0f, 1.0f, 0.0f);
+		else if (k == A_COLOR) {
+			const unsigned char *c = (const unsigned char *)&reg.current.r_state.primary;
+			set_value(k, c[0] / 255.0f, c[1] / 255.0f, c[2] / 255.0f, c[3] / 255.0f);
+		} else
+			set_value(k, 0.0f, 0.0f, 0.0f, 1.0f);
+	}
+	return true;
+}
+
+static void copy_coords(char *to, const void *from, int count, const void *texture)
+{
+	if (texture && ((const texture_t *)texture)->on_page)
+		((const texture_t *)texture)->to_page((float *)to, (const float *)from, count);
+	else
+		memcpy(to, from, count * 8);
+}
+
+static void copy_index(const port_draw_t &to, const unsigned short *index, int count)
+{
+	unsigned short *out = to.index, first = to.first;
+
+	for (int i = 0; i < count; i++)
+		out[i] = first + index[i];
+}
+
+void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index, int i_count)
+{
+	const r_state_t::s_state_s &s = reg.current.s_state;
+	const void *from[PORT_ARRAYS] = { s.vertex_ptr, 0, s.diffuse_state ? s.diffuse_ptr : 0 };
+	unsigned int has = 0;
+	port_draw_t to;
+
+	if (v_count <= 0 || !s.vertex_state || !s.vertex_ptr)
 		return;
-	port_draw_t d = { mode, v_count, i_count };
-	d.index = index;
-	d.array[A_POSITION] = s.vertex_ptr;
-	d.array[A_NORMAL] = s.normal_state ? s.normal_ptr : 0;
-	d.array[A_COLOR] = s.diffuse_state ? s.diffuse_ptr : 0;
 	for (unsigned int k = 0; k < UNITS; k++) {
 		const r_state_t::t_state_s &t = reg.current.t_state[k];
-		if (!t.enabled || !s.texcoord_state[k])
-			continue;
-		d.array[A_TEXCOORD + k] = s.texcoord_ptr[k];
-		const texture_t *texture = (texture_t *)t.obj.handle;
-		if (texture && texture->on_page && s.texcoord_ptr[k]) {
-			const float *from = (const float *)s.texcoord_ptr[k];
-			float *to = (float *)alloca(v_count * 8);
-			for (int i = 0; i < v_count * 2; i++)
-				to[i] = from[i] * texture->scale[i & 1] + texture->offset[i & 1];
-			d.array[A_TEXCOORD + k] = to;
-		}
+		if (t.enabled && s.texcoord_state[k])
+			from[A_TEXCOORD + k] = s.texcoord_ptr[k];
+		if (t.enabled && t.obj.handle && t.texgen[0].enabled && t.texgen[1].enabled && s.normal_state)  // the only use of a normal, see find_program
+			from[A_NORMAL] = s.normal_ptr;
 	}
-	for (unsigned int k = 0; k < PORT_ARRAYS; k++) {
-		if (d.array[k])
-			d.has |= 1 << k;
-		use_array(k, d.array[k] != 0);
-	}
-	if (!d.array[A_NORMAL])
-		set_value(A_NORMAL, 0.0f, 0.0f, 1.0f, 0.0f);
-	if (!d.array[A_COLOR]) {
-		const unsigned char *c = (const unsigned char *)&reg.current.r_state.primary;
-		set_value(A_COLOR, c[0] / 255.0f, c[1] / 255.0f, c[2] / 255.0f, c[3] / 255.0f);
-	}
-	for (unsigned int k = 0; k < UNITS; k++)
-		if (!d.array[A_TEXCOORD + k])
-			set_value(A_TEXCOORD + k, 0.0f, 0.0f, 0.0f, 1.0f);
-	if (threaded) {
-		port_gl_draw_later(d);
+	for (unsigned int k = 0; k < PORT_ARRAYS; k++)
+		if (from[k])
+			has |= 1 << k;
+	if (!prepare(has))
 		return;
+	port_gl_draw(mode, has, v_count, i_count, &to);
+	for (unsigned int k = 0; k < A_TEXCOORD; k++)
+		if (from[k])
+			memcpy(to.array[k], from[k], v_count * port_array_size[k]);
+	for (unsigned int k = 0; k < UNITS; k++)
+		if (from[A_TEXCOORD + k])
+			copy_coords(to.array[A_TEXCOORD + k], from[A_TEXCOORD + k], v_count, reg.current.t_state[k].obj.handle);
+	copy_index(to, index, i_count);
+}
+
+// The direct way for the meshes of a level. In the whole game they are drawn with 48 kinds of shaders, but 96 of 100 draws only take what lies in the mesh, one of
+// them out of three with the light of lamps added. For these no program has to be run for the vertices: the state is made once for all meshes of a shader, and the
+// vertices go from the mesh to the queue. Everything else goes the way of the original, r_device_t::render_bucket: what moves or shines, water, a mesh with a
+// texture that is not loaded. Which meshes are drawn, and their order, is decided before.
+static bool is_program(const cspass_t::s_t &s, int first, int second)
+{
+	return s.size == 2 && (s.code[0].opcode & 0xffff) == first && (s.code[1].opcode & 0xffff) == second;
+}
+
+static bool level_pass(const cspass_t &p, level_pass_t *to)
+{
+	const cspass_t::s_t &color = p.s[SS_COLOR];
+
+	if (!is_program(p.s[SS_VERTEX], OP_VERTEX_ALLOC, OP_VERTEX_SELECT) || !p.layer_count || p.layer_count > UNITS)
+		return false;
+	to->has = 1 << A_POSITION;
+	to->lamps = color.size == 3 && (color.code[2].opcode & 0xffff) == OP_COLORADD_EVERTEX;
+	to->moving_only = to->lamps && color.code[2].arg[0].i != 0;
+	if (color.size) {
+		if (!(color.size == 2 || to->lamps) || (color.code[0].opcode & 0xffff) != OP_COLORGEN_ALLOC || (color.code[1].opcode & 0xffff) != OP_COLORGEN_SELECT)
+			return false;
+		to->has |= 1 << A_COLOR;
 	}
-	if (!es) {  // the arrays become places in the buffers
-		open_stream(&vertices, need);
-		for (unsigned int k = 0; k < PORT_ARRAYS; k++)
-			if (d.has >> k & 1)
-				d.array[k] = (void *)put(&vertices, d.array[k], v_count * port_array_size[k]);
-		close_stream(&vertices);
-		if (i_count) {
-			open_stream(&indices, i_count * 2 + 4);
-			d.index = (const unsigned short *)put(&indices, index, i_count * 2);
-			close_stream(&indices);
+	to->layers = p.layer_count;
+	to->light_map = -1;
+	for (int k = 0; k < to->layers; k++) {
+		if (!is_program(p.s[SS_UV + k], OP_UVGEN_ALLOC, OP_UVGEN_SELECT))
+			return false;
+		to->coords[k] = p.s[SS_UV + k].code[1].buf.stream;
+		to->has |= 1 << (A_TEXCOORD + k);
+		for (unsigned int i = 0; i < p.s[SS_TEXTURE + k].size; i++)
+			if ((p.s[SS_TEXTURE + k].code[i].opcode & 0xffff) == OP_LIGHTMAP)
+				to->light_map = k;
+	}
+	return true;
+}
+
+// The next mesh has another light map and nothing else is new; false: more has to be done for it. Most lie in one texture, see page_t.
+bool render_device_t::take_light_map(unsigned int unit, c_item_t *item)
+{
+	r_state_t::t_state_s &t = reg.current.t_state[unit];
+	const texture_t *now = (texture_t *)t.obj.handle, *next = (texture_t *)item->hw_data;
+
+	if (now == next)
+		return now != 0;
+	if (!next || !now || !(item->flags & 4) || next->alpha != now->alpha)
+		return false;
+	ci_get_hw(item);
+	t.obj.map[0] = item;
+	t.obj.handle = (void *)next;
+	if (bound[unit] != next->name())
+		bind(unit, next->name());
+	return true;
+}
+
+bool light_points(ireg_t *r, unsigned long *dst, const vec3_t *points, const vec3_t *normals, int count, light_qual_t quality);
+
+void render_device_t::draw_mesh(const mesh_t *mesh, const level_pass_t &pass)
+{
+	int count = mesh->vertex_count;
+	port_draw_t to;
+
+	port_gl_draw(GL_TRIANGLES, pass.has, count, mesh->index_count, &to);
+	memcpy(to.array[A_POSITION], mesh->vertices, count * sizeof(vec3_t));
+	if (pass.has >> A_COLOR & 1) {
+		bool lit = false;
+		unsigned long *light = 0;
+		if (pass.lamps) {
+			light = (unsigned long *)alloca(count * sizeof(unsigned long));
+			reg.dyn_only = pass.moving_only;
+			lit = light_points(&reg, light, mesh->vertices, mesh->normals, count, LQ_VERTEX_APPROX);
+		}
+		if (lit)
+			rgb_stream_add_noalpha((unsigned long *)to.array[A_COLOR], mesh->colors, light, count);
+		else
+			memcpy(to.array[A_COLOR], mesh->colors, count * sizeof(unsigned long));
+	}
+	for (int k = 0; k < pass.layers; k++)
+		copy_coords(to.array[A_TEXCOORD + k], mesh->coords[pass.coords[k]], count, reg.current.t_state[k].obj.handle);
+	copy_index(to, mesh->indexes, mesh->index_count);
+	stats.tc += mesh->index_count / 3;
+}
+
+bool render_device_t::draw_level(r_bucket_t *bucket)
+{
+	enum { PASSES = 4 };
+	level_pass_t passes[PASSES];
+	cshader_t *cshader = (cshader_t *)ci_get_hw(bucket->shader_item);
+	unsigned int count = cshader->pass_count, i;
+	vptrlist_t *queue = &bucket->queue;
+	vptrlist_t::node_t *node;
+
+	if (!count || count > PASSES || draw_wireframe || !device_valid)
+		return false;
+	for (i = 0; i < count; i++)
+		if (!level_pass(cshader->pass[i], &passes[i]))
+			return false;
+	static const r_packet_driver_t *of_levels;  // map_packet_driver of duke_base
+	for (node = queue->get_first(); node; node = queue->get_next(node)) {
+		r_proto_t *proto = (r_proto_t *)vptrlist_t::get_ptr(node);
+		const rpacket_t *packet = proto->packet[0];
+		if (packet->driver != of_levels) {
+			if (strcmp(packet->driver->name, "map_e"))
+				return false;
+			of_levels = packet->driver;
+		}
+		if (proto->get_next() || proto->packet_count != 1 || proto->type != G_TRIANGLE_LIST || proto->count || proto->flags)
+			return false;
+		for (i = 0; i < count; i++) {
+			if (passes[i].light_map >= 0 && !proto->lmap_item || (passes[i].has >> A_COLOR & 1) && !packet->desc->tbl[3].count)
+				return false;
+			for (int k = 0; k < passes[i].layers; k++)
+				if (passes[i].coords[k] >= packet->desc->tbl[4].count)
+					return false;
 		}
 	}
-	port_gl_draw(gl, d);
+
+	stats.bc++;
+	reg.bucket = bucket;
+	reg.modelview = &bucket->matrix;
+	reg.i_modelview = &bucket->inverse;
+	reg.shader = (shader_t *)ci_get_mem_fix(bucket->shader_item);
+	reg.cshader = cshader;
+	verify_transform();
+	c_item_t *level = 0;
+	mesh_table_t *table = 0;
+	float time = 0.0f;  // of a texture with several pictures
+	bool ready = false;  // the state is that of the mesh before
+	for (node = queue->get_first(); node; node = queue->get_next(node)) {
+		r_proto_t *proto = (r_proto_t *)vptrlist_t::get_ptr(node);
+		rpacket_t *packet = proto->packet[0];
+		if (packet->get_item() != level) {
+			if (level)
+				ci_unfix(level);
+			level = packet->get_item();
+			table = (mesh_table_t *)ci_get_mem_fix(level);
+		}
+		const mesh_t *mesh = table->meshes[(size_t)packet->user[0]];
+		reg.proto = proto;
+		reg.vpacket = reg.ipacket = packet;
+		if (!ready || proto->time != time) {
+			for (i = 0; i < count; i++)
+				decode_state(i);
+			time = proto->time;
+			ready = false;
+		}
+		if (mesh->vertex_count) {
+			stats.mc++;
+			update();
+			for (i = 0; i < count; i++) {
+				const level_pass_t &pass = passes[i];
+				if (pass.light_map >= 0) {
+					r_state_t::t_state_s &t = reg.state[i].t_state[pass.light_map];
+					t.obj.map[0] = proto->lmap_item;
+					t.obj.handle = proto->lmap_item->hw_data;
+				}
+				if (!ready || count > 1 || pass.light_map >= 0 && !take_light_map(pass.light_map, proto->lmap_item)) {
+					update_state(&reg.state[i], 9);
+					ready = prepare(pass.has);
+				}
+				if (ready)
+					draw_mesh(mesh, pass);
+			}
+		}
+		rend_free_proto(proto);
+	}
+	if (level)
+		ci_unfix(level);
+	queue->remove_all();
+	ci_unfix(bucket->shader_item);
+	return true;
+}
+
+void render_device_t::render_bucket(r_bucket_t *const bucket)
+{
+	static const char *direct = getenv("DUKEMP_DIRECT");  // 0: all of it as the original, to compare
+
+	if (direct && *direct == '0' || !draw_level(bucket))
+		r_device_t::render_bucket(bucket);
 }
 
 void render_device_t::hw_flush()
