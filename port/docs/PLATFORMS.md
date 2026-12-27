@@ -120,7 +120,7 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
 - **Enums.** The GCC of VitaSDK gives an enum as few bytes as it needs. The structures of the engine need four, so everything of ours and SDL are compiled with `-fno-short-enums`; the linker warns of that, and it is meant.
 - **Memory.** 128 MB for the C library. Counted in Linux in four levels, the program itself takes at most 91 MB with a pool of 64 MB. The rest, and the 128 MB of the graphics chip, is for textures.
 - **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
-- **Speed.** Unknown. The processor is of the same kind as the one in the tablet above but slower: there the engine needs about 13 ms for a frame at 1.6 GHz, here the clock is 444 MHz. 60 frames in a second are not to be expected without more work.
+- **Speed.** Unknown. In the tablet above the processor needs about 13 ms for a frame at 1.6 GHz; by the clock alone (444 MHz) that would be 47 ms here, about 20 frames in a second. That is an estimate, not a measurement.
   [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
 
 To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.log`, `dukemp-port/prism3d.log`), how fast is e01p01_a01.
