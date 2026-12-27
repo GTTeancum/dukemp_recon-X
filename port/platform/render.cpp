@@ -970,10 +970,39 @@ void render_device_t::present()
 	draw_into(world.id ? &world : &frame);
 }
 
+#ifdef __vita__
+// Nobody of us has the console: every ten seconds the log tells those who try it how fast it is.
+static void log_speed()
+{
+	static unsigned long long begin, last;
+	static int count, slow;
+	static unsigned int longest;
+	unsigned long long now = port_us();
+	if (last) {
+		unsigned int us = (unsigned int)(now - last);
+		count++;
+		slow += us > 40000;
+		if (us > longest)
+			longest = us;
+	} else
+		begin = now;
+	last = now;
+	if (now - begin < 10000000)
+		return;
+	message("<port> %.1f frames in a second, longest %u ms, %d of %d over 40 ms", count * 1e6 / (double)(now - begin), longest / 1000, slow, count);
+	begin = last = port_us();
+	count = slow = 0;
+	longest = 0;
+}
+#endif
+
 void render_device_t::swap_buffers()
 {
 	if (frame.width)
 		present();
+#ifdef __vita__
+	log_speed();
+#endif
 	r_device_t::swap_buffers();
 }
 

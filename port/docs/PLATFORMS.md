@@ -131,7 +131,7 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
   Its numbers for speed say nothing about a console. `Vita3K.exe --frontend sdl -r DKMP00001 --app-args DUKEMP_SCRIPT=script.txt` passes the variables of the tests; the run on GitHub keeps the program with its symbols (`vita-symbols`) for the addresses of a crash.
 - **Cores.** OpenGL works on a core of its own (`platform/gl_thread.cpp`), the engine and the sound have the other two.
 
-To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.log`, `dukemp-port/prism3d.log`), how fast is e01p01_a01.
+To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.log`, `dukemp-port/prism3d.log`), how fast is e01p01_a01. The log has the frames in a second, every ten seconds (`log_speed`).
 
 ## Faults that only another platform showed
 

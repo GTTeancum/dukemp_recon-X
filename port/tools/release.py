@@ -55,6 +55,13 @@ VITA = '''For consoles that run homebrew (HENkaku, Enso) only.
 3. Install dukemp.vpk with VitaShell. Start opens and leaves the menu; the other buttons can be changed in the options of the game.
 
 EXPERIMENTAL: it runs in an emulator, but without a picture there. Nobody has started it on a console yet, and it may not work at all.
+
+If you try it, please report, also when it works:
+- Does the menu come up, and does the first level start? Is anything black, missing or in wrong colors? A photo helps.
+- Sound and buttons.
+- These files, after some minutes of play: ux0:data/dukemp/dukemp-port/prism3d.log (every ten seconds it says how fast the game runs), ux0:data/vitaGL.log, and ux0:data/psp2core-*.psp2dmp after a crash.
+- The model of the console and the version of its firmware.
+If it is too slow: OPTIONS, GRAPHICS, a lower RENDER SCALE; EFFECTS and SHADOWS lower.
 '''
 BAD = re.compile(rb'(?i)[a-z]:[\\/]+(?:prog|users)\b|/home/|/mnt/[a-z]/|\\users\\')
 
