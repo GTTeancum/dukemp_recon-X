@@ -1,22 +1,26 @@
 // unit: src/prism3d/rend_fog.cpp
 // replaces: P3_EXPORT int rend_get_light_set(const vec3_t &pos, float radius, light_e ***set, int count, uchar_or_bool is_static)
-// Port: the same choice. It is made for each lit packet among all lights, and nothing moves while the engine draws: the places of the lights are asked for once in a pass.
-struct light_place_t {
-	light_e *light;
-	int pass;
-	vec3_t pos;
-	float bound;
+// Port: the same choice. It is made for each lit packet and each mesh with a light map among all lamps, and mostly none is near. Nothing moves while the engine
+// draws, so the places of the lamps are asked for once in a pass (port_pass), and four are looked at together.
+#include "vectors.h"
+static int port_pass;  // 0: not drawing
+struct light_places_t {
+	int pass, count;
+	float place[4][MAX_LIGHTS];  // x, y, z and how far it shines
 };
 
-static int pass, passes;  // pass: 0 outside of one
-
-void port_pass_begin() { pass = ++passes; }
-void port_pass_end() { pass = 0; }
+void port_pass_begin()
+{
+	static int passes;
+	port_pass = ++passes;
+}
+void port_pass_end() { port_pass = 0; }
 
 P3_EXPORT int rend_get_light_set(const vec3_t &pos, float radius, light_e ***set, int count, uchar_or_bool is_static)
 {
-	static light_place_t places[2][MAX_LIGHTS];
-	light_place_t *place = places[is_static != 0];
+	static light_places_t all[2];
+	light_places_t *places = &all[is_static != 0];
+	float (*place)[MAX_LIGHTS] = places->place, chosen[4][MAX_LIGHTS];
 	light_e **list;
 	int i, j, n;
 
@@ -30,47 +34,60 @@ P3_EXPORT int rend_get_light_set(const vec3_t &pos, float radius, light_e ***set
 	if (!n)
 		return 0;
 	light_set_count = 0;
-	bool any = false;
-	for (i = 0; i < n; i++) {
-		light_place_t *p = &place[i];
-		if (!pass || p->pass != pass || p->light != list[i]) {
-			p->light = list[i];
-			p->pass = pass;
-			p->pos = list[i]->get_world_pos();
-			p->bound = list[i]->mass.bound_radius;
+	if (!port_pass || places->pass != port_pass || places->count != n) {
+		places->pass = port_pass;
+		places->count = n;
+		for (i = 0; i < n; i++) {
+			vec3_t at = list[i]->get_world_pos();
+			for (j = 0; j < 3; j++)
+				place[j][i] = at[j];
+			place[3][i] = list[i]->mass.bound_radius;
 		}
-		float dist = vec3_dist_squared(p->pos, pos);
-		float r = p->bound + radius;
-		if ((double)dist < r * r) {
-			lum[i] = list[i]->mass.get_luminance_sq(dist);
-			any |= lum[i] != 0.0f;
-		} else
-			lum[i] = 0.0f;
+		for (; i & 3; i++)
+			place[3][i] = place[0][i] = place[1][i] = place[2][i] = 0.0f;
 	}
-	for (i = 0; any && i < count; i++) {
-		for (j = 0; j < n; j++)
-			if (lum[j] != 0.0f)
-				break;
-		if (j >= n)
-			break;
-		float best = lum[j];
-		light_e *light = list[j];
-		int k = j;
-		for (j++; j < n; j++) {
-			if (lum[j] > best) {
-				k = j;
-				best = lum[j];
-				light = list[j];
+	// Only the lamps that are near, in the order of the list: where they stand in it, and how bright they are
+	static int spot[MAX_LIGHTS];
+	int found = 0;
+	for (i = 0; i < n; i += 4) {
+		float4 at[4];
+		for (j = 0; j < 4; j++)
+			memcpy(&at[j], &place[j][i], sizeof(float4));
+		float4 x = at[0] - pos[0], y = at[1] - pos[1], z = at[2] - pos[2], r = at[3] + radius, dist = x * x + y * y + z * z;
+		int4 near = dist < r * r;
+		if (near[0] | near[1] | near[2] | near[3])
+			for (j = 0; j < 4 && i + j < n; j++)
+				if (near[j]) {
+					lum[found] = list[i + j]->mass.get_luminance_sq(dist[j]);
+					spot[found] = i + j;
+					found += lum[found] != 0.0f;
+				}
+	}
+	for (; light_set_count < count && found; light_set_count++) {
+		int best = 0;
+		for (j = 1; j < found; j++)
+			if (lum[j] > lum[best])
+				best = j;
+		int k = spot[best];
+		light_set[light_set_count] = list[k];
+		list[k] = list[--n];  // the last one of the list takes its place
+		for (j = 0; j < 4; j++) {
+			chosen[j][light_set_count] = place[j][k];
+			place[j][k] = place[j][n];
+		}
+		found--;
+		if (spot[found] == n)
+			lum[best] = lum[found];
+		else
+			for (j = best; j < found; j++) {
+				lum[j] = lum[j + 1];
+				spot[j] = spot[j + 1];
 			}
-		}
-		n--;
-		list[k] = list[n];
-		lum[k] = lum[n];
-		place[k] = place[n];
-		light_set[light_set_count++] = light;
 	}
-	if (light_set_count) {
+	if (light_set_count) {  // the chosen ones go behind the others
 		memcpy(&list[n], light_set, light_set_count * sizeof(light_e *));
+		for (j = 0; j < 4; j++)
+			memcpy(&place[j][n], chosen[j], light_set_count * sizeof(float));
 		*set = light_set;
 	} else
 		*set = 0;

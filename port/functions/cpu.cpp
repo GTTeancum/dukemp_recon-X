@@ -2,26 +2,69 @@
 // replaces: void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 // Port: always the C++ versions of the game (its option -nocpu). The seven assembler files of src/p3shared/simd are not part of the port.
 // The size of the library's function has 64 bits. memmove: memory_manager::defragment moves blocks by less than their size, which Microsoft's memcpy allows.
-#if defined(__ARM_NEON) && !defined(__aarch64__)
-#include <arm_neon.h>
-// default_mult_point_matrixf and default_mult_vector_matrixf: the same sums in the same order, three at a time
-template<bool point> static void neon_mult(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
+// Those for matrices do the same sums in the same order, four at a time.
+#include "vectors.h"
+struct rows_t {
+	float4 row[4];
+	rows_t(const matrix_t &m) { memcpy(row, m.data, sizeof(row)); }
+};
+
+template<bool point> static void mult_all(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
 {
-	float32x4_t x = vld1q_f32(m->data), y = vld1q_f32(m->data + 4), z = vld1q_f32(m->data + 8), w = vld1q_f32(m->data + 12);
+	rows_t r(*m);
 	for (; count; count--) {
-		const float *v = (const float *)in;
-		float *r = (float *)out;
-		float32x2_t xy = vld1_f32(v);
-		float32x4_t sum = vmlaq_n_f32(vmlaq_lane_f32(vmulq_lane_f32(x, xy, 0), y, xy, 1), z, v[2]);
-		if (point)
-			sum = vaddq_f32(sum, w);
-		vst1_f32(r, vget_low_f32(sum));
-		vst1q_lane_f32(r + 2, sum, 2);
+		float4 sum = turn3(r.row, &(*in)[0]);
+		put3(&(*out)[0], point ? sum + r.row[3] : sum);
 		out = (vec3_t *)((char *)out + out_size);
 		in = (const vec3_t *)((const char *)in + in_size);
 	}
 }
-#endif
+
+static void __fastcall mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
+{
+	rows_t x(a), y(b);
+	for (int i = 0; i < 4; i++)
+		x.row[i] = turn3(y.row, (float *)&x.row[i]) + y.row[3] * x.row[i][3];
+	memcpy(r->data, x.row, sizeof(x.row));
+}
+
+// The last column of both is 0, 0, 0, 1
+static void __fastcall mult_sparse_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
+{
+	rows_t x(a), y(b);
+	for (int i = 0; i < 4; i++) {
+		x.row[i] = turn3(y.row, (float *)&x.row[i]);
+		if (i == 3)
+			x.row[i] += y.row[3];
+		x.row[i][3] = i == 3 ? 1.0f : 0.0f;
+	}
+	memcpy(r->data, x.row, sizeof(x.row));
+}
+
+// default_rotate_matrix asks ten times for the sine and cosine of three angles, of which most are 0.
+static void __fastcall rotate_all(matrix_t *m, const vec3_t &v)
+{
+	matrix_t x, y, z, t;
+	float s[3], c[3];
+	for (int k = 0; k < 3; k++) {
+		s[k] = v[k] == 0.0f ? v[k] : t_sin_d(v[k]);
+		c[k] = v[k] == 0.0f ? 1.0f : t_cos_d(v[k]);
+	}
+	unit_matrix(&x);
+	unit_matrix(&y);
+	unit_matrix(&z);
+	x.data[5] = x.data[10] = c[0];
+	x.data[6] = -s[0];
+	x.data[9] = s[0];
+	y.data[0] = y.data[10] = c[1];
+	y.data[2] = s[1];
+	y.data[8] = -s[1];
+	z.data[0] = z.data[5] = c[2];
+	z.data[1] = -s[2];
+	z.data[4] = s[2];
+	mult_sparse_matrix(&t, x, y);
+	mult_sparse_matrix(m, z, t);
+}
 
 static void *cpu_memcpy(void *d, const void *s, unsigned int size) { return memmove(d, s, size); }
 
@@ -52,16 +95,16 @@ void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 	unit_matrix = default_unit_matrix;
 	translate_matrix = default_translate_matrix;
 	scale_matrix = default_scale_matrix;
-	rotate_matrix = default_rotate_matrix;
+	rotate_matrix = rotate_all;
 	mult_point_matrix = default_mult_point_matrix;
-	mult_point_matrixf = default_mult_point_matrixf;
+	mult_point_matrixf = mult_all<true>;
 	mult_point_matrix_z = default_mult_point_matrix_z;
-	mult_vector_matrix = default_mult_vector_matrix;
-	mult_vector_matrixf = default_mult_vector_matrixf;
-	mult_matrix_matrix_lo = default_mult_matrix_matrix_lo;
-	mult_matrix_matrix_ro = default_mult_matrix_matrix_ro;
-	mult_matrix_matrix_no = default_mult_matrix_matrix_no;
-	mult_sparse_matrix_matrix_no = default_mult_sparse_matrix_matrix_no;
+	mult_vector_matrix = mult_all<false>;
+	mult_vector_matrixf = mult_all<false>;
+	mult_matrix_matrix_lo = mult_matrix;
+	mult_matrix_matrix_ro = mult_matrix;
+	mult_matrix_matrix_no = mult_matrix;
+	mult_sparse_matrix_matrix_no = mult_sparse_matrix;
 	transpose_matrix = default_transpose_matrix;
 	matrix_get_inverse = default_matrix_get_inverse;
 	map_add_patch = default_map_add_patch;
@@ -74,9 +117,5 @@ void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 	rgb_stream_scaled_add = default_rgb_stream_scaled_add;
 	rgb_stream_scaled_add_noalpha = default_rgb_stream_scaled_add_noalpha;
 	mm_memcpy = cpu_memcpy;
-#if defined(__ARM_NEON) && !defined(__aarch64__)
-	mult_point_matrixf = neon_mult<true>;
-	mult_vector_matrixf = neon_mult<false>;
-#endif
 	message("<cpu> Code base forced to default C++ versions.");
 }

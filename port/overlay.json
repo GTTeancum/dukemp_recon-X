@@ -1963,7 +1963,7 @@
    ]
   },
   {
-   "why": "the parts of a model are worked out once for a pose, not again for each of its shaders (port/functions/granny.cpp, DeformOnce)",
+   "why": "the parts of a model are worked out once for a pose, not again for each of its shaders (port/include/skinning.h, DeformOnce)",
    "port_only": true,
    "edits": [
     [
@@ -1979,7 +1979,7 @@
     [
      "src/granny/mesh.cpp",
      "mesh::~mesh() {}",
-     "void ForgetPoses(mesh const *Mesh);\nmesh::~mesh() { ForgetPoses(this); }"
+     "#include \"skinning.h\"\n\nmesh::~mesh() { ForgetPoses(this); }"
     ]
    ]
   },
@@ -2006,33 +2006,28 @@
    ]
   },
   {
-   "why": "the light on vertices with NEON on ARM: port/include/neon_light.h",
+   "why": "the light of a lamp or the sun on a mesh, four vertices at a time (port/include/lamps.h)",
    "port_only": true,
    "edits": [
     [
      "src/p3shared/light_e.cpp",
      "void light_e::luminate(unsigned long *dst,",
-     "#include \"neon_light.h\"\nvoid light_e::luminate(unsigned long *dst,"
+     "#include \"lamps.h\"\nvoid light_e::luminate(unsigned long *dst,"
     ],
     [
      "src/p3shared/light_e.cpp",
-     "\t\tlimit = limit / l;\n\t\tfor (i = count;",
-     "\t\tlimit = limit / l;\n\t\tif (neon_light_far(out, normals, count, d, rgb))\n\t\t\tbreak;\n\t\tfor (i = count;"
-    ],
-    [
-     "src/p3shared/light_e.cpp",
-     "\tcase LQ_MESH_CENTER:\n\t\tfor (i = count;",
-     "\tcase LQ_MESH_CENTER:\n\t\tif (neon_light_near(out, points, count, pos, scale, rgb, mass.intensity))\n\t\t\tbreak;\n\t\tfor (i = count;"
+     "\tfloat r, l, dot;\n\tswitch (quality) {",
+     "\tfloat r, l, dot;\n\tif (shine(dst, add, points, normals, count, pos, center, scale, rgb, mass.intensity, quality))\n\t\treturn;\n\tswitch (quality) {"
     ],
     [
      "src/duke_base/classes/sun_light_e.cpp",
      "void sun_light_e::luminate(",
-     "#include \"neon_light.h\"\nvoid sun_light_e::luminate("
+     "#include \"lamps.h\"\nvoid sun_light_e::luminate("
     ],
     [
      "src/duke_base/classes/sun_light_e.cpp",
      "\t\t\tfor (int i = count; i != 0; i--) {\n\t\t\t\tfloat f = vec3_dot(light,",
-     "\t\t\tif (neon_light_far(p, normals, count, light, mass.color))\n\t\t\t\tbreak;\n\t\t\tfor (int i = count; i != 0; i--) {\n\t\t\t\tfloat f = vec3_dot(light,"
+     "\t\t\tif (shine_sun(out, in, normals, count, light, mass.color))\n\t\t\t\treturn;\n\t\t\tfor (int i = count; i != 0; i--) {\n\t\t\t\tfloat f = vec3_dot(light,"
     ]
    ]
   }
