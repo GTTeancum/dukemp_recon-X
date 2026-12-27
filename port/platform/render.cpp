@@ -200,6 +200,7 @@ private:
 	unsigned int arrays;            // bits of the vertex arrays that are on
 	float values[A_TEXCOORD + UNITS][4];  // what the vertices have without an array
 	bool window_depth;              // OpenGL ES and a window with a depth buffer like that of open_target
+	bool depth_copied;              // since the world of this picture was finished
 	bool straight;                  // frame is the window itself: no copy of the finished picture, see open_frame
 	GLuint copy_program, gamma_program;
 	GLint gamma_value;
@@ -229,6 +230,7 @@ private:
 	float gamma();
 	bool can_be_straight(int w, int h);
 	void finish_world();
+	void copy_depth();
 	void open_stream(stream_t *s, unsigned int size);
 	size_t put(stream_t *s, const void *data, unsigned int size);
 	void close_stream(stream_t *s);
@@ -280,7 +282,7 @@ render_device_t::render_device_t()
 	memset(control_pictures, 0, sizeof(control_pictures));
 	memset(pages, 0, sizeof(pages));
 	frames = 0;
-	straight = false;
+	straight = depth_copied = false;
 	target = &frame;
 	program = 0;
 	bad_states = 0;
@@ -662,21 +664,29 @@ void render_device_t::finish_world()
 {
 	if (target != &world)
 		return;
-	if (es2) {  // no way to copy depth: such a model then stands before all of the world
-		draw_into(&frame);
-		gl.Viewport(0, 0, frame.width, frame.height);
-		gl.DepthMask(1);
-		gl.Clear(GL_DEPTH_BUFFER_BIT);
+	draw_into(&frame);
+	gl.Viewport(0, 0, frame.width, frame.height);
+	gl.DepthMask(1);
+	gl.Clear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);  // nothing from before has to be read again
+	sent_known = false;
+	if (es2) {
 		show(&world, 1.0f);
 		gl.Enable(GL_DEPTH_TEST);
-		draw_into(&frame);
-		return;
+	} else {
+		gl.BindFramebuffer(GL_READ_FRAMEBUFFER, world.id);
+		gl.BlitFramebuffer(0, 0, world.width, world.height, 0, 0, frame.width, frame.height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 	}
+	draw_into(&frame);
+	depth_copied = es2;  // no way to do it: a model that comes now stands before all of the world
+}
+
+// For a model that is drawn after the first text or picture. That is rare, and a small graphics chip needs as long for the depth as for the picture.
+void render_device_t::copy_depth()
+{
 	gl.BindFramebuffer(GL_READ_FRAMEBUFFER, world.id);
-	gl.BindFramebuffer(GL_DRAW_FRAMEBUFFER, frame.id);
-	gl.BlitFramebuffer(0, 0, world.width, world.height, 0, 0, frame.width, frame.height, GL_COLOR_BUFFER_BIT, GL_LINEAR);
 	gl.BlitFramebuffer(0, 0, world.width, world.height, 0, 0, frame.width, frame.height, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
 	draw_into(&frame);
+	depth_copied = true;
 }
 
 // The steps for window, state and messages follow gl_device_t::mode_init.
@@ -1609,6 +1619,8 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 		return;
 	if (projection_mode == PM_ORTHO)
 		finish_world();
+	else if (target == &frame && world.id && !depth_copied)
+		copy_depth();
 	apply_state();
 	if (!program)
 		return;
