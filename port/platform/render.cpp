@@ -410,8 +410,8 @@ program_t *render_device_t::find_program()
 		if (!(u & K_ON))
 			continue;
 		if (u & K_SPHERE) {  // GL_SPHERE_MAP
-			if (!sphere++)  // the normal in the space of the eye: by the inverse of the matrix, transposed, which is made of cross products
-				V "\tvec3 x = modelview[0].xyz, y = modelview[1].xyz, z = modelview[2].xyz, yz = cross(y, z);\n\tvec3 n = (yz * normal.x + cross(z, x) * normal.y + cross(x, y) * normal.z) / dot(x, yz);\n");
+			if (!sphere++)  // as uv_environment of the engine: the normal goes the way of the points, also in a scaled model
+				V "\tvec3 n = (modelview * vec4(normal, 0.0)).xyz;\n");
 			V "\tvec3 u%d = normalize(eye.xyz), r%d = u%d - 2.0 * n * dot(n, u%d);\n", k, k, k, k);
 			V "\tfloat m%d = 2.0 * length(vec3(r%d.xy, r%d.z + 1.0));\n\tvec4 g%d = vec4(r%d.xy / m%d + 0.5, 0.0, 1.0);\n", k, k, k, k, k, k);
 		} else
@@ -1476,7 +1476,7 @@ void render_device_t::recache_v(unsigned int pass)
 	}
 	for (unsigned int layer = 0; layer < cpass->layer_count && layer < UNITS; layer++) {
 		r_stream_t *stream = reg.c_stream[layer];
-		if (stream && stream->hw) {
+		if (stream && (stream->hw || stream->gen)) {
 			if (!stream->gen) {
 				state->s_state.texcoord_ptr[layer] = stream->src;
 				state->s_state.texcoord_state[layer] = true;

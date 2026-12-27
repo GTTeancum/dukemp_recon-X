@@ -1984,6 +1984,17 @@
    ]
   },
   {
+   "why": "environment maps in the vertex shader: the original has this way (uv_environment_hw), but looks for it in the first instruction, which only makes room, and wants that one to be \"turb\" as well, so it never takes it. Only waves (turb) need the coordinates on the processor",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/r_device.cpp",
+     "\t\t\t\tif (b->s[j].code[0].opcode == OP_UVGEN_ENVIRONMENT) {\n\t\t\t\t\tfor (k = b->s[j].size - 1; k > 0; k--) {\n\t\t\t\t\t\tif (b->s[j].code[0].opcode == OP_UVMOD_TURB)\n\t\t\t\t\t\t\tb->s[j].code[0].data = r_op_find(\"uvgen\", \"environment\", 2);\n\t\t\t\t\t}\n\t\t\t\t}\n",
+     "\t\t\t\tfor (k = b->s[j].size - 1; k > 0 && b->s[j].code[k].opcode != OP_UVMOD_TURB; k--) {\n\t\t\t\t\tif (b->s[j].code[k].opcode == OP_UVGEN_ENVIRONMENT) {\n\t\t\t\t\t\tb->s[j].code[k].data = r_op_find(\"uvgen\", \"environment\", 2);\n\t\t\t\t\t\tif (b->s[j].code[b->s[j].size - 1].opcode == OP_UVMOD_MTXOP)  // the matrix goes to the shader as well\n\t\t\t\t\t\t\tb->s[j].size--;\n\t\t\t\t\t}\n\t\t\t\t}\n"
+    ]
+   ]
+  },
+  {
    "why": "the light on vertices with NEON on ARM: port/include/neon_light.h",
    "port_only": true,
    "edits": [
