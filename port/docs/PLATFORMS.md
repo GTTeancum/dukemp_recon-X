@@ -13,7 +13,7 @@ As of 2026-12-27. "Runs" means that the automatic checks passed on that system o
 | PortMaster handhelds (ARM64) | the same program | not on a handheld | released as experimental |
 | macOS 11+, Apple Silicon | GitHub, on a Mac | started without the game there (OpenGL 4.1 of Apple). Not played | released as experimental |
 | Nintendo Switch homebrew | GitHub, devkitPro | **never started anywhere** | released as experimental |
-| PlayStation Vita homebrew | GitHub, VitaSDK | **never started anywhere** | not released |
+| PlayStation Vita homebrew | GitHub, VitaSDK | Vita3K, an emulator, 2026-12-27: starts, loads and plays a demo to its end, **without a picture** (see below); never on a console | not released |
 
 "Started without the game": `port/tests/empty.py`, all modules, classes, OpenGL and sound. It shows that a build is sound, not that the game can be played.
 
@@ -122,6 +122,10 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
 - **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
 - **Speed.** Unknown. In the tablet above the processor needs about 13 ms for a frame at 1.6 GHz; by the clock alone (444 MHz) that would be 47 ms here, about 20 frames in a second. That is an estimate, not a measurement.
   [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
+
+- **Emulator.** [Vita3K](https://github.com/Vita3K/Vita3K) has no compiler for shaders of its own, and `libshacccg.suprx` is not part of the firmware, so nothing is drawn there. With any file of that name in `ur0:data` the program goes on without shaders, and the engine can be tested.
+  Its numbers for speed say nothing about a console. `Vita3K.exe --frontend sdl -r DKMP00001 --app-args DUKEMP_SCRIPT=script.txt` passes the variables of the tests; the run on GitHub keeps the program with its symbols (`vita-symbols`) for the addresses of a crash.
+- **Cores.** OpenGL works on a core of its own (`platform/gl_thread.cpp`), the engine and the sound have the other two.
 
 To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.log`, `dukemp-port/prism3d.log`), how fast is e01p01_a01.
 
