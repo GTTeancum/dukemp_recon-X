@@ -8,7 +8,7 @@
 
 // The C library reads these before main. What malloc does not get is for the textures, together with the 128 MB of the graphics chip.
 extern "C" {
-unsigned int _newlib_heap_size_user = 192 << 20;
+unsigned int _newlib_heap_size_user = 128 << 20;  // four levels: at most 91 MB
 unsigned int sceUserMainThreadStackSize = 2 << 20;
 }
 

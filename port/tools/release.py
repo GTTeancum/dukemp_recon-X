@@ -49,6 +49,13 @@ SWITCH = '''For consoles that run homebrew only.
 
 EXPERIMENTAL: this only compiles. Nobody has started it on a console yet, and it may not work at all.
 '''
+VITA = '''For consoles that run homebrew (HENkaku, Enso) only.
+1. The console needs libshacccg.suprx in ur0:data, as all homebrew with OpenGL does.
+2. Copy the installed game to ux0:data/dukemp, so that prism3d.ini and the folder "duke" are in it.
+3. Install dukemp.vpk with VitaShell. Start opens and leaves the menu; the other buttons can be changed in the options of the game.
+
+EXPERIMENTAL: this only compiles. Nobody has started it on a console yet, and it may not work at all.
+'''
 BAD = re.compile(rb'(?i)[a-z]:[\\/]+(?:prog|users)\b|/home/|/mnt/[a-z]/|\\users\\')
 
 
@@ -102,6 +109,10 @@ def built(a, made):
     if not more: raise SystemExit('no licences of the libraries for the Switch')
     with zipfile.ZipFile(a.out / n, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for k, b in {'dukemp.nro': (d / 'dukemp.nro').read_bytes(), **notes(SWITCH, '', more)}.items(): z.writestr(f'dukemp/{k}', b)
+    made.append(n); n = f'dukemp-{a.version}-vita-homebrew.zip'; d = a.built / 'dukemp-vita'; more = {f'PlayStation Vita: {p.stem}': p.read_text(encoding='utf8', errors='replace').strip() for p in sorted((d / 'licences').iterdir())}
+    if not more: raise SystemExit('no licences of the libraries for the Vita')
+    with zipfile.ZipFile(a.out / n, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for k, b in {'dukemp.vpk': (d / 'dukemp.vpk').read_bytes(), **notes(VITA, '', more, where='ux0:data/dukemp/dukemp-port')}.items(): z.writestr(f'dukemp/{k}', b)
     made.append(n)
     for cpu, name in (('x86_64', 'x64'), ('aarch64', 'arm64')):
         n = f'dukemp-{a.version}-linux-{name}.AppImage'; (a.out / n).write_bytes((a.built / f'dukemp-linux-{cpu}/dukemp-{cpu}.AppImage').read_bytes()); made.append(n)

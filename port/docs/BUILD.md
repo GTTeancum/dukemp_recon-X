@@ -35,7 +35,7 @@ Needs Clang (21 was used), binutils and Python 3. `-DDUKEMP_SYSROOT=` takes head
 
 ## Other systems
 
-[PLATFORMS.md](PLATFORMS.md): macOS, Raspberry Pi, handhelds, Switch. `.github/workflows/port.yml` builds them on GitHub. `python -I port/tests/empty.py PROGRAM` starts a program without any file of the game and tells whether the engine comes up; it works everywhere.
+[PLATFORMS.md](PLATFORMS.md): macOS, Raspberry Pi, handhelds, Switch, Vita. `.github/workflows/port.yml` builds them on GitHub. `python -I port/tests/empty.py PROGRAM` starts a program without any file of the game and tells whether the engine comes up; it works everywhere.
 
 ## A release
 

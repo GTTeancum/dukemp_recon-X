@@ -1,6 +1,6 @@
 # Platforms
 
-As of 2026-12-26. "Runs" means that the automatic checks passed on that system or on an emulator of it. "Compiles" says nothing about running. Nothing here was tried on a real device unless it says so.
+As of 2026-12-27. "Runs" means that the automatic checks passed on that system or on an emulator of it. "Compiles" says nothing about running. Nothing here was tried on a real device unless it says so.
 
 | Target | Built | Runs | State |
 |---|---|---|---|
@@ -13,6 +13,7 @@ As of 2026-12-26. "Runs" means that the automatic checks passed on that system o
 | PortMaster handhelds (ARM64) | the same program | not on a handheld | released as experimental |
 | macOS 11+, Apple Silicon | GitHub, on a Mac | started without the game there (OpenGL 4.1 of Apple). Not played | released as experimental |
 | Nintendo Switch homebrew | GitHub, devkitPro | **never started anywhere** | released as experimental |
+| PlayStation Vita homebrew | GitHub, VitaSDK | **never started anywhere** | not released |
 
 "Started without the game": `port/tests/empty.py`, all modules, classes, OpenGL and sound. It shows that a build is sound, not that the game can be played.
 
@@ -109,6 +110,21 @@ with the port. With it `platform/sdl_*.cpp` can stay as they are. `toolchain-swi
 inside or beside the files of the game.
 The workflow builds it in the container of devkitPro. Nobody has started it. Open: the stack of the main thread, the memory that the homebrew menu leaves (a start through a game gives all of it), and a console. No emulator was looked at.
 
+## PlayStation Vita homebrew
+
+`toolchain-vita.cmake` works like the one for the Switch: Clang compiles against the headers of VitaSDK, its GCC links. The result is `dukemp.vpk`. The game lies in `ux0:data/dukemp`, what the port writes in `ux0:data/dukemp/dukemp-port`.
+
+- **OpenGL.** The driver that SDL can use there, PVR_PSP2, says "all rights reserved" in its source, so it cannot be given out. [vitaGL](https://github.com/Rinnegatamante/vitaGL) (LGPL 3) is free: OpenGL ES 2.0 on the graphics library of the console, and all 63 functions
+  that `render.cpp` needs with ES 2.0 are there. `platform/vita.cpp` opens it beside SDL, which gives window, buttons, touch and sound. It turns the shaders into the language of the console with Sony's compiler `libshacccg.suprx`, which every owner has to install himself; the program
+  says so when it is missing. The port builds vitaGL itself, with a store for compiled shaders: the one in VitaSDK would compile each again in every run, with a stop each time.
+- **Enums.** The GCC of VitaSDK gives an enum as few bytes as it needs. The structures of the engine need four, so everything of ours and SDL are compiled with `-fno-short-enums`; the linker warns of that, and it is meant.
+- **Memory.** 128 MB for the C library. Counted in Linux in four levels, the program itself takes at most 91 MB with a pool of 64 MB. The rest, and the 128 MB of the graphics chip, is for textures.
+- **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
+- **Speed.** Unknown. The processor is of the same kind as the one in the tablet above but slower: there the engine needs about 13 ms for a frame at 1.6 GHz, here the clock is 444 MHz. 60 frames in a second are not to be expected without more work.
+  [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
+
+To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.log`, `dukemp-port/prism3d.log`), how fast is e01p01_a01.
+
 ## Faults that only another platform showed
 
 `duke_base.dll` calls nine functions of `pmd.dll` as if their names were variables with an address in them: the original jumps to an address made of the first bytes of the import stub (0x10de20: `call dword ptr [0x11d92a]`). Only the classes `decal_pmd` and `ui_modelview` do it, and no file of the game uses them,
@@ -116,5 +132,5 @@ so nobody ever saw the crash. The linker for ARM64 refused it. The port calls th
 
 ## The workflow
 
-`.github/workflows/port.yml` has four builds: Linux x86-64 and ARM64 in Debian 11, macOS, Switch. It is started by hand (`gh workflow run port.yml`), takes every source at a fixed commit (`port/ci/fetch.sh`), and leaves the programs as artifacts of the run (`gh run download`); it releases nothing. `port/tools/release.py --built` packs them. A Mac can take a long time to become free: a job that waited 15 minutes ends as cancelled and has to be started again.
+`.github/workflows/port.yml` has five builds: Linux x86-64 and ARM64 in Debian 11, macOS, Switch, Vita. It is started by hand (`gh workflow run port.yml`, with `-f only=vita` just that one), takes every source at a fixed commit (`port/ci/fetch.sh`), and leaves the programs as artifacts of the run (`gh run download`); it releases nothing. `port/tools/release.py --built` packs them. A Mac can take a long time to become free: a job that waited 15 minutes ends as cancelled and has to be started again.
 **No file of the game goes there.** `empty.py` writes a few lines of its own in the place of the settings, and with them the engine loads all modules, registers its 273 classes, opens OpenGL and sound, and ends. That shows that a build is sound; the pictures and the game need the files, so `tests/run.py` on a real device.
