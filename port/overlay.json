@@ -1982,6 +1982,22 @@
      "void ForgetPoses(mesh const *Mesh);\nmesh::~mesh() { ForgetPoses(this); }"
     ]
    ]
+  },
+  {
+   "why": "the light on vertices with NEON on ARM: port/include/neon_light.h",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/light_e.cpp",
+     "void light_e::luminate(unsigned long *dst,",
+     "#include \"neon_light.h\"\nvoid light_e::luminate(unsigned long *dst,"
+    ],
+    [
+     "src/p3shared/light_e.cpp",
+     "\tint i;\n\tfloat r, l, dot;\n\tswitch (quality) {\n",
+     "\tint i;\n\tfloat r, l, dot;\n\tif (quality == LQ_VERTEX_EXACT && neon_light(dst, add, points, normals, count, pos, scale, rgb, mass.intensity))\n\t\treturn;\n\tswitch (quality) {\n"
+    ]
+   ]
   }
  ]
 }
