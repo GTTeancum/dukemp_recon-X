@@ -8,11 +8,15 @@ struct light_place_t {
 	float bound;
 };
 
+static int pass, passes;  // pass: 0 outside of one
+
+void port_pass_begin() { pass = ++passes; }
+void port_pass_end() { pass = 0; }
+
 P3_EXPORT int rend_get_light_set(const vec3_t &pos, float radius, light_e ***set, int count, uchar_or_bool is_static)
 {
 	static light_place_t places[2][MAX_LIGHTS];
 	light_place_t *place = places[is_static != 0];
-	int pass = port_vertices_pass();
 	light_e **list;
 	int i, j, n;
 

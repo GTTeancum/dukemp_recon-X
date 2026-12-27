@@ -35,7 +35,7 @@ static bool exists(const char *path) { return SDL_GetPathInfo(full(path), 0); }
 
 #ifndef _WIN32
 // The names in the scripts of the game do not keep to upper and lower case. Corrects path, part by part, from start on.
-struct search_t { const char *name; char found[256]; };
+struct search_t { char name[256], found[256]; };
 
 static SDL_EnumerationResult SDLCALL compare(void *user, const char *, const char *name)
 {
@@ -58,8 +58,9 @@ static bool find(char *path, size_t start)
 		if (end)
 			*end = 0;
 		if (*part && !exists(path)) {
-			search_t s = { part, "" };
+			search_t s = { "", "" };
 			char c = *part;
+			SDL_strlcpy(s.name, part, sizeof(s.name));
 			*part = 0;
 			SDL_EnumerateDirectory(full(*path ? path : "./"), compare, &s);
 			*part = c;

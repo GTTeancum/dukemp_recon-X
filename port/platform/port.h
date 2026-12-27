@@ -52,6 +52,7 @@ void port_window_size(int *width, int *height);                               //
 // Other screens than 4:3, for which the game was made. The world is framed as in the original: the angle is that of the longer side. The 2D layer (menus, displays, text) is not stretched, it stands in the middle.
 void port_view_size(int width, int height);                                   // size of the picture the engine draws
 void port_edges(float *x, float *y);                                          // edges of the picture when those of its 4:3 part are at 1; one of them is 1
+const char *port_menu_label(const char *key, const char *text);               // what the menu of the port says for a text of the game
 int port_next_scale(int percent);                                             // the choices of the menu for r_scale
 int port_next_rate(int rate);                                                 // the choices of the menu for r_maxfps
 extern float port_widescreen;                                                 // r_widescreen, 0 to 1
@@ -59,28 +60,22 @@ extern float port_widescreen_try;                                             //
 float port_camera_angle(float fov);                                           // of the longer side, for the world: more than fov on a wide screen if port_widescreen is not 0; degrees
 float port_menu_angle(float fov);                                             // of the longer side, for models that belong to the 2D layer: they keep their place in its 4:3 part; degrees
 class vec3_t;
-extern void (*port_reach)(const vec3_t &pos, float *right, float *left);                            // tests: how far a shot flies to the sides; set by game_module.cpp, see overlay.json
-bool port_gl_open(int *width, int *height);
+extern void (*port_reach)(const vec3_t &pos, float *right, float *left);                            // tests: how far a shot flies to the sides; set by include/play_report.h
+bool port_gl_open();
 void port_gl_close();
 void port_gl_swap(bool sync, float max_rate);                                 // sync: waits for the screen; max_rate: frames in a second, 0: as the screen
 extern void (*port_on_swap)();                                                // tests: called when a picture is complete
 void *port_gl_proc(const char *name);
+void port_pass_begin();                                                       // the engine draws, and nothing of the game moves until port_pass_end (functions/rend_fog.cpp)
+void port_pass_end();
+// store.cpp: what the engine writes to files
+void port_store_begin();                                                      // from now on it may be collected
+bool port_store_end();                                                        // false: something since then could not be written
+void port_store_flush();                                                      // before anything else is done with a file
+long port_store_write(int fd, const void *data, unsigned int size);
 // gl_thread.cpp: the calls of OpenGL ES on a thread of their own
 struct port_gl_t;
 bool port_gl_thread(port_gl_t *gl);                                          // false: not here, gl stays as it is
-void port_gl_begin(unsigned int size);                                       // before a draw with so many bytes of port_gl_keep
-void *port_gl_keep(const void *data, unsigned int size);                     // a copy for the calls up to the next draw
-void port_vertices_begin();                                                  // the engine draws and changes nothing of the game until port_vertices_end
-void port_vertices_end();
-int port_vertices_pass();                                                     // a number of its own for each time between the two; 0: outside
-char *port_vertices(void (*play)(char *values), unsigned int size);          // place for the values with which another thread calls play, in the order given; 0: do it yourself
-void port_vertices_writes(const void *to, unsigned int size);                // play will write there: port_gl_keep copies it later
-bool port_vertices_pending(const void *p);
-void port_vertices_forget(const void *from, unsigned int size);              // nobody will ask for what is written there any more
-bool port_vertices_busy();                                                    // not all of it is known to be done
-void port_store_begin();                                                      // what is written to files now may be collected (functions/vfs_os.cpp)
-void port_store_end();
-bool port_vertices_wait();                                                   // until all of it is done; false: there was nothing
 void port_gl_do(void (*f)(int), int value);                                  // calls f where the context is, and waits
 void port_gl_show(void (*f)(int), int value);                                // the same for the end of a picture, does not wait for it
 void port_gl_release();                                                      // the context is again that of the caller, until the next call of OpenGL

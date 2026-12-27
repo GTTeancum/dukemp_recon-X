@@ -10,6 +10,8 @@ void rend_update_window()
 	sscanf(r_mode.get_string(), "%dx%d", &width, &height);
 	port_window_mode(width, height, !renderer->current_renderer->is_windowed);
 	port_window_size(&width, &height);
+	if (width < 16 || height < 16)  // Android may not have it yet, right after another app; resize() in engine/window.cpp takes the true one
+		port_screen_size(&width, &height);
 	m->x_res = width;
 	m->y_res = height;
 }

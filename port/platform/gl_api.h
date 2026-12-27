@@ -35,7 +35,7 @@ enum {
 	F(void, BufferData, (GLuint, ptrdiff_t, const void *, GLuint)) F(GLuint, CheckFramebufferStatus, (GLuint)) F(void, Clear, (GLuint)) \
 	F(void, ClearColor, (float, float, float, float)) F(void, CompileShader, (GLuint)) F(GLuint, CreateProgram, ()) F(GLuint, CreateShader, (GLuint)) \
 	F(void, CullFace, (GLuint)) F(void, DeleteFramebuffers, (GLint, const GLuint *)) F(void, DeleteRenderbuffers, (GLint, const GLuint *)) \
-	F(void, DeleteShader, (GLuint)) F(void, DeleteTextures, (GLint, const GLuint *)) F(void, DepthFunc, (GLuint)) F(void, DepthMask, (unsigned char)) \
+	F(void, DeleteProgram, (GLuint)) F(void, DeleteShader, (GLuint)) F(void, DeleteTextures, (GLint, const GLuint *)) F(void, DepthFunc, (GLuint)) F(void, DepthMask, (unsigned char)) \
 	F(void, DepthRangef, (float, float)) F(void, Disable, (GLuint)) F(void, DisableVertexAttribArray, (GLuint)) F(void, DrawArrays, (GLuint, GLint, GLint)) \
 	F(void, DrawElements, (GLuint, GLint, GLuint, const void *)) F(void, Enable, (GLuint)) F(void, EnableVertexAttribArray, (GLuint)) \
 	F(void, FramebufferRenderbuffer, (GLuint, GLuint, GLuint, GLuint)) F(void, FramebufferTexture2D, (GLuint, GLuint, GLuint, GLuint, GLint)) \
@@ -70,5 +70,18 @@ struct port_gl_t {
 	PORT_GL_FUNCTIONS_3(PORT_GL_MEMBER)  // 0 with OpenGL ES 2.0
 #undef PORT_GL_MEMBER
 };
+
+// A draw. For each vertex a place, and what else it has of normal, color and four texture coordinates; in the memory of the engine (OpenGL ES) or places in the buffers
+enum { PORT_ARRAYS = 7 };
+struct port_draw_t {
+	GLuint mode;
+	GLint v_count, i_count;
+	unsigned int has;  // a bit for each array
+	const void *array[PORT_ARRAYS];
+	const unsigned short *index;
+};
+const unsigned int port_array_size[PORT_ARRAYS] = { 12, 12, 4, 8, 8, 8, 8 };
+void port_gl_draw(const port_gl_t &gl, const port_draw_t &d);  // at once
+void port_gl_draw_later(const port_draw_t &d);                 // by the thread; it joins draws with nothing between them
 
 #endif

@@ -183,6 +183,7 @@ private:
 	unsigned int bad_states;        // messages given once
 
 	bool load_functions();
+	void close_gl();
 	GLuint build(const char *vertex, const char *fragment);
 	program_t *find_program();
 	bool open_target(target_t *t, int w, int h);
@@ -238,6 +239,7 @@ render_device_t::render_device_t()
 	target = &frame;
 	program = 0;
 	bad_states = 0;
+	copy_program = gamma_program = stamp_program = control_program = shade_texture = control_frame = 0;
 	cvar_register_variable(&r_scale, false);
 	cvar_register_variable(&r_maxfps, false);
 	cvar_register_variable(&r_widescreen, false);
@@ -291,6 +293,7 @@ bool render_device_t::detect()
 // Also finds out which OpenGL it is: a driver may give a newer one than sdl_window.cpp asked for. DUKEMP_GL=es2 keeps to 2.0 also then, without the functions of 3.0.
 bool render_device_t::load_functions()
 {
+	memset(&gl, 0, sizeof(gl));  // what this OpenGL does not have stays 0
 #define PORT_GL_LOAD(result, name, args) \
 	*(void **)&gl.name = port_gl_proc("gl" #name); \
 	if (!gl.name) { \
@@ -634,7 +637,7 @@ void render_device_t::finish_world()
 // The steps for window, state and messages follow gl_device_t::mode_init.
 bool render_device_t::mode_init(bool windowed, bool keep_window)
 {
-	int w, h, count = 0;
+	int count = 0;
 	const char *anisotropic = "_texture_filter_anisotropic";
 
 	r_device_t::mode_init(windowed, keep_window);
@@ -653,8 +656,10 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	rend_set_window_pos(0, 0, mode->x_res, mode->y_res);
 	port_view_size(mode->x_res, mode->y_res);
 	device_valid = true;
-	if (!port_gl_open(&w, &h) || !load_functions())
+	if (!port_gl_open() || !load_functions()) {
+		close_gl();  // the engine tries once more
 		return false;
+	}
 	gl_hw.ptr((const char *)gl.GetString(GL_RENDERER));
 	gl_vendor.ptr((const char *)gl.GetString(GL_VENDOR));
 	gl_version.ptr((const char *)gl.GetString(GL_VERSION));
@@ -749,25 +754,52 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	control_look = gl.GetUniformLocation(control_program, "look");
 	gl_gamma.read_only = windowed;
 	gl_wireframe.user = this;
-	if (!open_frame(mode->x_res, mode->y_res))
+	if (!open_frame(mode->x_res, mode->y_res)) {
+		close_gl();
 		return false;
+	}
 	swap_buffers();
 	message("<gl> mode init finished ...");
 	return true;
 }
 
-// The context goes with everything in it. The engine has given all its textures back before it comes here (rend_shutdown_mode).
+// Gives back all that is made here, then the context. The one of the Vita is there for good, so nothing may stay in it.
+void render_device_t::close_gl()
+{
+	GLuint *own[] = { &copy_program, &gamma_program, &stamp_program, &control_program };
+
+	close_target(&world);
+	close_target(&frame);
+	for (unsigned int k = 0; k < sizeof(programs) / sizeof(programs[0]); k++)
+		if (programs[k].id)
+			gl.DeleteProgram(programs[k].id);
+	for (GLuint *p : own) {
+		if (*p)
+			gl.DeleteProgram(*p);
+		*p = 0;
+	}
+	for (control_picture_t &p : control_pictures)
+		if (p.texture)
+			gl.DeleteTextures(1, &p.texture);
+	if (shade_texture)
+		gl.DeleteTextures(1, &shade_texture);
+	if (control_frame)
+		gl.DeleteFramebuffers(1, &control_frame);
+	shade_texture = control_frame = 0;
+	program = 0;
+	memset(programs, 0, sizeof(programs));
+	memset(bound, 0, sizeof(bound));
+	memset(control_pictures, 0, sizeof(control_pictures));
+	port_gl_close();
+}
+
+// The original closes the context first; the textures of the engine need it, so they go before (r_device_t).
 void render_device_t::mode_shutdown()
 {
+	r_device_t::mode_shutdown();
 	if (state != HS_shutdown) {
 		if (current_renderer && current_renderer->current_mode) {
-			port_gl_close();
-			memset(&frame, 0, sizeof(frame));
-			memset(&world, 0, sizeof(world));
-			program = 0;
-			memset(programs, 0, sizeof(programs));
-			memset(bound, 0, sizeof(bound));
-			memset(control_pictures, 0, sizeof(control_pictures));
+			close_gl();
 			message("<gl> shutting down video");
 			hw_context_t context = *hw_get_context();
 			context.window = 0;
@@ -776,7 +808,6 @@ void render_device_t::mode_shutdown()
 		}
 		device_valid = true;
 	}
-	r_device_t::mode_shutdown();
 }
 
 // Its picture is made again only when it looks different: worked out in each frame, the controls cost a small graphics chip a quarter of the time.
@@ -1262,8 +1293,6 @@ void render_device_t::apply_state()
 // 120. There the driver takes the data from the memory of the engine during the draw; OpenGL ES 3 allows that while no buffer and no vertex array is bound.
 void render_device_t::open_stream(stream_t *s, unsigned int size)
 {
-	if (threaded)
-		port_gl_begin(size);
 	if (es)
 		return;
 	if (s->used + size > s->size) {
@@ -1277,7 +1306,7 @@ void render_device_t::open_stream(stream_t *s, unsigned int size)
 size_t render_device_t::put(stream_t *s, const void *data, unsigned int size)
 {
 	if (es)
-		return (size_t)(threaded ? port_gl_keep(data, size) : data);
+		return (size_t)data;
 	unsigned int place = s->used, step = (size + 3) & ~3;
 
 	if (s->open) {
@@ -1306,45 +1335,44 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 	apply_state();
 	if (!program)
 		return;
-	open_stream(&vertices, es ? need + i_count * 2 : need);
-	gl.VertexAttribPointer(A_POSITION, 3, GL_FLOAT, 0, 0, (void *)put(&vertices, s.vertex_ptr, v_count * 12));
-	if (s.normal_state && s.normal_ptr) {
-		use_array(A_NORMAL, true);
-		gl.VertexAttribPointer(A_NORMAL, 3, GL_FLOAT, 0, 0, (void *)put(&vertices, s.normal_ptr, v_count * 12));
-	} else {
-		use_array(A_NORMAL, false);
-		set_value(A_NORMAL, 0.0f, 0.0f, 1.0f, 0.0f);
+	port_draw_t d = { mode, v_count, i_count };
+	d.index = index;
+	d.array[A_POSITION] = s.vertex_ptr;
+	d.array[A_NORMAL] = s.normal_state ? s.normal_ptr : 0;
+	d.array[A_COLOR] = s.diffuse_state ? s.diffuse_ptr : 0;
+	for (unsigned int k = 0; k < UNITS; k++)
+		d.array[A_TEXCOORD + k] = reg.current.t_state[k].enabled && s.texcoord_state[k] ? s.texcoord_ptr[k] : 0;
+	for (unsigned int k = 0; k < PORT_ARRAYS; k++) {
+		if (d.array[k])
+			d.has |= 1 << k;
+		use_array(k, d.array[k] != 0);
 	}
-	if (s.diffuse_state && s.diffuse_ptr) {
-		use_array(A_COLOR, true);
-		gl.VertexAttribPointer(A_COLOR, 4, GL_UNSIGNED_BYTE, 1, 0, (void *)put(&vertices, s.diffuse_ptr, v_count * 4));
-	} else {
+	if (!d.array[A_NORMAL])
+		set_value(A_NORMAL, 0.0f, 0.0f, 1.0f, 0.0f);
+	if (!d.array[A_COLOR]) {
 		const unsigned char *c = (const unsigned char *)&reg.current.r_state.primary;
-		use_array(A_COLOR, false);
 		set_value(A_COLOR, c[0] / 255.0f, c[1] / 255.0f, c[2] / 255.0f, c[3] / 255.0f);
 	}
-	for (unsigned int k = 0; k < UNITS; k++) {
-		if (reg.current.t_state[k].enabled && s.texcoord_state[k] && s.texcoord_ptr[k]) {
-			use_array(A_TEXCOORD + k, true);
-			gl.VertexAttribPointer(A_TEXCOORD + k, 2, GL_FLOAT, 0, 0, (void *)put(&vertices, s.texcoord_ptr[k], v_count * 8));
-		} else {
-			use_array(A_TEXCOORD + k, false);
+	for (unsigned int k = 0; k < UNITS; k++)
+		if (!d.array[A_TEXCOORD + k])
 			set_value(A_TEXCOORD + k, 0.0f, 0.0f, 0.0f, 1.0f);
-		}
-	}
-	close_stream(&vertices);
-	if (!i_count) {
-		gl.DrawArrays(mode, 0, v_count);
+	if (threaded) {
+		port_gl_draw_later(d);
 		return;
 	}
-	if (!es)
-		open_stream(&indices, i_count * 2 + 4);
-	size_t place = put(&indices, index, i_count * 2);
-	close_stream(&indices);
-	if (es2)
-		gl.DrawElements(mode, i_count, GL_UNSIGNED_SHORT, (void *)place);
-	else  // tells the driver what it otherwise looks for in the indices
-		gl.DrawRangeElements(mode, 0, v_count - 1, i_count, GL_UNSIGNED_SHORT, (void *)place);
+	if (!es) {  // the arrays become places in the buffers
+		open_stream(&vertices, need);
+		for (unsigned int k = 0; k < PORT_ARRAYS; k++)
+			if (d.has >> k & 1)
+				d.array[k] = (void *)put(&vertices, d.array[k], v_count * port_array_size[k]);
+		close_stream(&vertices);
+		if (i_count) {
+			open_stream(&indices, i_count * 2 + 4);
+			d.index = (const unsigned short *)put(&indices, index, i_count * 2);
+			close_stream(&indices);
+		}
+	}
+	port_gl_draw(gl, d);
 }
 
 void render_device_t::hw_flush()

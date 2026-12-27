@@ -400,4 +400,22 @@ static void play_watch(game_base_proc_t *game)
 		}
 }
 
+// For port/tests (script word reach): how far a shot flies from a place to both sides of the picture
+static void reach(const vec3_t &pos, float *right, float *left)
+{
+	object_e *camera = (object_e *)wm_get_object(0);
+	matrix_t view, inverse;
+	vec3_t side;
+
+	view.unify();
+	inverse.unify();
+	if (camera)
+		camera->build_camera_matrices(&view, &inverse);
+	view.mult_vector(&side, vec3_t(1.0f, 0.0f, 0.0f));
+	*right = game_module->sub_e8540(pos, side, 5000.0f);
+	*left = game_module->sub_e8540(pos, side * -1.0f, 5000.0f);
+}
+
+static bool reach_known = (port_reach = reach) != 0;
+
 #endif

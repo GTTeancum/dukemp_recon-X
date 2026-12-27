@@ -110,6 +110,15 @@ float port_camera_angle(float fov)
 	return x == 1.0f ? fov : SDL_atanf(SDL_tanf(fov * (SDL_PI_F / 360.0f)) * x) * (360.0f / SDL_PI_F);
 }
 
+const char *port_menu_label(const char *key, const char *text)
+{
+	static const char *const own[][2] = { { "i_resolution", "RENDER SCALE" }, { "i_gfx_driver", "WIDESCREEN VIEW" }, { "i_gfx_renderer", "VSYNC" }, { "i_tex_quality", "FRAME LIMIT" } };
+	for (const auto &o : own)
+		if (!SDL_strcmp(key, o[0]))
+			return o[1];
+	return text;
+}
+
 int port_next_scale(int percent)
 {
 #if defined(__ANDROID__) || defined(__vita__)
@@ -416,13 +425,14 @@ void port_pointer_grab(bool on)
 		SDL_SetWindowRelativeMouseMode(window, on);
 }
 
-bool port_gl_open(int *width, int *height)
+bool port_gl_open()
 {
 	if (!window)
 		return false;
 #ifdef __vita__
-	SDL_GetWindowSizeInPixels(window, width, height);
-	vita_gl_open(*width, *height);
+	int width, height;
+	SDL_GetWindowSizeInPixels(window, &width, &height);
+	vita_gl_open(width, height);
 	return true;
 #endif
 	if (!context)
@@ -431,7 +441,6 @@ bool port_gl_open(int *width, int *height)
 		SDL_Log("GL: %s", SDL_GetError());
 		return false;
 	}
-	SDL_GetWindowSizeInPixels(window, width, height);
 	asked_interval = -1;
 	return true;
 }

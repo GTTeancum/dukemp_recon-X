@@ -249,6 +249,11 @@ void *sound_device_t::read_file(const char *name, int *size)
 	void *data = mm_alloc_mem(st.st_size);
 	*size = vfs_read(file, data, st.st_size);
 	vfs_close(file);
+	if (*size != st.st_size) {
+		error("<ds8> cannot read file: '%s'", name);
+		mm_free_mem(data);
+		return 0;
+	}
 	return data;
 }
 

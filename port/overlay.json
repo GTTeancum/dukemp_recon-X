@@ -471,13 +471,13 @@
    ]
   },
   {
-   "why": "screens other than 4:3 (port_edges, port/platform/port.h): a picture of the 2D layer that covers it from the left to the right edge (black, bars of films, noise of a television, console) goes on to the edges of the window; one that is repeated keeps its size. On a window narrower than 4:3 what waits above or below the 4:3 part to slide in (bar of a boss, console) is not drawn",
+   "why": "screens other than 4:3: port/include/wide_bitmap.h",
    "port_only": true,
    "edits": [
     [
      "src/prism3d/rend_cache.cpp",
      "P3_EXPORT void rend_sub_bitmap(c_item_t *item, const rect_t &pos, const rect_t &part, unsigned long color)\n{\n\tint width, height;\n",
-     "P3_EXPORT void rend_sub_bitmap(c_item_t *item, const rect_t &place, const rect_t &whole, unsigned long color)\n{\n\tint width, height;\n\trect_t pos = place, part = whole;\n\tfloat right, top;\n\n\tport_edges(&right, &top);\n\tif (top > 1.0f && (pos.b > 0.999f || pos.t < -0.999f))\n\t\treturn;\n\tif (pos.l < -0.999f && pos.r > 0.999f) {\n\t\tif (part.r - part.l > 1.001f) {\n\t\t\tfloat more = (part.r - part.l) * (right - 1.0f) * 0.5f;\n\t\t\tpart.l -= more;\n\t\t\tpart.r += more;\n\t\t}\n\t\tpos.l *= right;\n\t\tpos.r *= right;\n\t\tif (pos.t > 0.999f)\n\t\t\tpos.t *= top;\n\t\tif (pos.b < -0.999f)\n\t\t\tpos.b *= top;\n\t}\n"
+     "#include \"wide_bitmap.h\"\nP3_EXPORT void rend_sub_bitmap(c_item_t *item, const rect_t &place, const rect_t &whole, unsigned long color)\n{\n\tint width, height;\n\trect_t pos = place, part = whole;\n\n\tif (!wide_bitmap(pos, part))\n\t\treturn;"
     ]
    ]
   },
@@ -525,17 +525,6 @@
    ]
   },
   {
-   "why": "port/tests: the word reach measures how far a shot flies; nothing in the game uses it",
-   "port_only": true,
-   "edits": [
-    [
-     "src/duke_base/game_module.cpp",
-     "void game_module_t::sub_e89a0(float x, float y, float duration)\n",
-     "// For port/tests (script word reach): how far a shot flies from a place to both sides of the picture\nstatic void reach(const vec3_t &pos, float *right, float *left)\n{\n\tobject_e *camera = (object_e *)wm_get_object(0);\n\tmatrix_t view, inverse;\n\tvec3_t side;\n\n\tview.unify();\n\tinverse.unify();\n\tif (camera)\n\t\tcamera->build_camera_matrices(&view, &inverse);\n\tview.mult_vector(&side, vec3_t(1.0f, 0.0f, 0.0f));\n\t*right = game_module->sub_e8540(pos, side, 5000.0f);\n\t*left = game_module->sub_e8540(pos, side * -1.0f, 5000.0f);\n}\n\nstatic bool reach_known = (port_reach = reach) != 0;\n\nvoid game_module_t::sub_e89a0(float x, float y, float duration)\n"
-    ]
-   ]
-  },
-  {
    "why": "options for graphics: what would do nothing in the port gives its place to what it has. RESOLUTION is the render scale (r_scale) in percent, held by settings.mode; DRIVER is WIDESCREEN VIEW (r_widescreen), RENDERER is VSYNC (r_sync), TEXTURE QUALITY is FRAME LIMIT (r_maxfps). TEXTURE FILTER has NEAREST and ANISOTROPIC as well. The choices of overall quality leave them alone. The functions are in port/functions/ui_hdl_options_graphics.cpp",
    "port_only": true,
    "edits": [
@@ -567,7 +556,7 @@
     [
      "src/duke_base/game_module.cpp",
      "\tif (!s || !*s)\n\t\ts = text;\n\n\tif (p) {",
-     "\tif (!s || !*s)\n\t\ts = text;\n\tif (!strcmp(text, \"i_resolution\"))\n\t\ts = \"RENDER SCALE\";\n\telse if (!strcmp(text, \"i_gfx_driver\"))\n\t\ts = \"WIDESCREEN VIEW\";\n\telse if (!strcmp(text, \"i_gfx_renderer\"))\n\t\ts = \"VSYNC\";\n\telse if (!strcmp(text, \"i_tex_quality\"))\n\t\ts = \"FRAME LIMIT\";\n\n\tif (p) {"
+     "\tif (!s || !*s)\n\t\ts = text;\n\ts = port_menu_label(text, s);\n\n\tif (p) {"
     ],
     [
      "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
@@ -1613,13 +1602,13 @@
    ]
   },
   {
-   "why": "full storage or a folder that cannot be written: the file for the state of a level was closed although it could not be made, which ended the program at the save or at the end of the level; a state that was only written in part, there or in a saved game, is deleted: the level then begins anew, read from it the program would end (a write that fails sets errno to 1: vfs_write() takes the -1 of the system for an error number)",
+   "why": "full storage or a folder that cannot be written: the file for the state of a level was closed although it could not be made, which ended the program at the save or at the end of the level; a state that was only written in part, there or in a saved game, is deleted: the level then begins anew, read from it the program would end (port_store_begin, port_store_end: port/platform/store.cpp). A saved game that is not complete is reported as not stored; a file that cannot be read does not hold up the program",
    "port_only": true,
    "edits": [
     [
      "src/duke_base/game_process.cpp",
      "\tif (f)\n\t\tsrv_gs_store(map, f);\n\tif (!file)\n\t\tvfs_close(f);\n",
-     "\terrno = 0;\n\tif (f)\n\t\tsrv_gs_store(map, f);\n\tif (!file && f) {\n\t\tbool failed = errno == 1;\n\t\tvfs_close(f);\n\t\tif (failed) {\n\t\t\tchar path[64];\n\t\t\tsprintf(path, \"%s/%s.msv\", map_dir, map->name);\n\t\t\tstrlwr(path);\n\t\t\tvfs_unlink(path);\n\t\t}\n\t}\n"
+     "\tport_store_begin();\n\tif (f)\n\t\tsrv_gs_store(map, f);\n\tbool whole = port_store_end();\n\tif (!file && f) {\n\t\tvfs_close(f);\n\t\tif (!whole) {\n\t\t\tchar path[64];\n\t\t\tsprintf(path, \"%s/%s.msv\", map_dir, map->name);\n\t\t\tstrlwr(path);\n\t\t\tvfs_unlink(path);\n\t\t}\n\t}\n"
     ],
     [
      "src/duke_base/game_state.cpp",
@@ -1630,6 +1619,21 @@
      "src/duke_base/game_state.cpp",
      "\t\twhile ((n = vfs_read(file, block, (unsigned int)st.st_size > V_FILE_BLOCK ? V_FILE_BLOCK : st.st_size)) != 0) {\n\t\t\tvfs_write(map, block, n);\n\t\t\tst.st_size -= n;\n\t\t}\n\t\tvfs_close(map);\n",
      "\t\tbool whole = true;\n\t\twhile ((n = vfs_read(file, block, (unsigned int)st.st_size > V_FILE_BLOCK ? V_FILE_BLOCK : st.st_size)) > 0) {\n\t\t\twhole &= vfs_write(map, block, n) == n;\n\t\t\tst.st_size -= n;\n\t\t}\n\t\tvfs_close(map);\n\t\tif (st.st_size || !whole)\n\t\t\tvfs_unlink(path);\n"
+    ],
+    [
+     "src/duke_base/game_state.cpp",
+     "\t\tok = write(f, what);\n",
+     "\t\tport_store_begin();\n\t\tok = write(f, what);\n\t\tok = port_store_end() && ok;\n"
+    ],
+    [
+     "src/duke_base/game_state.cpp",
+     "\t\t\t\tint n = vfs_read(source, block, size < V_FILE_BLOCK ? size : V_FILE_BLOCK);\n",
+     "\t\t\t\tint n = vfs_read(source, block, size < V_FILE_BLOCK ? size : V_FILE_BLOCK);\n\t\t\t\tif (n <= 0)\n\t\t\t\t\tbreak;\n"
+    ],
+    [
+     "src/duke_base/game_state.cpp",
+     "\twhile ((n = vfs_read(source, block, sizeof(block))) != 0)\n",
+     "\twhile ((n = vfs_read(source, block, sizeof(block))) > 0)\n"
     ]
    ]
   },
@@ -1874,48 +1878,18 @@
    ]
   },
   {
-   "why": "the light on the vertices and the shapes of the models can be worked out by another thread while the engine draws (port_vertices, port/docs/ARCHITECTURE.md, \"What it costs\"). An operation that reads what is not there yet waits; so does the engine before it goes on with the game, and before memory of the cache is given back or moved. The memory for the streams of a packet is larger, because it can be used again only when all that lies in it has been read",
+   "why": "while the engine draws nothing moves: rend_get_light_set asks for the places of the lights once in a pass (port/functions/rend_fog.cpp)",
    "port_only": true,
    "edits": [
     [
-     "src/p3shared/r_device.cpp",
-     "\t\tr_op_t *op = (r_op_t *)inst->data;\n\t\tif (op) {\n",
-     "\t\tr_op_t *op = (r_op_t *)inst->data;\n\t\tif (op) {\n\t\t\tif (op->generates && port_vertices_busy()) {\n\t\t\t\tint code = inst->opcode & 0xffff;\n\t\t\t\tbool wait = false;\n\t\t\t\tif (op->stream == OPS_COORD)\n\t\t\t\t\twait = code != OP_UVGEN_ENVIRONMENT && port_vertices_pending(reg.c_stream[reg.layer]->src);\n\t\t\t\telse if (code == OP_COLOR_EXPAND || code == OP_COLORGEN_PCONST || code == OP_COLORMOD_WAVE)  // look at no points or normals\n\t\t\t\t\twait = reg.d_stream && (port_vertices_pending(reg.d_stream->src) || port_vertices_pending(reg.d_stream->dst));\n\t\t\t\telse if (code != OP_COLORGEN_AVERTEX && code != OP_COLORGEN_EVERTEX && code != OP_COLORMOD_AVERTEX && code != OP_COLORMOD_EVERTEX && code != OP_COLORADD_AVERTEX && code != OP_COLORADD_EVERTEX)\n\t\t\t\t\twait = (reg.d_stream && port_vertices_pending(reg.d_stream->src)) || (reg.n_stream && port_vertices_pending(reg.n_stream->src)) || (reg.v_stream && port_vertices_pending(reg.v_stream->src));\n\t\t\t\tif (wait)\n\t\t\t\t\tport_vertices_wait();\n\t\t\t}\n"
-    ],
-    [
-     "src/p3shared/r_device.cpp",
-     "mem_sys_alloc(256000)",
-     "mem_sys_alloc(ireg_t::PORT_IMM_SIZE)"
-    ],
-    [
-     "src/include/p3/p3_render.h",
-     "    void imm_free_all(void) { imm_used = 0; }",
-     "    enum { PORT_IMM_SIZE = 1 << 20 };\n    void imm_free_all(void)\n    {\n        if (imm_used > PORT_IMM_SIZE - 256000)\n            port_vertices_wait();\n        imm_used = port_vertices_busy() ? (imm_used + 15) & ~15 : 0;\n    }"
-    ],
-    [
      "src/prism3d/rend_if.cpp",
      "\tfor (vptrlist_t::node_t *n = r_pools.get_first(); n; n = n->next) {\n\t\tr_pool_t *pool = (r_pool_t *)n->ptr;\n\t\tif (pool->bucket_queue.get_count()) {",
-     "\tport_vertices_begin();\n\tfor (vptrlist_t::node_t *n = r_pools.get_first(); n; n = n->next) {\n\t\tr_pool_t *pool = (r_pool_t *)n->ptr;\n\t\tif (pool->bucket_queue.get_count()) {"
+     "\tport_pass_begin();\n\tfor (vptrlist_t::node_t *n = r_pools.get_first(); n; n = n->next) {\n\t\tr_pool_t *pool = (r_pool_t *)n->ptr;\n\t\tif (pool->bucket_queue.get_count()) {"
     ],
     [
      "src/prism3d/rend_if.cpp",
      "\t\t\tpool->ops->post_render(pool);\n\t\t}\n\t}\n}",
-     "\t\t\tpool->ops->post_render(pool);\n\t\t}\n\t}\n\tport_vertices_end();\n}"
-    ],
-    [
-     "src/prism3d/memory.cpp",
-     "void memory_manager::free_mem(void *mem)\n{\n",
-     "void memory_manager::free_mem(void *mem)\n{\n\tport_vertices_wait();\n"
-    ],
-    [
-     "src/prism3d/memory.cpp",
-     "void memory_manager::defragment(unsigned int size)\n{\n",
-     "void memory_manager::defragment(unsigned int size)\n{\n\tport_vertices_wait();\n"
-    ],
-    [
-     "src/p3shared/r_device.cpp",
-     "\t\t\t\t\tupdate();\n\t\t\t\t\tprune_v();\n",
-     "\t\t\t\t\tupdate();\n\t\t\t\t\tprune_v();\n\t\t\t\t\tport_vertices_forget(reg.imm_ptr, ireg_t::PORT_IMM_SIZE);\n"
+     "\t\t\tpool->ops->post_render(pool);\n\t\t}\n\t}\n\tport_pass_end();\n}"
     ]
    ]
   },
@@ -1958,38 +1932,33 @@
    ]
   },
   {
-   "why": "the state of a level is written in large pieces (port/functions/vfs_os.cpp); who does something else with the file meanwhile gets it complete",
+   "why": "the state of a level is written in large pieces (port_store_begin, port/platform/store.cpp); who does something else with the file meanwhile gets it complete",
    "port_only": true,
    "edits": [
     [
      "src/prism3d/vfs_os.cpp",
      "\tint r = _close(f->fd);\n",
-     "\tstore_flush();\n\tint r = _close(f->fd);\n"
+     "\tport_store_flush();\n\tint r = _close(f->fd);\n"
     ],
     [
      "src/prism3d/vfs_os.cpp",
      "\tlong r = _read(f->fd, buf, size);\n",
-     "\tstore_flush();\n\tlong r = _read(f->fd, buf, size);\n"
+     "\tport_store_flush();\n\tlong r = _read(f->fd, buf, size);\n"
     ],
     [
      "src/prism3d/vfs_os.cpp",
      "\tlong r = _lseek(f->fd, offset, whence);\n",
-     "\tstore_flush();\n\tlong r = _lseek(f->fd, offset, whence);\n"
+     "\tport_store_flush();\n\tlong r = _lseek(f->fd, offset, whence);\n"
     ],
     [
      "src/prism3d/vfs_os.cpp",
      "\tif (_fstat(f->fd, st) < 0)\n",
-     "\tstore_flush();\n\tif (_fstat(f->fd, st) < 0)\n"
+     "\tport_store_flush();\n\tif (_fstat(f->fd, st) < 0)\n"
     ],
     [
      "src/prism3d/vfs_os.cpp",
-     "static int os_close(vfs_file *f);\n",
-     "static int os_close(vfs_file *f);\nstatic long store_flush();\n"
-    ],
-    [
-     "src/prism3d/srv_if.cpp",
-     "\t((server_t *)w)->gs_store(stream);\n",
-     "\tport_store_begin();\n\t((server_t *)w)->gs_store(stream);\n\tport_store_end();\n"
+     "\tlong r = _write(f->fd, buf, size);\n",
+     "\tlong r = port_store_write(f->fd, buf, size);\n"
     ]
    ]
   }
