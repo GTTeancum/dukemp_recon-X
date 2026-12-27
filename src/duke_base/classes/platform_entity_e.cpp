@@ -149,7 +149,7 @@ void platform_entity_e::draw(const vec3_t &pos)
 		axial.translate(offset);
 		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
 		rend_push_mult(&axial.matrix, &axial.inverse);
-		vf_106(pos);
+		draw_geometry(pos);
 		rend_pop();
 		rend_pop();
 	} else {

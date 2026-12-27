@@ -122,7 +122,7 @@ void breakable_e::draw(const vec3_t &camera)
 	if (!vf_108()) {
 		update_transforms();
 		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-		vf_106(camera);
+		draw_geometry(camera);
 		rend_pop();
 	}
 }

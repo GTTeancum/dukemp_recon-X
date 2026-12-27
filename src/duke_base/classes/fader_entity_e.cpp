@@ -92,13 +92,13 @@ void fader_entity_e::handler()
 	}
 }
 
-void fader_entity_e::vf_103(mesh_t *mesh, rpacket_t *packet)
+void fader_entity_e::packet_made(mesh_t *mesh, rpacket_t *packet)
 {
 	packet->desc = mesh->copy_lmap ? &color_lmap_desc : &color_desc;
 }
 
 // Puts the current alpha into the colors of the surface.
-void fader_entity_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
+void fader_entity_e::draw_mesh(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
 {
 	if (mesh->lmap && !mesh->copy_lmap) {
 		unsigned long mask;
@@ -122,7 +122,7 @@ void fader_entity_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_i
 			mesh->colors[i] |= color;
 		}
 	}
-	map_e::vf_105(index, mesh, shader_item);
+	map_e::draw_mesh(index, mesh, shader_item);
 }
 
 void fader_entity_e::store_user_state(void *file)

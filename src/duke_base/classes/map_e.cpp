@@ -83,7 +83,7 @@ void map_e::pre_init()
 	object_e::pre_init();
 }
 
-void map_e::vf_103(mesh_t *mesh, rpacket_t *packet)
+void map_e::packet_made(mesh_t *mesh, rpacket_t *packet)
 {
 }
 
@@ -118,7 +118,7 @@ void map_e::client_init()
 			packet->desc = &map_mesh_desc;
 		packet->driver = &map_packet_driver;
 		packet->flags = 0x19;
-		vf_103(mesh, packet);
+		packet_made(mesh, packet);
 		packet->set_item(mesh_item);
 		packet->user[0] = (void *)i;
 	}
@@ -149,7 +149,7 @@ inline bool lights_changed(hbmp_t *bitmap)
 }
 
 // Draws one mesh; its lightmap is mixed again when one of its lights has changed.
-void map_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
+void map_e::draw_mesh(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
 {
 	if (mesh->planar) {
 		vec3_t camera;
@@ -208,13 +208,13 @@ void map_e::vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item)
 }
 
 // Draws the meshes of a sector tree that can be seen, each mesh once per frame.
-void map_e::vf_104(sector_node_t *node)
+void map_e::draw_sector(sector_node_t *node)
 {
 	if (!rend_sphere_visible(node->center, node->radius))
 		return;
 	if (node->back || node->front) {
-		vf_104(node->back);
-		vf_104(node->front);
+		draw_sector(node->back);
+		draw_sector(node->front);
 		return;
 	}
 	mesh_table_t *table = (mesh_table_t *)ci_get_mem_val(mesh_item);
@@ -225,14 +225,14 @@ void map_e::vf_104(sector_node_t *node)
 			mesh->stamp = stamp;
 			if (mesh->max_dist) {
 				if (rend_sphere_visible_dist(mesh->center, mesh->radius, mesh->max_dist))
-					vf_105(*index, mesh, mesh->shader);
+					draw_mesh(*index, mesh, mesh->shader);
 			} else if (rend_sphere_visible(mesh->center, mesh->radius))
-				vf_105(*index, mesh, mesh->shader);
+				draw_mesh(*index, mesh, mesh->shader);
 		}
 	}
 }
 
-void map_e::vf_106(const vec3_t &pos)
+void map_e::draw_geometry(const vec3_t &pos)
 {
 	stamp++;
 	if (!mesh_item) {
@@ -250,9 +250,9 @@ void map_e::vf_106(const vec3_t &pos)
 				mesh->stamp = stamp;
 				if (mesh->max_dist) {
 					if (rend_sphere_visible_dist(mesh->center, mesh->radius, mesh->max_dist))
-						vf_105(i, mesh, mesh->shader);
+						draw_mesh(i, mesh, mesh->shader);
 				} else if (rend_sphere_visible(mesh->center, mesh->radius))
-					vf_105(i, mesh, mesh->shader);
+					draw_mesh(i, mesh, mesh->shader);
 			}
 		}
 	} else {
@@ -261,7 +261,7 @@ void map_e::vf_106(const vec3_t &pos)
 			node = point_right(pos, *(const vec4_t *)node->plane) ? node->front : node->back;
 		unsigned short *index = node->list.indexes;
 		for (unsigned int i = node->list.count; i > 0; i--)
-			vf_104(tree->sectors[*index++]->tree);
+			draw_sector(tree->sectors[*index++]->tree);
 		ci_unfix(visible_item);
 	}
 	if (lightmap_item)
@@ -273,7 +273,7 @@ void map_e::draw(const vec3_t &pos)
 {
 	update_transforms();
 	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-	vf_106(pos);
+	draw_geometry(pos);
 	rend_pop();
 }
 

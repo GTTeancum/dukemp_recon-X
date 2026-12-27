@@ -120,7 +120,10 @@ The pictures of the demos and of the start of all 63 levels differ from those be
 
 **What was not done, and why**
 
-- *A third thread* for models and light was there for a day (70a38cf). It took load from the engine's thread but gave no more frames, and every reader of a vertex had to know what was not finished yet. Less work did more than spreading it. A thread more is worth it only for what the same frame does not need.
+- *A third thread* for models and light was there for a day (70a38cf). It took about a fifth off the engine's thread, and every reader of a vertex had to know what was not finished yet. On the tablet it gave no more frames, but the graphics chip held that tablet back then, so this says little about a Vita.
+- *The drawing on another core* than the game. [`docs/engine.md`](../../docs/engine.md) shows where the engine could be cut (`rend_flush_pools`) and the ten kinds of data that the second half reads while the first would already change them. Estimates from the parts measured on the Pi, for `demo003` and `demo002`:
+  helpers for skinning and lamps inside the drawing save at most 0.9 and 0.7 of 4.2 million instructions, less what the handing over costs; the full cut leaves the engine's thread some 2.5 and 3.2, but needs copies of all ten, and a picture is shown one later.
+  Even that is not 60 frames in a second on a Vita, and cheap handhelds with four cores at 1.3 GHz or more should not need it. It becomes sensible with a renderer in the port that gets finished draws instead of asking the engine's packets back.
 - *Skinning in the vertex shader*: the light on vertices reads the skinned points and would have to move too, and each model has its own bones, so its draws could no longer be joined.
 - *Lamps in the vertex shader*: five kinds of lamps, up to four on a mesh, other ones on the next, so no joining again; with NEON the loops themselves are cheap.
 - *The meshes of a level joined when it is loaded*: visibility, lamps and shaders are decided for each mesh. Joining when drawing gets most of it without touching that.
@@ -144,6 +147,10 @@ The pictures of the demos and of the start of all 63 levels differ from those be
 | environment maps in the shader | 5.33 | 4.91 | 5.18 | 1.79 |
 | light maps in one texture | 5.35 | 2.46 | 5.18 | 1.75 |
 | NEON for the light | 4.97 | 2.46 | 5.05 | 1.75 |
+| depth copied only when needed, and other changes of that day | 4.66 | 2.33 | 4.82 | 1.64 |
+| colors of vertices added and scaled with NEON, the sun too; names of bones compared without making a `string` | 4.15 | 2.32 | 4.23 | 1.64 |
+
+The last line is a gain of 64-bit ARM: 5 to 10% of the processor time of the engine's thread there, and the pictures are the same to the last bit. On the tablet it is about 1%, no more than two runs differ, because 32-bit ARM already added colors with one instruction (`port/functions/rgb_add.cpp`); a Vita is 32-bit too.
 
 Use a Pi to compare two programs: count instructions, not time. The tablet differs by 3% from run to run and changes its clock; it is there for what the Pi cannot tell, a slow in-order core and a small graphics chip.
 
@@ -156,7 +163,7 @@ The original draws shaders of the same priority in the order of their addresses,
 The settings of the game: EFFECTS lowest took 8 to 14% off a typical frame and a fifth off the worst; SHADOWS off 5 to 6%; textures and gore 1 to 3%.
 
 **60 on a Vita.** A frame costs the same whether it carries 1/60 s or 1/30 s of the game (Pi, `demo003`: 4.55 and 4.70 million instructions), so 60 is twice the work of 30. A core of the Vita has 7.4 million cycles for it; the engine's thread needs 12 to 17 million on the tablet, whose cores are of a similar kind. No function is left that would give that much.
-The engine's thread in `demo003`: choosing and sorting what is seen 22%, carrying out shaders with light and skinning 44%, the game and its physics, animation and sound the rest. Cut where the collected lists are drawn (`rend_flush_pools`), the halves are about 9 and 7 million; what the first hands to the second would have to be a copy that nobody changes.
+The engine's thread in `demo003`: choosing and sorting what is seen 22%, carrying out shaders with light and skinning 44%, the game and its physics, animation and sound the rest. Cut where the collected lists are drawn (`rend_flush_pools`), the halves are about 9 and 7 million; what the first hands to the second would have to be a copy that nobody changes (`docs/engine.md`).
 
 What is left is spread out: drawing about 60%, the game itself 20 to 25%, animation 5%; few functions have more than 3% of their own.
 

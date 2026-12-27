@@ -285,7 +285,7 @@ void hinged_door_e::draw(const vec3_t &pos)
 {
 	update_transforms();
 	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-	map_e::vf_106(pos);
+	map_e::draw_geometry(pos);
 	rend_pop();
 }
 

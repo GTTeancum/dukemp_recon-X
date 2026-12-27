@@ -42,10 +42,10 @@ public:
 	virtual void vis_draw(const vec3_t &);
 	virtual bool visible(const vec3_t &, unsigned int, const vec3_t *const );
 	virtual bool visible(void *, unsigned int, const vec3_t *const );
-	virtual void vf_103(mesh_t *mesh, rpacket_t *packet);	// slot 103: a packet was made
-	virtual void vf_104(sector_node_t *node);	// slot 104: draws a sector
-	virtual void vf_105(unsigned int index, mesh_t *mesh, c_item_t *shader_item);	// slot 105: draws a mesh
-	virtual void vf_106(const vec3_t &pos);	// slot 106: draws the geometry
+	virtual void packet_made(mesh_t *mesh, rpacket_t *packet);	// slot 103: a packet was made
+	virtual void draw_sector(sector_node_t *node);	// slot 104: draws a sector
+	virtual void draw_mesh(unsigned int index, mesh_t *mesh, c_item_t *shader_item);	// slot 105: draws a mesh
+	virtual void draw_geometry(const vec3_t &pos);	// slot 106: draws the geometry
 	virtual bool vf_107(object_e *object, const vec3_t &start, const vec3_t &end, const vec3_t &size, vec3_t *pos, vec4_t *plane, unsigned short *material);	// slot 107: moves a box
 	void get_triangle(unsigned int id, const vec3_t **a, const vec3_t **b, const vec3_t **c, int *material);	// 0xeffc0
 	bool find_boxes(const vec3_t &start, const vec3_t &end);	// 0xf0040

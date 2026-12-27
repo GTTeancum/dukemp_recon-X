@@ -191,3 +191,16 @@ void Normalize(vector3 *Vector, uint32 Count)
 		++Vector;
 	}
 }
+
+// unit: src/granny/matrix_multiply.cpp
+// replaces: bone *FindBone(skeleton &Skeleton, string const &Name)
+// Port: every animation that begins looks for each of its bones three times; strcmp is several times faster than CompareText.
+#include <string.h>
+bone *FindBone(skeleton &Skeleton, string const &Name)
+{
+	char const *Text = Name.GetText();
+	bone *Each = Skeleton.GetFirstBone();
+	while (Each != Skeleton.GetEndBone() && strcmp(Each->Name.GetText(), Text))
+		++Each;
+	return Each;
+}

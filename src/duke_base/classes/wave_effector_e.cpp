@@ -127,7 +127,7 @@ void wave_effector_e::handler()
 	}
 }
 
-void wave_effector_e::vf_103(mesh_t *mesh, rpacket_t *packet)
+void wave_effector_e::packet_made(mesh_t *mesh, rpacket_t *packet)
 {
 	packet->desc = mesh->copy_lmap ? &vertex_lmap_desc : &vertex_desc;
 }

@@ -151,7 +151,7 @@ void water_e::update_boxes(box_node_t *node)
 	}
 }
 
-void water_e::vf_103(mesh_t *mesh, rpacket_t *packet)
+void water_e::packet_made(mesh_t *mesh, rpacket_t *packet)
 {
 	packet->desc = mesh->copy_lmap ? &vertex_lmap_desc : &vertex_desc;
 }

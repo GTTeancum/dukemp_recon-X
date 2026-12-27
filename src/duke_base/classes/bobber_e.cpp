@@ -52,7 +52,7 @@ void bobber_e::draw(const vec3_t &camera)
 	axial = mass.axial;
 	axial.rotate(mass.c_rotation);
 	rend_push_mult(&axial.matrix, &axial.inverse);
-	vf_106(camera);
+	draw_geometry(camera);
 	rend_pop();
 }
 

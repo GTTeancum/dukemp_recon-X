@@ -1,4 +1,4 @@
-// The two loops of light_e::luminate that the game uses, four vertices at a time: the light of a lamp on a mesh, by the direction of each normal (LQ_VERTEX_APPROX)
+// The loops for the light of a lamp on a mesh that the game uses, four vertices at a time: by the direction of each normal (LQ_VERTEX_APPROX of light_e, and the sun)
 // or by the distance alone (LQ_MESH_CENTER). They were the most expensive ones of the renderer. false: the loop of the original has to do it.
 #ifndef NEON_LIGHT_H
 #define NEON_LIGHT_H
@@ -58,7 +58,29 @@ static inline bool neon_light_near(unsigned long *out, const vec3_t *points, int
 	}
 	return true;
 }
+
+// The sum of two colors, each part up to 255; gives how many it has done.
+static inline unsigned int neon_add_colors(unsigned long *d, const unsigned long *a, const unsigned long *b, unsigned int n)
+{
+	unsigned int i = 0;
+	for (; i + 4 <= n; i += 4)
+		vst1q_u8((uint8_t *)(d + i), vqaddq_u8(vld1q_u8((const uint8_t *)(a + i)), vld1q_u8((const uint8_t *)(b + i))));
+	return i;
+}
+
+// The product of two colors, each part divided by 256
+static inline unsigned int neon_scale_colors(unsigned long *d, const unsigned long *a, const unsigned long *b, unsigned int n)
+{
+	unsigned int i = 0;
+	for (; i + 4 <= n; i += 4) {
+		uint8x16_t x = vld1q_u8((const uint8_t *)(a + i)), y = vld1q_u8((const uint8_t *)(b + i));
+		vst1q_u8((uint8_t *)(d + i), vcombine_u8(vshrn_n_u16(vmull_u8(vget_low_u8(x), vget_low_u8(y)), 8), vshrn_n_u16(vmull_u8(vget_high_u8(x), vget_high_u8(y)), 8)));
+	}
+	return i;
+}
 #else
+static inline unsigned int neon_scale_colors(unsigned long *, const unsigned long *, const unsigned long *, unsigned int) { return 0; }
+static inline unsigned int neon_add_colors(unsigned long *, const unsigned long *, const unsigned long *, unsigned int) { return 0; }
 static inline bool neon_light_far(unsigned long *, const vec3_t *, int, const vec3_t &, const vec3_t &) { return false; }
 static inline bool neon_light_near(unsigned long *, const vec3_t *, int, const vec3_t &, const vec3_t &, const vec3_t &, float) { return false; }
 #endif

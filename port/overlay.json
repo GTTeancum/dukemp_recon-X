@@ -2012,6 +2012,16 @@
      "src/p3shared/light_e.cpp",
      "\tcase LQ_MESH_CENTER:\n\t\tfor (i = count;",
      "\tcase LQ_MESH_CENTER:\n\t\tif (neon_light_near(out, points, count, pos, scale, rgb, mass.intensity))\n\t\t\tbreak;\n\t\tfor (i = count;"
+    ],
+    [
+     "src/duke_base/classes/sun_light_e.cpp",
+     "void sun_light_e::luminate(",
+     "#include \"neon_light.h\"\nvoid sun_light_e::luminate("
+    ],
+    [
+     "src/duke_base/classes/sun_light_e.cpp",
+     "\t\t\tfor (int i = count; i != 0; i--) {\n\t\t\t\tfloat f = vec3_dot(light,",
+     "\t\t\tif (neon_light_far(p, normals, count, light, mass.color))\n\t\t\t\tbreak;\n\t\t\tfor (int i = count; i != 0; i--) {\n\t\t\t\tfloat f = vec3_dot(light,"
     ]
    ]
   }
