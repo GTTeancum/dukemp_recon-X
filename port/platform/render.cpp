@@ -974,10 +974,10 @@ void render_device_t::present()
 // Nobody of us has the console: every ten seconds the log tells those who try it how fast it is.
 static void log_speed()
 {
-	static unsigned long long begin, last;
+	static unsigned __int64 begin, last;
 	static int count, slow;
 	static unsigned int longest;
-	unsigned long long now = port_us();
+	unsigned __int64 now = port_us();
 	if (last) {
 		unsigned int us = (unsigned int)(now - last);
 		count++;
