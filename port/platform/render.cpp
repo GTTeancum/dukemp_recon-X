@@ -1248,10 +1248,10 @@ void render_device_t::load_light_map(texture_t *texture, unsigned int unit, hbmp
 		put_on_page(page, place, bmp);
 	else {
 		part = changed_part(bmp, false, &x, &y, &w, &h);
-		for (int v = 0; v < h; v++)
-			memcpy(page->at(place, x, y + v), part + v * w * 4, w * 4);
+		for (int v = 0; v < h && y + v < place->h && x < place->w; v++)
+			memcpy(page->at(place, x, y + v), part + v * w * 4, v_min(w, place->w - x) * 4);
 	}
-	bool all = !texture->id || texture->on_page;  // its own texture does not have the last picture
+	bool all = !texture->id || texture->on_page || x + w > place->w || y + h > place->h;  // or its own texture does not have the last picture
 	texture->on_page = texture->still && place->still;
 	texture->changed = frames;
 	if (!texture->on_page) {
