@@ -29,7 +29,7 @@ LINUX = '''1. Install or unpack the game, for example the GOG installer with inn
 ARM = '''1. Install or unpack the game, for example the GOG installer with innoextract, and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
 2. Start ./dukemp in it. dukemp.png is the icon, for a shortcut of your own.
 
-EXPERIMENTAL: this program was started without the game on an ARM64 server only. Nobody has played it yet.
+EXPERIMENTAL: demos of the game were run to their end on a Raspberry Pi 5 without a desktop. Not tried: a desktop, a gamepad, other devices.
 '''
 MAC = '''1. Unpack the game, for example the GOG installer with innoextract (Homebrew has it), and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
 2. The program is not signed with a key that Apple knows. Allow it once in a terminal:  xattr -dr com.apple.quarantine {folder}
@@ -54,7 +54,7 @@ VITA = '''For consoles that run homebrew (HENkaku, Enso) only.
 2. Copy the installed game to ux0:data/dukemp, so that prism3d.ini and the folder "duke" are in it.
 3. Install dukemp.vpk with VitaShell. Start opens and leaves the menu; the other buttons can be changed in the options of the game.
 
-EXPERIMENTAL: this only compiles. Nobody has started it on a console yet, and it may not work at all.
+EXPERIMENTAL: it runs in an emulator, but without a picture there. Nobody has started it on a console yet, and it may not work at all.
 '''
 BAD = re.compile(rb'(?i)[a-z]:[\\/]+(?:prog|users)\b|/home/|/mnt/[a-z]/|\\users\\')
 

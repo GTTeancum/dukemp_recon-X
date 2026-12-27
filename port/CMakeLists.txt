@@ -128,14 +128,14 @@ elseif(DUKEMP_SAN)  # only for tests, tests/sanitize/toolchain-linux.cmake
     target_sources(main PRIVATE tests/sanitize/linux.cpp)
     target_link_libraries(main PRIVATE -lsupc++ -lm)
 elseif(NINTENDO_SWITCH)  # toolchain-switch.cmake; everything is in the one file that the homebrew menu starts
-    add_custom_command(TARGET main POST_BUILD COMMAND "${DEVKITPRO}/tools/bin/nacptool" --create "Duke Nukem: Manhattan Project" "dukemp_recon" "0.2.1" "${CMAKE_BINARY_DIR}/dukemp.nacp"
+    add_custom_command(TARGET main POST_BUILD COMMAND "${DEVKITPRO}/tools/bin/nacptool" --create "Duke Nukem: Manhattan Project" "dukemp_recon" "0.2.2" "${CMAKE_BINARY_DIR}/dukemp.nacp"
         COMMAND "${DEVKITPRO}/tools/bin/elf2nro" $<TARGET_FILE:main> "${CMAKE_BINARY_DIR}/dukemp.nro" "--icon=${DEVKITPRO}/libnx/default_icon.jpg" "--nacp=${CMAKE_BINARY_DIR}/dukemp.nacp" VERBATIM)
 elseif(VITA)  # toolchain-vita.cmake; the package that VitaShell installs
     target_link_libraries(main PRIVATE -lvitaGL -lvitashark -lSceShaccCgExt -lmathneon -ltaihen_stub -lSceShaccCg_stub -lSceKernelDmacMgr_stub -lSceCommonDialog_stub -lSceGxm_stub -lSceDisplay_stub -lSceAppMgr_stub -lScePower_stub -lm)
     # ATTRIBUTE2=12: the large share of the memory. The program is not marked as safe, because the compiler of the shaders is a module from outside of the package
     add_custom_command(TARGET main POST_BUILD COMMAND "${VITASDK}/bin/vita-elf-create" -s $<TARGET_FILE:main> dukemp.velf
         COMMAND "${VITASDK}/bin/vita-make-fself" -c dukemp.velf eboot.bin
-        COMMAND "${VITASDK}/bin/vita-mksfoex" -s APP_VER=00.21 -s TITLE_ID=DKMP00001 -d ATTRIBUTE2=12 "Duke Nukem: Manhattan Project" param.sfo
+        COMMAND "${VITASDK}/bin/vita-mksfoex" -s APP_VER=00.22 -s TITLE_ID=DKMP00001 -d ATTRIBUTE2=12 "Duke Nukem: Manhattan Project" param.sfo
         COMMAND "${VITASDK}/bin/vita-pack-vpk" -s param.sfo -b eboot.bin -a "${CMAKE_CURRENT_SOURCE_DIR}/icon/vita.png=sce_sys/icon0.png" dukemp.vpk VERBATIM)
 elseif(NOT WIN32)  # Linux and macOS, toolchain-linux.cmake and toolchain-mac.cmake; the library of SDL3 is looked for beside the program first
     if(APPLE)

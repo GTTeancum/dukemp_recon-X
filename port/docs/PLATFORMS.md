@@ -9,11 +9,11 @@ As of 2026-12-27. "Runs" means that the automatic checks passed on that system o
 | Android 10+, arm64-v8a and x86_64 | here | yes: x86_64 in the emulator (Android 16), arm64-v8a on a Samsung S24 Ultra (version 0.2) | released |
 | Android 5+, armeabi-v7a (`-Plegacy=true`) | here | yes, on a **real tablet**: Samsung Galaxy Tab A of 2016 (Android 8.1, Mali-T830, 2 GB). All checks but the choice of the folder at the first start; 53 to 60 frames in a second at 1920x1200 | released since 0.2.1 |
 | Windows x86, 32 bits | here | yes | only a test of the 32-bit code |
-| Linux ARM64 (Raspberry Pi 4 and 5), `tar.gz` and AppImage | GitHub, on ARM64 | played on a Raspberry Pi 5 without a desktop | released as experimental; 0.2.1 has faults there that are repaired since |
+| Linux ARM64 (Raspberry Pi 4 and 5), `tar.gz` and AppImage | GitHub, on ARM64 | played on a Raspberry Pi 5 without a desktop | released as experimental; 0.2.1 has faults there that 0.2.2 repairs |
 | PortMaster handhelds (ARM64) | the same program | not on a handheld | released as experimental |
 | macOS 11+, Apple Silicon | GitHub, on a Mac | started without the game there (OpenGL 4.1 of Apple). Not played | released as experimental |
 | Nintendo Switch homebrew | GitHub, devkitPro | **never started anywhere** | released as experimental |
-| PlayStation Vita homebrew | GitHub, VitaSDK | Vita3K, an emulator, 2026-12-27: starts, loads and plays a demo to its end, **without a picture** (see below); never on a console | not released |
+| PlayStation Vita homebrew | GitHub, VitaSDK | Vita3K, an emulator, 2026-12-27: starts, loads and plays a demo to its end, **without a picture** (see below); never on a console | released as experimental since 0.2.2 |
 
 "Started without the game": `port/tests/empty.py`, all modules, classes, OpenGL and sound. It shows that a build is sound, not that the game can be played.
 
@@ -82,7 +82,7 @@ on the device itself, or with `-DDUKEMP_CPU=aarch64 -DDUKEMP_SYSROOT=<system>` o
 llvmpipe told to say 3.1 makes the port take ES 3.0 by itself, and with 2.1 and ES 2.0 it takes ES 2.0.
 The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. OpenGL ES has its thread there as on Android (ARCHITECTURE.md, "A second thread").
 
-Played on a Raspberry Pi 5 with Debian 12, in text mode (SDL's `kmsdrm`), 2026-12-27: V3D 7.1 with ES 3.1 of Mesa 23.2, the demos to their end; sound opens through PulseAudio, nobody has listened to it yet; speeds in ARCHITECTURE.md. Without a desktop 0.2.1 has three faults, all repaired since: it ends with a crash (textures were deleted after the driver was gone), it goes to 640x480 whatever the screen is, and the arrow of the system stays in the corner. Not tried there: a desktop, a gamepad, a Pi 4.
+Played on a Raspberry Pi 5 with Debian 12, in text mode (SDL's `kmsdrm`), 2026-12-27: V3D 7.1 with ES 3.1 of Mesa 23.2, the demos to their end; sound is heard over HDMI (ALSA); speeds in ARCHITECTURE.md. Without a desktop 0.2.1 has three faults, all repaired in 0.2.2: it ends with a crash (textures were deleted after the driver was gone), it goes to 640x480 whatever the screen is, and the arrow of the system stays in the corner. Not tried there: a desktop, a gamepad, a Pi 4.
 "Out of range" or only 1024x768 come from the screen, not from the game: `video=` in `/boot/firmware/cmdline.txt` can force a mode that the screen does not know, and a screen whose description does not arrive (`EDID ... checksum is invalid` in the log of the kernel) offers no other modes.
 
 ## Steam Deck
