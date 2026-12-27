@@ -257,12 +257,14 @@ void PORT_GL_CALL delete_textures(GLint count, const GLuint *id)
 bool port_gl_thread(port_gl_t *gl)
 {
 	const char *wanted = SDL_getenv("DUKEMP_THREAD");
-#if defined(__ANDROID__) || defined(__vita__)
-	bool on = !wanted || *wanted != '0';
+#ifdef __vita__
+	bool on = !wanted || *wanted != '0';  // SDL does not know its three cores
+#elif defined(__ANDROID__)
+	bool on = wanted ? *wanted != '0' : SDL_GetNumLogicalCPUCores() > 1;
 #else
 	bool on = wanted && *wanted == '1';
 #endif
-	if (!on || SDL_GetNumLogicalCPUCores() < 2)
+	if (!on)
 		return false;
 #define WAIT(result, name, args) \
 	call_t<N_##name, result args>::real = gl->name; \
