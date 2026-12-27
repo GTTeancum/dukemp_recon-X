@@ -37,6 +37,8 @@ static ogg_t *ogg_open(const void *file, int size)
 {
 	ov_callbacks callbacks = { ogg_read, ogg_seek, 0, ogg_tell };
 	ogg_t *o = (ogg_t *)SDL_calloc(1, sizeof(ogg_t));
+	if (!o)
+		return 0;
 	o->data = (const char *)file;
 	o->size = size;
 	if (ov_open_callbacks(o, &o->vf, 0, 0, callbacks) < 0) {
@@ -67,11 +69,12 @@ static int ogg_decode(ogg_t *o, short *samples, int count)
 
 struct port_voice_t {
 	port_voice_t *next;
-	short *data;              // all samples, or the last piece of a stream
-	int count, index;         // frames in data, the next one to read
+	short *data;              // the frames from start on, count of them: all, the piece of a stream that plays now, or what is decoded of a kept one
+	int start, count;
 	int channels, rate;
-	int frames, position;     // whole length; frames read since the start
+	int frames, position;     // whole length; the next one to read
 	bool playing, loop, ended;
+	bool keep;                // a stream that is decoded once and stays
 	float step, part;         // frames of the source for one of the output; way between a and b
 	float a[2], b[2];
 	float gain[2], now[2];    // now follows gain within one call, without a click
@@ -79,7 +82,8 @@ struct port_voice_t {
 	void *file;
 };
 
-enum { PIECE = 4096 };  // frames
+enum { PIECE = 4096 };         // frames
+enum { MOST_KEPT = 4 << 20 };  // bytes
 
 static SDL_AudioStream *output;
 static int output_rate;
@@ -88,64 +92,111 @@ static port_voice_t *voices;
 static void rewind(port_voice_t *v, int position)
 {
 	v->position = position;
-	v->index = v->ogg ? 0 : position;
-	if (v->ogg) {
-		ov_pcm_seek(&v->ogg->vf, position);
-		v->count = 0;
-	}
 	v->ended = false;
 	v->part = 1.0f;
 	SDL_zeroa(v->a);
 	SDL_zeroa(v->b);
 }
 
-static bool next_frame(port_voice_t *v)
+// Makes the frame at the position ready, at the end of a loop the first one; false: there is none.
+static bool ready(port_voice_t *v)
 {
-	if (v->index >= v->count) {
-		if (v->ogg) {
-			v->count = ogg_decode(v->ogg, v->data, PIECE);
-			v->index = 0;
+	for (int round = 0; round < 2; round++) {
+		while (v->ogg && (v->position < v->start || v->position >= v->start + v->count) && v->position < v->frames) {
+			if (!v->keep) {
+				if (v->position != v->start + v->count)
+					ov_pcm_seek(&v->ogg->vf, v->position);
+				v->start = v->position;
+				v->count = 0;
+			}
+			int n = ogg_decode(v->ogg, v->data + v->count * v->channels, SDL_min(PIECE, v->frames - v->start - v->count));
+			if (!n)
+				break;
+			v->count += n;
 		}
-		if (v->index >= v->count) {
-			if (!v->loop || !v->position)
-				return false;
-			float a[2] = { v->a[0], v->a[1] }, part = v->part;
-			rewind(v, 0);
-			v->a[0] = a[0];
-			v->a[1] = a[1];
-			v->part = part;
-			return next_frame(v);
-		}
+		if (v->position < v->start + v->count && v->position >= v->start)
+			return true;
+		if (!v->loop || !v->position)
+			return false;
+		v->position = 0;
 	}
-	const short *s = v->data + v->index++ * v->channels;
-	v->position++;
-	v->b[0] = s[0] / 32768.0f;
-	v->b[1] = s[v->channels > 1] / 32768.0f;
-	return true;
+	return false;
 }
 
 static void mix_voice(port_voice_t *v, float *out, int frames)
 {
-	float change[2] = { (v->gain[0] - v->now[0]) / frames, (v->gain[1] - v->now[1]) / frames };
-	for (int i = 0; i < frames; i++) {
-		while (v->part >= 1.0f) {
+	const float scale = 1.0f / 32768.0f;
+	float now[2] = { v->now[0], v->now[1] }, change[2] = { (v->gain[0] - now[0]) / frames, (v->gain[1] - now[1]) / frames };
+	int second = v->channels > 1;
+	v->now[0] = v->gain[0];
+	v->now[1] = v->gain[1];
+
+	// Nobody hears it: only its place moves on. The game plays the tune of the level at volume 0 below that of a fight.
+	if (!now[0] && !now[1] && !v->gain[0] && !v->gain[1] && !v->ended && (!v->ogg || !v->keep || v->count == v->frames)) {
+		float way = v->part + v->step * frames;
+		int whole = (int)way;
+		if (v->position + whole < v->frames) {
+			v->part = way - whole;
+			v->position += whole;
+			SDL_zeroa(v->a);
+			SDL_zeroa(v->b);
+			return;
+		}
+	}
+	while (frames) {
+		if (v->part >= 1.0f && (v->ended || !ready(v))) {
 			if (v->ended) {
 				v->playing = false;
 				return;
 			}
+			v->ended = true;  // the last frame fades to nothing
 			v->a[0] = v->b[0];
 			v->a[1] = v->b[1];
-			if (!next_frame(v)) {
-				v->b[0] = v->b[1] = 0.0f;
-				v->ended = true;
-			}
+			v->b[0] = v->b[1] = 0.0f;
 			v->part -= 1.0f;
+			continue;
 		}
-		for (int c = 0; c < 2; c++) {
-			v->now[c] += change[c];
-			*out++ += (v->a[c] + (v->b[c] - v->a[c]) * v->part) * v->now[c];
+		const short *s = v->data + (v->position - v->start) * v->channels;
+		int left = v->ended ? 0 : v->start + v->count - v->position, done = 0, read = 0;
+		if (v->step == 1.0f && v->part == 1.0f) {  // the frames as they are, one later
+			done = SDL_min(frames, left);
+			out[0] += v->b[0] * (now[0] + change[0]);
+			out[1] += v->b[1] * (now[1] + change[1]);
+			for (int i = 1; i < done; i++) {
+				out[i * 2] += s[(i - 1) * v->channels] * scale * (now[0] + change[0] * (i + 1));
+				out[i * 2 + 1] += s[(i - 1) * v->channels + second] * scale * (now[1] + change[1] * (i + 1));
+			}
+			read = done;
+			for (int c = 0; c < 2; c++) {
+				v->a[c] = read > 1 ? s[(read - 2) * v->channels + c * second] * scale : v->b[c];
+				v->b[c] = s[(read - 1) * v->channels + c * second] * scale;
+			}
+		} else {
+			float part = v->part, step = v->step, a0 = v->a[0], a1 = v->a[1], b0 = v->b[0], b1 = v->b[1];
+			for (; done < frames; done++) {
+				for (; part >= 1.0f && read < left; read++, part -= 1.0f) {
+					a0 = b0;
+					a1 = b1;
+					b0 = s[read * v->channels] * scale;
+					b1 = s[read * v->channels + second] * scale;
+				}
+				if (part >= 1.0f)
+					break;
+				out[done * 2] += (a0 + (b0 - a0) * part) * (now[0] + change[0] * (done + 1));
+				out[done * 2 + 1] += (a1 + (b1 - a1) * part) * (now[1] + change[1] * (done + 1));
+				part += step;
+			}
+			v->part = part;
+			v->a[0] = a0;
+			v->a[1] = a1;
+			v->b[0] = b0;
+			v->b[1] = b1;
 		}
-		v->part += v->step;
+		v->position += read;
+		out += done * 2;
+		frames -= done;
+		now[0] += change[0] * done;
+		now[1] += change[1] * done;
 	}
 }
 
@@ -208,11 +259,24 @@ static port_voice_t *add(port_voice_t *v)
 	return v;
 }
 
+static port_voice_t *drop(port_voice_t *v)
+{
+	if (v) {
+		if (v->ogg)
+			ogg_close(v->ogg);
+		SDL_free(v->file);
+		SDL_free(v->data);
+		SDL_free(v);
+	}
+	return 0;
+}
+
 port_voice_t *port_voice_new(const short *samples, int frames, int channels, int rate)
 {
 	port_voice_t *v = (port_voice_t *)SDL_calloc(1, sizeof(port_voice_t));
 	size_t size = frames * channels * sizeof(short);
-	v->data = (short *)SDL_malloc(size + 1);
+	if (!v || !(v->data = (short *)SDL_malloc(size + 1)))
+		return drop(v);
 	SDL_memcpy(v->data, samples, size);
 	v->count = v->frames = frames;
 	v->channels = channels;
@@ -220,21 +284,21 @@ port_voice_t *port_voice_new(const short *samples, int frames, int channels, int
 	return add(v);
 }
 
-port_voice_t *port_voice_stream(const void *file, int size)
+port_voice_t *port_voice_stream(const void *file, int size, bool loop)
 {
 	port_voice_t *v = (port_voice_t *)SDL_calloc(1, sizeof(port_voice_t));
-	v->file = SDL_malloc(size + 1);
+	if (!v || !(v->file = SDL_malloc(size + 1)))
+		return drop(v);
 	SDL_memcpy(v->file, file, size);
-	v->ogg = ogg_open(v->file, size);
-	if (!v->ogg) {
-		SDL_free(v->file);
-		SDL_free(v);
-		return 0;
-	}
+	if (!(v->ogg = ogg_open(v->file, size)))
+		return drop(v);
 	v->channels = ov_info(&v->ogg->vf, -1)->channels;
 	v->rate = ov_info(&v->ogg->vf, -1)->rate;
 	v->frames = (int)ov_pcm_total(&v->ogg->vf, -1);
-	v->data = (short *)SDL_malloc(PIECE * v->channels * sizeof(short));
+	size_t frame = v->channels * sizeof(short);
+	v->keep = loop && v->frames > 0 && v->frames <= MOST_KEPT / (int)frame && (v->data = (short *)SDL_malloc(v->frames * frame));
+	if (!v->data && !(v->data = (short *)SDL_malloc(PIECE * frame)))
+		return drop(v);
 	return add(v);
 }
 
@@ -249,11 +313,7 @@ void port_voice_delete(port_voice_t *v)
 		}
 	if (output)
 		SDL_UnlockAudioStream(output);
-	if (v->ogg)
-		ogg_close(v->ogg);
-	SDL_free(v->file);
-	SDL_free(v->data);
-	SDL_free(v);
+	drop(v);
 }
 
 void port_voice_play(port_voice_t *v, bool on, bool loop)

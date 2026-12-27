@@ -128,7 +128,7 @@ void port_sound_close();                                                      //
 void port_sound_silence(bool on);                                             // from any thread; the voices go on unheard
 const char *port_sound_driver();
 port_voice_t *port_voice_new(const short *samples, int frames, int channels, int rate);  // copies the samples
-port_voice_t *port_voice_stream(const void *file, int size);                  // Ogg Vorbis, decoded while it plays; copies the file; 0: not such a file
+port_voice_t *port_voice_stream(const void *file, int size, bool loop);       // Ogg Vorbis, decoded while it plays; copies the file; 0: not such a file
 void port_voice_delete(port_voice_t *v);
 void port_voice_play(port_voice_t *v, bool on, bool loop);                    // off and on again goes on at the same place
 bool port_voice_playing(port_voice_t *v);

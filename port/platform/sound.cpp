@@ -290,7 +290,7 @@ port_voice_t *sound_device_t::open_voice(snd_element_t *sound)
 		void *file = read_file(sound->item->name, &size);
 		if (!file)
 			return 0;
-		voice = port_voice_stream(file, size);
+		voice = port_voice_stream(file, size, (sound->flags & SEF_LOOP) != 0);
 		mm_free_mem(file);
 		if (voice)
 			streams++;

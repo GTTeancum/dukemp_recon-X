@@ -23,7 +23,8 @@ list(FILTER XIPH EXCLUDE REGEX "/(psytune|barkmel|tone|vorbisenc)\\.c$")
 file(WRITE "${CMAKE_BINARY_DIR}/xiph/ogg/config_types.h" "#include <stdint.h>\ntypedef int16_t ogg_int16_t;\ntypedef uint16_t ogg_uint16_t;\ntypedef int32_t ogg_int32_t;\ntypedef uint32_t ogg_uint32_t;\ntypedef int64_t ogg_int64_t;\n")  # made by its configure
 add_library(xiph STATIC ${XIPH})
 target_include_directories(xiph PUBLIC "${CMAKE_BINARY_DIR}/xiph" "${OGG}/include" "${VORBIS}/include")
-target_compile_options(xiph PRIVATE -w)
+target_compile_options(xiph PRIVATE -w -O3 -ffast-math)  # as its own configure asks for
+set_source_files_properties(platform/sdl_sound.cpp PROPERTIES COMPILE_OPTIONS "-O3;-ffast-math")
 set(PY ${Python3_EXECUTABLE} -I)
 set(OVERLAY "${CMAKE_BINARY_DIR}/overlay")
 if(ANDROID)  # the program is a library there: without this all its own calls and variables go through the table for other libraries
