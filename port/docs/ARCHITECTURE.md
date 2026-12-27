@@ -122,7 +122,7 @@ Counted over the whole game (all levels up to the credits):
 
 The four are: places with one or two textures, with the colors of the vertices or without, and these with the light of lamps. They differ in so little that one function does them all (`level_pass`, `draw_mesh`): the state is made once for a shader, a new light map only changes the texture, and the vertices go from the mesh to the queue without a copy between.
 Everything else is given to the interpreter: moving textures, water, flames, models, effects. Which meshes are drawn, and their order, is decided before and is as it was.
-It takes 10% off the engine's thread in `demo003` and 5% in `demo002` (4.18 to 3.75, 4.28 to 4.06). `DUKEMP_DIRECT=0` turns it off, to compare; the pictures of the four demos are the same to the last bit.
+It takes 10% off the engine's thread in `demo003` and 5% in `demo002` (4.18 to 3.75, 4.28 to 4.06). On the tablet that is 2 to 3% more frames in a second. `DUKEMP_DIRECT=0` turns it off, to compare; the pictures of the four demos are the same to the last bit.
 
 **What the game gives the renderer** (2026-12-27; the four demos of the disc). The numbers decide what is worth doing:
 
