@@ -88,6 +88,12 @@ int main(int argc, char **argv)
 {
 	port_crash_log();
 #ifdef __vita__
+	for (int k = 1; k < argc; k++)  // DUKEMP_SCRIPT=script.txt: a console has no other way to set the variables of the tests
+		if (char *value = SDL_strchr(argv[k], '=')) {
+			*value = 0;
+			SDL_setenv_unsafe(argv[k], value + 1, 1);
+			*value = '=';
+		}
 	if (!vita_start())
 		return 1;
 #endif

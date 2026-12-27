@@ -177,3 +177,7 @@ jobs:
         with:
           name: dukemp-vita
           path: packages
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vita-symbols
+          path: out/dukemp
