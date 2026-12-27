@@ -356,6 +356,7 @@ HWND__ *port_window_open(const char *title)
 		placed = false;
 		if (!window)
 			SDL_Log("window: %s", SDL_GetError());
+		SDL_HideCursor();  // over the window only. The original gives it a pointer without a single dot (cursor 1 of prism3d.exe) and draws its own in the menus
 #if !defined(_WIN32) && !defined(__ANDROID__)  // these take the icon out of the program
 		char path[2048];
 		const char *base = SDL_GetBasePath();
