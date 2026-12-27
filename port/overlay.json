@@ -2005,8 +2005,13 @@
     ],
     [
      "src/p3shared/light_e.cpp",
-     "\tint i;\n\tfloat r, l, dot;\n\tswitch (quality) {\n",
-     "\tint i;\n\tfloat r, l, dot;\n\tif (quality == LQ_VERTEX_EXACT && neon_light(dst, add, points, normals, count, pos, scale, rgb, mass.intensity))\n\t\treturn;\n\tswitch (quality) {\n"
+     "\t\tlimit = limit / l;\n\t\tfor (i = count;",
+     "\t\tlimit = limit / l;\n\t\tif (neon_light_far(out, normals, count, d, rgb))\n\t\t\tbreak;\n\t\tfor (i = count;"
+    ],
+    [
+     "src/p3shared/light_e.cpp",
+     "\tcase LQ_MESH_CENTER:\n\t\tfor (i = count;",
+     "\tcase LQ_MESH_CENTER:\n\t\tif (neon_light_near(out, points, count, pos, scale, rgb, mass.intensity))\n\t\t\tbreak;\n\t\tfor (i = count;"
     ]
    ]
   }
