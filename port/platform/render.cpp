@@ -148,6 +148,7 @@ protected:
 private:
 	port_gl_t gl;
 	bool es;                        // OpenGL ES, 3.0 or 2.0
+	bool threaded;                  // gl_thread.cpp makes the calls
 	bool es2;                       // only 2.0
 	GLuint vertex_array;
 	GLint max_anisotropy;           // 0: the driver has no such filter
@@ -303,6 +304,7 @@ bool render_device_t::load_functions()
 	if (!es2) {
 		PORT_GL_FUNCTIONS_3(PORT_GL_LOAD)
 	}
+	threaded = es && port_gl_thread(&gl);
 #undef PORT_GL_LOAD
 	return true;
 }
@@ -661,7 +663,7 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 		gl.GetIntegerv(GL_NUM_EXTENSIONS, &count);
 	gl_extensions.ptr(count ? (const char *)gl.GetStringi(GL_EXTENSIONS, 0) : "");
 	message("<gl> %s, %s, %s", gl_hw.get_value(), gl_vendor.get_value(), gl_version.get_value());
-	message("<gl> drawing with OpenGL %s", es2 ? "ES 2.0" : es ? "ES 3.0" : "3.3");
+	message("<gl> drawing with OpenGL %s%s", es2 ? "ES 2.0" : es ? "ES 3.0" : "3.3", threaded ? ", on a thread of its own" : "");
 	gl.GetIntegerv(GL_MAX_TEXTURE_SIZE, &renderer->max_texture_size);
 	GLint depth = 0, stencil = 0;
 	if (es) {
@@ -1260,6 +1262,8 @@ void render_device_t::apply_state()
 // 120. There the driver takes the data from the memory of the engine during the draw; OpenGL ES 3 allows that while no buffer and no vertex array is bound.
 void render_device_t::open_stream(stream_t *s, unsigned int size)
 {
+	if (threaded)
+		port_gl_begin(size);
 	if (es)
 		return;
 	if (s->used + size > s->size) {
@@ -1273,7 +1277,7 @@ void render_device_t::open_stream(stream_t *s, unsigned int size)
 size_t render_device_t::put(stream_t *s, const void *data, unsigned int size)
 {
 	if (es)
-		return (size_t)data;
+		return (size_t)(threaded ? port_gl_keep(data, size) : data);
 	unsigned int place = s->used, step = (size + 3) & ~3;
 
 	if (s->open) {
@@ -1302,7 +1306,7 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 	apply_state();
 	if (!program)
 		return;
-	open_stream(&vertices, need);
+	open_stream(&vertices, es ? need + i_count * 2 : need);
 	gl.VertexAttribPointer(A_POSITION, 3, GL_FLOAT, 0, 0, (void *)put(&vertices, s.vertex_ptr, v_count * 12));
 	if (s.normal_state && s.normal_ptr) {
 		use_array(A_NORMAL, true);
@@ -1333,7 +1337,8 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 		gl.DrawArrays(mode, 0, v_count);
 		return;
 	}
-	open_stream(&indices, i_count * 2 + 4);
+	if (!es)
+		open_stream(&indices, i_count * 2 + 4);
 	size_t place = put(&indices, index, i_count * 2);
 	close_stream(&indices);
 	if (es2)

@@ -5,7 +5,18 @@
 #include "p3/p3_math.h"
 
 // Too large, or no number: the instruction of the x86 gives 0x80000000, that of ARM something else.
-inline int round_int(float value) { return value >= -2147483648.0f && value < 2147483648.0f ? (int)__builtin_rintf(value) : (int)0x80000000; }
+inline int round_int(float value)
+{
+	if (!(value >= -2147483648.0f && value < 2147483648.0f))
+		return (int)0x80000000;
+#if defined(__arm__) && defined(__ARM_FP)  // __builtin_rintf would be a call there
+	int r;
+	__asm__("vcvtr.s32.f32 %1, %1\n\tvmov %0, %1" : "=r"(r), "+t"(value));
+	return r;
+#else
+	return (int)__builtin_rintf(value);
+#endif
+}
 // The result of the instruction for 0 is undefined; nobody asks for it (the operand of __builtin_clz must not be 0 either).
 inline int highest_bit(unsigned int x) { return 31 - __builtin_clz(x); }
 inline int lowest_bit(unsigned int x) { return __builtin_ctz(x); }

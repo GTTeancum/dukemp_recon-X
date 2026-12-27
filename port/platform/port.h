@@ -65,6 +65,15 @@ void port_gl_close();
 void port_gl_swap(bool sync, float max_rate);                                 // sync: waits for the screen; max_rate: frames in a second, 0: as the screen
 extern void (*port_on_swap)();                                                // tests: called when a picture is complete
 void *port_gl_proc(const char *name);
+// gl_thread.cpp: the calls of OpenGL ES on a thread of their own
+struct port_gl_t;
+bool port_gl_thread(port_gl_t *gl);                                          // false: not here, gl stays as it is
+void port_gl_begin(unsigned int size);                                       // before a draw with so many bytes of port_gl_keep
+void *port_gl_keep(const void *data, unsigned int size);                     // a copy for the calls up to the next draw
+void port_gl_do(void (*f)(int), int value);                                  // calls f where the context is, and waits
+void port_gl_show(void (*f)(int), int value);                                // the same for the end of a picture, does not wait for it
+void port_gl_release();                                                      // the context is again that of the caller, until the next call of OpenGL
+void port_gl_stop();
 
 // Controls on the screen for fingers: engine/touch.cpp works them, render.cpp draws them over the finished picture
 struct port_control_t {

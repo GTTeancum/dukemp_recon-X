@@ -21,7 +21,8 @@ static SDL_GLContext context;
 static float last_x, last_y;
 static int view_width = 640, view_height = 480;
 static float refresh = 60.0f;
-static int swap_interval = -1;             // set for the context; -1: not yet
+static int asked_interval = -1;            // for the context; -1: not yet
+static int swap_interval;                  // what it has
 static bool placed;                        // the window has the size that the engine wants; before that its size is nothing to follow
 
 // SDL scan code -> number of the key on the PC keyboard, set 1; 0x80 stands for the prefix 0xe0
@@ -144,6 +145,7 @@ static bool SDLCALL hidden(void *, SDL_Event *s)
 {
 	static Uint64 since;
 	if (s->type == SDL_EVENT_DID_ENTER_BACKGROUND) {
+		port_gl_release();  // SDL keeps the context of this thread for later
 		since = SDL_GetTicksNS();
 		if (port_on_hide)
 			port_on_hide();
@@ -430,16 +432,24 @@ bool port_gl_open(int *width, int *height)
 		return false;
 	}
 	SDL_GetWindowSizeInPixels(window, width, height);
-	swap_interval = -1;
+	asked_interval = -1;
 	return true;
 }
 
 void port_gl_close()
 {
+	port_gl_stop();
 	if (context)
 		SDL_GL_DestroyContext(context);
 	context = 0;
 }
+
+#ifdef __vita__
+static void swap(int wait) { vita_gl_swap(wait != 0); }
+#else
+static void swap(int) { SDL_GL_SwapWindow(window); }
+static void set_interval(int interval) { swap_interval = SDL_GL_SetSwapInterval(interval) ? interval : -1; }
+#endif
 
 void port_gl_swap(bool sync, float max_rate)
 {
@@ -458,13 +468,14 @@ void port_gl_swap(bool sync, float max_rate)
 #endif
 #ifdef __vita__
 	synced = interval != 0;
-	vita_gl_swap(synced);
+	port_gl_show(swap, synced);
 #else
-	if (interval != swap_interval) {
-		swap_interval = interval;
-		synced = SDL_GL_SetSwapInterval(interval) && interval;
+	if (interval != asked_interval) {
+		asked_interval = interval;
+		port_gl_do(set_interval, interval);
+		synced = swap_interval == interval && interval;
 	}
-	SDL_GL_SwapWindow(window);
+	port_gl_show(swap, 0);
 #endif
 	frames++;
 	float rate = synced ? refresh / interval : max_rate;

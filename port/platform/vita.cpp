@@ -1,7 +1,9 @@
 // PlayStation Vita: memory, clock rates, and OpenGL ES 2.0 by vitaGL, which stands in for the driver that SDL has nowhere to get from. See port.h, docs/PLATFORMS.md.
 #ifdef __vita__
 #include <SDL3/SDL.h>
+#include <psp2/kernel/cpu.h>
 #include <psp2/kernel/processmgr.h>
+#include <psp2/kernel/threadmgr.h>
 #include <psp2/power.h>
 #include <vitaGL.h>
 #include "port.h"
@@ -12,9 +14,13 @@ unsigned int _newlib_heap_size_user = 128 << 20;  // four levels: at most 91 MB
 unsigned int sceUserMainThreadStackSize = 2 << 20;
 }
 
+// OpenGL (gl_thread.cpp) has one of the three cores for programs, the engine and the sound the others: a thread begins with the cores of the one that made it.
+void vita_cores(bool opengl) { sceKernelChangeThreadCpuAffinityMask(sceKernelGetThreadId(), opengl ? SCE_KERNEL_CPU_MASK_USER_1 : SCE_KERNEL_CPU_MASK_USER_0 | SCE_KERNEL_CPU_MASK_USER_2); }
+
 // The shaders are compiled on the console by a library of Sony that every owner takes out of his own system; without it vitaGL would only stop.
 bool vita_start()
 {
+	vita_cores(false);
 	scePowerSetArmClockFrequency(444);
 	scePowerSetBusClockFrequency(222);
 	scePowerSetGpuClockFrequency(222);

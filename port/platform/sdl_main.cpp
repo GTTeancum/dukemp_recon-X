@@ -22,7 +22,7 @@ static bool is_file(const char *folder, const char *name)
 	return SDL_GetPathInfo(path, &info) && info.type == SDL_PATHTYPE_FILE;
 }
 
-static bool is_game(const char *folder) { return is_file(folder, "prism3d.ini") && is_file(folder, "duke/base/db_cor.zipfs"); }
+static bool is_game(const char *folder) { return is_file(folder, "prism3d.ini") && is_file(folder, "sys/sys.ini") && is_file(folder, "duke/base/db_cor.zipfs"); }
 
 static bool enter(const char *folder)  // makes it the current folder, if files can be written there
 {
