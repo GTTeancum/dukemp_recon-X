@@ -120,7 +120,8 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
 - **Enums.** The GCC of VitaSDK gives an enum as few bytes as it needs. The structures of the engine need four, so everything of ours and SDL are compiled with `-fno-short-enums`; the linker warns of that, and it is meant.
 - **Memory.** 128 MB for the C library. Counted in Linux in four levels, the program itself takes at most 91 MB with a pool of 64 MB. The rest, and the 128 MB of the graphics chip, is for textures.
 - **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
-- **Speed.** Unknown. In the tablet above the processor needs about 13 ms for a frame at 1.6 GHz; by the clock alone (444 MHz) that would be 47 ms here, about 20 frames in a second. That is an estimate, not a measurement.
+- **Speed.** Unknown. In the tablet above the thread of the engine needs about 11.5 million cycles for a frame of `e01p01_a02`, with OpenGL on another core; with as many at 444 MHz that would be 26 ms, at best 38 frames in a second, and fewer in fights.
+  It is an estimate: another processor, another memory, and vitaGL in the place of the driver.
   [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
 
 - **Emulator.** [Vita3K](https://github.com/Vita3K/Vita3K) has no compiler for shaders of its own, and `libshacccg.suprx` is not part of the firmware, so nothing is drawn there. With any file of that name in `ur0:data` the program goes on without shaders, and the engine can be tested.
