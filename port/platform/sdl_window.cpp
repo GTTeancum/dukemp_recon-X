@@ -391,6 +391,9 @@ void port_window_mode(int width, int height, bool fullscreen)
 		SDL_SetWindowBordered(window, false);
 	}
 	fullscreen = fullscreen && !hide && !size;
+	// Without a desktop (a Raspberry Pi in text mode, handhelds) SDL takes the mode that is next to the size of the window, 640x480, unless it is told one
+	if (fullscreen && !SDL_strcmp(SDL_GetCurrentVideoDriver(), "kmsdrm"))
+		SDL_SetWindowFullscreenMode(window, SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(window)));
 #endif
 	SDL_SetWindowFullscreen(window, fullscreen);
 	if (!fullscreen) {
