@@ -190,6 +190,20 @@ def demos(a):
 
 
 @check
+def threads(a):
+    """The four demos played, with OpenGL ES and its threads and without: the same pictures to the last bit, so the order of the work never shows"""
+    names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); times = range(10, 31, 5); jobs = [(n, t) for n in names for t in '01']
+    script = '1000 uset s_music_enabled 0\n1000 uset s_sfx_enabled 0\n' + MENU + '4000 play {}\n' + ''.join(f'{t}000 shot s{t}.ppm\n' for t in times) + '30500 quit\n'
+    with ThreadPoolExecutor(8) as ex: runs = dict(zip(jobs, ex.map(lambda j: play(a, f'threads_{j[0]}_{j[1]}', script.format(j[0]), 90, {'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': j[1]}), jobs)))
+    out = []
+    for n in names:
+        one, two = ([(r.dir / f's{t}.ppm').read_bytes() if (r.dir / f's{t}.ppm').exists() else None for t in times] for r in (runs[n, '0'], runs[n, '1'])); same = sum(x is not None and x == y for x, y in zip(one, two))
+        played = all(re.findall(r"playing demo from 'demo/(\w+)", runs[n, t].log)[-1:] == [n] for t in '01')
+        out.append((played and same == len(times) and runs[n, '1'].code == 0, f'{n}: {same} of {len(times)} pictures the same, the right demo played: {played}'))
+    return out or [(False, 'no demos')]
+
+
+@check
 def frames(a):
     """A walk of one second and a jump are the same at 30 to 240 frames in a second, and the player moves by even steps"""
     script = MENU + '5000 map e01p01_a01\n15000 where where.txt\n16000 keydown 0x1d\n16100 keyup 0x1d\n19000 keydown 0xcd\n20000 keyup 0xcd\n21500 where\n21600 quit\n'; rates = (30, 60, 120, 240); seen = {}; out = []

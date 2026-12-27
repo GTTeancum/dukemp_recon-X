@@ -122,3 +122,181 @@ void Normalize(vector3 *Vector, uint32 Count)
 		++Vector;
 	}
 }
+
+// unit: src/granny/mesh.cpp
+// replaces: void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, bool PointsWanted, array<mesh_point> &NewNormals, bool NormalsWanted, bool Normalized)
+// Port: the matrices of the bones are worked out here, the points and normals by them perhaps in another thread (port_vertices). That one gets copies of the matrices, because the
+// next model with this mesh writes over them.
+struct deform_bone {
+	matrix3 Matrix;
+	vector3 Position;
+	weight_word const *Weight;
+	uint32 Size;
+};
+
+struct deform_job {
+	bool Points, Normals, Rigid, Normalized;
+	uint32 PointCount, WeightedCount, NormalCount, BoneCount;
+	vector3 const *FromPoints, *FromNormals;
+	vector3 *ToPoints, *ToNormals;
+	weight_word const *Weights;
+	uint32 const *Copies;
+	weight_word const *const *NormalWeights;
+};
+
+static vector3 DeformOne(deform_bone const &Bone, vector3 const &From, bool Point)
+{
+	vector3 To;
+	for (uint32 K = 0; K < 3; ++K) {
+		To[K] = ((Bone.Matrix[K][0] * From[0]) + Bone.Matrix[K][1] * From[1]) + Bone.Matrix[K][2] * From[2];
+		if (Point) {
+			To[K] += Bone.Position[K];
+		}
+	}
+	return To;
+}
+
+static vector3 DeformSum(deform_bone const *Bones, weight_word const *Weight, vector3 const &From, bool Point, weight_word const **End)
+{
+	vector3 Sum;
+	Sum[0] = Sum[1] = Sum[2] = 0.0f;
+	uint32 BoneCount = (Weight++)->Number;
+	while (BoneCount--) {
+		vector3 To = DeformOne(Bones[(Weight++)->Number], From, Point);
+		real32 ThisWeight = (Weight++)->Weight;
+		Sum[0] += To[0] * ThisWeight;
+		Sum[1] += To[1] * ThisWeight;
+		Sum[2] += To[2] * ThisWeight;
+	}
+	*End = Weight;
+	return Sum;
+}
+
+static void DeformPlay(char *Values)
+{
+	deform_job const &Job = *(deform_job *)Values;
+	deform_bone const *Bones = (deform_bone const *)(&Job + 1);
+	uint32 Index;
+	weight_word const *Weight;
+	vector3 Nowhere;
+	Nowhere[0] = Nowhere[1] = Nowhere[2] = 0.0f;
+	if (Job.Points) {
+		MemorySet(Job.ToPoints, 0, Job.PointCount * sizeof(vector3));
+	}
+	if (Job.Normals) {
+		MemorySet(Job.ToNormals, 0, Job.PointCount * sizeof(vector3));
+	}
+	for (Index = 0; Index < Job.BoneCount; ++Index) {
+		deform_bone const &Bone = Bones[Index];
+		if (Bone.Size) {
+			if (Job.Points) {
+				AddWeighted(Bone.Position, Bone.Matrix, Bone.Weight, Job.FromPoints, Job.ToPoints, Bone.Size);
+			}
+			if (Job.Normals) {
+				AddWeighted(Nowhere, Bone.Matrix, Bone.Weight, Job.FromNormals, Job.ToNormals, Bone.Size);
+			}
+		}
+	}
+	if (Job.Points) {
+		if (Job.Rigid) {
+			for (Index = 0; Index < Job.PointCount; ++Index) {
+				Job.ToPoints[Index] = DeformOne(Bones[0], Job.FromPoints[Index], true);
+			}
+		} else if (Job.Weights) {
+			Weight = Job.Weights;
+			for (Index = 0; Index < Job.WeightedCount; ++Index) {
+				Job.ToPoints[Index] = DeformSum(Bones, Weight, Job.FromPoints[Index], true, &Weight);
+			}
+			uint32 const *Copy = Job.Copies;
+			for (Index = 0; Index < Job.WeightedCount; ++Index) {
+				uint32 CopyCount = *Copy++;
+				vector3 Point = Job.ToPoints[Index];
+				while (CopyCount--) {
+					Job.ToPoints[*Copy++ + Index] = Point;
+				}
+			}
+		}
+	}
+	if (Job.Normals) {
+		if (Job.Rigid) {
+			for (Index = 0; Index < Job.NormalCount; ++Index) {
+				Job.ToNormals[Index] = DeformOne(Bones[0], Job.FromNormals[Index], false);
+			}
+		} else if (Job.NormalWeights) {
+			for (Index = 0; Index < Job.NormalCount; ++Index) {
+				Job.ToNormals[Index] = DeformSum(Bones, Job.NormalWeights[Index], Job.FromNormals[Index], false, &Weight);
+			}
+		}
+		if (Job.Normalized) {
+			Normalize(Job.ToNormals, Job.PointCount);
+		}
+	}
+}
+
+void mesh::Deform(mesh_binding const &Binding, array<mesh_point> &NewPoints, bool PointsWanted, array<mesh_point> &NewNormals, bool NormalsWanted, bool Normalized)
+{
+	skeleton *Skeleton = Binding.Skeleton;
+	uint32 PointCount = Points.GetCount();
+	if (PointCount < 1) {
+		PointsWanted = false;
+		NormalsWanted = false;
+	}
+	if ((PointsWanted && PointCount > NewPoints.GetCount()) || (NormalsWanted && PointCount > NewNormals.GetCount())) {
+		port_vertices_wait();
+	}
+	if (PointsWanted && PointCount > NewPoints.GetCount()) {
+		NewPoints.Allocate(PointCount, false);
+	}
+	if (NormalsWanted && PointCount > NewNormals.GetCount()) {
+		NewNormals.Allocate(PointCount, false);
+	}
+	uint32 Size = sizeof(deform_job) + Bones.GetCount() * sizeof(deform_bone);
+	bool Wanted = PointsWanted || NormalsWanted;
+	char *Later = Wanted ? port_vertices(DeformPlay, Size) : 0;
+	char *Values = Later ? Later : (char *)_alloca(Size);
+	deform_job &Job = *(deform_job *)Values;
+	deform_bone *To = (deform_bone *)(&Job + 1);
+	uint32 const *BoneIndex = Binding.BoneIndices.Begin();
+	for (mesh_bone *Bone = Bones.Begin(); Bone != Bones.End(); ++Bone, ++BoneIndex, ++To) {
+		bone *Source = Skeleton->GetBone(*BoneIndex);
+		matrix_transform const &FromRest = Bone->FromRest;
+		matrix_transform const &Current = Source->CurrentMatrix;
+		MultiplyRows(Current.Matrix[0], FromRest.Matrix[0], (vector3 *)&Bone->Matrix);
+		MultiplyColumn(Bone->Matrix[0], &FromRest.Position[0], &Bone->Position[0]);
+		Bone->Position[0] += Current.Position[0];
+		Bone->Position[1] += Current.Position[1];
+		Bone->Position[2] += Current.Position[2];
+		To->Matrix = Bone->Matrix;
+		To->Position = Bone->Position;
+		To->Weight = Bone->Weights.Begin();
+		To->Size = Bone->Weights.GetCount();
+	}
+	if (!Wanted) {
+		return;
+	}
+	Job.Points = PointsWanted;
+	Job.Normals = NormalsWanted;
+	Job.Rigid = IsRigid();
+	Job.Normalized = Normalized;
+	Job.PointCount = PointCount;
+	Job.WeightedCount = WeightedCount;
+	Job.NormalCount = Normals.GetCount();
+	Job.BoneCount = Bones.GetCount();
+	Job.FromPoints = Points.Begin();
+	Job.FromNormals = Normals.Begin();
+	Job.ToPoints = NewPoints.Begin();
+	Job.ToNormals = NewNormals.Begin();
+	Job.Weights = Weights.GetCount() ? Weights.Begin() : 0;
+	Job.Copies = Copies.Begin();
+	Job.NormalWeights = NormalWeights.GetCount() ? NormalWeights.Begin() : 0;
+	if (!Later) {
+		DeformPlay(Values);
+		return;
+	}
+	if (PointsWanted) {
+		port_vertices_writes(Job.ToPoints, PointCount * sizeof(vector3));
+	}
+	if (NormalsWanted) {
+		port_vertices_writes(Job.ToNormals, PointCount * sizeof(vector3));
+	}
+}

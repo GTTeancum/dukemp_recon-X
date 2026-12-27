@@ -107,8 +107,12 @@ void sys_frame()
 }
 // unit: src/prism3d/sys.cpp
 // replaces: unsigned __int64 tmr_get_cycles()
-// Port: a counter of the system in place of the counter of the processor; get_cpu_speed says how fast it runs.
+// Port: a counter of the system in place of the counter of the processor; get_cpu_speed says how fast it runs. Only physics.cpp asks, hundreds of times in a frame,
+// and shows the sums when p_verbose is set. On 32-bit Android each time is a call of the system, together 3% of a frame, so it is done only then.
 unsigned __int64 tmr_get_cycles()
 {
-	return port_counter();
+	static cvar_t *verbose = NULL;
+	if (!verbose)
+		verbose = cvar_get("p_verbose");
+	return verbose && verbose->text[0] ? port_counter() : 0;
 }

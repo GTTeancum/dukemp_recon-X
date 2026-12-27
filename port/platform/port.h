@@ -70,6 +70,17 @@ struct port_gl_t;
 bool port_gl_thread(port_gl_t *gl);                                          // false: not here, gl stays as it is
 void port_gl_begin(unsigned int size);                                       // before a draw with so many bytes of port_gl_keep
 void *port_gl_keep(const void *data, unsigned int size);                     // a copy for the calls up to the next draw
+void port_vertices_begin();                                                  // the engine draws and changes nothing of the game until port_vertices_end
+void port_vertices_end();
+int port_vertices_pass();                                                     // a number of its own for each time between the two; 0: outside
+char *port_vertices(void (*play)(char *values), unsigned int size);          // place for the values with which another thread calls play, in the order given; 0: do it yourself
+void port_vertices_writes(const void *to, unsigned int size);                // play will write there: port_gl_keep copies it later
+bool port_vertices_pending(const void *p);
+void port_vertices_forget(const void *from, unsigned int size);              // nobody will ask for what is written there any more
+bool port_vertices_busy();                                                    // not all of it is known to be done
+void port_store_begin();                                                      // what is written to files now may be collected (functions/vfs_os.cpp)
+void port_store_end();
+bool port_vertices_wait();                                                   // until all of it is done; false: there was nothing
 void port_gl_do(void (*f)(int), int value);                                  // calls f where the context is, and waits
 void port_gl_show(void (*f)(int), int value);                                // the same for the end of a picture, does not wait for it
 void port_gl_release();                                                      // the context is again that of the caller, until the next call of OpenGL

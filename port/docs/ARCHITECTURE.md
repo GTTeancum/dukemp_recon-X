@@ -94,10 +94,29 @@ With OpenGL ES the engine draws into the window itself. With OpenGL 3.3, where a
 | State that OpenGL already had was sent for each draw (`apply_state`) | the driver's part of the processor time fell from 83% to 66% of the game's own |
 
 With `r_scale` 50 a frame had taken 38 ms, so the scale seemed to do nothing: these costs did not depend on it. What is left is the game's own work, spread over many functions.
-**A second thread** (`platform/gl_thread.cpp`, 2026-12-27). A third of the time of the engine was the driver's. On Android and the Vita the calls of OpenGL ES are written down, with the vertices they need, and made by another thread, at most one picture later.
+**A second thread** (`platform/gl_thread.cpp`, 2026-12-27). A third of the time of the engine was the driver's. On Android, the Vita and Linux on ARM the calls of OpenGL ES are written down, with the vertices they need, and made by another thread, at most one picture later.
 `render.cpp` knows of it in three places only; calls that answer something wait. SDL takes the context of the thread that asks for events when an app goes to the background, so it is given back before (`port_gl_release`). `DUKEMP_THREAD=0` turns it off, `1` on with OpenGL ES elsewhere.
 On the same tablet the thread of the engine needs about 11.5 instead of 18 million cycles for a frame of `e01p01_a02` (one counter at a time in `simpleperf stat`: several share the hardware and count too little; its clock changes between 0.7 and 1.6 GHz, so times mislead). In `e03p01_a01` and `e08p01_a01` more than one frame in 20 came too late for the screen, now fewer; the pictures are the same to the last bit.
-NEON for the points of models and matrices, and one instruction instead of a call for the rounding and adding of colors (32-bit ARM only: elsewhere compilers do it) save about 6% more, with the same results. Nothing else stands out: no function has more than 5%.
+NEON for the points of models and matrices, and one instruction instead of a call for the rounding and adding of colors (32-bit ARM only: elsewhere compilers do it) save about 6% more, with the same results.
+
+**A third thread and the heavy scenes** (2026-12-27). The four demos of the disc, played for 45 s on the same tablet; millions of cycles that the thread of the engine needs for a frame, typical and exceeded by one frame in 20. "Late" are frames over 18.5 million: about what the processor of a Vita has for 1/30 s
+(444 MHz are 14.8; the same frames need about a fifth fewer cycles at a low clock, because the memory is then not so far away). The same scene differs between runs, "late" by up to 7 points.
+
+| | before | now | late before | late now | late with EFFECTS lowest |
+|---|---|---|---|---|---|
+| `demo000` | 14.1, 18.7 | 11.9, 15.2 | 6% | 1% | |
+| `demo001` | 12.2, 17.6 | 10.0, 13.9 | 3% | 0% | |
+| `demo002`, a fight | 18.3, 27.9 | 15.6, 21.7 | 48% | 20 to 23% | 2% |
+| `demo003`, a large level | 18.4, 27.5 | 14.4, 21.7 | 48% | 11 to 18% | 7% |
+
+- With three cores, `port_vertices` gives the shapes of the models (`mesh::Deform`), the light on the vertices (`color_vertex`) and mirrored surroundings to a thread between the engine and OpenGL. What they need is decided or copied by the engine; an operation that reads what is not there yet waits; and all is done before the game goes on (`port_vertices_end`). So the game itself stays in one thread and in its order. `DUKEMP_VERTICES=0` turns it off.
+- Small parts of textures (light maps, many in a frame) are copied instead of waited for.
+- The places of the lights are asked for once in a pass, not for each packet (`rend_get_light_set`); NEON for `rend_sphere_visible`; meshes of a level are asked for in advance; the clock is read only when somebody looks at its numbers.
+- Saving the state of a level made tens of thousands of writes of a few bytes: 140 to 190 million cycles, a stop of a third of a second at each checkpoint. They are collected now (`port_store_begin`); the files are the same to the last byte.
+- The settings of the game: before this, EFFECTS lowest took 8 to 14% off a typical frame and a fifth off the worst; SHADOWS off 5 to 6%; textures and gore 1 to 3%.
+- The original draws shaders of the same priority in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next. The port takes the order in which they were made, and two runs give the same pictures to the last bit (`tests/run.py threads`).
+
+What is left is spread out: drawing about 60%, the game itself 20 to 25%, animation 5%, the display 5%; few functions have more than 3% of their own.
 
 To measure: `DUKEMP_STEP` without the limit of `port_gl_swap`, else waiting for the screen rounds every time up to 17, 33 or 50 ms; `simpleperf` of the NDK with a debuggable app for the functions.
 

@@ -74,3 +74,53 @@ static int os_scan(char *path, int left, vfs_inode *dir, vfs_mount *m, int order
 	strcpy(folder, path);
 	return port_list(folder, os_scan_entry, &s) ? 0 : -ENOENT;
 }
+// unit: src/prism3d/vfs_os.cpp
+// replaces: static long os_write(vfs_file *f, const void *buf, unsigned int size, long *pos)
+// Port: the state of a level is stored in tens of thousands of writes of a few bytes, and each is a call of the system: a small device stood still for a third of a second at
+// each save. While the state is stored (port_store_begin, port_store_end) they are collected.
+static struct {
+	bool open;
+	int fd;
+	unsigned int used;
+	char data[1 << 16];
+} store;
+
+static long store_flush()
+{
+	unsigned int done = 0, used = store.used;
+	store.used = 0;
+	while (done < used) {
+		long r = _write(store.fd, store.data + done, used - done);
+		if (r <= 0) {
+			error("<vfs_os> cannot write: %s", strerror(errno));
+			return -errno;
+		}
+		done += r;
+	}
+	return 0;
+}
+
+void port_store_begin() { store.open = true; }
+
+void port_store_end()
+{
+	store_flush();
+	store.open = false;
+}
+
+static long os_write(vfs_file *f, const void *buf, unsigned int size, long *pos)
+{
+	long r;
+
+	if (store.used && (store.fd != f->fd || store.used + size > sizeof(store.data)) && (r = store_flush()) < 0)
+		return r;
+	if (store.open && size < sizeof(store.data)) {
+		memcpy(store.data + store.used, buf, size);
+		store.fd = f->fd;
+		store.used += size;
+		r = size;
+	} else
+		r = _write(f->fd, buf, size);
+	*pos += r;
+	return r;
+}

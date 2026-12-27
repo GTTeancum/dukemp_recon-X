@@ -80,7 +80,7 @@ Memory and speed below that tablet are unknown.
 
 on the device itself, or with `-DDUKEMP_CPU=aarch64 -DDUKEMP_SYSROOT=<system>` on a PC. The 626 units compile for `aarch64-linux-gnu`; that test borrowed the headers of an x86-64 system. Mesa on the Pi has OpenGL 3.1 and ES 3.1:
 llvmpipe told to say 3.1 makes the port take ES 3.0 by itself, and with 2.1 and ES 2.0 it takes ES 2.0.
-The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. To do: a Pi.
+The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. OpenGL ES has its threads there as on Android (ARCHITECTURE.md, "A second thread"). To do: a Pi.
 
 ## Steam Deck
 
@@ -120,7 +120,7 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
 - **Enums.** The GCC of VitaSDK gives an enum as few bytes as it needs. The structures of the engine need four, so everything of ours and SDL are compiled with `-fno-short-enums`; the linker warns of that, and it is meant.
 - **Memory.** 128 MB for the C library. Counted in Linux in four levels, the program itself takes at most 91 MB with a pool of 64 MB. The rest, and the 128 MB of the graphics chip, is for textures.
 - **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
-- **Speed.** Unknown. In the tablet above the thread of the engine needs about 11.5 million cycles for a frame of `e01p01_a02`, with OpenGL on another core; with as many at 444 MHz that would be 26 ms, at best 38 frames in a second, and fewer in fights.
+- **Speed.** Unknown. In the tablet above the thread of the engine needs 10 to 16 million cycles for a typical frame of the demos and up to 22 in fights, with OpenGL and the vertices on two other cores (ARCHITECTURE.md, "A third thread"). At 444 MHz that would be 30 frames in a second nearly always in light scenes, in heavy ones in about four of five frames, with EFFECTS lowest in more than nine of ten.
   It is an estimate: another processor, another memory, and vitaGL in the place of the driver.
   [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
 

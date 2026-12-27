@@ -1872,6 +1872,126 @@
      "P3_IF(void, pmd_update_time, (c_item_t *, float));\n#pragma pop_macro(\"P3_IF\")"
     ]
    ]
+  },
+  {
+   "why": "the light on the vertices and the shapes of the models can be worked out by another thread while the engine draws (port_vertices, port/docs/ARCHITECTURE.md, \"What it costs\"). An operation that reads what is not there yet waits; so does the engine before it goes on with the game, and before memory of the cache is given back or moved. The memory for the streams of a packet is larger, because it can be used again only when all that lies in it has been read",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/r_device.cpp",
+     "\t\tr_op_t *op = (r_op_t *)inst->data;\n\t\tif (op) {\n",
+     "\t\tr_op_t *op = (r_op_t *)inst->data;\n\t\tif (op) {\n\t\t\tif (op->generates && port_vertices_busy()) {\n\t\t\t\tint code = inst->opcode & 0xffff;\n\t\t\t\tbool wait = false;\n\t\t\t\tif (op->stream == OPS_COORD)\n\t\t\t\t\twait = code != OP_UVGEN_ENVIRONMENT && port_vertices_pending(reg.c_stream[reg.layer]->src);\n\t\t\t\telse if (code == OP_COLOR_EXPAND || code == OP_COLORGEN_PCONST || code == OP_COLORMOD_WAVE)  // look at no points or normals\n\t\t\t\t\twait = reg.d_stream && (port_vertices_pending(reg.d_stream->src) || port_vertices_pending(reg.d_stream->dst));\n\t\t\t\telse if (code != OP_COLORGEN_AVERTEX && code != OP_COLORGEN_EVERTEX && code != OP_COLORMOD_AVERTEX && code != OP_COLORMOD_EVERTEX && code != OP_COLORADD_AVERTEX && code != OP_COLORADD_EVERTEX)\n\t\t\t\t\twait = (reg.d_stream && port_vertices_pending(reg.d_stream->src)) || (reg.n_stream && port_vertices_pending(reg.n_stream->src)) || (reg.v_stream && port_vertices_pending(reg.v_stream->src));\n\t\t\t\tif (wait)\n\t\t\t\t\tport_vertices_wait();\n\t\t\t}\n"
+    ],
+    [
+     "src/p3shared/r_device.cpp",
+     "mem_sys_alloc(256000)",
+     "mem_sys_alloc(ireg_t::PORT_IMM_SIZE)"
+    ],
+    [
+     "src/include/p3/p3_render.h",
+     "    void imm_free_all(void) { imm_used = 0; }",
+     "    enum { PORT_IMM_SIZE = 1 << 20 };\n    void imm_free_all(void)\n    {\n        if (imm_used > PORT_IMM_SIZE - 256000)\n            port_vertices_wait();\n        imm_used = port_vertices_busy() ? (imm_used + 15) & ~15 : 0;\n    }"
+    ],
+    [
+     "src/prism3d/rend_if.cpp",
+     "\tfor (vptrlist_t::node_t *n = r_pools.get_first(); n; n = n->next) {\n\t\tr_pool_t *pool = (r_pool_t *)n->ptr;\n\t\tif (pool->bucket_queue.get_count()) {",
+     "\tport_vertices_begin();\n\tfor (vptrlist_t::node_t *n = r_pools.get_first(); n; n = n->next) {\n\t\tr_pool_t *pool = (r_pool_t *)n->ptr;\n\t\tif (pool->bucket_queue.get_count()) {"
+    ],
+    [
+     "src/prism3d/rend_if.cpp",
+     "\t\t\tpool->ops->post_render(pool);\n\t\t}\n\t}\n}",
+     "\t\t\tpool->ops->post_render(pool);\n\t\t}\n\t}\n\tport_vertices_end();\n}"
+    ],
+    [
+     "src/prism3d/memory.cpp",
+     "void memory_manager::free_mem(void *mem)\n{\n",
+     "void memory_manager::free_mem(void *mem)\n{\n\tport_vertices_wait();\n"
+    ],
+    [
+     "src/prism3d/memory.cpp",
+     "void memory_manager::defragment(unsigned int size)\n{\n",
+     "void memory_manager::defragment(unsigned int size)\n{\n\tport_vertices_wait();\n"
+    ],
+    [
+     "src/p3shared/r_device.cpp",
+     "\t\t\t\t\tupdate();\n\t\t\t\t\tprune_v();\n",
+     "\t\t\t\t\tupdate();\n\t\t\t\t\tprune_v();\n\t\t\t\t\tport_vertices_forget(reg.imm_ptr, ireg_t::PORT_IMM_SIZE);\n"
+    ]
+   ]
+  },
+  {
+   "why": "NEON looks at eight planes, two times four (port/functions/rend_projection.cpp): two that hide nothing",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/rend_projection.cpp",
+     "static vec4_t planes[7];",
+     "static vec4_t planes[8] = { vec4_t(), vec4_t(), vec4_t(), vec4_t(), vec4_t(), vec4_t(), vec4_t(0.0f, 0.0f, 0.0f, -1e30f), vec4_t(0.0f, 0.0f, 0.0f, -1e30f) };"
+    ]
+   ]
+  },
+  {
+   "why": "the meshes of a level lie all over the memory, and the processor of a phone waits for each: the next ones are asked for in advance",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/map_e.cpp",
+     "\tfor (int i = node->list.count; i != 0; i--, index++) {\n\t\tmesh_t *mesh = table->meshes[*index];\n\t\tif (mesh->stamp != stamp) {",
+     "\tfor (int i = node->list.count; i != 0; i--, index++) {\n\t\tif (i > 3)\n\t\t\t__builtin_prefetch(&table->meshes[index[3]]->stamp);\n\t\tmesh_t *mesh = table->meshes[*index];\n\t\tif (mesh->stamp != stamp) {"
+    ]
+   ]
+  },
+  {
+   "why": "shaders of the same priority were drawn in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next; now in the order in which they were made",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/rend_if.cpp",
+     "\t\t\tif (proto->shader_item < bucket->shader_item) {",
+     "\t\t\tif (((c_item_t *)proto->shader_item)->index < ((c_item_t *)bucket->shader_item)->index) {"
+    ],
+    [
+     "src/prism3d/rend_if.cpp",
+     "\n\t\tif (proto->shader_item < bucket->shader_item) {\n\t\t\tbucket = rend_alloc_bucket(proto);\n\t\t\tbucket->shader_item",
+     "\n\t\tif (((c_item_t *)proto->shader_item)->index < ((c_item_t *)bucket->shader_item)->index) {\n\t\t\tbucket = rend_alloc_bucket(proto);\n\t\t\tbucket->shader_item"
+    ]
+   ]
+  },
+  {
+   "why": "the state of a level is written in large pieces (port/functions/vfs_os.cpp); who does something else with the file meanwhile gets it complete",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/vfs_os.cpp",
+     "\tint r = _close(f->fd);\n",
+     "\tstore_flush();\n\tint r = _close(f->fd);\n"
+    ],
+    [
+     "src/prism3d/vfs_os.cpp",
+     "\tlong r = _read(f->fd, buf, size);\n",
+     "\tstore_flush();\n\tlong r = _read(f->fd, buf, size);\n"
+    ],
+    [
+     "src/prism3d/vfs_os.cpp",
+     "\tlong r = _lseek(f->fd, offset, whence);\n",
+     "\tstore_flush();\n\tlong r = _lseek(f->fd, offset, whence);\n"
+    ],
+    [
+     "src/prism3d/vfs_os.cpp",
+     "\tif (_fstat(f->fd, st) < 0)\n",
+     "\tstore_flush();\n\tif (_fstat(f->fd, st) < 0)\n"
+    ],
+    [
+     "src/prism3d/vfs_os.cpp",
+     "static int os_close(vfs_file *f);\n",
+     "static int os_close(vfs_file *f);\nstatic long store_flush();\n"
+    ],
+    [
+     "src/prism3d/srv_if.cpp",
+     "\t((server_t *)w)->gs_store(stream);\n",
+     "\tport_store_begin();\n\t((server_t *)w)->gs_store(stream);\n\tport_store_end();\n"
+    ]
+   ]
   }
  ]
 }
