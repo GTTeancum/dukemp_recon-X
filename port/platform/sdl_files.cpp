@@ -81,7 +81,11 @@ static bool find(char *path, size_t start)
 static bool find(char *path, size_t) { return exists(path); }
 #endif
 
+#ifdef __vita__  // ux0:data/dukemp
+static bool absolute(const char *name) { return *name == '/' || *name == '\\' || strchr(name, ':'); }
+#else
 static bool absolute(const char *name) { return *name == '/' || *name == '\\' || (*name && name[1] == ':'); }
+#endif
 
 const char *port_path(char *buf, size_t size, const char *name, int use)
 {

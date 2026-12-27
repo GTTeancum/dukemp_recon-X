@@ -10,6 +10,7 @@
 #include "port.h"
 
 extern "C" void port_crash_log();
+bool vita_start();  // vita.cpp
 void *GetProcAddress(HINSTANCE__ *module, const char *name);
 
 #ifndef __ANDROID__
@@ -48,6 +49,14 @@ static bool enter(const char *folder)  // makes it the current folder, if files 
 // Where nothing can be written (Program Files) it goes to the folder that the system has for the user.
 static bool find_game()
 {
+#ifdef __vita__  // the folder of the program is read-only there
+	port_set_data("ux0:data/dukemp/");
+	if (is_game("ux0:data/dukemp/"))
+		return enter("ux0:data/dukemp/dukemp-port");
+	SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Duke Nukem: Manhattan Project",
+		"The game was not found.\n\nCopy the installed game to ux0:data/dukemp, so that prism3d.ini and the folder duke are in it.", 0);
+	return false;
+#else
 	const char *base = SDL_GetBasePath();
 	char game[2048], own[2048];
 
@@ -71,12 +80,17 @@ static bool find_game()
 	bool ok = user && enter(user);
 	SDL_free(user);
 	return ok;
+#endif
 }
 #endif
 
 int main(int argc, char **argv)
 {
 	port_crash_log();
+#ifdef __vita__
+	if (!vita_start())
+		return 1;
+#endif
 	const char *data = SDL_getenv("DUKEMP_DATA"), *home = SDL_getenv("DUKEMP_HOME");
 	if (data)
 		port_set_data(data);

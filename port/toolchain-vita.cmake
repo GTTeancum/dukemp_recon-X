@@ -1,0 +1,28 @@
+# PlayStation Vita homebrew with VitaSDK. src/ needs Clang (-fms-extensions, -ivfsoverlay), so Clang compiles with the headers of VitaSDK, and its GCC links.
+# DUKEMP_SDL: SDL3 built as a static library by VitaSDK. vitaGL (OpenGL ES 2.0 on the graphics library of the console) lies in the SDK itself.
+set(CMAKE_SYSTEM_NAME Generic)
+set(CMAKE_SYSTEM_PROCESSOR armv7-a)
+set(VITA ON)
+set(VITASDK "$ENV{VITASDK}")
+if(NOT VITASDK)
+    set(VITASDK /usr/local/vitasdk)
+endif()
+set(DUKEMP_SDL "" CACHE PATH "")
+set(CMAKE_TRY_COMPILE_PLATFORM_VARIABLES DUKEMP_SDL)
+set(CMAKE_C_COMPILER clang)
+set(CMAKE_CXX_COMPILER clang++)
+set(CMAKE_C_COMPILER_TARGET armv7a-none-eabihf)
+set(CMAKE_CXX_COMPILER_TARGET armv7a-none-eabihf)
+set(tools "${VITASDK}/arm-vita-eabi")
+set(DUKEMP_BINUTILS "${tools}/bin" CACHE PATH "")
+# The structures of the engine need enums of 32 bits; port/ci/vita.sh builds SDL3 the same way
+set(CMAKE_C_FLAGS_INIT "-mcpu=cortex-a9 -mfpu=neon -mfloat-abi=hard -mthumb -fno-short-enums -ffunction-sections -D__vita__ -isystem ${tools}/include")
+set(CMAKE_CXX_FLAGS_INIT "${CMAKE_C_FLAGS_INIT}")
+# -q keeps the relocations: vita-elf-create makes those of the console of them
+set(CMAKE_CXX_LINK_EXECUTABLE "${VITASDK}/bin/arm-vita-eabi-g++ -Wl,-q <LINK_FLAGS> <OBJECTS> -o <TARGET> <LINK_LIBRARIES>")
+if(DUKEMP_SDL)
+    list(APPEND CMAKE_PREFIX_PATH "${DUKEMP_SDL}")
+    list(APPEND CMAKE_FIND_ROOT_PATH "${DUKEMP_SDL}")
+endif()
+set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
+set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)

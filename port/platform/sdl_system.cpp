@@ -61,6 +61,9 @@ const char *port_platform() { return SDL_GetPlatform(); }
 // DUKEMP_RAM_MB: the checks play a machine with little memory
 int port_ram_mb()
 {
+#ifdef __vita__
+	return 96;  // the pool of the engine is two thirds of it
+#endif
 	const char *mb = SDL_getenv("DUKEMP_RAM_MB");
 	int n = mb ? SDL_atoi(mb) : SDL_GetSystemRAM();
 	return n > 0 ? n : 1024;  // SDL does not know it on every system

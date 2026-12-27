@@ -12,6 +12,8 @@ extern Uint64 hidden_ns, frames;  // sdl_system.cpp
 extern float sync_rate;
 Uint64 fixed_step();
 void pads_changed();      // sdl_gamepad.cpp
+void vita_gl_open(int width, int height);  // vita.cpp
+void vita_gl_swap(bool sync);
 
 static SDL_Window *window;
 static SDL_FingerID fingers[PORT_FINGERS];  // which finger of SDL has which number; 0: free
@@ -109,7 +111,7 @@ float port_camera_angle(float fov)
 
 int port_next_scale(int percent)
 {
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__vita__)
 	return percent < 25 || percent >= 100 ? 25 : percent / 10 * 10 + 10;
 #else
 	return percent >= 200 || percent < 25 ? 25 : percent >= 150 ? 200 : percent >= 100 ? 150 : percent / 10 * 10 + 10;
@@ -269,6 +271,17 @@ bool port_next_event(port_event_t *e)
 		case SDL_EVENT_GAMEPAD_REMOVED:
 			pads_changed();
 			continue;
+#if defined(__vita__) || defined(__SWITCH__)  // no keyboard: Start opens and leaves the menu; sdl_gamepad.cpp keeps it from the game
+		case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+		case SDL_EVENT_GAMEPAD_BUTTON_UP:
+			if (s.gbutton.button != SDL_GAMEPAD_BUTTON_START)
+				continue;
+			e->type = s.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? PE_KEY_DOWN : PE_KEY_UP;
+			e->code = 0x01;
+			if (e->type == PE_KEY_DOWN)
+				e->text[0] = 27;
+			return true;
+#endif
 		case SDL_EVENT_RENDER_DEVICE_RESET:  // Android took the context away in the background; SDL has made another
 			context = SDL_GL_GetCurrentContext();
 			e->type = PE_RESTORE;
@@ -282,6 +295,10 @@ bool port_next_event(port_event_t *e)
 // old phones only ES 2.0. render.cpp looks at what it got and works with all three. DUKEMP_GL: only this one, "core", "es3" or "es2".
 static SDL_Window *open_window(const char *title)
 {
+#ifdef __vita__
+	SDL_SetHint(SDL_HINT_VITA_ENABLE_BACK_TOUCH, "0");
+	return SDL_CreateWindow(title, 960, 544, SDL_WINDOW_FULLSCREEN);  // without OpenGL of SDL
+#else
 	static const struct { const char *name; int profile, major, minor; } kinds[] = {
 #ifndef __ANDROID__
 		{ "core", SDL_GL_CONTEXT_PROFILE_CORE, 3, 3 },
@@ -308,6 +325,7 @@ static SDL_Window *open_window(const char *title)
 			SDL_DestroyWindow(w);  // SDL takes another driver for the next one
 	}
 	return 0;
+#endif
 }
 
 HWND__ *port_window_open(const char *title)
@@ -353,7 +371,7 @@ void port_window_mode(int width, int height, bool fullscreen)
 	if (!window)
 		return;
 	bool hide = SDL_GetHintBoolean("DUKEMP_HIDDEN", false);  // tests
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__vita__)
 	fullscreen = true;
 #else
 	const char *size = SDL_getenv("DUKEMP_WINDOW");          // tests: WIDTHxHEIGHT without a border, in the place of the screen
@@ -400,6 +418,11 @@ bool port_gl_open(int *width, int *height)
 {
 	if (!window)
 		return false;
+#ifdef __vita__
+	SDL_GetWindowSizeInPixels(window, width, height);
+	vita_gl_open(*width, *height);
+	return true;
+#endif
 	if (!context)
 		context = SDL_GL_CreateContext(window);
 	if (!context) {
@@ -430,14 +453,19 @@ void port_gl_swap(bool sync, float max_rate)
 	if (SDL_fabsf(refresh / max_rate / each - 1.0f) > 0.02f)
 		each = 1.0f;
 	int interval = sync && !fixed_step() ? (int)each : 0;
-#ifdef __ANDROID__
+#if defined(__ANDROID__) || defined(__vita__)
 	interval = SDL_min(interval, max_rate < refresh ? 0 : 1);  // the system never tears a picture, and knows no more than 1
 #endif
+#ifdef __vita__
+	synced = interval != 0;
+	vita_gl_swap(synced);
+#else
 	if (interval != swap_interval) {
 		swap_interval = interval;
 		synced = SDL_GL_SetSwapInterval(interval) && interval;
 	}
 	SDL_GL_SwapWindow(window);
+#endif
 	frames++;
 	float rate = synced ? refresh / interval : max_rate;
 	sync_rate = synced ? rate : 0.0f;
@@ -452,4 +480,6 @@ void port_gl_swap(bool sync, float max_rate)
 		SDL_DelayPrecise(due - now);
 }
 
+#ifndef __vita__  // vita.cpp
 void *port_gl_proc(const char *name) { return (void *)SDL_GL_GetProcAddress(name); }
+#endif

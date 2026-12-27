@@ -735,15 +735,15 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 		// look: number of lines, size of a pixel, 1 when pressed, half width of a line.
 		// A disc with a ring at its edge and the lines on it; both have a dark edge, so that they are seen before a bright wall
 		"#ifdef GL_ES\n#if __VERSION__ > 100 || defined(GL_FRAGMENT_PRECISION_HIGH)\nprecision highp float;\n#endif\n#endif\n"
-		"IN vec2 tc;\nuniform vec4 line[12];\nuniform vec4 look;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
-		"\tfor (int i = 0; i < 12; i++) {\n\t\tif (i >= int(look.x))\n\t\t\tbreak;\n\t\tvec2 a = tc - line[i].xy, b = line[i].zw - line[i].xy;\n"
+		"IN vec2 tc;\nuniform vec4 strokes[12];\nuniform vec4 look;\nvoid main() {\n\tfloat d = length(tc), n = 1.0;\n"
+		"\tfor (int i = 0; i < 12; i++) {\n\t\tif (i >= int(look.x))\n\t\t\tbreak;\n\t\tvec2 a = tc - strokes[i].xy, b = strokes[i].zw - strokes[i].xy;\n"
 		"\t\tn = min(n, length(a - b * clamp(dot(a, b) / dot(b, b), 0.0, 1.0)));\n\t}\n"
 		"\tfloat a = mix(0.18, 0.5, look.z) * (1.0 - smoothstep(1.0 - look.y, 1.0, d));\n"
 		"\ta = max(a, 0.6 * (1.0 - smoothstep(0.4 * look.w, 0.4 * look.w + look.y, abs(d - 0.98 + 0.4 * look.w))));\n"
 		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n"
 		"\tfloat e = 0.45 * max(1.0 - smoothstep(look.w, 2.5 * look.w, n), 1.0 - smoothstep(0.4 * look.w, 2.0 * look.w, abs(d - 0.98 + 0.4 * look.w)));\n"
 		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tRESULT = vec4(vec3(a / max(both, 0.001)), both);\n}\n");
-	control_line = gl.GetUniformLocation(control_program, "line[0]");
+	control_line = gl.GetUniformLocation(control_program, "strokes");
 	control_look = gl.GetUniformLocation(control_program, "look");
 	gl_gamma.read_only = windowed;
 	gl_wireframe.user = this;

@@ -73,6 +73,9 @@ void port_pad_read(int i, port_pad_t *p)
 	SDL_Gamepad *g = pads[i];
 	SDL_UpdateGamepads();
 	for (int b = 0; b < (int)SDL_arraysize(order); b++)
+#if defined(__vita__) || defined(__SWITCH__)
+		if (order[b] != SDL_GAMEPAD_BUTTON_START)  // the key Escape, sdl_window.cpp
+#endif
 		p->buttons |= SDL_GetGamepadButton(g, order[b]) << b;
 	p->x = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f;
 	p->y = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTY) / 32767.0f;
