@@ -109,6 +109,75 @@ static void AddWeighted(vector3 const &Position, matrix3 const &Matrix, weight_w
 	}
 }
 
+// The game asks for a model once for each of its shaders, and Granny works out all parts of the model again each time: twice as much as a frame needs. The last
+// results stay here together with the bones they were made from; the same mesh with the same bones gives the same numbers.
+struct mesh_pose {
+	mesh const *Mesh;                            // 0: free
+	mesh_binding const *Binding;
+	uint32 Wanted;
+	matrix_transform *Bones;                     // behind them the points and the normals
+};
+enum { POSES = 128 };                                // a crowded frame has about 60
+static mesh_pose Poses[POSES];
+static uint32 NextPose;
+
+// To: 0 or the place for a result, which is made as large as it has to be
+static void CopyPose(vector3 const *From, array<mesh_point> *To, uint32 Count)
+{
+	if (!To)
+		return;
+	if (Count > To->GetCount())
+		To->Allocate(Count, false);
+	memcpy(To->Begin(), From, Count * sizeof(vector3));
+}
+
+void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Points, bool PointsWanted, array<mesh_point> &Normals, bool NormalsWanted, bool Normalized)
+{
+	uint32 Count = Mesh.Points.GetCount(), BoneCount = Mesh.GetBoneCount(), Bone = 0;
+	uint32 const *BoneIndex = Binding.BoneIndices.Begin();
+	uint32 Wanted = PointsWanted | NormalsWanted << 1 | Normalized << 2;
+	mesh_pose *Pose = Poses;
+	while (Pose != Poses + POSES && !(Pose->Mesh == &Mesh && Pose->Binding == &Binding && Pose->Wanted == Wanted))
+		++Pose;
+	if (Pose != Poses + POSES) {
+		while (Bone < BoneCount && !memcmp(&Pose->Bones[Bone], &Binding.Skeleton->GetBone(BoneIndex[Bone])->CurrentMatrix, sizeof(matrix_transform)))
+			++Bone;
+		if (Bone == BoneCount) {
+			vector3 const *Made = (vector3 const *)(Pose->Bones + BoneCount);
+			CopyPose(Made, PointsWanted ? &Points : 0, Count);
+			CopyPose(Made + Count, NormalsWanted ? &Normals : 0, Count);
+			return;
+		}
+	} else {
+		Pose = &Poses[NextPose++ % POSES];
+		free(Pose->Bones);
+		Pose->Mesh = 0;
+		Pose->Bones = (matrix_transform *)malloc(BoneCount * sizeof(matrix_transform) + Count * 2 * sizeof(vector3) + 1);
+		if (Pose->Bones) {
+			Pose->Mesh = &Mesh;
+			Pose->Binding = &Binding;
+			Pose->Wanted = Wanted;
+		}
+	}
+	Mesh.Deform(Binding, Points, PointsWanted, Normals, NormalsWanted, Normalized);
+	if (!Pose->Mesh)
+		return;
+	for (Bone = 0; Bone < BoneCount; ++Bone)
+		memcpy(&Pose->Bones[Bone], &Binding.Skeleton->GetBone(BoneIndex[Bone])->CurrentMatrix, sizeof(matrix_transform));
+	vector3 *Made = (vector3 *)(Pose->Bones + BoneCount);
+	if (PointsWanted && Count)
+		memcpy(Made, Points.Begin(), Count * sizeof(vector3));
+	if (NormalsWanted && Count)
+		memcpy(Made + Count, Normals.Begin(), Count * sizeof(vector3));
+}
+
+void ForgetPoses(mesh const *Mesh)
+{
+	for (mesh_pose *Pose = Poses; Pose != Poses + POSES; ++Pose)
+		if (Pose->Mesh == Mesh)
+			Pose->Mesh = 0;
+}
+
 // unit: src/granny/normals.cpp
 // replaces: void Normalize(vector3 *Vector, uint32 Count)
 // The root of a float, rounded to a float, is the same number whether it was worked out with 32 or 64 bits; the first is twice as fast.

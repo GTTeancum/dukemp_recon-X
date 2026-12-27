@@ -1961,6 +1961,27 @@
      "\tlong r = port_store_write(f->fd, buf, size);\n"
     ]
    ]
+  },
+  {
+   "why": "the parts of a model are worked out once for a pose, not again for each of its shaders (port/functions/granny.cpp, DeformOnce)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/granny/session.cpp",
+     "\t\t\tMesh->Deform(RenderingMesh->Binding, DeformedPoints, PointsWanted, DeformedNormals, NormalsWanted, NormalizeNormals != 0);",
+     "\t\t\tDeformOnce(*Mesh, RenderingMesh->Binding, DeformedPoints, PointsWanted, DeformedNormals, NormalsWanted, NormalizeNormals != 0);"
+    ],
+    [
+     "src/granny/session.cpp",
+     "granny_result session::LockNextRenderingState(",
+     "void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Points, bool PointsWanted, array<mesh_point> &Normals, bool NormalsWanted, bool Normalized);\n\ngranny_result session::LockNextRenderingState("
+    ],
+    [
+     "src/granny/mesh.cpp",
+     "mesh::~mesh() {}",
+     "void ForgetPoses(mesh const *Mesh);\nmesh::~mesh() { ForgetPoses(this); }"
+    ]
+   ]
   }
  ]
 }
