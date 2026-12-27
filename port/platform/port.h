@@ -122,6 +122,7 @@ extern void (*port_ask)(const char *what);                                    //
 
 // Timelines of the threads (trace.cpp): on only with the environment variable DUKEMP_TRACE, the name of the file
 enum port_trace_kind_t { PT_WORK, PT_WAIT, PT_SHOW, PT_IDLE, PT_NUMBER };      // WAIT: for another thread; SHOW: for the screen or the clock; IDLE: nothing to do
+extern bool port_plain;  // DUKEMP_PLAIN=1: without the short ways for levels, lamps and models, to compare them with those of the original
 extern bool port_trace_on;
 void port_trace_start();
 void port_trace_save();

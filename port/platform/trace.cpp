@@ -15,7 +15,7 @@
 #endif
 #include "port.h"
 
-bool port_trace_on;
+bool port_trace_on, port_plain;
 
 namespace {
 
@@ -107,6 +107,8 @@ span_t *add(track_t *t, const char *name, int kind, int value)
 
 void port_trace_start()
 {
+	const char *plain = SDL_getenv("DUKEMP_PLAIN");
+	port_plain = plain && *plain == '1';
 	path = SDL_getenv("DUKEMP_TRACE");
 	port_trace_on = path && *path;
 }

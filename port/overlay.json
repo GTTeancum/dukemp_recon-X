@@ -1315,7 +1315,7 @@
     [
      "src/p3shared/r_ops.cpp",
      "\tunsigned int a = (int)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f, 0.0f) * 255.0f) << 8;",
-     "\tunsigned int a = (int)(__int64)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f, 0.0f) * 255.0f) << 8;"
+     "\tunsigned int a = ((int)(__int64)(wave(r->proto->time, r->inst->arg[0].i, r->inst->arg[1].f, r->inst->arg[2].f, r->inst->arg[3].f, r->inst->arg[4].f, 0.0f) * 255.0f) & 255) << 8;  // & 255: the table has no more"
     ],
     [
      "src/duke_base/wave_set.cpp",
@@ -2039,6 +2039,33 @@
     ["src/prism3d/process.cpp", "\t\t\tp->handler();", "\t\t\tport_trace_t trace(p->name);\n\t\t\tp->handler();"],
     ["src/prism3d/server.cpp", "\t\trun_physics();\n}", "\t{\n\t\tport_trace_t trace(\"physics\");\n\t\trun_physics();\n\t}\n}"],
     ["src/prism3d/server.cpp", "\tif (flag_1) {\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time", "\tif (flag_1) {\n\t\tport_trace_t trace(\"choose\");\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time"]
+   ]
+  },
+  {
+   "why": "shaders of others can ask for what a mesh does not have (its colors, normals, a set of coordinates) or what the original reads and never does (\"uvgen fog\" and \"plane\"). What works on that then read from address 0. In the port missing colors are white, as without a color, and what needs the rest is left out",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/r_device.cpp",
+     "// Runs the compiled instructions of a stream; true: the data has changed.\n",
+     "// false: the instruction has nothing to work on\nstatic bool port_has_source(ireg_t &reg, const r_op_t *op)\n{\n\tbool coords = op->stream == OPS_COORD;\n\tr_stream_t *colors = reg.d_stream;\n\tif (coords)  // uvgen environment wants normals, uvmod coordinates\n\t\treturn !strcmp(op->name, \"uvgen\") ? reg.n_stream && reg.n_stream->src : reg.c_stream[reg.layer]->src != 0;\n\tif (op->stream == OPS_DIFFUSE && !colors)  // alphagen without a color before\n\t\treturn false;\n\tif (op->stream == OPS_DIFFUSE && !colors->src && strcmp(op->name, \"colorgen\")) {\n\t\tcolors->src = colors->dst = reg.imm_alloc(colors->mcount * colors->dsize);\n\t\tcolors->count = colors->mcount;\n\t\tmemset(colors->dst, 255, colors->mcount * colors->dsize);\n\t}\n\treturn true;\n}\n\n// Runs the compiled instructions of a stream; true: the data has changed.\n"
+    ],
+    [
+     "src/p3shared/r_device.cpp",
+     "\t\tif (op) {\n\t\t\tswitch (op->stream) {",
+     "\t\tif (op && (!op->generates || port_has_source(reg, op))) {\n\t\t\tswitch (op->stream) {"
+    ]
+   ]
+  },
+  {
+   "why": "effects that do not say where they are (packet_flags without 1: the flash of the golden eagle, some explosions): the original sorts and lights them by a center that nobody has set, so they could be drawn in another order from one start to the next. Now it is the middle of their points",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/rend_cache.cpp",
+     "\t\tg->radius = geometry->radius;\n\t\tg->center = geometry->center;\n\t}\n",
+     "\t\tg->radius = geometry->radius;\n\t\tg->center = geometry->center;\n\t} else if (points && geometry->vertex_count) {\n\t\tvec3_t low = g->point[0][0], high = low;\n\t\tfor (i = 1; i < (int)geometry->vertex_count; i++)\n\t\t\tfor (int k = 0; k < 3; k++) {\n\t\t\t\tlow[k] = __min(low[k], g->point[0][i][k]);\n\t\t\t\thigh[k] = __max(high[k], g->point[0][i][k]);\n\t\t\t}\n\t\tg->center = (low + high) * 0.5f;\n\t\tg->radius = (high - g->center).length();\n\t}\n"
+    ]
    ]
   }
  ]

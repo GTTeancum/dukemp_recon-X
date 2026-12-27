@@ -747,6 +747,12 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n"
 		"\tfloat e = 0.45 * max(1.0 - smoothstep(look.w, 2.5 * look.w, n), 1.0 - smoothstep(0.4 * look.w, 2.0 * look.w, abs(d - 0.98 + 0.4 * look.w)));\n"
 		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tRESULT = vec4(vec3(a / max(both, 0.001)), both);\n}\n");
+	gl_gamma.read_only = windowed;
+	gl_wireframe.user = this;
+	if (!open_frame(mode->x_res, mode->y_res)) {
+		close_gl();
+		return false;
+	}
 	// All programs that the levels and demos of the game use. They are made while the game starts; without this each would hold up a picture when it is needed first.
 	// What a level of somebody else needs beside them is made then.
 	static const unsigned int known[] = {
@@ -755,12 +761,6 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	};
 	for (unsigned int key : known)
 		get_program(key);
-	gl_gamma.read_only = windowed;
-	gl_wireframe.user = this;
-	if (!open_frame(mode->x_res, mode->y_res)) {
-		close_gl();
-		return false;
-	}
 	swap_buffers();
 	message("<gl> mode init finished ...");
 	return true;
@@ -1802,9 +1802,7 @@ bool render_device_t::draw_level(r_bucket_t *bucket)
 
 void render_device_t::render_bucket(r_bucket_t *const bucket)
 {
-	static const char *direct = getenv("DUKEMP_DIRECT");  // 0: all of it as the original, to compare
-
-	if (direct && *direct == '0' || !draw_level(bucket))
+	if (port_plain || !draw_level(bucket))
 		r_device_t::render_bucket(bucket);
 }
 

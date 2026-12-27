@@ -1,5 +1,5 @@
 // The loops of light_e and sun_light_e over the vertices of a mesh, four vertices at a time. The same sums in the same order as in the original, so the same colors:
-// port/tests/parity.cpp compares them. Which lamps shine, in which order, and how their light is added stays with the engine, and other kinds of lamps have
+// "run.py mods" compares them (DUKEMP_PLAIN). Which lamps shine, in which order, and how their light is added stays with the engine, and other kinds of lamps have
 // their own loops. false: numbers that these do not take (a lamp that takes light away); the loop of the original does it.
 #ifndef LAMPS_H
 #define LAMPS_H
@@ -76,7 +76,7 @@ template<shine_t how> static void shine_all(unsigned long *out, const unsigned l
 	}
 }
 
-static bool shine_takes(const vec3_t &rgb, float intensity) { return rgb[0] >= 0.0f && rgb[1] >= 0.0f && rgb[2] >= 0.0f && intensity >= 0.0f; }
+static bool shine_takes(const vec3_t &rgb, float intensity) { return !port_plain && rgb[0] >= 0.0f && rgb[1] >= 0.0f && rgb[2] >= 0.0f && intensity >= 0.0f; }
 
 // light_e: what follows when position, scale and color of the lamp are known
 static bool shine(unsigned long *out, const unsigned long *add, const vec3_t *points, const vec3_t *normals, int count, const vec3_t &pos, const vec3_t &center, vec3_t scale,

@@ -80,7 +80,7 @@ void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Poin
 	uint32 Count = Mesh.Points.GetCount(), BoneCount = Mesh.GetBoneCount(), Bone = 0;
 	uint32 const *BoneIndex = Binding.BoneIndices.Begin();
 	mesh_pose *Pose = Poses;
-	if (!Count || !BoneCount || BoneCount > MOST_BONES || Mesh.Normals.GetCount() != Count || !(Mesh.WeightedCount || Mesh.IsRigid()) || !PointsWanted || !NormalsWanted || !Normalized) {
+	if (port_plain || !Count || !BoneCount || BoneCount > MOST_BONES || Mesh.Normals.GetCount() != Count || !(Mesh.WeightedCount || Mesh.IsRigid()) || !PointsWanted || !NormalsWanted || !Normalized) {
 		Mesh.Deform(Binding, Points, PointsWanted, Normals, NormalsWanted, Normalized);
 		return;
 	}

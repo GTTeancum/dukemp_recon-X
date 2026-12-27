@@ -2,7 +2,7 @@
 
 Each check starts the program in a new folder under build/run/tests; the folder with the data is only read. Without names all checks run but "levels".
 """
-import argparse, array, collections, os, re, shutil, subprocess, sys, time, zipfile
+import argparse, array, collections, os, random, re, shutil, subprocess, sys, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
@@ -189,18 +189,64 @@ def demos(a):
     return out or [(False, 'no demos')]
 
 
-@check
-def threads(a):
-    """The four demos played, as the original draws (no thread, no joined draws, no way of its own for a level) and with all of these: the same pictures to the last bit"""
+def both_ways(a, name, files={}):
+    """The demos played as the original draws (no thread, no joined draws, none of the short ways of the port) and with all of these: the same pictures to the last bit"""
     names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); times = range(10, 31, 5); jobs = [(n, t) for n in names for t in '01']
     script = '1000 uset s_music_enabled 0\n1000 uset s_sfx_enabled 0\n' + MENU + '4000 play {}\n' + ''.join(f'{t}000 shot s{t}.ppm\n' for t in times) + '30500 quit\n'
-    with ThreadPoolExecutor(8) as ex: runs = dict(zip(jobs, ex.map(lambda j: play(a, f'threads_{j[0]}_{j[1]}', script.format(j[0]), 90, {'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': j[1], 'DUKEMP_JOIN': j[1], 'DUKEMP_DIRECT': j[1]}), jobs)))
+    env = lambda t: {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': t, 'DUKEMP_JOIN': t, 'DUKEMP_PLAIN': '10'[int(t)]}
+    with ThreadPoolExecutor(4) as ex: runs = dict(zip(jobs, ex.map(lambda j: Run(a, f'{name}_{j[0]}_{j[1]}', [], {**files, 'script.txt': script.format(j[0])}, env(j[1]), 100), jobs)))
     out = []
     for n in names:
         one, two = ([(r.dir / f's{t}.ppm').read_bytes() if (r.dir / f's{t}.ppm').exists() else None for t in times] for r in (runs[n, '0'], runs[n, '1'])); same = sum(x is not None and x == y for x, y in zip(one, two))
         played = all(re.findall(r"playing demo from 'demo/(\w+)", runs[n, t].log)[-1:] == [n] for t in '01')
         out.append((played and same == len(times) and runs[n, '1'].code == 0, f'{n}: {same} of {len(times)} pictures the same, the right demo played: {played}'))
-    return out or [(False, 'no demos')]
+    return out or [(False, 'no demos')], runs
+
+
+@check
+def threads(a): return both_ways(a, 'threads')[0]
+
+
+def strange(text, r):
+    """A shader as somebody else might write it: the pictures of this one, and for each pass and layer some of all that the language has (src/loaders/shd_proc.cpp)"""
+    num = lambda lo, hi: f'{r.uniform(lo, hi):.2f}'; wave = lambda: f'{r.choice(["sin", "square", "triangle", "saw", "inversesaw", "const", "linear"])} {num(0, 1)} {num(-1, 1)} {num(-2, 2)} {num(0, 1)}'
+    rgb = lambda: ' '.join(num(-.2, 1.5) for _ in 'rgb'); lit = lambda: r.choice(['vertex', 'evertex', 'mcenter', 'mcenteri']) + r.choice(['', '', ' dynamic']); dot = lambda: f'{r.choice(["dot", "dotabs", "planedot", "planedotabs"])} {wave()} {rgb()}'
+    color = lambda: r.choice([[], ['colorgen select 0'], ['colorgen select 0', 'coloradd ' + lit()], ['colorgen select 0', 'coloradd evertex dynamic'], ['colorgen ' + lit()], ['colorgen select 0', 'colormod ' + lit()], ['colorgen identity'],
+        ['colorgen direct ' + rgb()], ['colorgen wave ' + wave() + ' ' + rgb()], ['colorgen ' + dot()], ['colorgen const 0', 'colormod evertex'], ['colorgen select 0', 'colormod wave ' + wave() + ' ' + rgb(), 'coloradd ' + lit()],
+        ['colorgen select 0', 'coloradd wave ' + wave() + ' ' + rgb()], ['colorgen evertex', 'colormod ' + dot()], ['colorgen select 0', 'colormod direct ' + rgb(), 'coloradd direct ' + rgb()], ['colorgen select 0', 'colormod mcenter', 'coloradd mcenteri']])
+    alpha = lambda: r.choice([[]] * 4 + [['alphagen direct ' + num(0, 1)], ['alphagen wave ' + wave()], ['alphagen iwave ' + wave()], [f'alphagen dot {wave()} {num(0, 1)}'], ['alphagen planedot ' + wave() + ' ' + rgb()], [f'alphamod wave {wave()} {num(0, 1)}']])
+    state = lambda: r.choice([[]] * 4 + [['blendfunc ' + r.choice(['SRC_ALPHA ONE_MINUS_SRC_ALPHA', 'ONE ONE', 'DST_COLOR ZERO', 'ZERO SRC_COLOR', 'ONE ONE_MINUS_SRC_COLOR', 'SRC_ALPHA ONE']), 'depthmask false']]) + r.choice([[]] * 6 + [
+        ['cull none'], ['cull front'], ['cull frontthenback'], ['alphafunc GEQUAL 0.5'], ['alphafunc LESS 0.3'], ['alphafunc GREATER 0'], ['depthoffset 2'], ['depthfunc LESS'], ['depthfunc ALWAYS'],
+        ['fogcolor direct 0.3 0.1 0.5', 'fogdensity direct linear 100 2000'], ['fogcolor direct 0.8 0.8 0.8', 'fogdensity direct exp 0.001'], ['fogcolor direct 0 0.4 0', 'fogdensity direct exp2 0.001'], ['fogcolor area', 'fogdensity area']])
+    mod = lambda: r.choice([f'uvmod {k} {wave()} {num(-1, 1)} {num(-1, 1)}' for k in ('scale', 'scroll', 'stretch', 'rotate')] + ['uvmod turb ' + ' '.join(num(0, .3) for _ in 'abcd'), 'mipbias ' + num(-2, 2)])
+    uv = lambda: r.choice(['uvgen environment', 'uvgen environment', 'uvgen fog', f'uvgen plane {num(-.02, .02)} {num(-.02, .02)} {num(-.02, .02)}'])
+    text = re.sub(r'#.*|//.*', '', text); common = re.search(r'common\s*\{[^}]*\}', text, re.I); out = common[0] + '\n' if common else ''; passes = []
+    for body in re.findall(r'pass\s*\{((?:[^{}]|\{[^{}]*\})*)\}', text, re.I):
+        layers = []
+        for l in re.findall(r'layer\s*\{([^{}]*)\}', body, re.I):
+            if r.random() < .5: l = l.rstrip() + '\n' + '\n'.join(mod() for _ in range(r.randint(1, 2)))
+            if r.random() < .2 and '$lightmap' not in l.lower(): l = re.sub(r'uvgen\s+\w+(\s+[\d.]+)?', uv(), l, flags=re.I)
+            if r.random() < .2: l = l.rstrip() + '\ntexenv ' + r.choice(['modulate', 'replace', 'rep'])
+            if r.random() < .1: l = l.rstrip() + f'\nminfilter {r.choice(["nearest", "linear"])}\nmagfilter nearest'
+            layers.append('layer {\n' + l.strip() + '\n}')
+        rest = re.sub(r'layer\s*\{[^{}]*\}', '', body, flags=re.I)
+        if r.random() < .8: rest = re.sub(r'(?im)^\s*(color|alpha)(gen|mod|add).*$', '', rest) + '\n' + '\n'.join(color() + alpha())
+        passes.append('pass {\n' + rest.strip() + '\n' + '\n'.join(state() + layers) + '\n}')
+    if passes and r.random() < .15: passes.append('pass {\nblendfunc ONE ONE\ndepthmask false\n' + '\n'.join(color()) + '\nlayer {\nuvgen environment\nsource shaders/e01/env.png\n}\n}')
+    return out + '\n'.join(passes) + '\n'
+
+
+@check
+def mods(a):
+    """Not only what the game has: the shaders of levels, models and effects written anew with a bit of all that the language can do, a third of them each time; again both ways the same pictures"""
+    texts, out = {}, []
+    for f in sorted((a.data / 'duke/base').glob('*.zipfs')):
+        with zipfile.ZipFile(f) as z: texts.update({n.lower().lstrip('/'): z.read(n).decode('latin1') for n in z.namelist() if n.lower().endswith('.shd') and re.match(r'/?(shaders|models|maps)/', n, re.I)})
+    for seed in (1, 2):
+        r = random.Random(seed); files = {f'duke/base/{n}': strange(t, r) for n, t in sorted(texts.items()) if r.random() < (.33, .8)[seed - 1]}
+        checks, runs = both_ways(a, f'mods{seed}', files); programs = len(set(re.findall(r'<gl> program (\w+)', ''.join(x.log for x in runs.values())))); bad = {e for x in runs.values() for e in x.errors if 'token' in e or '<gl>' in e}
+        out += [(ok, f'{len(files)} shaders, {text}') for ok, text in checks] + [(programs > 20 and not bad, f'{programs} programs of OpenGL' + ''.join(f'; {e}' for e in sorted(bad)[:3]))]
+    return out
 
 
 @check

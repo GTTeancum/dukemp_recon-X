@@ -76,7 +76,8 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py touch` | each control for fingers gives its impulse and nothing else; 22 situations show their own controls; held ones stay, none flickers; none with a gamepad; a finger works the menu; a lost GL context |
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
 | `... run.py demos` | the four demos of the disc begin: whole saved states of the original are read in step |
-| `... run.py threads` | the four demos look the same to the last bit with and without the threads of OpenGL ES |
+| `... run.py threads` | the four demos look the same to the last bit with and without the threads of OpenGL ES, joined draws and short ways |
+| `... run.py mods` | the same with the shaders of the game rewritten at random, for what only levels and mods of others would use; about four minutes |
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
 | `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs; with `r_widescreen 100` all of the 4:3 picture and more at the sides |
 | `... run.py filters` | a level with each of the four texture filters: each looks different, anisotropic shows more of the road |
@@ -84,6 +85,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py limit` | the limits for frames in a second, with and without waiting for the screen, by the clock of the computer |
 | `... run.py input` | milestone d: keyboard, mouse, a gamepad pretended by SDL choose QUIT in the menu |
 | `... run.py sound` | milestone d: loudness of the mixed sound in a level, silence when switched off |
+| `... run.py sounds` | every sound of the game comes out of the mixer as libvorbis decodes it; first `ninja -C build/run/pc sound_files` |
 | `... run.py granny` | all 760 models and 572 animations of the game against a reader of its own for the files: bones, poses, vertices, normals, rays, attachments; every block of memory above 4 GB and at the edge of a forbidden page. First `ninja -C build/run/pc granny_dump` |
 | `... run.py format` | formats of printf with `long` |
 | `python -I port/tests/play.py campaign` | the whole game from NEW GAME to the credits and back to the menu, every level left through its own way out; `--difficulty 0`, `1`, `2`; about ten minutes |
@@ -120,7 +122,7 @@ The one for Linux draws nothing and does not wait for the screen: with `none` it
 `port/tests/sanitize/toolchain-align.cmake` builds a 32-bit program that reports every access to an address that is not aligned (for ARMv7).
 
 Environment variables for tests: `DUKEMP_GL=core`, `es3` or `es2` (only that OpenGL; for players too), `DUKEMP_RAM_MB=48` (as if the computer had that much memory), `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_CLOCK=4294940` (the clock starts as if the program had run that many seconds: 2147460 and 4294940 are shortly before the ends of 31 and 32 bits of milliseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1`, `DUKEMP_TALK=1` (lines of the script come on standard input and are answered on standard output, `engine/check.cpp`; together with `DUKEMP_STEP` nothing is shown and the game runs as fast as it can),
-`DUKEMP_TOUCH=1` (controls for fingers on the PC). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
+`DUKEMP_TOUCH=1` (controls for fingers on the PC), `DUKEMP_THREAD=0`, `DUKEMP_JOIN=0`, `DUKEMP_PLAIN=1` (no thread for OpenGL, no joined draws, none of the short ways of the port), `DUKEMP_TRACE=FILE` (a timeline, ARCHITECTURE.md "Threads"). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
 A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < stderr.txt` names them.
 
 ## When src/ changes
