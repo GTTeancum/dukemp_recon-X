@@ -155,6 +155,9 @@ Saving the state of a level made tens of thousands of writes of a few bytes, a s
 The original draws shaders of the same priority in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next. The port takes the order in which they were made, and two runs give the same pictures to the last bit (`tests/run.py threads`).
 The settings of the game: EFFECTS lowest took 8 to 14% off a typical frame and a fifth off the worst; SHADOWS off 5 to 6%; textures and gore 1 to 3%.
 
+**60 on a Vita.** A frame costs the same whether it carries 1/60 s or 1/30 s of the game (Pi, `demo003`: 4.55 and 4.70 million instructions), so 60 is twice the work of 30. A core of the Vita has 7.4 million cycles for it; the engine's thread needs 12 to 17 million on the tablet, whose cores are of a similar kind. No function is left that would give that much.
+The engine's thread in `demo003`: choosing and sorting what is seen 22%, carrying out shaders with light and skinning 44%, the game and its physics, animation and sound the rest. Cut between the two halves, neither is above 9 million; what the first hands to the second would have to be a copy that nobody changes.
+
 What is left is spread out: drawing about 60%, the game itself 20 to 25%, animation 5%; few functions have more than 3% of their own.
 
 To measure: `DUKEMP_STEP` without the limit of `port_gl_swap`, else waiting for the screen rounds every time up to 17, 33 or 50 ms; `simpleperf` of the NDK with a debuggable app for the functions.
