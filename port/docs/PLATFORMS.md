@@ -10,7 +10,7 @@ As of 2026-12-27. "Runs" means that the automatic checks passed on that system o
 | Android 5+, armeabi-v7a (`-Plegacy=true`) | here | yes, on a **real tablet**: Samsung Galaxy Tab A of 2016 (Android 8.1, Mali-T830, 2 GB). All checks but the choice of the folder at the first start; 53 to 60 frames in a second at 1920x1200 | released since 0.2.1 |
 | Windows x86, 32 bits | here | yes | only a test of the 32-bit code |
 | Linux ARM64 (Raspberry Pi 4 and 5), `tar.gz` and AppImage | GitHub, on ARM64 | played on a Raspberry Pi 5 without a desktop | released as experimental; 0.2.1 has faults there that 0.2.2 repairs |
-| PortMaster handhelds (ARM64) | the same program | not on a handheld | released as experimental |
+| PortMaster handhelds (ARM64) | the same program | 0.2.2 by a player on an **R36S** (RK3326, Mali-G31, 1 GB, ArkOS): two levels, 22 minutes, OpenGL ES 3.0, sound. The game could not be saved without a keyboard; repaired in 0.2.3, not tried there yet | released as experimental |
 | macOS 11+, Apple Silicon | GitHub, on a Mac | started without the game there (OpenGL 4.1 of Apple). Not played | released as experimental |
 | Nintendo Switch homebrew | GitHub, devkitPro | **never started anywhere** | released as experimental |
 | PlayStation Vita homebrew | GitHub, VitaSDK | Vita3K, an emulator, 2026-12-27: starts, loads and plays a demo to its end, **without a picture** (see below); never on a console | released as experimental since 0.2.2 |
@@ -92,8 +92,9 @@ AppImage and writes to `dukemp-port` there; it was started in WSL and played the
 
 ## PortMaster
 
-`pack.sh portmaster` lays out the port: script, `port.json`, program, `gamedata` for the game. The controls come through SDL's gamepads, so no key mapping is needed. To do:
-a picture, a README and the checks of the PortMaster project; a device. SDL3 has to have the KMS/DRM driver in it.
+`pack.sh portmaster` lays out the port: script, `port.json`, program, `gamedata` for the game. The controls come through SDL's gamepads, so no key mapping is needed. The script makes Start open the menu and L2, R2 change the weapon, and the log
+(`conf/prism3d.log`) says every ten seconds how fast the game runs. The report from the R36S: [issue 1](https://github.com/missingno7/dukemp_recon/issues/1). Some devices give A and B, X and Y the other way round; they can be bound in the options of the game.
+To do: a picture, a README and the checks of the PortMaster project. SDL3 has to have the KMS/DRM driver in it.
 
 ## macOS
 

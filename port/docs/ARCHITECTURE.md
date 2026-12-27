@@ -315,7 +315,14 @@ The sounds use *floor 0* of Vorbis, which stb_vorbis cannot decode. Xiph's libog
 
 Keyboard and pointer come as events of the window, by the way the engine has for a computer without DirectInput. Module `input` has the gamepads, numbered as an Xbox gamepad under
 DirectInput; the game binds them itself (`input.cfg`: `js_up`, `js_b1` ...). One that comes or goes later is taken over too, other than in the original.
-In dialogs of the game only up and down of a gamepad move the choice (`duke_base/game_callbacks.cpp`); that is so in the original.
+The original cannot be played with a gamepad alone: some places listen to the keyboard or the mouse only. The port adds these (one entry of `overlay.json`, test `run.py pad`):
+- The name of a saved game: button 1 presses the chosen answer, as Enter does; the game has filled in a name already. In the original nothing happened there, so no game could be saved, also not when the program was told to end.
+- Left and right choose between answers that lie side by side, and between a saved game and its DELETE. The cross counts as the stick where the help is turned over and controls are bound.
+- Films: button 1 or 3 (the kick; its key is Space, which skips them). The credits: any button. The pages of the story: any button.
+- The sliders for volume and gamma take effect at once; that for gamma did not at all.
+
+Menu: Start is the key Escape on the Vita, the Switch, a Steam Deck and where `DUKEMP_PAD_MENU=1` is set (PortMaster), and the triggers are buttons 7 and 8 there, the weapon before and after. Elsewhere Start stays button 8 as in the original.
+Still for a keyboard only: F5, F9, F10 (quick save and load, restart) and the password for the gore; the game saves at checkpoints and when it is left.
 
 ## Files, saves, threads
 

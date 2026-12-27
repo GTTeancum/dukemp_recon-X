@@ -2067,6 +2067,78 @@
      "\t\tg->radius = geometry->radius;\n\t\tg->center = geometry->center;\n\t} else if (points && geometry->vertex_count) {\n\t\tvec3_t low = g->point[0][0], high = low;\n\t\tfor (i = 1; i < (int)geometry->vertex_count; i++)\n\t\t\tfor (int k = 0; k < 3; k++) {\n\t\t\t\tlow[k] = __min(low[k], g->point[0][i][k]);\n\t\t\t\thigh[k] = __max(high[k], g->point[0][i][k]);\n\t\t\t}\n\t\tg->center = (low + high) * 0.5f;\n\t\tg->radius = (high - g->center).length();\n\t}\n"
     ]
    ]
+  },
+  {
+   "why": "only a gamepad: places where the original listens to the keyboard or the mouse alone. The field for the name of a saved game took the button and did nothing with it: now button 1 is Enter there, left and right choose between the two answers. In dialogs with answers side by side left and right move the choice as the keys do. LOAD: left and right go between a game and DELETE. Films: button 1, or the one for the kick, which is the key Space, skips them. Logos and credits: any button. A slider for gamma or volume that a gamepad moves takes effect at once; that for gamma never did",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/ui_input_alphanum_e.cpp",
+     "\t} else {\n\t\tui_inputline_e::vf_78(event);\n\t}\n}\n",
+     "\t} else {\n\t\tif (event->type == UIE_JOY) {\n\t\t\tevent->joy.dir[2] |= event->joy.dir[0];\n\t\t\tevent->joy.dir[3] |= event->joy.dir[1];\n\t\t\tevent->joy.dir[0] = event->joy.dir[1] = 0;\n\t\t\tif (event->joy.buttons & 1) {\n\t\t\t\tif (event->joy.down)\n\t\t\t\t\tvf_80(this, 5, 0, 0);\n\t\t\t\tevent->type = UIE_NONE;\n\t\t\t}\n\t\t}\n\t\tui_inputline_e::vf_78(event);\n\t}\n}\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_newgame_e.cpp",
+     "\t\tcase 3:\n\t\t\tif (window->selected_view->id == 1) {",
+     "\t\tcase 3:\n\t\t\tif (!window->selected_view)  // the pointer has left the answers\n\t\t\t\tbreak;\n\t\t\tif (window->selected_view->id == 1) {"
+    ],
+    [
+     "src/duke_base/game_callbacks.cpp",
+     "\t\tif (event->joy.dir[0])\n\t\t\tflags |= 4;\n\t\telse if (event->joy.dir[1])\n\t\t\tflags |= 8;\n",
+     "\t\tif (event->joy.dir[0])\n\t\t\tflags |= game_module->field_85 ? 0x80 : 4;\n\t\telse if (event->joy.dir[1])\n\t\t\tflags |= game_module->field_85 ? 0x40 : 8;\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
+     "\t\tif (key == 0xcb) {\n\t\t\tstep = -1;\n\t\t} else if (key == 0xcd) {\n\t\t\tstep = 1;\n\t\t}\n\t}\n",
+     "\t\tif (key == 0xcb) {\n\t\t\tstep = -1;\n\t\t} else if (key == 0xcd) {\n\t\t\tstep = 1;\n\t\t}\n\t} else if (view == window && message == 32)\n\t\tstep = *(int *)data & 1 ? -1 : *(int *)data & 2 ? 1 : 0;\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
+     "\t\t\t\tbutton = window->vf_74(i + 500);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn false;",
+     "\t\t\t\tbutton = window->vf_74(i + 500);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn message == 32;"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
+     "\t\t\t\tbutton = window->vf_74(i + 200);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn false;",
+     "\t\t\t\tbutton = window->vf_74(i + 200);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn message == 32;"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_shortcuts_e.cpp",
+     "\t\tif (id == 999 && message == 10 && *(unsigned short *)data == 0x39) {",
+     "\t\tif (id == 999 && (message == 10 && *(unsigned short *)data == 0x39 || message == 30 && (*(int *)data & 5))) {"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_credits_e.cpp",
+     "id == 999 && message == 50)",
+     "id == 999 && (message == 50 || message == 30))"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_intro_e.cpp",
+     "\tif (message == 11) {",
+     "\tif (message == 11 || message == 31) {"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_game_e.cpp",
+     "\tif ((message == 10 || message == 51 || message == 55) &&",
+     "\tif ((message == 10 || message == 51 || message == 55 || message == 5) &&"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+     "\tif ((message == 10 || message == 51 || message == 55) && id == 17) {",
+     "\tif ((message == 10 || message == 51 || message == 55 || message == 5) && id == 17) {"
+    ]
+   ]
+  },
+  {
+   "why": "only a gamepad: the cross counts as the stick where the pages of the help are turned and controls are bound; many handhelds have no stick",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_module.cpp",
+     "\t\t\t\treturn -1;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::sub_e9240(",
+     "\t\t\t\treturn -1;\n\t\t\tint angle = *(int *)&trigger->axis[8];  // pov in prism3d/inp.h: hundredths of a degree from up, clockwise; 10: released\n\t\t\tif (angle >= 0 && angle != 10)\n\t\t\t\treturn axis == 0 ? (angle > 0 && angle < 18000) - (angle > 18000) : axis == 1 ? (angle > 9000 && angle < 27000) - (angle < 9000 || angle > 27000) : 0;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::sub_e9240("
+    ]
+   ]
   }
  ]
 }

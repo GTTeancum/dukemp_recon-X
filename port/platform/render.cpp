@@ -915,10 +915,14 @@ void render_device_t::present()
 	draw_into(world.id ? &world : &frame);
 }
 
-#ifdef __vita__
-// Nobody of us has the console: every ten seconds the log tells those who try it how fast it is.
+// For devices that nobody of us has: every ten seconds the log tells those who try it how fast it is. Always on the Vita, elsewhere with DUKEMP_SPEED=1.
 static void log_speed()
 {
+#ifndef __vita__
+	static const char *asked = getenv("DUKEMP_SPEED");
+	if (!asked || *asked != '1')
+		return;
+#endif
 	static unsigned __int64 begin, last;
 	static int count, slow;
 	static unsigned int longest;
@@ -939,7 +943,6 @@ static void log_speed()
 	count = slow = 0;
 	longest = 0;
 }
-#endif
 
 void render_device_t::swap_buffers()
 {
@@ -947,9 +950,7 @@ void render_device_t::swap_buffers()
 		present();
 	if (const char *problem = port_gl_problem())
 		error("<gl> %s", problem);
-#ifdef __vita__
 	log_speed();
-#endif
 	r_device_t::swap_buffers();
 }
 

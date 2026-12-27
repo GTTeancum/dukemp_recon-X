@@ -5,6 +5,21 @@
 static SDL_Gamepad *pads[PORT_PADS];
 static int pad_count;
 static SDL_JoystickID virtual_id;
+static const SDL_GamepadButton order[] = { SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH,
+	SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_START,
+	SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_RIGHT_STICK };
+
+// Without a keyboard nothing would open the menu, so Start is the key Escape (sdl_window.cpp) and not a button. The weapons before and after, which input.cfg of the
+// game has on Back and Start, are on the triggers as well.
+bool port_pad_menu()
+{
+#if defined(__vita__) || defined(__SWITCH__)
+	return true;
+#else
+	static const char *asked = SDL_getenv("DUKEMP_PAD_MENU"), *deck = SDL_getenv("SteamDeck");
+	return asked ? *asked == '1' : deck && *deck == '1';
+#endif
+}
 
 // Opens the new ones and closes those that are gone; sdl_window.cpp calls it for the events of SDL.
 void pads_changed()
@@ -64,24 +79,23 @@ const char *port_pad_name(int i)
 
 void port_pad_read(int i, port_pad_t *p)
 {
-	static const SDL_GamepadButton order[] = { SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_WEST, SDL_GAMEPAD_BUTTON_NORTH,
-		SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_START,
-		SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_RIGHT_STICK };
 	SDL_zerop(p);
 	if (i >= pad_count)
 		return;
 	SDL_Gamepad *g = pads[i];
 	SDL_UpdateGamepads();
 	for (int b = 0; b < (int)SDL_arraysize(order); b++)
-#if defined(__vita__) || defined(__SWITCH__)
-		if (order[b] != SDL_GAMEPAD_BUTTON_START)  // the key Escape, sdl_window.cpp
-#endif
-		p->buttons |= SDL_GetGamepadButton(g, order[b]) << b;
+		if (order[b] != SDL_GAMEPAD_BUTTON_START || !port_pad_menu())
+			p->buttons |= SDL_GetGamepadButton(g, order[b]) << b;
 	p->x = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f;
 	p->y = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTY) / 32767.0f;
 	p->rx = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHTX) / 32767.0f;
 	p->ry = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHTY) / 32767.0f;
-	p->z = (SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) - SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)) / 32767.0f;
+	int left = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER), right = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
+	if (port_pad_menu())
+		p->buttons |= (left > 16000) << 6 | (right > 16000) << 7;
+	else
+		p->z = (left - right) / 32767.0f;
 	p->right = SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) - SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
 	p->down = SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_DOWN) - SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_UP);
 }
@@ -101,6 +115,10 @@ void port_pad_test(float x, float y, int buttons)
 	SDL_Joystick *j = SDL_GetGamepadJoystick(pads[0]);
 	SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFTX, (Sint16)(x * 32767));
 	SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFTY, (Sint16)(y * 32767));
+	for (int b = 0; b < (int)SDL_arraysize(order); b++)
+		SDL_SetJoystickVirtualButton(j, order[b], (buttons >> b) & 1);
+	for (int t = 0; t < 2; t++)
+		SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFT_TRIGGER + t, (buttons >> (10 + t)) & 1 ? 32767 : -32768);
 	for (int b = 0; b < 4; b++)
-		SDL_SetJoystickVirtualButton(j, b, (buttons >> b) & 1);
+		SDL_SetJoystickVirtualButton(j, SDL_GAMEPAD_BUTTON_DPAD_UP + b, (buttons >> (12 + b)) & 1);
 }

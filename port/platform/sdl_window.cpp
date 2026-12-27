@@ -282,17 +282,15 @@ bool port_next_event(port_event_t *e)
 		case SDL_EVENT_GAMEPAD_REMOVED:
 			pads_changed();
 			continue;
-#if defined(__vita__) || defined(__SWITCH__)  // no keyboard: Start opens and leaves the menu; sdl_gamepad.cpp keeps it from the game
 		case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
 		case SDL_EVENT_GAMEPAD_BUTTON_UP:
-			if (s.gbutton.button != SDL_GAMEPAD_BUTTON_START)
+			if (s.gbutton.button != SDL_GAMEPAD_BUTTON_START || !port_pad_menu())
 				continue;
 			e->type = s.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? PE_KEY_DOWN : PE_KEY_UP;
 			e->code = 0x01;
 			if (e->type == PE_KEY_DOWN)
 				e->text[0] = 27;
 			return true;
-#endif
 		case SDL_EVENT_RENDER_DEVICE_RESET:  // Android took the context away in the background; SDL has made another
 			context = SDL_GL_GetCurrentContext();
 			e->type = PE_RESTORE;

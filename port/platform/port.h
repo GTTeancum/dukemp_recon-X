@@ -167,6 +167,7 @@ const char *port_pad_name(int i);
 void port_pad_read(int i, port_pad_t *p);
 bool port_pad_can_rumble(int i);
 void port_pad_rumble(int i, float strength);
-void port_pad_test(float x, float y, int buttons);                            // tests, with DUKEMP_TEST_PAD
+void port_pad_test(float x, float y, int buttons);                            // tests, with DUKEMP_TEST_PAD; 0x400, 0x800: the triggers; 0x1000 and on: the cross up, down, left, right
+bool port_pad_menu();                                                         // no keyboard: Start is Escape (the Vita, the Switch, a Steam Deck, or DUKEMP_PAD_MENU=1)
 
 #endif

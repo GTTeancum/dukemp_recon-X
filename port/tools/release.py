@@ -29,7 +29,7 @@ LINUX = '''1. Install or unpack the game, for example the GOG installer with inn
 ARM = '''1. Install or unpack the game, for example the GOG installer with innoextract, and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
 2. Start ./dukemp in it. dukemp.png is the icon, for a shortcut of your own.
 
-EXPERIMENTAL: demos of the game were run to their end on a Raspberry Pi 5 without a desktop. Not tried: a desktop, a gamepad, other devices.
+EXPERIMENTAL: demos of the game were run to their end on a Raspberry Pi 5 without a desktop. Not tried: a desktop, a gamepad, other devices. Without a keyboard set DUKEMP_PAD_MENU=1: Start then opens the menu.
 '''
 MAC = '''1. Unpack the game, for example the GOG installer with innoextract (Homebrew has it), and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
 2. The program is not signed with a key that Apple knows. Allow it once in a terminal:  xattr -dr com.apple.quarantine {folder}
@@ -41,7 +41,11 @@ HANDHELD = '''1. Unpack this into the folder "ports" of the device: the script "
 2. Copy prism3d.ini and the folders "sys" and "duke" of the installed game into dukemp/gamedata.
 
 It needs PortMaster and an ARM64 system with glibc 2.31 or newer. It does not come from the PortMaster project, so please do not report problems there.
-EXPERIMENTAL: nobody has started it on a handheld yet.
+Start opens and leaves the menu, A chooses. L2 and R2 change the weapon. The other buttons can be changed in the options of the game.
+
+EXPERIMENTAL: version 0.2.2 was played on an R36S with ArkOS. Other devices were not tried.
+If you try it, a report is welcome, also when it works. Please add dukemp/conf/prism3d.log after some minutes of play: every ten seconds it says how fast the game runs.
+If it is too slow: OPTIONS, GRAPHICS, a lower RENDER SCALE; EFFECTS and SHADOWS lower.
 '''
 SWITCH = '''For consoles that run homebrew only.
 1. Copy the installed game into sdmc:/switch/dukemp, so that prism3d.ini and the folder "duke" are in it, and put dukemp.nro there.

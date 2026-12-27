@@ -168,7 +168,7 @@ def screen(a):
 
 @check
 def input(a):
-    """Keyboard, mouse and a gamepad (one that SDL pretends; its left and right do not move the choice, game_callbacks.cpp) choose QUIT in the menu; YES ends the program, NO does not"""
+    """Keyboard, mouse and a gamepad (one that SDL pretends) choose QUIT in the menu; YES ends the program, NO does not"""
     skip, yes = MENU, '7000 key 0xcb\n7600 key 0x1c\n'; down = lambda key: ''.join(f'{t} key {key}\n' for t in (4500, 4800, 5100)) + '5500 key 0x1c\n'
     pad = ''.join(f'{t} pad 0 {y} 0\n' for i in range(3) for t, y in ((4500 + 400 * i, 1), (4700 + 400 * i, 0))) + '5800 pad 0 0 1\n6000 pad 0 0 0\n'
     with ThreadPoolExecutor(4) as ex:
@@ -176,6 +176,28 @@ def input(a):
         m = ex.submit(play, a, 'mouse', skip + '4500 pointer 320 392\n5000 button 0\n6500 pointer 426 326\n7100 button 0\n', 20)
         p = ex.submit(Run, a, 'gamepad', [], {'script.txt': skip + pad + yes}, {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_TEST_PAD': '1'}, 20); k, n, m, p = (x.result() for x in (k, n, m, p))
     return [(n.code == 0 and re.search(r'ui_hdl_quit ui/.*ui_hdl_mainmenu ui/.*<port> \d+: quit', n.log, re.S) is not None, 'NO goes back to the menu'), (p.code == 0, f'gamepad: exit code {p.code} after {p.time:.1f} s'), (k.code == 0, f'keyboard: exit code {k.code} after {k.time:.1f} s'), (m.code == 0, f'mouse: exit code {m.code} after {m.time:.1f} s')]
+
+
+@check
+def pad(a):
+    """The game with nothing but a gamepad, as on a handheld (DUKEMP_PAD_MENU=1): a new game, saving under the name that is there, or not; loading, deleting, leaving; films, credits, help, options, the weapon on the triggers"""
+    A, START, L2, R2, UP, DOWN, LEFT, RIGHT = 1, 0x80, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000
+    def press(t, *buttons): return ''.join(f'{t + 300 * i} pad 0 0 {b}\n{t + 300 * i + 120} pad 0 0 0\n' for i, b in enumerate(buttons))
+    begin = press(2500, START); level = begin + '5000 new 1\n9000 map e01p01_a01\n11000 quicksave\n'; saved = level + press(13000, A); loads = saved + press(16000, START) + press(16500, A) + press(17000, DOWN, DOWN)
+    options = begin + '5000 ui s o:screen:ui_hdl_options_game ui/scripts/scr_options_game.sc\n'; games = lambda r: [f.name for f in r.dir.rglob('*.sav')]
+    def setting(r, name): return float(re.search(rf'{name} "([\d.]+)', next(r.dir.rglob('config.cfg')).read_text(errors='replace'))[1])
+    scripts = dict(new=begin + press(4500, UP, A) + press(5700, A) + press(12000, A) + press(18000, A) + press(21000, A) + '30500 quicksave\n' + press(33000, A) + '36000 quit\n', ending=level.replace('11000 quicksave', '11000 quit') + press(13000, A), save=saved + '16000 quit\n', dont=level + press(13000, LEFT, A) + '16000 quit\n', again=level + press(13000, LEFT, RIGHT, A) + '16000 quit\n',
+        load=loads + press(17800, A) + press(19000, A) + '26000 quit\n', delete=loads + press(17800, RIGHT, A) + press(19000, LEFT, A) + '21000 quit\n', keep=loads + press(17800, RIGHT, A) + press(19000, A) + '21000 quit\n', leave=saved + press(16000, START) + press(16500, DOWN, DOWN, DOWN, A) + press(18500, LEFT, A) + '30000 crash\n',
+        film=begin + '5000 map e01_intro\n' + press(9000, A) + '14000 quit\n', film_whole=begin + '5000 map e01_intro\n14000 quit\n', credits=begin + '5000 ui s menu_credits:screen:ui_hdl_credits ui/scripts/scr_credits.sc\n' + press(9000, A) + '12000 quit\n',
+        help=begin + '5000 ui s h:screen:ui_hdl_help ui/scripts/scr_help.sc\n6000 shot one.ppm\n' + press(6500, RIGHT) + '7000 shot two.ppm\n8000 quit\n', volume=options + press(5500, DOWN, DOWN, DOWN, LEFT, LEFT, LEFT) + '8000 quit\n',
+        weapon=begin + '5000 map e01p01_a01\n6000 bind_cmd js_b7 "map trig_left"\n6100 bind_cmd js_b8 "map trig_right"\n' + press(13000, R2, L2) + '15000 quit\n', menu=begin + '5000 map e01p01_a01\n' + press(13000, START) + press(15000, START) + '17000 quit\n')
+    env = {'DUKEMP_TEST_PAD': '1', 'DUKEMP_PAD_MENU': '1', 'DUKEMP_STEP': '16667', 'DUKEMP_FAST': '1'}
+    with ThreadPoolExecutor(4) as ex: r = dict(zip(scripts, ex.map(lambda n: play(a, 'pad_' + n, scripts[n], 20, env), scripts)))
+    log = lambda n: r[n].log; one, two = (next(r['help'].dir.rglob(n + '.ppm')).read_bytes() for n in ('one', 'two'))
+    return [(all(x.code == 0 for x in r.values()), f'exit codes { {n: x.code for n, x in r.items() if x.code} }'), (all(games(r[n]) == ['my game.sav'] for n in ('new', 'ending', 'save', 'again', 'keep')), 'SAVE writes the game: from a new game, when the program is told to end, at once, after left and right; NO keeps it'),
+        (not games(r['dont']), "DON'T SAVE writes none"), (not games(r['delete']), 'DELETE and YES take it away'), ('ui h menu_main:screen' in log('load').split('ui_hdl_episode ')[-1], 'LOAD and PLAY go into the game'),
+        ('ui_hdl_quit ' in log('leave') and ': crash' not in log('leave'), 'QUIT and YES leave'), ('ui s:l:f:b scr_tv_intro.sc' in log('film').split('> 9', 1)[-1] and log('film_whole').count('ui s:l:f:b scr_tv_intro.sc') == 1, 'a film can be skipped'), ('ui_hdl_mainmenu ' in log('credits').split('ui_hdl_credits ')[-1], 'the credits can be left'), (one != two, 'the cross turns the pages of the help'),
+        (setting(r['volume'], 'ds8_sfx_volume') < 0.75, 'the volume can be changed'), (all(f"map 'trig_{n}' was not found" in log('weapon') for n in ('left', 'right')), 'the triggers change the weapon'), ('ui h menu_main:screen' in log('menu').split('ui_hdl_mainmenu ')[-1] and log('menu').count('ui_hdl_mainmenu ') > 1, 'Start opens the menu and leaves it')]
 
 
 @check
