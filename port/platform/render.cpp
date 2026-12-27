@@ -81,11 +81,45 @@ static const float flip_z[16] = {
 enum { UNITS = 4 };
 enum { A_POSITION, A_NORMAL, A_COLOR, A_TEXCOORD };  // places of the vertex attributes; one texcoord per unit
 
+struct page_t;
+struct place_t;
+
 struct texture_t {  // what c_item_t::hw_data of a picture points to
-	GLuint id;
-	bool alpha;       // false: GL_RGB in the original
-	float bias;
+	GLuint id;                  // 0: only on a page
+	bool alpha;                 // false: GL_RGB in the original
+	bool on_page;               // to be taken from there now
+	page_t *page;               // of a light map, or 0
+	place_t *place;
+	bool still;                 // without the light of moving lamps
+	unsigned int changed;       // when, in frames
+	float scale[2], offset[2];  // from its own texture coordinates to those of the page
+
+	GLuint name() const;
 };
+
+// All light maps of a level in one texture. There are hundreds, most a few pixels large, and one for each mesh: with textures of their own no two meshes could be
+// drawn together. A light map that changes has a texture of its own until it has been the same for a while (settle), because many drivers copy all of a texture that
+// changes while a frame uses it.
+struct place_t {
+	c_item_t *item;
+	texture_t *texture;          // 0: not loaded
+	int x, y, w, h;              // of the picture, without the edge around it
+	bool still;                  // the texture has the picture without moving lamps
+};
+
+struct page_t {
+	enum { SIZE = 1024 };
+	c_item_t *level;             // the item that the light maps belong to; 0: free
+	GLuint id;
+	int used, height, count;     // used: by how many light maps now
+	place_t *places;
+	unsigned char *image;        // each light map as it is now
+
+	unsigned char *at(const place_t *p, int x, int y) { return image + ((p->y + y) * SIZE + p->x + x) * 4; }
+	void add_edge(const place_t *p);
+};
+
+GLuint texture_t::name() const { return on_page ? page->id : id; }
 
 struct program_t {
 	unsigned int key;
@@ -179,7 +213,9 @@ private:
 		int size;
 		float look[4], lines[PORT_LINES][4];
 	} control_pictures[PORT_CONTROLS];
-	texture_t *bound[UNITS];
+	GLuint bound[UNITS];            // names of textures; 0: not known
+	page_t pages[8];
+	unsigned int frames;
 	unsigned int bad_states;        // messages given once
 
 	bool load_functions();
@@ -196,7 +232,14 @@ private:
 	void open_stream(stream_t *s, unsigned int size);
 	size_t put(stream_t *s, const void *data, unsigned int size);
 	void close_stream(stream_t *s);
-	void bind(unsigned int unit, texture_t *texture);
+	void bind(unsigned int unit, GLuint texture);
+	void load_texture(texture_t *texture, unsigned int unit, hbmp_t *bmp);
+	void put_on_page(page_t *page, const place_t *p, hbmp_t *bmp);
+	page_t *make_page(c_item_t *level, unsigned int unit);
+	void find_place(texture_t *texture, unsigned int unit, c_item_t *item);
+	void load_light_map(texture_t *texture, unsigned int unit, hbmp_t *bmp, bool first);
+	void settle();
+	void close_page(page_t *p);
 	void apply_state();
 	void use_array(unsigned int k, bool on);
 	void set_value(unsigned int k, float x, float y, float z, float w);
@@ -235,6 +278,8 @@ render_device_t::render_device_t()
 	memset(&frame, 0, sizeof(frame));
 	memset(&world, 0, sizeof(world));
 	memset(control_pictures, 0, sizeof(control_pictures));
+	memset(pages, 0, sizeof(pages));
+	frames = 0;
 	straight = false;
 	target = &frame;
 	program = 0;
@@ -786,6 +831,8 @@ void render_device_t::close_gl()
 	if (control_frame)
 		gl.DeleteFramebuffers(1, &control_frame);
 	shade_texture = control_frame = 0;
+	for (page_t &p : pages)
+		close_page(&p);
 	program = 0;
 	memset(programs, 0, sizeof(programs));
 	memset(bound, 0, sizeof(bound));
@@ -906,6 +953,7 @@ void render_device_t::present()
 	port_widescreen = (float)v_atof(r_widescreen.get_value()) / 100.0f;
 	port_gl_swap(gl_sync.get_value()[0] != '0', v_atof(r_maxfps.get_value()));
 
+	settle();
 	gl.Enable(GL_DEPTH_TEST);
 	if (scale != v_atoi(r_scale.get_value()) || straight != can_be_straight(frame.width, frame.height))
 		open_frame(frame.width, frame.height);
@@ -1021,11 +1069,11 @@ void render_device_t::get_image(void *image, rect_t *rect)
 	hbmp_flip(RGB, w, h, image);
 }
 
-void render_device_t::bind(unsigned int unit, texture_t *texture)
+void render_device_t::bind(unsigned int unit, GLuint texture)
 {
 	gl.ActiveTexture(GL_TEXTURE0 + unit);
 	if (bound[unit] != texture) {
-		gl.BindTexture(GL_TEXTURE_2D, texture ? texture->id : 0);
+		gl.BindTexture(GL_TEXTURE_2D, texture);
 		bound[unit] = texture;
 	}
 }
@@ -1045,6 +1093,228 @@ static void to_rgba(unsigned char *d, const void *surface, int count, hbmp_type 
 	}
 }
 
+// The changed part of a picture: where it is, and its pixels, to be freed
+static unsigned char *changed_part(hbmp_t *bmp, bool alpha, int *x, int *y, int *w, int *h)
+{
+	void *part = 0;
+
+	*x = *y = 0;
+	*w = bmp->x_size;
+	*h = bmp->y_size;
+	if ((bmp->flags & 0x1000) && bmp->change.r > bmp->change.l && bmp->change.b > bmp->change.t) {
+		*x = bmp->change.l;
+		*y = bmp->change.t;
+		*w = bmp->change.r - *x;
+		*h = bmp->change.b - *y;
+		part = malloc(*w * *h * 4);
+		hbmp_build_change((unsigned char *)part, bmp, 1, 1);
+	}
+	unsigned char *rgba = (unsigned char *)malloc(*w * *h * 4);
+	to_rgba(rgba, part ? part : bmp->surface, *w * *h, bmp->type, alpha);
+	free(part);
+	bmp->flags &= ~0x1000;
+	return rgba;
+}
+
+void render_device_t::put_on_page(page_t *page, const place_t *p, hbmp_t *bmp)
+{
+	hbmp_t built = *bmp;
+	const void *surface = bmp->surface;
+	void *mem = 0;
+
+	if (hbmp_build_compatible(&built, bmp, false)) {
+		surface = mem = malloc(hbmp_mem_size(built.x_size, built.y_size, built.mip_count, built.type));
+		build_surface(mem, &built, bmp);
+	}
+	for (int y = 0; y < p->h; y++)
+		to_rgba(page->at(p, 0, y), (const unsigned char *)surface + y * p->w * 4, p->w, RGBA, false);
+	free(mem);
+}
+
+// A texture of its own goes on with its edge beside it.
+void page_t::add_edge(const place_t *p)
+{
+	for (int y = 0; y < p->h; y++) {
+		memcpy(at(p, -1, y), at(p, 0, y), 4);
+		memcpy(at(p, p->w, y), at(p, p->w - 1, y), 4);
+	}
+	memcpy(at(p, -1, -1), at(p, -1, 0), (p->w + 2) * 4);
+	memcpy(at(p, -1, p->h), at(p, -1, p->h - 1), (p->w + 2) * 4);
+}
+
+static int by_height(const void *a, const void *b) { return ((const place_t *)b)->h - ((const place_t *)a)->h; }
+
+page_t *render_device_t::make_page(c_item_t *level, unsigned int unit)
+{
+	page_t *p = pages, *end = pages + sizeof(pages) / sizeof(pages[0]);
+	int count = 0, x = 0, y = 0, row = 0;
+
+	while (p != end && p->level)
+		p++;
+	if (p == end)
+		return 0;
+	for (c_item_t *item = level->first_child; item; item = item->group.next)
+		count++;
+	p->places = (place_t *)calloc(count + 1, sizeof(place_t));
+	p->count = 0;
+	for (c_item_t *item = level->first_child; item; item = item->group.next)
+		p->places[p->count++].item = item;
+	for (int k = 0; k < count; k++) {
+		hbmp_t *bmp = (hbmp_t *)ci_get_mem_nofail(p->places[k].item);  // changes the order of the list above
+		if (!bmp || bmp->type != RGBA || !(bmp->flags & 1))
+			continue;
+		hbmp_t size = *bmp;
+		hbmp_build_compatible(&size, bmp, false);
+		p->places[k].w = size.x_size;
+		p->places[k].h = size.y_size;
+	}
+	qsort(p->places, count, sizeof(place_t), by_height);
+	for (int k = 0; k < count; k++) {
+		place_t &place = p->places[k];
+		if (x + place.w + 2 > page_t::SIZE) {
+			x = 0;
+			y += row;
+			row = 0;
+		}
+		if (!place.w || place.w + 2 > page_t::SIZE || y + place.h + 2 > page_t::SIZE) {
+			place.item = 0;
+			continue;
+		}
+		place.x = x + 1;
+		place.y = y + 1;
+		x += place.w + 2;
+		row = v_max(row, place.h + 2);
+	}
+	for (p->height = 1; p->height < y + row; p->height *= 2)
+		;
+	p->image = (unsigned char *)calloc(p->height, page_t::SIZE * 4);
+	for (int k = 0; k < count; k++) {
+		place_t &place = p->places[k];
+		if (place.item) {
+			put_on_page(p, &place, (hbmp_t *)ci_get_mem_nofail(place.item));
+			p->add_edge(&place);
+			place.still = true;
+		}
+	}
+	gl.GenTextures(1, &p->id);
+	bind(unit, p->id);
+	gl.TexImage2D(GL_TEXTURE_2D, 0, es2 ? GL_RGBA : GL_RGBA8, page_t::SIZE, p->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, p->image);
+	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	p->level = level;
+	p->used = 0;
+	return p;
+}
+
+void render_device_t::find_place(texture_t *texture, unsigned int unit, c_item_t *item)
+{
+	page_t *p = 0;
+
+	if (!item->parent)
+		return;
+	for (page_t &one : pages)
+		if (one.level == item->parent)
+			p = &one;
+	if (!p && !(p = make_page(item->parent, unit)))
+		return;
+	for (int k = 0; k < p->count; k++) {
+		place_t &place = p->places[k];
+		if (place.item != item)
+			continue;
+		p->used++;
+		place.texture = texture;
+		texture->page = p;
+		texture->place = &place;
+		texture->scale[0] = (float)place.w / page_t::SIZE;
+		texture->scale[1] = (float)place.h / p->height;
+		texture->offset[0] = (float)place.x / page_t::SIZE;
+		texture->offset[1] = (float)place.y / p->height;
+		return;
+	}
+	if (!p->used)
+		close_page(p);
+}
+
+void render_device_t::load_light_map(texture_t *texture, unsigned int unit, hbmp_t *bmp, bool first)
+{
+	page_t *page = texture->page;
+	place_t *place = texture->place;
+	unsigned char *part = 0;
+	int x = 0, y = 0, w = place->w, h = place->h;
+
+	if (first)
+		put_on_page(page, place, bmp);
+	else {
+		part = changed_part(bmp, false, &x, &y, &w, &h);
+		for (int v = 0; v < h; v++)
+			memcpy(page->at(place, x, y + v), part + v * w * 4, w * 4);
+	}
+	bool all = !texture->id || texture->on_page;  // its own texture does not have the last picture
+	texture->on_page = texture->still && place->still;
+	texture->changed = frames;
+	if (!texture->on_page) {
+		if (!texture->id) {
+			gl.GenTextures(1, &texture->id);
+			bind(unit, texture->id);
+			gl.TexImage2D(GL_TEXTURE_2D, 0, es2 ? GL_RGBA : GL_RGBA8, place->w, place->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, 0);
+			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+			gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		}
+		if (all) {
+			x = y = 0;
+			w = place->w;
+			h = place->h;
+			part = (unsigned char *)realloc(part, w * h * 4);
+			for (int v = 0; v < h; v++)
+				memcpy(part + v * w * 4, page->at(place, 0, v), w * 4);
+		}
+		bind(unit, texture->id);
+		gl.TexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, part);
+	}
+	free(part);
+}
+
+// Between two frames: light maps that have not changed for a second go to the page.
+void render_device_t::settle()
+{
+	if (++frames % 16)
+		return;
+	for (page_t &p : pages)
+		for (int k = 0; k < p.count; k++) {
+			place_t &place = p.places[k];
+			texture_t *texture = place.texture;
+			if (!texture || texture->on_page || frames - texture->changed < 60)
+				continue;
+			int w = place.w + 2, h = place.h + 2;
+			unsigned char *rgba = (unsigned char *)malloc(w * h * 4);
+			p.add_edge(&place);
+			for (int v = 0; v < h; v++)
+				memcpy(rgba + v * w * 4, p.at(&place, -1, v - 1), w * 4);
+			bind(0, p.id);
+			gl.TexSubImage2D(GL_TEXTURE_2D, 0, place.x - 1, place.y - 1, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+			free(rgba);
+			place.still = texture->still;
+			texture->on_page = true;
+		}
+}
+
+void render_device_t::close_page(page_t *p)
+{
+	if (!p->level)
+		return;
+	for (GLuint &b : bound)
+		if (b == p->id)
+			b = 0;
+	gl.DeleteTextures(1, &p->id);
+	free(p->places);
+	free(p->image);
+	memset(p, 0, sizeof(*p));
+}
+
 // As gl_device_t::hw_load; the state of the unit says how the picture is to be loaded.
 void render_device_t::hw_load(c_item_t *item)
 {
@@ -1052,41 +1322,46 @@ void render_device_t::hw_load(c_item_t *item)
 	r_state_t::t_state_s *t = &reg.current.t_state[unit];
 	texture_t *texture = (texture_t *)item->hw_data;
 	hbmp_t *bmp = (hbmp_t *)(item->im_data ? item->im_data : ci_get_mem_nofail(item));
-	unsigned char *rgba;
 
 	if (bmp->type != RGBA && bmp->type != BGRA && bmp->type != RGB && bmp->type != BGR) {
 		error("<gl> unsupported image type");
 		item->im_data = 0;
 		return;
 	}
-	if (texture) {  // only the changed part is loaded again
-		int x = 0, y = 0, w = bmp->x_size, h = bmp->y_size;
-		void *part = 0;
-		bind(unit, texture);
-		t->obj.handle = texture;
-		if ((bmp->flags & 0x1000) && bmp->change.r > bmp->change.l && bmp->change.b > bmp->change.t) {
-			x = bmp->change.l;
-			y = bmp->change.t;
-			w = bmp->change.r - x;
-			h = bmp->change.b - y;
-			part = malloc(w * h * 4);
-			hbmp_build_change((unsigned char *)part, bmp, 1, 1);
-		}
-		rgba = (unsigned char *)malloc(w * h * 4);
-		to_rgba(rgba, part ? part : bmp->surface, w * h, bmp->type, texture->alpha);
-		gl.TexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
-		free(rgba);
-		free(part);
-		bmp->flags &= ~0x1000;
-		item->flags |= 4;
-		item->im_data = 0;
-		return;
+	bool first = !texture;
+	if (first) {
+		item->hw_data = texture = new texture_t();
+		if (reg.proto && reg.proto->lmap_item == item && (t->obj.flags & 0x20) && t->obj.addr[0] == P_CLAMP && t->obj.addr[1] == P_CLAMP &&
+			t->obj.filter.min == FLT_LINEAR && t->obj.filter.mag == FLT_LINEAR)
+			find_place(texture, unit, item);
 	}
-
-	texture = new texture_t;
-	gl.GenTextures(1, &texture->id);
-	bind(unit, texture);
+	texture->still = (size_t)item->user_p <= 1 && !(bmp->flags & 0x2000);
+	if (texture->page)
+		load_light_map(texture, unit, bmp, first);
+	else if (first)
+		load_texture(texture, unit, bmp);
+	else {
+		int x, y, w, h;
+		unsigned char *part = changed_part(bmp, texture->alpha, &x, &y, &w, &h);
+		bind(unit, texture->id);
+		gl.TexSubImage2D(GL_TEXTURE_2D, 0, x, y, w, h, GL_RGBA, GL_UNSIGNED_BYTE, part);
+		free(part);
+	}
 	t->obj.handle = texture;
+	item->flags |= 4;
+	if (first) {
+		ci_hwlru_add(item);
+		process_get("__rend_proc")->lock();
+	}
+	item->im_data = 0;
+}
+
+void render_device_t::load_texture(texture_t *texture, unsigned int unit, hbmp_t *bmp)
+{
+	const r_state_t::t_state_s *t = &reg.current.t_state[unit];
+
+	gl.GenTextures(1, &texture->id);
+	bind(unit, texture->id);
 
 	hbmp_t temp;
 	hbmp_t *image = bmp;
@@ -1112,7 +1387,7 @@ void render_device_t::hw_load(c_item_t *item)
 		else
 			mip_skip_next();
 	}
-	rgba = (unsigned char *)malloc(mip_width * mip_height * 4);
+	unsigned char *rgba = (unsigned char *)malloc(mip_width * mip_height * 4);
 	to_rgba(rgba, mip_surface, mip_width * mip_height, image->type, texture->alpha);
 	gl.TexImage2D(GL_TEXTURE_2D, 0, es2 ? GL_RGBA : GL_RGBA8, mip_width, mip_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 	free(rgba);
@@ -1144,11 +1419,6 @@ void render_device_t::hw_load(c_item_t *item)
 	}
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter_modes[min - FLT_NEAREST]);
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter_modes[mag - FLT_NEAREST]);
-	item->flags |= 4;
-	item->hw_data = texture;
-	ci_hwlru_add(item);
-	process_get("__rend_proc")->lock();
-	item->im_data = 0;
 }
 
 void render_device_t::hw_free(c_item_t *item)
@@ -1158,11 +1428,17 @@ void render_device_t::hw_free(c_item_t *item)
 	for (unsigned int k = 0; k < UNITS; k++) {
 		if (reg.current.t_state[k].obj.handle == texture)
 			reg.current.t_state[k].obj.handle = 0;
-		if (bound[k] == texture)
+		if (texture && bound[k] == texture->id)
 			bound[k] = 0;
 	}
 	if (texture) {
-		gl.DeleteTextures(1, &texture->id);
+		if (texture->id)
+			gl.DeleteTextures(1, &texture->id);
+		if (texture->page) {
+			texture->place->texture = 0;
+			if (!--texture->page->used)  // the end of a level
+				close_page(texture->page);
+		}
 		delete texture;
 	}
 	ci_hwlru_remove(item);
@@ -1250,8 +1526,9 @@ void render_device_t::apply_state()
 		const r_state_t::t_state_s &t = reg.current.t_state[k];
 		if (!t.enabled || !t.obj.handle)
 			continue;
-		if (bound[k] != t.obj.handle)
-			bind(k, (texture_t *)t.obj.handle);
+		GLuint name = ((texture_t *)t.obj.handle)->name();
+		if (bound[k] != name)
+			bind(k, name);
 		// 1 is the value the engine means as "none" (r_device_t::reset_state): the original never sends it to OpenGL, where the bias begins with 0
 		float bias = t.texenv.lod_bias == 1.0f ? 0.0f : t.texenv.lod_bias;
 		if (changes(&p->has.bias[k], &bias, sizeof(bias)))
@@ -1340,8 +1617,20 @@ void render_device_t::draw(GLuint mode, int v_count, const unsigned short *index
 	d.array[A_POSITION] = s.vertex_ptr;
 	d.array[A_NORMAL] = s.normal_state ? s.normal_ptr : 0;
 	d.array[A_COLOR] = s.diffuse_state ? s.diffuse_ptr : 0;
-	for (unsigned int k = 0; k < UNITS; k++)
-		d.array[A_TEXCOORD + k] = reg.current.t_state[k].enabled && s.texcoord_state[k] ? s.texcoord_ptr[k] : 0;
+	for (unsigned int k = 0; k < UNITS; k++) {
+		const r_state_t::t_state_s &t = reg.current.t_state[k];
+		if (!t.enabled || !s.texcoord_state[k])
+			continue;
+		d.array[A_TEXCOORD + k] = s.texcoord_ptr[k];
+		const texture_t *texture = (texture_t *)t.obj.handle;
+		if (texture && texture->on_page && s.texcoord_ptr[k]) {
+			const float *from = (const float *)s.texcoord_ptr[k];
+			float *to = (float *)alloca(v_count * 8);
+			for (int i = 0; i < v_count * 2; i++)
+				to[i] = from[i] * texture->scale[i & 1] + texture->offset[i & 1];
+			d.array[A_TEXCOORD + k] = to;
+		}
+	}
 	for (unsigned int k = 0; k < PORT_ARRAYS; k++) {
 		if (d.array[k])
 			d.has |= 1 << k;
