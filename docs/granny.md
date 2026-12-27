@@ -6,13 +6,13 @@ line, never part of the game's number. GOG, CD and demo have the same file (SHA-
 ## Toolchain (PROVEN unless marked)
 | Part | Address | Compiler | Flags (profile) |
 |---|---|---|---|
-| Granny itself, 73 units | 0x1000-0x3c280 and the texture handler at 0x3c280 | VC6 SP5 without Processor Pack, C2 12.00.8966 = `C:/tools/msvc6_sp5` | `-O2 -Ob1 -Ow -G6 -GX -GR -ML` (`granny`) |
-| Bink decoder in C | 0x3c6f0-0x4ab90 | VC6 SP4, C2 8799 = `C:/tools/msvc6_sp4` (the build from the Rich header; SP5 not tried on this code) | `-O2 -G6` (`bink`) |
+| Granny itself, 73 units | 0x1000-0x3c280 | VC6 SP5 without Processor Pack, C2 12.00.8966 = `C:/tools/msvc6_sp5` | `-O2 -Ob1 -Ow -G6 -GX -GR -ML` (`granny`) |
+| Bink decoder in C, with the C++ texture handler at 0x3c280 | 0x3c280-0x4ab90 | VC6 SP4, C2 8799 = `C:/tools/msvc6_sp4` (the build from the Rich header; RTM, SP3, SP5 and SP6 give the same code) | `-O2 -G6` (`bink`) |
 | Bink blitters | 0x4ab90-0x4ff30, probably 0x47cb0 | MASM 6.14.8444, 9 objects; not in C:/tools (6.15.8803 is used) | not reached except 0x4ff30 (upper bound: all) |
 | C library | from 0x50000 | LIBC.LIB, single-threaded, 313 functions | not reconstructed |
 
 - Changing one flag on 78 matched functions: `-Ob2` 67, `-Ob0` 54, without `-Ow` 71, `-G5` 47, `-Oy-` 23, `-Op` 73, without `-GX` 64. No effect: `-Ox -Gy`, `-Oa`, `-MD`, `-Gf`.
-- `-Ow` is the surprising one: destructors of `list` users match only with it. `-GR`: the word in front of each vtable. The unit at 0x3c280 has none: it was compiled without `-GR` (add the flag `-GR-`).
+- `-Ow` is the surprising one: destructors of `list` users match only with it. `-GR`: the word in front of each vtable. The unit at 0x3c280 has none: it was compiled with the settings of the Bink library.
 - No code of the Visual C++ STL (NEGATIVE). The library has its own `list` and splay tree. No function inlining except inline members and templates.
 - Inline assembler of the original: `lock inc/dec [eax]` in every export (STRONG), 64-bit multiply and divide in Bink (0x468d0, STRONG), `fistp` in 0x2fd80 (STRONG). Everything else in Granny proper is C++.
 - The matching tools `ties.py`, `regs.py`, `slots.py`, `inl.py`, `c2dbg.py` know addresses inside the C2 of the Processor Pack. They do not work for this module. `attempt.py` and `search.py` do.
@@ -356,7 +356,7 @@ Proven patterns:
 ## The Bink decoder linked into granny.dll (packages B1, B2)
 
 **Units** (all names are ours):
-- `src/granny/bink/bink_texture_handler.cpp` 0x3c280-0x3c6d0, profile `granny`, `-GR-` (PROVEN: strict; the original class has no RTTI). The memory functions
+- `src/granny/bink/bink_texture_handler.cpp` 0x3c280-0x3c6d0, profile `bink` (PROVEN: strict; the original class has no RTTI). The memory functions
   0x3c370/0x3c3f0 stand between the initialisers of the file and the class, so they are in the same object (STRONG); `rad_memory.c` is gone.
 - `src/granny/bink/bink_decode.c` 0x3c6f0-0x3e7f0, profile `bink` (sp4 `-O2 -G6`, PROVEN by strict functions).
 - `src/granny/bink/fft.c` 0x3e810-0x3f070 and `fft_butterflies.c` 0x3f380-0x42010, profile `bink` (PROVEN). The boundary between the two is STRONG only.
@@ -429,7 +429,7 @@ Origin (evidence level STRONG unless marked)
 
 ### Open functions, what is excluded
 - 0x3def0 bink_decode_frame, 8 bytes: order of two loads at +0x2f0. Excluded: about 4800 variants, also scopes of all locals and shapes of the wrap branch.
-- 0x3c460 GetLayout (5 bytes) and 0x3c510 GetLayoutAs (3 bytes): the register of Height. Excluded: about 10000 variants, functions and declarations in front, 16 switches.
+- 0x3c460 GetLayout (5 bytes) and 0x3c510 GetLayoutAs (3 bytes): the register of Height. Excluded: about 10000 variants, functions and declarations in front, 16 switches. **Solved since: wrong compiler settings, see the end.**
 
 ### Assembly
 expand_plane 0x43830, read_dc_values 0x460d0 and end_mmx 0x47cb0 are STRICT with their entries in config/assembly.json. The same in C for the port: near/bink/expand_plane.c, near/bink/bink_read.c.
@@ -474,7 +474,7 @@ Nearer:
   (0x47988). NEGATIVE: 512 spellings of the two products, a local for the offset, `row` instead of from_y, order of the seven lines around it, type of from_pitch, spelling of its assignment (about 2,400).
 
 Open:
-- 0x3c460 / 0x3c510 GetLayout: Height gets edx as in the original as soon as `Layout.Width` and `Layout.Height` are stored before the stride is computed (the order of the raw and S3 handlers) and the stride goes
+- (Solved since, see the end.) 0x3c460 / 0x3c510 GetLayout: Height gets edx as in the original as soon as `Layout.Width` and `Layout.Height` are stored before the stride is computed (the order of the raw and S3 handlers) and the stride goes
   through `uint32 &Stride = Layout.Stride`. One difference is then left in 0x3c510: Height is loaded before the product instead of behind the store of Width (13 bytes move, so src keeps the text with 3 bytes).
   In 0x3c460 the same difference (8 bytes) is left with Height and Stride as references. About 9,000 more texts NEGATIVE.
 - 0x3def0 bink_decode_frame: 359 more texts of the wrap branch (local start, pointer to sound_write, out reused, casts, write through sound_write first) NEGATIVE.
@@ -520,3 +520,18 @@ thousands of spellings of the product itself had not helped. The rows above that
 
 - 0x3c510 and 0x3c460: Height simply gets the first free register (ecx), nothing wants or holds it (traced with the Processor Pack back end). NEGATIVE: one inline helper for the five statements of both functions
   (width and height as values, references or int32, every order: 648 texts), 118,000 edits of `tools/search.py`.
+
+## The last functions: settings before texts (2026-12-28)
+
+- PROVEN: `bink_texture_handler.cpp` (0x3c280-0x3c6d0) was compiled like the Bink library (`-O2 -G6`), not like Granny (`-Ow -GR -GX`). With that, 0x3c460 and 0x3c510 are strict with the plain text of the raw
+  and S3 handlers, and the other 17 functions of the unit stay strict. About 130,000 texts had been tried with the wrong settings. Lesson: with a rest that no text moves, first compile the unit with other settings
+  and compilers, with its matched functions as control. A unit whose functions match may still have a wrong flag.
+- For 0x37780, 0x47880 and 0x3def0 the settings are right (PROVEN: their matched neighbours, 40, 25 and 23 functions, match only with them or with compilers that give the same code; RTM to SP6, with and without
+  the Processor Pack, solve none of the three).
+- 0x3def0 (8 bytes): what decides is the member that is added in `sound_write = out_size + sound_buffer`, not the memcpy in front of it. `sound_end`, `sound_buffered`, `compressed_frame` and `history_move_bytes`
+  come out in the order of the original, nearly all others as ours. The original order also appears with `sound_buffer = sound_buffer;` at two places in front, or with 830 to 910 unused variables: diagnosis only,
+  not a source. So the number of the member is wrong (STRONG). NEGATIVE: reads of the member that are dropped (120), types of the member and of the sum (48), places of all declarations (1,200), rewrites of the loop
+  (1,000), the parts of the function as inline functions (51), declarations in front (292), memcpy as an expression (15).
+- 0x47880 (6 bytes): NEGATIVE casts, types and orders of the product (1,000), copies of the parameters and orders of the declarations (1,100), the offset in a variable (216), declarations in front (292), extra
+  variables (180), assignments of a parameter to itself at every statement (145). Nothing moves it.
+- 0x37780 (4 bytes): NEGATIVE 63,900 edits of `tools/search.py` (`climb` and `mix`). `search.py` cannot take the other two out of their units.

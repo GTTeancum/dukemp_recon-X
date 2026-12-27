@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def near():
     """the folder with the functions, also when this is the tree of a lane, which has an empty one"""
     for r in (ROOT, *ROOT.parents):
-        if (r / 'near').is_dir() and any((r / 'near').glob('*.cpp')): return r / 'near'
+        if (r / 'near').is_dir() and any((r / 'near').rglob('*.c*')): return r / 'near'
     raise SystemExit('no folder near/ with functions')
 
 

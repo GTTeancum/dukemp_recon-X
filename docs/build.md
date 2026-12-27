@@ -24,12 +24,9 @@ State 2026-12-23: all 12 modules link without undefined names and without a link
 
 ## Functions that do not match
 
-They work in the build but count nowhere. Those that are not in `src/` come from an overlay: one file per function in `near/` (or `--near DIR`), with the comment lines `// unit: src/...` and
-`// before: <line of the unit>`. The script puts them into a copy of the unit and lists them. When the function gets into `src/`, the overlay file has to go.
-
-| function | bytes that differ | behaviour |
-|---|---|---|
-| duke_base 0x3f7d0 | 9 of 710 | same instructions; one `lea` stands an instruction earlier |
+None of the game is left since 2026-12-28. The build still supports drafts: one file per function in `near/` (or `--near DIR`), with the comment lines `// unit: src/...` and
+`// before: <line of the unit>`. The script puts them into a copy of the unit and lists them. When the function gets into `src/`, the overlay file has to go. `near/bink/` holds C versions of
+assembler functions for the 64-bit port; they are not drafts.
 
 ## Differences to the originals
 

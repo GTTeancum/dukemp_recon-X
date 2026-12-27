@@ -90,9 +90,9 @@ texture_handler *bink_texture_handler::GetLayout(texture_data const &Source, voi
 				break;
 		}
 		Layout.Width = Source.Width;
-		Layout.Stride = (Layout.PixelSize * Source.Width + 15) & ~15;
-		Layout.Size = Layout.Stride * Source.Height;
 		Layout.Height = Source.Height;
+		Layout.Stride = (Layout.PixelSize * Layout.Width + 15) & ~15;
+		Layout.Size = Layout.Stride * Layout.Height;
 		Layout.Kind = 0;
 	}
 	return Result;
@@ -116,8 +116,8 @@ texture_handler *bink_texture_handler::GetLayoutAs(texture_data const &Source, v
 		SetLayout0123(Layout, 8, 8, 8, 8);
 	}
 	Layout.Width = Source.Width;
-	Layout.Stride = (Layout.PixelSize * Layout.Width + 15) & ~15;
 	Layout.Height = Source.Height;
+	Layout.Stride = (Layout.PixelSize * Layout.Width + 15) & ~15;
 	Layout.Size = Layout.Stride * Layout.Height;
 	Layout.Kind = 0;
 	return this;

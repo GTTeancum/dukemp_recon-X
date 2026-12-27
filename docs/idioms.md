@@ -852,7 +852,7 @@ So when only such an order differs, change the variables of the function, not th
 | `vec3_t turn(((rand() % 21) - 10.0f), ...)` against the same without the inner parentheses | moves one `pop ebx`; 14 bytes, no other difference (PROVEN) | duke_base 0x41760 |
 | `float time = (float)server->loc_time; spawn_time = time;` against the direct assignment | loads `ecx` for the next member call one instruction later (PROVEN) | duke_base 0x41210 |
 | a count read again from memory after a pointer was stored | the pointer is a local at function scope whose address is taken; declared in the block VC6 keeps the count in a register (STRONG) | duke_base 0x3fe00 |
-| a packed color computed twice from the same `c` | `int color = c; x = PACK_COLOR(c, c, c, 255); color = PACK_COLOR(color, color, color, 255);`, otherwise VC6 joins the two (STRONG) | duke_base 0x3f7d0 |
+| a packed color computed twice from the same `c` | the two results in variables of different types (`unsigned long`, `int`); with equal types VC6 joins the two (PROVEN) | duke_base 0x3f7d0 |
 
 ## Lane RW4 (larger functions with a wrong structure)
 
@@ -1273,7 +1273,7 @@ Limits found (NEGATIVE unless marked):
 - `evo.py` shows the best score per alternative, not that the alternatives work together. Set the choices back one by one, then compile all uniform combinations; take one where a repeated block has one form.
 - NEGATIVE: an empty `do { } while (0);` at every statement boundary changes nothing useful in 0x3f7d0, 0xfd4e0, 0x49650, 0x94c50, 0xd3710.
 - NEGATIVE: declarations moved to the top, own variables for each block and named heights do not move the tie of 0x89a40 (needs 12 or 13 variables with members).
-- Causes of the drafts that are left: 0x3f7d0 one scratch register too few before the first color; 0x94c50 the pointer route_dir needs a number in front of `segment * 12`; 0xfd4e0 number of an index temporary. See near/.
+- Causes of the drafts that were left then (all are solved since): 0x3f7d0 the first color is a register range; 0x94c50 the pointer route_dir needs a number in front of `segment * 12`; 0xfd4e0 number of an index temporary.
 - STRONG (psm 0x4d10): whether the first load of a member through a fresh pointer is folded into its use follows from the register colouring behind it. Do not search for a source form of the start before the registers of the loop agree.
 - A lower byte difference can be wrong: in psm 0x4d10 `a = desc->next` in front of the unfix gives 578 instead of 742 bytes, but the original loads the member behind the call. Compare the order of loads and calls before a better score is taken over.
 - PROVEN (psm 0x4d10, solved): the order of two reloads at the end of an inner loop follows from the enclosing loop and the type of the counter. `for (int a = first; a >= 0; a = inst->adescs[a].next)` with `for (int b = 0; ...)` gives it; `while (a >= 0) { ... a = desc->next; }` or an unsigned `b` changes the two reloads.
@@ -1325,7 +1325,7 @@ the three statements around a tie together (tools/evo.py, some thousand texts in
   dir y 1023, z 1568 and v y 887, z 888: the sum is in the original order, the factors of z and y are exchanged. With `dir ^ v` the factors are right and the sum is not. `V3_DOT` also gives 4 bytes when
   `rgb *= bright`, `rgb *= l`, `c = rgb * dot`, `d -= center` use up the inline budget it frees. NEGATIVE: 2,688 combinations of all orders of the two declarations with all forms of the product.
 - 0xd3710: the macro is needed only because of the inline budget. `V3_INC(pos, dir)` frees enough for `dir ^ view`; again 4 bytes. NEGATIVE: about 37,000 variants, also with 1 to 8 more variables. **Solved since, see "Neutral spellings".**
-- 0x3f7d0: with the pointers to halo and shadow behind the colour the scheduler places everything as in the original; only the scratch register of the first colour is one step further (edx for ecx, 28 bytes).
+- 0x3f7d0: with the pointers to halo and shadow behind the colour the scheduler places everything as in the original; only the scratch register of the first colour is one step further (edx for ecx, 28 bytes). **Solved since, see "Neutral spellings".**
   The original has one more or two more values in scratch registers between the call of `apply_gravity` and the colour, or one less (STRONG, simulated: 0 bytes). NEGATIVE: about 16,000 variants of that stretch.
 - PROVEN (0x206a0, solved): the byte sizes of the code and of the passes are members of one local object. That moves the scratch registers behind them by one step; about 34,000 texts with separate variables did not.
   See docs/granny.md, "A local that is a member of a local object".
@@ -1348,7 +1348,10 @@ the three statements around a tie together (tools/evo.py, some thousand texts in
 - Method: (1) `tools/ties.py --ties` shows the numbers of the members in the product. Work out which numbers the original order needs: the key is taken mod 65536, so the wanted number often stands just behind a
   wrap (96*n: 683, 1366, 2048). (2) Search the whole function for spellings that keep the bytes of the near text. Do this once with everything open; "free" marks of `tools/evo.py` are the result.
   (3) Compile the full product of the free marks (`--all`). Unused variables are no replacement for this: one or two already change what is expanded.
-- 0x3f7d0, cause found, still open (9 bytes in near/, 28 with the simple text): with `glob->color = PACK_COLOR(..); int color = PACK_COLOR(..);` and the two pointers behind it every register, priority and place is
-  right (`tools/regs.py`), only the rotation of the scratch registers has to stand one or two steps further before the first colour. The trick `int color = c;` is not needed. So the original has one or two more
-  short-lived values between the call of apply_gravity and the colour that leave no instruction. NEGATIVE: about 260,000 single and double edits of the automatic search, 4,000 forms of the colour block (members of
-  local objects, arrays of pointers: only the order of the pointers matters), inline helpers for the colour, the clamp, the fading and the quads, two copies of the call of shape_glob.
+- PROVEN (0x3f7d0, strict since 2026-12-28), two causes. (1) The first colour is a variable that is assigned in one block and used in another. It then is a real register range and no pick from the rotation of
+  the scratch registers. The block border comes from a condition that the compiler knows to be true and drops: we wrote `unsigned long color = 0xffffffff; if (glob) color = PACK_COLOR(..); glob->color = color;`.
+  A flag that is always true, a repeated `case` and a loop of one turn give the same bytes, so **which condition the original had is unknown; `if (glob)` is ours**. (2) The two equal colours have different types
+  (`unsigned long`, `int`): VC6 joins equal expressions only when the types are equal (704 bytes in place of 710). NEGATIVE: `do {} while (0)`, `if (1)`, `for (;;) break`, `switch (0)` leave no border;
+  64-bit forms of the float conversion, inline conversion functions, forms of the call of apply_gravity.
+- Scratch registers: a pick in "copy" mode does not move the rotation, the next pick starts behind the register picked last. Picks that leave no instruction are rare (57 of 4,818) and come only from merged
+  copies of a tail and from arguments of tail calls. So a rotation that stands wrong more often means that a value is no pick at all.
