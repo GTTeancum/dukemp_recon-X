@@ -515,3 +515,8 @@ thousands of spellings of the product itself had not helped. The rows above that
 - PROVEN (0x27650 transform::Blend, strict): the nine sums of Scale do not all have the same form. Some go through `Mix` (reference and a named sum), others stand directly. 168 of the 512 ways to split them are
   exact; about 150 forms that treat all nine alike are not. The first one has to be a `Mix`. Ours: the first row through `Mix`; which split the author had is open.
 - NEGATIVE: 0x37780 stays at 4 bytes (2,460 texts with references for some uses of `Mesh`, its binding, the list and the counter).
+
+## GetLayout again (2026-12-27)
+
+- 0x3c510 and 0x3c460: Height simply gets the first free register (ecx), nothing wants or holds it (traced with the Processor Pack back end). NEGATIVE: one inline helper for the five statements of both functions
+  (width and height as values, references or int32, every order: 648 texts), 118,000 edits of `tools/search.py`.

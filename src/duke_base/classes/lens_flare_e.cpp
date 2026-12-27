@@ -114,6 +114,61 @@ void lens_flare_e::c_handler()
 	entity_t::c_handler();
 }
 
+P3_IF(bool, phys_ray_visible, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *));
+
+// Helper inferred, name ours.
+static inline vec3_t corner(lens_flare_e *f, float x, float y)
+{
+	vec3_t v(f->radius * x, f->radius * y, 0.0f);
+	f->mass.axial.matrix.mult_point(&v);
+	return v;
+}
+
+int lens_flare_e::check_visible()
+{
+	vec3_t pos;
+	int result;
+	if (infinite) {
+		rend_get_camera(&pos);
+		vec3_t dir(get_world_pos() - pos);
+		dir.normalize_fast();
+		dir *= 100.0f;
+		pos += dir;
+	} else {
+		pos = get_world_pos();
+	}
+	if (rend_sphere_visible(pos, mass.radius)) {
+		vec3_t camera;
+		rend_get_camera(&camera);
+		bool center = phys_ray_visible(server, camera, get_world_pos(), &mass.stop_matcher);
+		bool corner1 = phys_ray_visible(server, camera, corner(this, 0.707, 0.707), &mass.stop_matcher);
+		bool corner2 = phys_ray_visible(server, camera, corner(this, -0.707, 0.707), &mass.stop_matcher);
+		bool corner3 = phys_ray_visible(server, camera, corner(this, 0.707, -0.707), &mass.stop_matcher);
+		bool corner4 = phys_ray_visible(server, camera, corner(this, -0.707, -0.707), &mass.stop_matcher);
+		if (center && corner1 && corner2 && corner3 && corner4)
+			result = 1;
+		else if (center || corner1 || corner2 || corner3 || corner4)
+			result = 2;
+		else
+			result = 0;
+	} else {
+		result = 0;
+	}
+	if (directional && result) {
+		vec3_t view, dir;
+		ypr_2_cartes(&dir, mass.c_rotation);
+		vec3_t camera;
+		rend_get_camera(&camera);
+		view = camera - get_world_pos();
+		// The macro evaluates its argument three times: the original calls normalize_fast three times.
+		if ((float)fabs(V3_DOT(dir.dp(), view.normalize_fast())) < cos_fov)
+			return 0;
+		if (camera.dist_squared(mass.r_position) < camera.dist_squared(mass.r_position + dir * 200.0f))
+			return 0;
+	}
+	return result;
+}
+
 // The parentheses around the products count for the order of the instructions (hidden conversions); both helpers are inferred, names ours.
 static inline float vec2_dot(const vec2_t &a, const vec2_t &b)
 {

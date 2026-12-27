@@ -1249,9 +1249,9 @@ Open, with the cause: duke_base 0x9fd20 (4 bytes: number of a piece). Draft with
 | the store of an address-taken variable stands behind other loads at a join | the variable is declared inside each `case` block, not once for the function: every one is a variable of its own. Both share one slot, so the slots do not show it. 13 to 0 bytes | 0x21f20 |
 
 Limits found (NEGATIVE unless marked):
-- 0x14c70 (4 bytes, `v ^ dir`): key of a product = `32 * n1 + 64 * n2 + 0x29` mod 65536, n1 the operand with the higher key (STRONG, fits 6 products). With `dir ^ v` all operands are right and only the sum has z, y, x instead of z, x, y; it would need dir.y = 1023 and dir.z = 1568 instead of 1569 and 1568. 47460 variants of eleven places do not give that.
+- 0x14c70 (4 bytes, `v ^ dir`): key of a product = `32 * n1 + 64 * n2 + 0x29` mod 65536, n1 the operand with the higher key (STRONG, fits 6 products). With `dir ^ v` all operands are right and only the sum has z, y, x instead of z, x, y; it would need dir.y = 1023 and dir.z = 1568 instead of 1569 and 1568. 47460 variants of eleven places do not give that. **Solved since, see "Neutral spellings".**
 - skmod 0x2f80, solved: the result `bytes` is declared at the top with 0 and returned on both ways (PROVEN). The order of the two reloads did not react to priorities (`regs.py --force`), helpers or block structure (3300 variants).
-- 0xc270 (1 byte): 15700 variants with fail helpers, result variables and `break`, equal and mixed at the three error exits: the `je` stays at the last `return false`.
+- 0xc270 (1 byte): 15700 variants with fail helpers, result variables and `break`, equal and mixed at the three error exits: the `je` stays at the last `return false`. **Solved since, see "Neutral spellings".**
 - `ties.burns` repeats with a period of 8 on 0x14c70: "no burn helps" is no evidence there.
 
 ## Lane T3 (last ties and two wrong structures in duke_base; PROVEN by a strict function unless marked)
@@ -1283,8 +1283,8 @@ Limits found (NEGATIVE unless marked):
 - PROVEN (duke_base 0x10ce10, 2286 bytes, solved): when only the operand order of a sum like x*x + z*z + y*y is left, look at the numbers of the compiler's symbols, not at the sum. The order follows from the square of the member number n: the key is (96*n + 0x29) mod 65536, highest first. Here x had 828 and y, z 1986, 1987; the original needs y, z above 2047 or x in 622..682. So the text in front has to make other temporaries. Measure for each natural spelling how the bytes and the numbers change, keep those that change only the numbers, then let `tools/evo.py` combine them (exact after 4 s; 7,860 variants of loops and declarations before that had moved nothing).
 - What moves the numbers without changing the code (0x10ce10): `v_min` or `__min`, one more named float (`float alpha = ...;` beside red, green and blue), `float limit = v_clamp(...); range = limit * limit;` instead of `range *= range;`, `new_point(i)` instead of `points[point_count + i]`. Our text uses the uniform choice that fits (STRONG for the set as a whole; which of the exact spellings the author had is not known: several hundred are exact).
 - NEGATIVE (2026-12-24): 0x3f7d0 stays at 9 bytes (7,260 variants). They varied loops, declarations and operand forms; the symbol numbers were not measured.
-- NEGATIVE (2026-12-24): 0xd3710 stays at 4 bytes in four searches. In the last one (7,560 variants) the text in front of the sum and the form of the dot product varied. Measured for 24 single changes: with the macro V3_DOT the terms of y and z are addresses with an offset (`view + 4`), so their keys do not depend on the text in front; only a named result moves them (6 bytes). The answer is in how `view` and `dir` are accessed, not in more temporaries.
-- NEGATIVE (2026-12-24): 0x14c70 stays at 4 bytes also with named floats for the strength, the edge and the angle, and with other forms of the sixth power (7,260 more variants after 11,760).
+- NEGATIVE (2026-12-24): 0xd3710 stays at 4 bytes in four searches. In the last one (7,560 variants) the text in front of the sum and the form of the dot product varied. Measured for 24 single changes: with the macro V3_DOT the terms of y and z are addresses with an offset (`view + 4`), so their keys do not depend on the text in front; only a named result moves them (6 bytes). The answer is in how `view` and `dir` are accessed, not in more temporaries. **Solved since, see "Neutral spellings".**
+- NEGATIVE (2026-12-24): 0x14c70 stays at 4 bytes also with named floats for the strength, the edge and the angle, and with other forms of the sixth power (7,260 more variants after 11,760). **Solved since, see "Neutral spellings".**
 - NEGATIVE (2026-12-23): 0x94c50 does not react to inline accessors for the points and tangents (by reference, const reference, pointer, through the object), to `v + i` or `(&v[0])[i]`, nor to the form of `next`. A wrapper round get_line_point_squaredist makes it worse.
 
 ## granny: inline budget seen in the controller, skeleton and call log units (lane GR7)
@@ -1324,12 +1324,31 @@ the three statements around a tie together (tools/evo.py, some thousand texts in
 - 0x14c70: extra variables (integers, vectors, arrays) at twelve places give the same result at every place: only their number counts, and no extra one is best (4 bytes). With `v ^ dir` the numbers are
   dir y 1023, z 1568 and v y 887, z 888: the sum is in the original order, the factors of z and y are exchanged. With `dir ^ v` the factors are right and the sum is not. `V3_DOT` also gives 4 bytes when
   `rgb *= bright`, `rgb *= l`, `c = rgb * dot`, `d -= center` use up the inline budget it frees. NEGATIVE: 2,688 combinations of all orders of the two declarations with all forms of the product.
-- 0xd3710: the macro is needed only because of the inline budget. `V3_INC(pos, dir)` frees enough for `dir ^ view`; again 4 bytes. NEGATIVE: about 37,000 variants, also with 1 to 8 more variables.
+- 0xd3710: the macro is needed only because of the inline budget. `V3_INC(pos, dir)` frees enough for `dir ^ view`; again 4 bytes. NEGATIVE: about 37,000 variants, also with 1 to 8 more variables. **Solved since, see "Neutral spellings".**
 - 0x3f7d0: with the pointers to halo and shadow behind the colour the scheduler places everything as in the original; only the scratch register of the first colour is one step further (edx for ecx, 28 bytes).
   The original has one more or two more values in scratch registers between the call of `apply_gravity` and the colour, or one less (STRONG, simulated: 0 bytes). NEGATIVE: about 16,000 variants of that stretch.
 - PROVEN (0x206a0, solved): the byte sizes of the code and of the passes are members of one local object. That moves the scratch registers behind them by one step; about 34,000 texts with separate variables did not.
   See docs/granny.md, "A local that is a member of a local object".
-- 0xd3710 is at 2 bytes instead of 4 (2026-12-24): with references for some uses of `view` and `dir` in the dot product (mixed access) the sum has the original order z, x, y; only the factors of x are exchanged.
+- 0xd3710 is at 2 bytes instead of 4 (2026-12-24): with references for some uses of `view` and `dir` in the dot product (mixed access) the sum has the original order z, x, y; only the factors of x are exchanged. **Solved since, see "Neutral spellings".**
   NEGATIVE for those two: 8,160 texts with two references to each vector, 7,560 of the lines in front of it, and 0 to 16 more variables at two places (diagnosis).
 - 0x14c70: a dot product written out in place of `v ^ dir` is no test there, it frees the inline budget and changes 779 bytes (6,360 texts).
 - NEGATIVE, the same idea: 0x3f7d0 stays at 9 bytes (900 texts of the colour block, 7,260 of the stretch in front of it, 1,092 with the colour components in a struct or array), 0xc270 at 1 (5,600 texts).
+
+## Neutral spellings: move the numbers, not the code (2026-12-27)
+
+0xd3710, 0x14c70 and p3shared 0xc270 are strict now. All three had stood at 1 to 4 bytes after tens of thousands of texts, because the searches varied the place that differs.
+
+- PROVEN (0xd3710): the three calls of `normalize_fast` in a row come from a macro that evaluates its argument three times: `V3_DOT(dir.dp(), view.normalize_fast())`. `dir.dp()` against `dir` decides the order of the
+  sum, and `vec3_t view, dir;` in one declaration is needed. Three equal calls in a row anywhere else: look for a macro first. 0xd3be0 has the same pattern with two vectors, but there the macro does not fit
+  (9 bytes too long: it leaves budget for one more inline copy).
+- PROVEN (0x14c70): the order of the sum and of the factors of `v . dir` depends on the loops *behind* it: `d = pos; d -= *points++;` (not subm), `d ^ *normals` (not vec3_dot), `(d ^ d)` with parentheses (not
+  length_squared), `V3_MUL(rgb, l)`, `vec3_t pos(get_world_pos())`, `vec3_t color; color = ..`. 8 of 5,760 combinations are exact; each choice alone changes nothing or looks worse.
+- PROVEN (p3shared 0xc270): the `return true` behind the loop. `while (true) { .. undo_read(); break; .. } return true;` moves the jump of the last `delete obj` to its own `return false`. `for (;;)` in place of
+  `while (true)` gives the old byte. (Two inlined helpers give the same code; they are not needed.)
+- Method: (1) `tools/ties.py --ties` shows the numbers of the members in the product. Work out which numbers the original order needs: the key is taken mod 65536, so the wanted number often stands just behind a
+  wrap (96*n: 683, 1366, 2048). (2) Search the whole function for spellings that keep the bytes of the near text. Do this once with everything open; "free" marks of `tools/evo.py` are the result.
+  (3) Compile the full product of the free marks (`--all`). Unused variables are no replacement for this: one or two already change what is expanded.
+- 0x3f7d0, cause found, still open (9 bytes in near/, 28 with the simple text): with `glob->color = PACK_COLOR(..); int color = PACK_COLOR(..);` and the two pointers behind it every register, priority and place is
+  right (`tools/regs.py`), only the rotation of the scratch registers has to stand one or two steps further before the first colour. The trick `int color = c;` is not needed. So the original has one or two more
+  short-lived values between the call of apply_gravity and the colour that leave no instruction. NEGATIVE: about 260,000 single and double edits of the automatic search, 4,000 forms of the colour block (members of
+  local objects, arrays of pointers: only the order of the pointers matters), inline helpers for the colour, the clamp, the fading and the quads, two copies of the call of shape_glob.

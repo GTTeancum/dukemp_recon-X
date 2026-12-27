@@ -17,7 +17,7 @@ Matching functions one by one does not show unused data, the order of functions 
 | dx8 | 8920 of 53248 (`.data` 0) | 0 / 2 | no open function; places of 0x1110, 0x5300, 0x6aa0; 8 zero bytes at 0x7180 |
 | loaders | **0** of 49152: identical but for the two time stamps | 14 / 14 | nothing |
 | ds8 | 4241 of 69632 (`.data` 0) | 1 / 2 | no open function; place of 0x2170 only |
-| p3shared | 166800 of 327680 (`.data` 690, `.rdata` 4621, only addresses; imports and exports same) | 83 / 96, counted with the corrected reading below | 0xc270 (1 byte), 0x14c70 (4); places of 0x1000, 0x5e10, 0x18850, 0x218a0; which copies folding keeps; 96 C++ objects, original 115 |
+| p3shared | 166800 of 327680 (`.data` 690, `.rdata` 4621, only addresses; imports and exports same) | 83 / 96, counted with the corrected reading below | places of 0x1000, 0x5e10, 0x18850, 0x218a0; which copies folding keeps; 96 C++ objects, original 115 |
 | prism3d | 158992 of 487424 (`.data` 146, `.rdata` 1797; imports and exports same; the resource section is missing) | 56 / 62, counted with the corrected reading below | places of 0x1f8f0, 4 functions of server, 5 of pml; which copies folding keeps; 62 C++ objects, original 65 |
 | duke_base | 1308545 of 1769472 (`.data` 1608; size, imports, exports same) | 284 / 315 | 8 open functions; places in 15 units, `.bss` 6; which copies folding keeps, see "Which copy folding keeps" |
 
@@ -150,7 +150,7 @@ Folding (`/opt:icf`)
 Faults of our tools (not changed, a corrected reading stands in the notes of lane LINK5): prism3d.exe has no base relocations, so `datamap.py` and `whole.py` take every address in its `.data` for a difference. `whole.py` takes
 `jmp [pointer]` of our own for an import thunk (0x1000 of p3shared), finds no place for a unit without COMDAT functions (cpuid), and does not compare the order of the data sections inside an object.
 
-Unmatched text in `src/`, because exact functions need it: `light_e::luminate` 0x14c70 (4 bytes). It does not count as matched.
+No unmatched text of the game stands in `src/` any more: `light_e::luminate` 0x14c70 and 0xc270 are strict since 2026-12-27.
 The changed symbol numbers moved none of the open functions: 0xda40 14 bytes, 0x14c70 4, 0xc270 1, 0x206a0 9, as before.
 
 ## Methods of p3_math.h

@@ -316,7 +316,7 @@ inline float fast_recip(float x)
 	return (2.0f - y * x) * y;
 }
 
-// Does not match yet (0x14c70, 4 bytes: docs/idioms.md, "Lane T4"). It stands here because the copies of rgb_pack and rgb_clamp (0x15880, 0x158c0) come from it.
+// `(d ^ d)` with its parentheses and `d -= *points++` count: with length_squared() or subm() the terms of the first dot product change places.
 void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_t *points, const vec3_t *normals, int count, const matrix_t &world,
 	const vec3_t &center, light_qual_t quality)
 {
@@ -337,10 +337,10 @@ void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_
 		out = dst;
 	else
 		out = buffer = (unsigned long *)alloca(count * sizeof(unsigned long));
-	vec3_t pos;
-	pos = get_world_pos();
+	vec3_t pos(get_world_pos());
 	mult_point_matrixf(&pos, &pos, &world, 1, sizeof(vec3_t), sizeof(vec3_t));
-	vec3_t color = mass.color * (mass.scale * (1.0f / 65535.0f));
+	vec3_t color;
+	color = mass.color * (mass.scale * (1.0f / 65535.0f));
 	if (!normals)
 		quality = LQ_MESH_CENTER;
 	float bright = 1.0f;
@@ -350,7 +350,7 @@ void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_
 		v.subm(pos, center);
 		v *= scale;
 		v.normalize();
-		bright = v ^ dir;
+		bright = vec3_dot(v, dir);
 		if (bright < cos(DEG2RAD(mass.fov * 0.5f)) * 0.92f)
 			bright = 0.0f;
 		bright = bright * bright * bright * bright * bright * bright;
@@ -365,10 +365,11 @@ void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_
 	case LQ_VERTEX_EXACT:
 		if (compare_vpoint(scale, vec3_t(1.0f, 1.0f, 1.0f), 0.01f)) {
 			for (i = count; i; i--, out++, normals++) {
-				d.subm(pos, *points++);
-				dot = vec3_dot(d, *normals);
+				d = pos;
+				d -= *points++;
+				dot = d ^ *normals;
 				if (dot > 0.0f) {
-					r = recip_rgh(d.length_squared());
+					r = recip_rgh((d ^ d));
 					l = r;
 					l *= mass.intensity;
 					l *= sqrt_rgh(r) * dot;
@@ -382,11 +383,12 @@ void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_
 			}
 		} else {
 			for (i = count; i; i--, out++, normals++) {
-				d.subm(pos, *points++);
+				d = pos;
+				d -= *points++;
 				d *= scale;
-				dot = vec3_dot(d, *normals);
+				dot = d ^ *normals;
 				if (dot > 0.0f) {
-					r = recip_rgh(d.length_squared());
+					r = recip_rgh((d ^ d));
 					l = r;
 					l *= mass.intensity;
 					l *= sqrt_rgh(r) * dot;
@@ -403,14 +405,14 @@ void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_
 	case LQ_VERTEX_APPROX: {
 		d.subm(pos, center);
 		d *= scale;
-		r = recip_acc(d.length_squared());
+		r = recip_acc((d ^ d));
 		l = r;
 		l *= mass.intensity;
 		l *= sqrt_rgh(r);
-		rgb.mul(l);
+		V3_MUL(rgb, l);
 		limit = limit / l;
 		for (i = count; i; i--, out++, normals++) {
-			dot = vec3_dot(d, *normals);
+			dot = d ^ *normals;
 			if (dot > 0.0f) {
 				c.mulm(rgb, dot);
 				if (dot < limit)
@@ -424,9 +426,10 @@ void light_e::luminate(unsigned long *dst, const unsigned long *add, const vec3_
 	}
 	case LQ_MESH_CENTER:
 		for (i = count; i; i--, out++) {
-			d.subm(pos, *points++);
+			d = pos;
+			d -= *points++;
 			d *= scale;
-			l = fast_recip(d.length_squared()) * mass.intensity;
+			l = fast_recip((d ^ d)) * mass.intensity;
 			c.mulm(rgb, l);
 			if (l < limit)
 				*out = rgb_pack(c[0], c[1], c[2]) | 0xff000000;

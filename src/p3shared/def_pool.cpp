@@ -88,13 +88,12 @@ bool def_pool_t::read_from(void *file)
 	return ok;
 }
 
-// Does not match yet (0xc270, 1 byte).
 bool def_pool_t::parse(text_parser_t *parser, bool nested)
 {
 	char line[256];
 	arg_t arg;
 	arg_t names;
-	for (;;) {
+	while (true) {
 		do {
 			if (parser->finished_reading())
 				return true;
@@ -102,7 +101,7 @@ bool def_pool_t::parse(text_parser_t *parser, bool nested)
 		arg.separate(line, ' ', -1, true, false);
 		if (nested && arg.argc >= 1 && *arg.argv[0] == '}') {
 			parser->undo_read();
-			return true;
+			break;
 		}
 		if (arg.argc == 3 && !stricmp(arg.argv[0], "def")) {
 			bool found = true;
@@ -143,6 +142,7 @@ bool def_pool_t::parse(text_parser_t *parser, bool nested)
 			return false;
 		}
 	}
+	return true;
 }
 
 void def_pool_t::write_to(void *file)
