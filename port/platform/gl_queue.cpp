@@ -349,6 +349,18 @@ void PORT_GL_CALL delete_textures(GLint count, const GLuint *id)
 	SDL_memcpy(n + 1, id, count * 4);
 }
 
+struct text_t {
+	GLuint number;
+	port_gl_kind_t kind;
+	int second;  // where the second text begins
+};
+
+void play_program(char *p)
+{
+	text_t *t = (text_t *)p;
+	port_program_make(t->number, t->kind, (char *)(t + 1), (char *)(t + 1) + t->second);
+}
+
 // Pictures for textures, four bytes for a pixel. The engine does not wait for them: that would be until everything before is drawn and the screen has taken the
 // picture before. Small ones (the light maps, many times in a frame) are copied into the block, larger ones have a copy of their own as long as those are not many.
 enum { MOST_COPIED = 4 << 20 };
@@ -517,6 +529,7 @@ bool port_gl_queue(port_gl_t *gl, bool es)
 #else
 	bool on = wanted && *wanted == '1';
 #endif
+	port_programs(gl);
 	real = *gl;
 	buffers = !es;
 	joining = !join || *join != '0';
@@ -558,7 +571,7 @@ bool port_gl_queue(port_gl_t *gl, bool es)
 	if (gl->name) \
 		gl->name = CALL(name)::later;
 	LATER(ActiveTexture) LATER(BindFramebuffer) LATER(BindTexture) LATER(BlendFunc) LATER(BlitFramebuffer) LATER(Clear) LATER(ClearColor)
-	LATER(CullFace) LATER(DepthFunc) LATER(DepthMask) LATER(DepthRangef) LATER(Disable) LATER(DisableVertexAttribArray) LATER(Enable)
+	LATER(CullFace) LATER(DeleteProgram) LATER(DepthFunc) LATER(DepthMask) LATER(DepthRangef) LATER(Disable) LATER(DisableVertexAttribArray) LATER(Enable)
 	LATER(EnableVertexAttribArray) LATER(FramebufferTexture2D) LATER(GenerateMipmap) LATER(PolygonOffset) LATER(TexParameteri) LATER(Uniform1f) LATER(Uniform1i)
 	LATER(Uniform4f) LATER(UseProgram) LATER(VertexAttrib4f) LATER(Viewport)
 #undef LATER
@@ -573,6 +586,17 @@ bool port_gl_queue(port_gl_t *gl, bool es)
 }
 
 bool port_gl_threaded() { return thread != 0; }
+
+void port_gl_program(GLuint number, port_gl_kind_t kind, const char *vertex, const char *fragment)
+{
+	int second = (int)SDL_strlen(vertex) + 1, size = second + (int)SDL_strlen(fragment) + 1;
+	text_t *t = (text_t *)call(play_program, sizeof(text_t) + size);
+	t->number = number;
+	t->kind = kind;
+	t->second = second;
+	SDL_memcpy(t + 1, vertex, second);
+	SDL_memcpy((char *)(t + 1) + second, fragment, size - second);
+}
 
 void port_gl_draw(GLuint mode, unsigned int has, int v_count, int i_count, port_draw_t *to)
 {

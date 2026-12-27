@@ -80,6 +80,16 @@ struct port_draw_t {
 	unsigned short *index;
 	int first;
 };
+// Programs (gl_programs.cpp). The engine gives a number for each, from 1 on, and never waits for one. UseProgram and DeleteProgram take this number, and what the table
+// has for uniforms takes one of these.
+enum port_uniform_t { PU_PROJECTION, PU_MODELVIEW, PU_ALPHA_REF, PU_FOG, PU_FOG_COLOR, PU_MATRIX, PU_BIAS = PU_MATRIX + 4, PU_GAMMA = PU_BIAS + 4, PU_ALPHA, PU_STROKES, PU_LOOK, PU_NUMBER };
+enum port_gl_kind_t { PORT_GL_CORE, PORT_GL_ES3, PORT_GL_ES2 };
+enum { PORT_PROGRAMS = 264 };
+void port_gl_program(GLuint number, port_gl_kind_t kind, const char *vertex, const char *fragment);  // gl_queue.cpp
+const char *port_gl_problem();                                                // what a compiler complained about since the last time, or 0
+void port_programs(port_gl_t *table);                                         // for gl_queue.cpp, and the next one, with the context
+void port_program_make(GLuint number, port_gl_kind_t kind, const char *vertex, const char *fragment);
+
 bool port_gl_queue(port_gl_t *gl, bool es);  // gl_queue.cpp: from here on the calls are written down and made later
 bool port_gl_threaded();                     // by a thread of its own
 void port_gl_draw(GLuint mode, unsigned int has, int v_count, int i_count, port_draw_t *to);

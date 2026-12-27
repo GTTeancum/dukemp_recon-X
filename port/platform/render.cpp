@@ -134,10 +134,11 @@ void texture_t::to_page(float *to, const float *from, int count) const
 	}
 }
 
+// Behind those of programs[]: the last copy without and with gamma, the picture of a control for fingers, and the one that draws this picture
+enum { copy_program = 257, gamma_program, control_program, stamp_program };
+
 struct program_t {
-	unsigned int key;
-	GLuint id;
-	GLint projection, modelview, matrix[UNITS], bias[UNITS], alpha_ref, fog, fog_color;
+	unsigned int key;               // its number for OpenGL is that of its place in the table and 1
 	struct {                        // what these have now; a new program begins with 0 everywhere
 		float projection[16], modelview[16], matrix[UNITS][16], bias[UNITS], alpha_ref, fog[4], fog_color[4];
 	} has;
@@ -207,6 +208,7 @@ private:
 	float projection[16], modelview[16];
 	program_t programs[256];        // hash table over the key
 	program_t *program;             // the one in use
+	bool own_programs;              // copy_program and so on are there
 	r_state_t::r_state_s sent;      // the state that OpenGL has from apply_state, if sent_known
 	bool sent_known;
 	unsigned int arrays;            // bits of the vertex arrays that are on
@@ -214,12 +216,6 @@ private:
 	bool window_depth;              // OpenGL ES and a window with a depth buffer like that of open_target
 	bool depth_copied;              // since the world of this picture was finished
 	bool straight;                  // frame is the window itself: no copy of the finished picture, see open_frame
-	GLuint copy_program, gamma_program;
-	GLint gamma_value;
-	GLuint control_program;         // makes the picture of a control for fingers
-	GLint control_line, control_look;
-	GLuint stamp_program;           // and this one draws the picture
-	GLint stamp_alpha;
 	GLuint control_frame, shade_texture;  // one black pixel
 	struct control_picture_t {
 		GLuint texture;
@@ -233,8 +229,9 @@ private:
 
 	bool load_functions();
 	void close_gl();
-	GLuint build(const char *vertex, const char *fragment);
 	program_t *find_program();
+	program_t *get_program(unsigned int key);
+	void build(GLuint number, const char *vertex, const char *fragment) { port_gl_program(number, es2 ? PORT_GL_ES2 : es ? PORT_GL_ES3 : PORT_GL_CORE, vertex, fragment); }
 	bool open_target(target_t *t, int w, int h);
 	void close_target(target_t *t);
 	bool open_frame(int w, int h);
@@ -299,7 +296,8 @@ render_device_t::render_device_t()
 	target = &frame;
 	program = 0;
 	bad_states = 0;
-	copy_program = gamma_program = stamp_program = control_program = shade_texture = control_frame = 0;
+	own_programs = false;
+	shade_texture = control_frame = 0;
 	cvar_register_variable(&r_scale, false);
 	cvar_register_variable(&r_maxfps, false);
 	cvar_register_variable(&r_widescreen, false);
@@ -371,48 +369,6 @@ bool render_device_t::load_functions()
 	return port_gl_queue(&gl, es);
 }
 
-// The shaders are written once. IN, OUT, TEXTURE, TEXTURE_PROJ and RESULT stand for what the language of ES 2.0 has other words for; what it does not have at all
-// they do without: gl_VertexID, matrices made of others, inverse(), loops without a fixed end. FINE is for places in a texture and distances; colors do with less,
-// and the small graphics chips are much faster then.
-GLuint render_device_t::build(const char *vertex, const char *fragment)
-{
-	static const char *const heads[3][2] = {
-		{ "#version 330 core\n#define IN in\n#define OUT out\n", "#version 330 core\n#define FINE\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
-		{ "#version 300 es\nprecision highp float;\n#define IN in\n#define OUT out\n",
-			"#version 300 es\nprecision mediump float;\n#define FINE highp\n#define IN in\nout vec4 result;\n#define RESULT result\n#define TEXTURE texture\n#define TEXTURE_PROJ textureProj\n" },
-		// highp is optional for the second kind of shader there
-		{ "#version 100\nprecision highp float;\n#define IN attribute\n#define OUT varying\n",
-			"#version 100\nprecision mediump float;\n#ifdef GL_FRAGMENT_PRECISION_HIGH\n#define FINE highp\n#else\n#define FINE\n#endif\n#define IN varying\n#define RESULT gl_FragColor\n#define TEXTURE texture2D\n#define TEXTURE_PROJ texture2DProj\n" },
-	};
-	char log[1024];
-	GLint ok;
-	GLuint p = gl.CreateProgram();
-
-	for (int k = 0; k < 2; k++) {
-		const char *text[2] = { heads[es2 ? 2 : es ? 1 : 0][k], k ? fragment : vertex };
-		GLuint s = gl.CreateShader(k ? GL_FRAGMENT_SHADER : GL_VERTEX_SHADER);
-		gl.ShaderSource(s, 2, text, 0);
-		gl.CompileShader(s);
-		gl.GetShaderiv(s, GL_COMPILE_STATUS, &ok);
-		if (!ok) {
-			gl.GetShaderInfoLog(s, sizeof(log), 0, log);
-			error("<gl> shader: %s", log);
-		}
-		gl.AttachShader(p, s);
-		gl.DeleteShader(s);
-	}
-	static const char *const names[] = { "position", "normal", "color", "tc0", "tc1", "tc2", "tc3" };
-	for (unsigned int k = 0; k < sizeof(names) / sizeof(names[0]); k++)
-		gl.BindAttribLocation(p, k, names[k]);
-	gl.LinkProgram(p);
-	gl.GetProgramiv(p, GL_LINK_STATUS, &ok);
-	if (!ok) {
-		gl.GetProgramInfoLog(p, sizeof(log), 0, log);
-		error("<gl> program: %s", log);
-	}
-	return p;
-}
-
 // Bits of the key: 6 per unit (on, environment 2, alpha, sphere map, matrix), then alpha test 3, fog 2.
 enum { K_ON = 1, K_ENV = 2, K_ALPHA = 8, K_SPHERE = 16, K_MATRIX = 32, K_UNIT = 6, K_TEST = 24, K_FOG = 27, K_USED = 1 << 31 };
 
@@ -439,9 +395,11 @@ program_t *render_device_t::find_program()
 		key |= (s.r_state.alpha.func - P_ALWAYS) << K_TEST;
 	if (s.r_state.fog.enabled)
 		key |= (s.r_state.fog.mode - FG_LINEAR + 1) << K_FOG;
-	if (program && program->key == key)
-		return program;
+	return program && program->key == key ? program : get_program(key);
+}
 
+program_t *render_device_t::get_program(unsigned int key)
+{
 	unsigned int i = (key ^ key >> 7 ^ key >> 17) & 255;
 	for (int n = 0; programs[i].key; i = (i + 1) & 255) {
 		if (programs[i].key == key)
@@ -504,26 +462,10 @@ program_t *render_device_t::find_program()
 #undef V
 #undef F
 
-	program_t *p = &programs[i];
-	p->key = key;
-	p->id = build(v, f);
-	gl.UseProgram(p->id);
-	p->projection = gl.GetUniformLocation(p->id, "projection");
-	p->modelview = gl.GetUniformLocation(p->id, "modelview");
-	p->alpha_ref = gl.GetUniformLocation(p->id, "alpha_ref");
-	p->fog = gl.GetUniformLocation(p->id, "fog");
-	p->fog_color = gl.GetUniformLocation(p->id, "fog_color");
-	for (int k = 0; k < UNITS; k++) {
-		char text[16];
-		v_snprintf(text, sizeof(text), "matrix%d", k);
-		p->matrix[k] = gl.GetUniformLocation(p->id, text);
-		v_snprintf(text, sizeof(text), "bias%d", k);
-		p->bias[k] = gl.GetUniformLocation(p->id, text);
-		v_snprintf(text, sizeof(text), "map%d", k);
-		gl.Uniform1i(gl.GetUniformLocation(p->id, text), k);
-	}
-	program = 0;
-	return p;
+	message("<gl> program %x", key);
+	build(i + 1, v, f);
+	programs[i].key = key;
+	return &programs[i];
 }
 
 bool render_device_t::open_target(target_t *t, int w, int h)
@@ -669,7 +611,7 @@ void render_device_t::show(target_t *t, float gamma)
 	cover(gamma == 1.0f ? copy_program : gamma_program);
 	gl.Disable(GL_BLEND);
 	if (gamma != 1.0f)
-		gl.Uniform1f(gamma_value, gamma);
+		gl.Uniform1f(PU_GAMMA, gamma);
 	gl.ActiveTexture(GL_TEXTURE0);
 	gl.BindTexture(GL_TEXTURE_2D, t->color);
 	bound[0] = 0;
@@ -778,11 +720,10 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	gl.FrontFace(GL_CW);
 	gl.Enable(GL_DEPTH_TEST);
 	static const char all_of_it[] = "IN vec4 position;\nOUT vec2 tc;\nvoid main() {\n\ttc = position.xy * 0.5 + 0.5;\n\tgl_Position = position;\n}\n";
-	copy_program = build(all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nvoid main() {\n\tRESULT = vec4(TEXTURE(map, tc).rgb, 1.0);\n}\n");
-	gamma_program = build(all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nuniform float gamma;\nvoid main() {\n\tRESULT = vec4(pow(TEXTURE(map, tc).rgb, vec3(gamma)), 1.0);\n}\n");
-	gamma_value = gl.GetUniformLocation(gamma_program, "gamma");
-	stamp_program = build(all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nuniform float alpha;\nvoid main() {\n\tRESULT = TEXTURE(map, tc) * vec4(1.0, 1.0, 1.0, alpha);\n}\n");
-	stamp_alpha = gl.GetUniformLocation(stamp_program, "alpha");
+	own_programs = true;
+	build(copy_program, all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nvoid main() {\n\tRESULT = vec4(TEXTURE(map, tc).rgb, 1.0);\n}\n");
+	build(gamma_program, all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nuniform float gamma;\nvoid main() {\n\tRESULT = vec4(pow(TEXTURE(map, tc).rgb, vec3(gamma)), 1.0);\n}\n");
+	build(stamp_program, all_of_it, "IN FINE vec2 tc;\nuniform sampler2D map;\nuniform float alpha;\nvoid main() {\n\tRESULT = TEXTURE(map, tc) * vec4(1.0, 1.0, 1.0, alpha);\n}\n");
 	gl.GenFramebuffers(1, &control_frame);
 	static const unsigned char black[4] = { 0, 0, 0, 255 };
 	gl.GenTextures(1, &shade_texture);
@@ -793,7 +734,7 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 	gl.BindTexture(GL_TEXTURE_2D, 0);
 	bound[0] = 0;
-	control_program = build(
+	build(control_program,
 		"IN vec4 position;\nOUT vec2 tc;\nvoid main() {\n\ttc = position.xy;\n\tgl_Position = position;\n}\n",
 		// look: number of lines, size of a pixel, 1 when pressed, half width of a line.
 		// A disc with a ring at its edge and the lines on it; both have a dark edge, so that they are seen before a bright wall
@@ -806,8 +747,14 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 		"\ta = max(a, 0.8 * (1.0 - smoothstep(look.w, look.w + look.y, n)));\n"
 		"\tfloat e = 0.45 * max(1.0 - smoothstep(look.w, 2.5 * look.w, n), 1.0 - smoothstep(0.4 * look.w, 2.0 * look.w, abs(d - 0.98 + 0.4 * look.w)));\n"
 		"\te *= 1.0 - smoothstep(1.0 - look.y, 1.0, d);\n\tfloat both = a + e * (1.0 - a);\n\tRESULT = vec4(vec3(a / max(both, 0.001)), both);\n}\n");
-	control_line = gl.GetUniformLocation(control_program, "strokes");
-	control_look = gl.GetUniformLocation(control_program, "look");
+	// All programs that the levels and demos of the game use. They are made while the game starts; without this each would hold up a picture when it is needed first.
+	// What a level of somebody else needs beside them is made then.
+	static const unsigned int known[] = {
+		0x80000001, 0x80000003, 0x80000009, 0x8000000b, 0x80000011, 0x80000013, 0x80000019, 0x8000001b, 0x80000031, 0x800000c1, 0x800000c3, 0x800000c9,
+		0x85000009, 0x8500000b, 0x850000c1, 0x850000c9,
+	};
+	for (unsigned int key : known)
+		get_program(key);
 	gl_gamma.read_only = windowed;
 	gl_wireframe.user = this;
 	if (!open_frame(mode->x_res, mode->y_res)) {
@@ -822,18 +769,15 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 // Gives back all that is made here, then the context. The one of the Vita is there for good, so nothing may stay in it.
 void render_device_t::close_gl()
 {
-	GLuint *own[] = { &copy_program, &gamma_program, &stamp_program, &control_program };
 
 	close_target(&world);
 	close_target(&frame);
 	for (unsigned int k = 0; k < sizeof(programs) / sizeof(programs[0]); k++)
-		if (programs[k].id)
-			gl.DeleteProgram(programs[k].id);
-	for (GLuint *p : own) {
-		if (*p)
-			gl.DeleteProgram(*p);
-		*p = 0;
-	}
+		if (programs[k].key)
+			gl.DeleteProgram(k + 1);
+	for (GLuint k = copy_program; k <= stamp_program && own_programs; k++)
+		gl.DeleteProgram(k);
+	own_programs = false;
 	for (control_picture_t &p : control_pictures)
 		if (p.texture)
 			gl.DeleteTextures(1, &p.texture);
@@ -905,8 +849,8 @@ void render_device_t::make_control(int k, const port_control_t &c, float line)
 	cover(control_program);
 	gl.Disable(GL_BLEND);
 	if (c.line_count)
-		gl.Uniform4fv(control_line, c.line_count, p.lines[0]);
-	gl.Uniform4f(control_look, p.look[0], p.look[1], p.look[2], p.look[3]);
+		gl.Uniform4fv(PU_STROKES, c.line_count, p.lines[0]);
+	gl.Uniform4f(PU_LOOK, p.look[0], p.look[1], p.look[2], p.look[3]);
 	fill();
 }
 
@@ -932,7 +876,7 @@ void render_device_t::draw_controls(target_t *t)
 		int size = v_max((int)(2.0f * c.r), 1);
 		gl.Viewport((GLint)(c.x - c.r), (GLint)(h - c.y - c.r), size, size);
 		gl.BindTexture(GL_TEXTURE_2D, c.shade > 0.0f ? shade_texture : control_pictures[k].texture);
-		gl.Uniform1f(stamp_alpha, c.shade > 0.0f ? c.shade : c.alpha);
+		gl.Uniform1f(PU_ALPHA, c.shade > 0.0f ? c.shade : c.alpha);
 		fill();
 	}
 }
@@ -1001,6 +945,8 @@ void render_device_t::swap_buffers()
 {
 	if (frame.width)
 		present();
+	if (const char *problem = port_gl_problem())
+		error("<gl> %s", problem);
 #ifdef __vita__
 	log_speed();
 #endif
@@ -1279,6 +1225,7 @@ void render_device_t::find_place(texture_t *texture, unsigned int unit, c_item_t
 
 void render_device_t::load_light_map(texture_t *texture, unsigned int unit, hbmp_t *bmp, bool first)
 {
+	port_trace_t trace("give a light map");
 	page_t *page = texture->page;
 	place_t *place = texture->place;
 	unsigned char *part = 0;
@@ -1358,6 +1305,7 @@ void render_device_t::close_page(page_t *p)
 // As gl_device_t::hw_load; the state of the unit says how the picture is to be loaded.
 void render_device_t::hw_load(c_item_t *item)
 {
+	port_trace_t trace("give a texture");
 	unsigned int unit = reg.current.s_state.unit;
 	r_state_t::t_state_s *t = &reg.current.t_state[unit];
 	texture_t *texture = (texture_t *)item->hw_data;
@@ -1398,6 +1346,7 @@ void render_device_t::hw_load(c_item_t *item)
 
 void render_device_t::load_texture(texture_t *texture, unsigned int unit, hbmp_t *bmp)
 {
+	port_trace_t trace("load a texture", PT_WORK, bmp->x_size * bmp->y_size);
 	const r_state_t::t_state_s *t = &reg.current.t_state[unit];
 
 	gl.GenTextures(1, &texture->id);
@@ -1543,24 +1492,24 @@ void render_device_t::apply_state()
 		return;
 	}
 	if (p != program)
-		gl.UseProgram(p->id);
+		gl.UseProgram((GLuint)(p - programs) + 1);
 	program = p;
 	if (changes(p->has.projection, projection, sizeof(projection)))
-		gl.UniformMatrix4fv(p->projection, 1, 0, projection);
+		gl.UniformMatrix4fv(PU_PROJECTION, 1, 0, projection);
 	if (changes(p->has.modelview, modelview, sizeof(modelview)))
-		gl.UniformMatrix4fv(p->modelview, 1, 0, modelview);
+		gl.UniformMatrix4fv(PU_MODELVIEW, 1, 0, modelview);
 	if (r.alpha.enabled) {
 		float ref = v_clamp(r.alpha.ref, 0.0f, 1.0f);
 		if (changes(&p->has.alpha_ref, &ref, sizeof(ref)))
-			gl.Uniform1f(p->alpha_ref, ref);
+			gl.Uniform1f(PU_ALPHA_REF, ref);
 	}
 	if (r.fog.enabled) {
 		float fog[4] = { r.fog.start, r.fog.end != r.fog.start ? r.fog.end : r.fog.start + 1.0f, r.fog.density, 0.0f };
 		float color[4] = { (r.fog.color & 0xff) * (1.0f / 255.0f), ((r.fog.color >> 8) & 0xff) * (1.0f / 255.0f), ((r.fog.color >> 16) & 0xff) * (1.0f / 255.0f), 0.0f };
 		if (changes(p->has.fog, fog, sizeof(fog)))
-			gl.Uniform4f(p->fog, fog[0], fog[1], fog[2], fog[3]);
+			gl.Uniform4f(PU_FOG, fog[0], fog[1], fog[2], fog[3]);
 		if (changes(p->has.fog_color, color, sizeof(color)))
-			gl.Uniform4f(p->fog_color, color[0], color[1], color[2], color[3]);
+			gl.Uniform4f(PU_FOG_COLOR, color[0], color[1], color[2], color[3]);
 	}
 	for (unsigned int k = 0; k < UNITS; k++) {
 		const r_state_t::t_state_s &t = reg.current.t_state[k];
@@ -1572,9 +1521,9 @@ void render_device_t::apply_state()
 		// 1 is the value the engine means as "none" (r_device_t::reset_state): the original never sends it to OpenGL, where the bias begins with 0
 		float bias = t.texenv.lod_bias == 1.0f ? 0.0f : t.texenv.lod_bias;
 		if (changes(&p->has.bias[k], &bias, sizeof(bias)))
-			gl.Uniform1f(p->bias[k], bias);
+			gl.Uniform1f(PU_BIAS + k, bias);
 		if (!t.matrix.identity && changes(p->has.matrix[k], &t.matrix.m, sizeof(p->has.matrix[k])))
-			gl.UniformMatrix4fv(p->matrix[k], 1, 0, p->has.matrix[k]);
+			gl.UniformMatrix4fv(PU_MATRIX + k, 1, 0, p->has.matrix[k]);
 	}
 
 	if (!sent_known || memcmp(&sent.depth, &r.depth, sizeof(r.depth))) {
