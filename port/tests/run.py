@@ -317,6 +317,21 @@ def granny(a):
 
 
 @check
+def sounds(a):
+    """What the mixer gives for every sound of the game against what libvorbis decodes; needs the program sound_files beside --exe (ninja sound_files)"""
+    exe = a.exe.resolve().parent / 'sound_files.exe'
+    if not exe.exists(): return [(False, f'no {exe.name}: ninja -C {exe.parent} sound_files')]
+    d = ROOT / 'build/run/tests/sounds'; d.mkdir(parents=True, exist_ok=True)
+    with open(d / 'sounds.bin', 'wb') as f:
+        for p in sorted((a.data / 'duke/base').glob('*.zipfs')):
+            z = zipfile.ZipFile(p)
+            for n in z.namelist():
+                if n.endswith('.ogg'): b = z.read(n); f.write(len(b).to_bytes(4, 'little') + b)
+    r = subprocess.run([str(exe), str(d / 'sounds.bin')], capture_output=True, text=True); l = (r.stderr + r.stdout).splitlines(); (d / 'sounds.bin').unlink()
+    return [(r.returncode == 0, l[-1] if l else f'exit code {r.returncode}'), *[(False, x) for x in l[:10] if r.returncode]]
+
+
+@check
 def format(a):
     """long_format.h, a part of the port for Android only, as a small program of its own"""
     sys.path.insert(0, str(ROOT / 'port/tools')); import survey

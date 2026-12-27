@@ -108,9 +108,12 @@ int main(int argc, char **argv)
 		SDL_Log("no folder %s", home);
 		return 1;
 	}
+	port_trace_start();
+	port_trace_thread("engine");
 	port_open_module("p3shared");
 	int (*start)(int, char **) = (int (*)(int, char **))GetProcAddress(port_open_module(""), "port_main");
 	int r = start(argc, argv);
+	port_trace_save();
 	SDL_Quit();
 	return r;
 }

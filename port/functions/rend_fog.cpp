@@ -13,8 +13,15 @@ void port_pass_begin()
 {
 	static int passes;
 	port_pass = ++passes;
+	if (port_trace_on)
+		port_trace_begin("render", PT_WORK, 0);
 }
-void port_pass_end() { port_pass = 0; }
+void port_pass_end()
+{
+	port_pass = 0;
+	if (port_trace_on)
+		port_trace_end();
+}
 
 P3_EXPORT int rend_get_light_set(const vec3_t &pos, float radius, light_e ***set, int count, uchar_or_bool is_static)
 {

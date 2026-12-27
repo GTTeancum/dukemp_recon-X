@@ -106,7 +106,7 @@ if(TARGET granny-objects)
     target_compile_options(granny-objects PRIVATE -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=void-pointer-to-int-cast)
 endif()
 
-set(PROGRAM engine/modules.cpp platform/sdl_files.cpp platform/store.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp platform/vita.cpp platform/gl_queue.cpp platform/talk.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
+set(PROGRAM engine/modules.cpp platform/sdl_files.cpp platform/store.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp platform/vita.cpp platform/gl_queue.cpp platform/talk.cpp platform/trace.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
 if(ANDROID)
     add_library(main SHARED ${PROGRAM})
 else()
@@ -168,6 +168,13 @@ if(DUKEMP_SANITIZE AND WIN32)
     target_compile_options(xiph PRIVATE -fno-sanitize=undefined,float-cast-overflow)
     target_link_libraries(main PRIVATE $<TARGET_OBJECTS:sanitize-runtime> "${DUKEMP_ASAN}")
     add_custom_command(TARGET main POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_if_different "${DUKEMP_ASAN}" $<TARGET_FILE_DIR:main>)
+endif()
+
+# The mixer alone, for port/tests/run.py sounds
+if(WIN32)
+    add_executable(sound_files EXCLUDE_FROM_ALL tests/sound_files.cpp platform/trace.cpp)
+    target_link_libraries(sound_files PRIVATE xiph SDL3::SDL3)
+    set_target_properties(sound_files PROPERTIES WIN32_EXECUTABLE OFF)
 endif()
 
 # The module granny alone, for port/tests/run.py granny

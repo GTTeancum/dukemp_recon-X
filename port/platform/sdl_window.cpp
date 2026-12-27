@@ -458,9 +458,17 @@ void port_gl_close()
 }
 
 #ifdef __vita__
-static void swap(int wait) { vita_gl_swap(wait != 0); }
+static void swap(int wait)
+{
+	port_trace_t trace("swap", PT_SHOW);
+	vita_gl_swap(wait != 0);
+}
 #else
-static void swap(int) { SDL_GL_SwapWindow(window); }
+static void swap(int)
+{
+	port_trace_t trace("swap", PT_SHOW);
+	SDL_GL_SwapWindow(window);
+}
 static void set_interval(int interval) { swap_interval = SDL_GL_SetSwapInterval(interval) ? interval : -1; }
 #endif
 
@@ -481,27 +489,30 @@ void port_gl_swap(bool sync, float max_rate)
 #endif
 #ifdef __vita__
 	synced = interval != 0;
-	port_gl_show(swap, synced);
 #else
 	if (interval != asked_interval) {
 		asked_interval = interval;
 		port_gl_do(set_interval, interval);
 		synced = swap_interval == interval && interval;
 	}
-	port_gl_show(swap, 0);
 #endif
-	frames++;
 	float rate = synced ? refresh / interval : max_rate;
 	sync_rate = synced ? rate : 0.0f;
 	// The limit, for a driver that does not wait although it was asked to, a window that nobody sees, or no waiting at all. With waiting it is a little
 	// above the rate of the screen, so it never holds back frames that keep step. DUKEMP_STEP: not faster than the clock, for the sake of the sounds.
-	if (port_talking() && fixed_step())  // the tests that play the game: as fast as the computer can
+	static const bool fast = port_talking() && fixed_step() || SDL_getenv("DUKEMP_FAST");  // tests and measurements: as fast as the computer can
+	port_gl_show(swap, synced, fast && !synced ? 0 : (Uint64)(1e9 / rate));
+	frames++;
+	if (fast)
 		return;
 	Uint64 now = SDL_GetTicksNS(), step = fixed_step();
 	Uint64 least = step ? step * 1000 : (Uint64)(1e9 / (synced && rate <= max_rate * 1.02f ? rate * 1.01 : max_rate));
 	due = SDL_max(due + least, now - least);
-	if (due > now)
+	if (due > now) {
+		port_trace_t trace("limit", PT_SHOW);
 		SDL_DelayPrecise(due - now);
+		port_gl_waited += SDL_GetTicksNS() - now;
+	}
 }
 
 #ifndef __vita__  // vita.cpp

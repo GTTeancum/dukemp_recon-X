@@ -2030,6 +2030,16 @@
      "\t\t\tif (shine_sun(out, in, normals, count, light, mass.color))\n\t\t\t\treturn;\n\t\t\tfor (int i = count; i != 0; i--) {\n\t\t\t\tfloat f = vec3_dot(light,"
     ]
    ]
+  },
+  {
+   "why": "the phases of the engine in the timeline of DUKEMP_TRACE (port/platform/trace.cpp)",
+   "port_only": true,
+   "edits": [
+    ["src/prism3d/process.cpp", "\tsys_frame();\n\tn = process", "\tport_trace_t trace(\"frame\", PT_WORK, port_ms());\n\tsys_frame();\n\tn = process"],
+    ["src/prism3d/process.cpp", "\t\t\tp->handler();", "\t\t\tport_trace_t trace(p->name);\n\t\t\tp->handler();"],
+    ["src/prism3d/server.cpp", "\t\trun_physics();\n}", "\t{\n\t\tport_trace_t trace(\"physics\");\n\t\trun_physics();\n\t}\n}"],
+    ["src/prism3d/server.cpp", "\tif (flag_1) {\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time", "\tif (flag_1) {\n\t\tport_trace_t trace(\"choose\");\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time"]
+   ]
   }
  ]
 }

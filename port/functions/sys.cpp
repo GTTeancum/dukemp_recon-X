@@ -98,6 +98,8 @@ unsigned __int64 tmr_read()
 // Port: the clock of the frames is smoothed (port_frame_us).
 void sys_frame()
 {
+	if (port_trace_on)
+		port_trace_frame();
 	vtmr_update(port_frame_us());
 	if (sys_timer) {
 		frame_time = sys_timer->delta / 1000000.0;

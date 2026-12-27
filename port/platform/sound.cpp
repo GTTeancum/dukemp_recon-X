@@ -1,7 +1,7 @@
 // The sound device of the port: module "ds8" (sys/ds8), a device of the engine's own class snd_device_t on the mixer in sdl_sound.cpp. It takes
 // the place of src/ds8, which says when a sound starts, stops, loops or is out of reach; the rules are the same here.
-// Not as in src/ds8: streams are read into memory at once instead of by a second thread through the file system of the engine; .wav files are not
-// supported (the game has none); a sound to the side is weaker in the other ear by a simple rule of our own (pan), where DirectSound had its own.
+// Not as in src/ds8: the files are read here and all else is the work of the thread that owns the sounds, so neither a stream nor the first shot of a weapon
+// holds up the game; a sound to the side is weaker in the other ear by a simple rule of our own (pan), where DirectSound had its own.
 #include "plugins/basedefs.h"
 #include <windows.h>
 #include <string.h>
@@ -66,8 +66,8 @@ struct snd_element_t {  // as the engine has it in the port (prism3d/snd.h after
 PORT_SND_LAYOUT(priofactor); PORT_SND_AT(unk_5c, PORT_SND_TAG + PORT_P + 4); PORT_SND_AT(voice, PORT_SND_DEVICE_PART);
 _Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, "snd_element_t");
 
-struct samples_t {  // the data of an item; the samples follow
-	int frames, channels, rate, unused;
+struct sound_item_t {  // the data of an item
+	port_sound_t *sound;
 };
 
 // The names of the console variables are those of src/ds8, so that the configuration files of the game keep their meaning.
@@ -106,6 +106,7 @@ public:
 	virtual const char *get_name() { return "SDL3 sound"; }
 	virtual const char *get_hardware_name() { return port_sound_driver(); }
 	virtual void *ci_mem_load(c_item_t *item);
+	virtual void ci_mem_free(c_item_t *item);
 	virtual int snd_add_sound(snd_element_t *sound);
 	virtual void snd_rem_sound(snd_element_t *sound);
 	virtual void snd_precache_sound(snd_element_t *sound);
@@ -131,6 +132,7 @@ public:
 	virtual void snd_set_stream_position(snd_element_t *sound, int position);
 
 	void *read_file(const char *name, int *size);
+	port_sound_t *read_sound(const char *name);
 	port_voice_t *open_voice(snd_element_t *sound);
 	int start_sound(snd_element_t *sound);
 	void stop_sound(snd_element_t *sound);
@@ -235,7 +237,7 @@ void *sound_device_t::read_file(const char *name, int *size)
 {
 	char ext[64];
 	v_fnsplit(name, 0, 0, ext);
-	if (strcmp(ext, "ogg")) {
+	if (strcmp(ext, "wav") && strcmp(ext, "ogg")) {
 		error("<ds8> unsupported file: '%s'", name);
 		return 0;
 	}
@@ -257,51 +259,60 @@ void *sound_device_t::read_file(const char *name, int *size)
 	return data;
 }
 
-void *sound_device_t::ci_mem_load(c_item_t *item)
+port_sound_t *sound_device_t::read_sound(const char *name)
 {
+	port_trace_t trace("read a sound");
 	int size;
-	samples_t *data = 0;
-	port_ogg_t ogg;
-	void *file = read_file(item->name, &size);
+	void *file = read_file(name, &size);
 	if (!file)
 		return 0;
-	if (port_ogg_open(&ogg, file, size)) {
-		data = (samples_t *)ci_alloc_mem(item, sizeof(samples_t) + ogg.frames * ogg.channels * sizeof(short));
-		data->channels = ogg.channels;
-		data->rate = ogg.rate;
-		data->frames = port_ogg_read(&ogg, (short *)(data + 1));
-		item->flags |= CIF_MEM_VALID;
-		ci_mlru_add(item);
-	} else
-		error("<ds8> error loading ogg file: '%s'", item->name);
+	port_sound_t *sound = port_sound_new(file, size);
 	mm_free_mem(file);
+	if (!sound)
+		error("<ds8> error loading sound: '%s'", name);
+	return sound;
+}
+
+void *sound_device_t::ci_mem_load(c_item_t *item)
+{
+	port_sound_t *sound = read_sound(item->name);
+	if (!sound)
+		return 0;
+	sound_item_t *data = (sound_item_t *)ci_alloc_mem(item, sizeof(sound_item_t));
+	data->sound = sound;
+	item->flags |= CIF_MEM_VALID;
+	ci_mlru_add(item);
 	return data;
+}
+
+void sound_device_t::ci_mem_free(c_item_t *item)
+{
+	if (item->mem_data)
+		port_sound_delete(((sound_item_t *)item->mem_data)->sound);
+	snd_device_t::ci_mem_free(item);
 }
 
 port_voice_t *sound_device_t::open_voice(snd_element_t *sound)
 {
 	port_voice_t *voice;
 	if (sound->flags & SEF_STREAM) {
-		int size;
 		if (streams >= MAX_STREAMS) {
 			error("<ds8> all stream slots were used ('%s')", sound->item->name);
 			return 0;
 		}
-		void *file = read_file(sound->item->name, &size);
+		port_sound_t *file = read_sound(sound->item->name);
 		if (!file)
 			return 0;
-		voice = port_voice_stream(file, size, (sound->flags & SEF_LOOP) != 0);
-		mm_free_mem(file);
+		voice = port_voice_stream(file, (sound->flags & SEF_LOOP) != 0);
+		port_sound_delete(file);
 		if (voice)
 			streams++;
-		else
-			error("<ds8> error loading ogg stream: '%s'", sound->item->name);
 		return voice;
 	}
-	samples_t *s = (samples_t *)ci_get_mem_fix(sound->item);
+	sound_item_t *s = (sound_item_t *)ci_get_mem_fix(sound->item);
 	if (!s)
 		return 0;
-	voice = port_voice_new((short *)(s + 1), s->frames, s->channels, s->rate);
+	voice = port_voice_new(s->sound);
 	ci_unfix(sound->item);
 	return voice;
 }

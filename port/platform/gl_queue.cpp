@@ -88,8 +88,12 @@ void play_draw(char *p)
 		real.DrawElements(d.mode, d.i_count, GL_UNSIGNED_SHORT, index);
 }
 
+Uint64 drawing, since;  // of the thread, in nanoseconds: for this picture before the block that is played; start of the block
+
 void play(block_t *b)
 {
+	port_trace_t trace("draw", PT_WORK, b->v_used);
+	since = SDL_GetTicksNS();
 	playing = b;
 	if (buffers && b->v_used)
 		fill_buffers(b);
@@ -98,6 +102,16 @@ void play(block_t *b)
 		e->play((char *)(e + 1));
 		at += e->size;
 	}
+	drawing += SDL_GetTicksNS() - since;
+}
+
+void sleep_until(SDL_Semaphore *s, const char *what, port_trace_kind_t kind)
+{
+	port_trace_t trace(what, kind);
+	Uint64 start = SDL_GetTicksNS();
+	SDL_WaitSemaphore(s);
+	if (kind == PT_WAIT)
+		port_gl_waited += SDL_GetTicksNS() - start;
 }
 
 int SDLCALL work(void *)
@@ -105,12 +119,14 @@ int SDLCALL work(void *)
 #ifdef __vita__
 	vita_cores(true);
 #endif
+	port_trace_thread("opengl");
 	for (int k = 0;; k = (k + 1) % BLOCKS) {
-		SDL_WaitSemaphore(filled);
+		sleep_until(filled, "no block", PT_IDLE);
 		if (!blocks[k].used)  // port_gl_stop
 			return 0;
 		play(&blocks[k]);
 		SDL_SignalSemaphore(empty);
+		port_trace_count("blocks", BLOCKS - 1 - (int)SDL_GetSemaphoreValue(empty));
 	}
 }
 
@@ -119,7 +135,8 @@ void hand_over()
 	if (thread) {
 		SDL_SignalSemaphore(filled);
 		writing = (writing + 1) % BLOCKS;
-		SDL_WaitSemaphore(empty);
+		sleep_until(empty, "all blocks full", PT_WAIT);
+		port_trace_count("blocks", BLOCKS - 1 - (int)SDL_GetSemaphoreValue(empty));
 	} else
 		play(&blocks[writing]);
 	block_t *b = &blocks[writing];
@@ -146,13 +163,13 @@ void *enter(void (*play)(char *), unsigned int size)
 void signal_done(char *) { SDL_SignalSemaphore(done); }
 
 // Until all calls are made
-void finish()
+void finish(const char *why = "answer")
 {
 	if (thread)
 		enter(signal_done, 0);
 	hand_over();
 	if (thread)
-		SDL_WaitSemaphore(done);
+		sleep_until(done, why, PT_WAIT);
 }
 
 struct job_t {
@@ -175,6 +192,25 @@ void job(void (*f)(int), int value, SDL_Semaphore *after)
 	j->f = f;
 	j->value = value;
 	j->after = after;
+}
+
+// The end of a picture
+struct show_t {
+	void (*f)(int);
+	int value;
+};
+int unseen;             // pictures that the engine has not waited for
+Uint64 began, need;     // the picture of the engine; nanoseconds that both threads need for one
+SDL_AtomicInt drawn;    // nanoseconds of the thread for the last one
+
+void play_show(char *p)
+{
+	show_t *s = (show_t *)p;
+	SDL_SetAtomicInt(&drawn, (int)SDL_min(drawing + SDL_GetTicksNS() - since, 1000000000));
+	s->f(s->value);
+	drawing = 0;
+	since = SDL_GetTicksNS();
+	SDL_SignalSemaphore(shown);
 }
 
 void take_job(int on)
@@ -250,6 +286,7 @@ template<class R, class... A, R (PORT_GL_CALL *port_gl_t::*member)(A...)> struct
 		waiting_t *w = (waiting_t *)p;
 		w->values->give(*w->f);
 	}
+	static const char *title;
 	static R PORT_GL_CALL wait(A... a)
 	{
 		values_t<A...> values(a...);
@@ -257,10 +294,11 @@ template<class R, class... A, R (PORT_GL_CALL *port_gl_t::*member)(A...)> struct
 		waiting_t *w = (waiting_t *)call(play_wait, sizeof(waiting_t));
 		w->values = &values;
 		w->f = &f;
-		finish();
+		finish(title);
 		return f.answer.get();
 	}
 };
+template<class R, class... A, R (PORT_GL_CALL *port_gl_t::*member)(A...)> const char *call_t<R (PORT_GL_CALL *port_gl_t::*)(A...), member>::title;
 #define CALL(name) call_t<decltype(&port_gl_t::name), &port_gl_t::name>
 
 // These point to numbers, which are copied behind the arguments.
@@ -311,30 +349,93 @@ void PORT_GL_CALL delete_textures(GLint count, const GLuint *id)
 	SDL_memcpy(n + 1, id, count * 4);
 }
 
-// A part of a texture, four bytes for a pixel: small ones (the light maps, many times in a frame) are copied, large ones wait
-struct part_t {
-	GLint x, y, width, height;
+// Pictures for textures, four bytes for a pixel. The engine does not wait for them: that would be until everything before is drawn and the screen has taken the
+// picture before. Small ones (the light maps, many times in a frame) are copied into the block, larger ones have a copy of their own as long as those are not many.
+enum { MOST_COPIED = 4 << 20 };
+struct picture_t {
+	GLint level, x, y, width, height, inside;
+	GLuint target;
+	bool part;
+	int size;    // of the copy
+	void *copy;  // 0: there is none, or it stands behind this
 };
+SDL_AtomicInt copied;
 
-void play_part(char *p)
+void play_picture(char *p)
 {
-	part_t *t = (part_t *)p;
-	real.TexSubImage2D(GL_TEXTURE_2D, 0, t->x, t->y, t->width, t->height, GL_RGBA, GL_UNSIGNED_BYTE, t + 1);
+	const picture_t *t = (picture_t *)p;
+	const void *data = t->copy ? t->copy : t->size ? t + 1 : 0;
+	if (t->part)
+		real.TexSubImage2D(t->target, t->level, t->x, t->y, t->width, t->height, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	else
+		real.TexImage2D(t->target, t->level, t->inside, t->width, t->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+	if (t->copy) {
+		SDL_free(t->copy);
+		SDL_AddAtomicInt(&copied, -t->size);
+	}
+}
+
+bool put_picture(picture_t t, const void *data, const char *name)
+{
+	Sint64 size = data ? (Sint64)t.width * t.height * 4 : 0;
+	bool large = size > BLOCK / 4;
+	if (size > MOST_COPIED)
+		return false;
+	if (large) {
+		if (SDL_GetAtomicInt(&copied) + size > MOST_COPIED)
+			finish(name);
+		if (!(t.copy = SDL_malloc((size_t)size)))
+			return false;
+		SDL_memcpy(t.copy, data, (size_t)size);
+		SDL_AddAtomicInt(&copied, (int)size);
+	}
+	t.size = (int)size;
+	picture_t *to = (picture_t *)call(play_picture, sizeof(picture_t) + (large ? 0 : t.size));
+	*to = t;
+	if (size && !large)
+		SDL_memcpy(to + 1, data, (size_t)size);
+	return true;
 }
 
 void PORT_GL_CALL texture_part(GLuint target, GLint level, GLint x, GLint y, GLint width, GLint height, GLuint format, GLuint type, const void *data)
 {
-	Uint64 size = (Uint64)width * height * 4;
-	if (target != GL_TEXTURE_2D || level || format != GL_RGBA || type != GL_UNSIGNED_BYTE || size > BLOCK / 4) {
+	picture_t t = { level, x, y, width, height, 0, target, true, 0, 0 };
+	if (format != GL_RGBA || type != GL_UNSIGNED_BYTE || !put_picture(t, data, "TexSubImage2D"))
 		CALL(TexSubImage2D)::wait(target, level, x, y, width, height, format, type, data);
-		return;
+}
+
+void PORT_GL_CALL texture_whole(GLuint target, GLint level, GLint inside, GLint width, GLint height, GLint border, GLuint format, GLuint type, const void *data)
+{
+	picture_t t = { level, 0, 0, width, height, inside, target, false, 0, 0 };
+	if (border || format != GL_RGBA || type != GL_UNSIGNED_BYTE || !put_picture(t, data, "TexImage2D"))
+		CALL(TexImage2D)::wait(target, level, inside, width, height, border, format, type, data);
+}
+
+// Names for textures are fetched in advance, for the same reason.
+enum { IDS = 64 };
+GLuint ids[IDS];
+int ids_taken;
+SDL_AtomicInt ids_made;
+
+void play_names(char *)
+{
+	GLuint id[IDS / 2];
+	int made = SDL_GetAtomicInt(&ids_made);
+	real.GenTextures(IDS / 2, id);
+	for (int k = 0; k < IDS / 2; k++)
+		ids[(made + k) % IDS] = id[k];
+	SDL_SetAtomicInt(&ids_made, made + IDS / 2);
+}
+
+void PORT_GL_CALL texture_names(GLint count, GLuint *id)
+{
+	for (int k = 0; k < count; k++) {
+		if (ids_taken % (IDS / 2) == 0)
+			call(play_names, 0);
+		if (ids_taken == SDL_GetAtomicInt(&ids_made))
+			finish("GenTextures");
+		id[k] = ids[ids_taken++ % IDS];
 	}
-	part_t *t = (part_t *)call(play_part, sizeof(part_t) + (unsigned int)size);
-	t->x = x;
-	t->y = y;
-	t->width = width;
-	t->height = height;
-	SDL_memcpy(t + 1, data, (size_t)size);
 }
 
 // Room for the vertices of a block; what lies there is lost
@@ -368,6 +469,8 @@ void clean()
 	open = 0;
 	writing = 0;
 	queued = ours = false;
+	ids_taken = 0;
+	SDL_SetAtomicInt(&ids_made, 0);
 }
 
 bool make_blocks(int count)
@@ -386,7 +489,9 @@ bool start_thread()
 	filled = SDL_CreateSemaphore(0);
 	empty = SDL_CreateSemaphore(BLOCKS - 1);
 	done = SDL_CreateSemaphore(0);
-	shown = SDL_CreateSemaphore(1);
+	shown = SDL_CreateSemaphore(0);
+	unseen = 0;
+	need = 0;
 	if (!filled || !empty || !done || !shown || !make_blocks(BLOCKS))
 		return false;
 	SDL_PropertiesID p = SDL_CreateProperties();
@@ -399,6 +504,8 @@ bool start_thread()
 }
 
 }
+
+unsigned long long port_gl_waited;
 
 bool port_gl_queue(port_gl_t *gl, bool es)
 {
@@ -442,6 +549,7 @@ bool port_gl_queue(port_gl_t *gl, bool es)
 			return false;
 	}
 #define WAIT(result, name, args) \
+	CALL(name)::title = #name; \
 	if (gl->name) \
 		gl->name = CALL(name)::wait;
 	PORT_GL_FUNCTIONS(WAIT) PORT_GL_FUNCTIONS_3(WAIT)
@@ -458,6 +566,9 @@ bool port_gl_queue(port_gl_t *gl, bool es)
 	gl->Uniform4fv = vectors;
 	gl->DeleteTextures = delete_textures;
 	gl->TexSubImage2D = texture_part;
+	gl->TexImage2D = texture_whole;
+	gl->GenTextures = texture_names;
+	call(play_names, 0);  // one half is always ahead
 	return true;
 }
 
@@ -543,8 +654,10 @@ void port_gl_do(void (*f)(int), int value)
 	finish();
 }
 
-// The engine may be one picture ahead, no more: what the player does would be seen later and later.
-void port_gl_show(void (*f)(int), int value)
+// The engine may be one picture ahead, no more: what the player does would be seen later and later. If there is time for the work of both threads one after the other,
+// it is not even that: it waits until its own picture is shown, and the next one starts with what the player does then. `period' is the time for one picture in
+// nanoseconds, 0: as fast as it goes.
+void port_gl_show(void (*f)(int), int value, unsigned long long period)
 {
 	if (!thread) {
 		if (queued)
@@ -553,7 +666,18 @@ void port_gl_show(void (*f)(int), int value)
 		return;
 	}
 	take();
-	job(f, value, shown);
+	Uint64 now = SDL_GetTicksNS(), own = now - began - port_gl_waited;  // what the engine has worked
+	show_t *s = (show_t *)enter(play_show, sizeof(show_t));
+	s->f = f;
+	s->value = value;
 	hand_over();
-	SDL_WaitSemaphore(shown);
+	unseen++;
+	need = SDL_max(own + (Uint32)SDL_GetAtomicInt(&drawn), need - need / 256);  // the most of the last seconds counts
+	need = SDL_min(need, (Uint64)period * 2);
+	bool close = need < period / 4 * 3;
+	port_trace_count("ahead", !close);
+	for (; unseen > !close; unseen--)
+		sleep_until(shown, unseen > 1 ? "picture before" : "own picture", PT_WAIT);
+	began = SDL_GetTicksNS();
+	port_gl_waited = 0;
 }

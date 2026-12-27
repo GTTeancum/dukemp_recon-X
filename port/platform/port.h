@@ -75,7 +75,8 @@ void port_store_flush();                                                      //
 long port_store_write(int fd, const void *data, unsigned int size);
 // gl_queue.cpp: the calls of OpenGL are made later, on some devices by a thread of their own
 void port_gl_do(void (*f)(int), int value);                                  // calls f where the context is, and waits
-void port_gl_show(void (*f)(int), int value);                                // the same for the end of a picture, does not wait for it
+void port_gl_show(void (*f)(int), int value, unsigned long long period);     // the same for the end of a picture, does not wait for it if time is short
+extern unsigned long long port_gl_waited;                                    // nanoseconds of the engine's thread since the last one that were not work
 void port_gl_release();                                                      // the context is again that of the caller, until the next call of OpenGL
 void port_gl_stop();
 
@@ -119,14 +120,34 @@ void port_note(const char *format, ...);                                      //
 void port_say_notes();
 extern void (*port_ask)(const char *what);                                    // a question to the game; include/play_report.h
 
-// Sound (sdl_sound.cpp): voices with a volume for each side, mixed on a thread of SDL. Samples have 16 bits; a frame has one of each channel.
+// Timelines of the threads (trace.cpp): on only with the environment variable DUKEMP_TRACE, the name of the file
+enum port_trace_kind_t { PT_WORK, PT_WAIT, PT_SHOW, PT_IDLE, PT_NUMBER };      // WAIT: for another thread; SHOW: for the screen or the clock; IDLE: nothing to do
+extern bool port_trace_on;
+void port_trace_start();
+void port_trace_save();
+void port_trace_thread(const char *name);                                     // of the thread that calls
+void port_trace_frame();                                                      // once in each frame of a thread
+void port_trace_begin(const char *name, int kind, int value);                 // only if port_trace_on
+void port_trace_end();
+void port_trace_count(const char *name, int value);
+struct port_trace_t {                                                          // from here to the end of the block
+	bool on;
+	port_trace_t(const char *name, int kind = PT_WORK, int value = 0) : on(port_trace_on) { if (on) port_trace_begin(name, kind, value); }
+	~port_trace_t() { if (on) port_trace_end(); }
+};
+
+// Sound (sdl_sound.cpp): sounds, and voices that play them with a volume for each side. They belong to a thread of their own, which also decodes them; nothing
+// here waits for it. A frame has one sample of each channel.
+struct port_sound_t;
 struct port_voice_t;
 const char *port_sound_open(int rate);                                        // 0, or the error
-void port_sound_close();                                                      // deletes the voices
+void port_sound_close();                                                      // deletes the sounds and voices
 void port_sound_silence(bool on);                                             // from any thread; the voices go on unheard
 const char *port_sound_driver();
-port_voice_t *port_voice_new(const short *samples, int frames, int channels, int rate);  // copies the samples
-port_voice_t *port_voice_stream(const void *file, int size, bool loop);       // Ogg Vorbis, decoded while it plays; copies the file; 0: not such a file
+port_sound_t *port_sound_new(const void *file, int size);                     // Ogg Vorbis or .wav; copies the file; 0: neither, or damaged
+void port_sound_delete(port_sound_t *s);                                      // its voices may go on
+port_voice_t *port_voice_new(port_sound_t *s);                                // the sound is decoded once and kept
+port_voice_t *port_voice_stream(port_sound_t *s, bool loop);                  // decoded while it plays, but for a loop that is not long
 void port_voice_delete(port_voice_t *v);
 void port_voice_play(port_voice_t *v, bool on, bool loop);                    // off and on again goes on at the same place
 bool port_voice_playing(port_voice_t *v);
@@ -134,9 +155,6 @@ void port_voice_gain(port_voice_t *v, float left, float right);
 void port_voice_rate(port_voice_t *v, float rate);                            // frames per second
 void port_voice_seek(port_voice_t *v, int position);
 void port_voice_info(port_voice_t *v, int *rate, int *frames, int *position);
-struct port_ogg_t { void *ogg; int channels, rate, frames; };
-bool port_ogg_open(port_ogg_t *o, const void *file, int size);
-int port_ogg_read(port_ogg_t *o, short *samples);                             // all frames; closes o; gives the number of frames
 
 // Gamepads (sdl_gamepad.cpp)
 enum { PORT_PADS = 10 };

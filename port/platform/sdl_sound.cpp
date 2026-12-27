@@ -1,6 +1,8 @@
 // Mixer on an SDL3 audio stream, and Ogg Vorbis through Xiph's vorbisfile, the library of the original (not in this repository, docs/BUILD.md; the
 // sounds of the game are from 2000 and 2001 and use floor 0, which small decoders like stb_vorbis do not have).
-// See port.h. SDL calls mix() on a thread of its own and holds the lock of the stream; every function here takes the same lock.
+// See port.h. One thread owns the sounds: their list, the voices, the decoders and the memory. The engine only writes down what it wants (order_t) and never waits.
+// SDL calls mix() on another thread, which has to be in time for the device, so it only mixes what is decoded already. Between these two there is the lock of
+// the stream: mix() has it, the sound thread takes it for a moment to carry out orders and to hand over a piece, never while it decodes.
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <vorbis/vorbisfile.h>
@@ -67,27 +69,71 @@ static int ogg_decode(ogg_t *o, short *samples, int count)
 	return done / frame;
 }
 
+// Decoded frames. For a sound that is kept: from its beginning on, `room' for all. For a long stream a ring with what comes next.
+struct decoded_t {
+	ogg_t *ogg;               // while there is more to come
+	short *data;
+	int room;
+	Sint64 start, count;
+};
+
+// A sound of a file. The engine makes it and gives it back, and looks at the first three only.
+struct port_sound_t {
+	int channels, rate, frames;
+	const void *file;         // Ogg Vorbis; 0: a .wav, which is there from the beginning
+	int size;
+	port_sound_t *next;
+	decoded_t all;            // decoded once for all voices, and kept as long as there is room
+	int length;               // of what can be decoded: less than frames if the file is damaged
+	int voices;
+	unsigned int used;        // when a voice began last
+	bool given_back;
+};
+
+// A loop of a stream does not begin again: its position goes on, and the ring already has the next round.
 struct port_voice_t {
 	port_voice_t *next;
-	short *data;              // the frames from start on, count of them: all, the piece of a stream that plays now, or what is decoded of a kept one
-	int start, count;
-	int channels, rate;
-	int frames, position;     // whole length; the next one to read
+	port_sound_t *sound;
+	decoded_t own, *from;     // from: the ring of the voice or what the sound keeps
+	Sint64 position;          // the next one to read
 	bool playing, loop, ended;
-	bool keep;                // a stream that is decoded once and stays
 	float step, part;         // frames of the source for one of the output; way between a and b
 	float a[2], b[2];
 	float gain[2], now[2];    // now follows gain within one call, without a click
-	ogg_t *ogg;               // streams
-	void *file;
+	int turn;                 // the order to play that holds
+
+	SDL_AtomicInt at, sought, finished;  // for the engine: position; the last order to seek that was carried out; the turn that came to its end
+	// Of the engine only: what it has asked for last
+	bool on;
+	int asked_turn, asked_seek, asked_position;
+	float asked_gain[2], asked_step;
 };
 
-enum { PIECE = 4096 };         // frames
-enum { MOST_KEPT = 4 << 20 };  // bytes
+enum order_kind_t { ORDER_SOUND, ORDER_FORGET, ORDER_ADD, ORDER_DELETE, ORDER_PLAY, ORDER_STOP, ORDER_GAIN, ORDER_STEP, ORDER_SEEK };
+struct order_t {
+	order_kind_t kind;
+	port_sound_t *sound;
+	port_voice_t *voice;
+	int number, value;
+	float gain[2];
+};
+enum { ORDERS = 512 };
+static order_t orders[ORDERS];
+static SDL_AtomicInt written, taken;  // how many ever
+
+enum { PIECE = 1024, AHEAD = 16384 };  // frames that are decoded at once; that a voice has before it, a third of a second
+enum { MOST_KEPT = 16 << 20 };         // bytes of decoded sounds; those that nobody plays make room
+enum { LONG_STREAM = 4 << 20 };        // bytes; from there on a loop is not kept but decoded again in each round
 
 static SDL_AudioStream *output;
 static int output_rate;
 static port_voice_t *voices;
+static port_sound_t *sounds;
+static int kept;                       // bytes
+static unsigned int started;
+static SDL_Thread *thread;
+static SDL_Semaphore *wake;
+static SDL_AtomicInt stop;
 
 static void rewind(port_voice_t *v, int position)
 {
@@ -98,44 +144,33 @@ static void rewind(port_voice_t *v, int position)
 	SDL_zeroa(v->b);
 }
 
-// Makes the frame at the position ready, at the end of a loop the first one; false: there is none.
-static bool ready(port_voice_t *v)
+static bool at_end(const port_voice_t *v) { return v->position >= v->sound->length && (!v->loop || !v->sound->length); }
+
+// How many frames are decoded from the position on; 0: none yet
+static int decoded(const port_voice_t *v)
 {
-	for (int round = 0; round < 2; round++) {
-		while (v->ogg && (v->position < v->start || v->position >= v->start + v->count) && v->position < v->frames) {
-			if (!v->keep) {
-				if (v->position != v->start + v->count)
-					ov_pcm_seek(&v->ogg->vf, v->position);
-				v->start = v->position;
-				v->count = 0;
-			}
-			int n = ogg_decode(v->ogg, v->data + v->count * v->channels, SDL_min(PIECE, v->frames - v->start - v->count));
-			if (!n)
-				break;
-			v->count += n;
-		}
-		if (v->position < v->start + v->count && v->position >= v->start)
-			return true;
-		if (!v->loop || !v->position)
-			return false;
-		v->position = 0;
+	const decoded_t *d = v->from;
+	if (d != &v->own) {
+		int at = (int)(v->position % SDL_max(v->sound->length, 1));
+		return (int)SDL_max(d->count - at, 0);
 	}
-	return false;
+	return v->position < d->start ? 0 : (int)SDL_max(d->start + d->count - v->position, 0);
 }
+
+// Nobody hears it: only its place moves on. The game plays the tune of the level at volume 0 below that of a fight.
+static bool unheard(const port_voice_t *v) { return !v->now[0] && !v->now[1] && !v->gain[0] && !v->gain[1] && !v->ended; }
 
 static void mix_voice(port_voice_t *v, float *out, int frames)
 {
 	const float scale = 1.0f / 32768.0f;
 	float now[2] = { v->now[0], v->now[1] }, change[2] = { (v->gain[0] - now[0]) / frames, (v->gain[1] - now[1]) / frames };
-	int second = v->channels > 1;
-	v->now[0] = v->gain[0];
-	v->now[1] = v->gain[1];
+	const decoded_t *d = v->from;
+	int channels = v->sound->channels, second = channels > 1;
 
-	// Nobody hears it: only its place moves on. The game plays the tune of the level at volume 0 below that of a fight.
-	if (!now[0] && !now[1] && !v->gain[0] && !v->gain[1] && !v->ended && (!v->ogg || !v->keep || v->count == v->frames)) {
+	if (unheard(v)) {
 		float way = v->part + v->step * frames;
 		int whole = (int)way;
-		if (v->position + whole < v->frames) {
+		if (v->position + whole < v->sound->length || v->loop && v->sound->length) {
 			v->part = way - whole;
 			v->position += whole;
 			SDL_zeroa(v->a);
@@ -143,33 +178,41 @@ static void mix_voice(port_voice_t *v, float *out, int frames)
 			return;
 		}
 	}
+	v->now[0] = v->gain[0];
+	v->now[1] = v->gain[1];
 	while (frames) {
-		if (v->part >= 1.0f && (v->ended || !ready(v))) {
+		bool end = v->ended || at_end(v);
+		int left = end ? 0 : decoded(v);
+		if (v->part >= 1.0f && !left) {
+			if (!end)
+				return;        // the thread is not so far yet: a moment of silence, and nothing is lost
 			if (v->ended) {
 				v->playing = false;
+				SDL_SetAtomicInt(&v->finished, v->turn);
 				return;
 			}
-			v->ended = true;  // the last frame fades to nothing
+			v->ended = true;   // the last frame fades to nothing
 			v->a[0] = v->b[0];
 			v->a[1] = v->b[1];
 			v->b[0] = v->b[1] = 0.0f;
 			v->part -= 1.0f;
 			continue;
 		}
-		const short *s = v->data + (v->position - v->start) * v->channels;
-		int left = v->ended ? 0 : v->start + v->count - v->position, done = 0, read = 0;
+		int at = left ? (int)(v->position % (d == &v->own ? d->room : v->sound->length)) : 0, done = 0, read = 0;
+		const short *s = d->data + at * channels;
+		left = SDL_min(left, d->room - at);
 		if (v->step == 1.0f && v->part == 1.0f) {  // the frames as they are, one later
 			done = SDL_min(frames, left);
 			out[0] += v->b[0] * (now[0] + change[0]);
 			out[1] += v->b[1] * (now[1] + change[1]);
 			for (int i = 1; i < done; i++) {
-				out[i * 2] += s[(i - 1) * v->channels] * scale * (now[0] + change[0] * (i + 1));
-				out[i * 2 + 1] += s[(i - 1) * v->channels + second] * scale * (now[1] + change[1] * (i + 1));
+				out[i * 2] += s[(i - 1) * channels] * scale * (now[0] + change[0] * (i + 1));
+				out[i * 2 + 1] += s[(i - 1) * channels + second] * scale * (now[1] + change[1] * (i + 1));
 			}
 			read = done;
 			for (int c = 0; c < 2; c++) {
-				v->a[c] = read > 1 ? s[(read - 2) * v->channels + c * second] * scale : v->b[c];
-				v->b[c] = s[(read - 1) * v->channels + c * second] * scale;
+				v->a[c] = read > 1 ? s[(read - 2) * channels + c * second] * scale : v->b[c];
+				v->b[c] = s[(read - 1) * channels + c * second] * scale;
 			}
 		} else {
 			float part = v->part, step = v->step, a0 = v->a[0], a1 = v->a[1], b0 = v->b[0], b1 = v->b[1];
@@ -177,8 +220,8 @@ static void mix_voice(port_voice_t *v, float *out, int frames)
 				for (; part >= 1.0f && read < left; read++, part -= 1.0f) {
 					a0 = b0;
 					a1 = b1;
-					b0 = s[read * v->channels] * scale;
-					b1 = s[read * v->channels + second] * scale;
+					b0 = s[read * channels] * scale;
+					b1 = s[read * channels + second] * scale;
 				}
 				if (part >= 1.0f)
 					break;
@@ -205,6 +248,11 @@ void port_sound_silence(bool on) { SDL_SetAtomicInt(&silent, on); }
 
 static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 {
+	if (port_trace_on) {
+		port_trace_thread("mixer");
+		port_trace_frame();
+	}
+	port_trace_t trace("mix", PT_WORK, more);
 	float buffer[1024];
 	while (more > 0) {
 		int frames = SDL_min(more, (int)sizeof(buffer)) / (2 * (int)sizeof(float));
@@ -221,6 +269,275 @@ static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 		SDL_PutAudioStreamData(stream, buffer, frames * 2 * sizeof(float));
 		more -= frames * 2 * sizeof(float);
 	}
+	for (port_voice_t *v = voices; v; v = v->next)
+		SDL_SetAtomicInt(&v->at, (int)(v->loop && v->sound->length ? v->position % v->sound->length : v->position));
+	SDL_SignalSemaphore(wake);
+}
+
+static int bytes_of(const port_sound_t *s) { return s->frames * s->channels * (int)sizeof(short); }
+
+static void forget_data(port_sound_t *s)
+{
+	if (s->all.ogg)
+		ogg_close(s->all.ogg);
+	if (s->all.data)
+		kept -= bytes_of(s);
+	SDL_free(s->all.data);
+	SDL_zero(s->all);
+}
+
+static void drop(port_sound_t *s)
+{
+	for (port_sound_t **p = &sounds; *p; p = &(*p)->next)
+		if (*p == s) {
+			*p = s->next;
+			break;
+		}
+	forget_data(s);
+	SDL_free((void *)s->file);
+	SDL_free(s);
+}
+
+static void drop(port_voice_t *v)
+{
+	for (port_voice_t **p = &voices; *p; p = &(*p)->next)
+		if (*p == v) {
+			*p = v->next;
+			break;
+		}
+	if (v->own.ogg)
+		ogg_close(v->own.ogg);
+	SDL_free(v->own.data);
+	if (!--v->sound->voices && v->sound->given_back)
+		drop(v->sound);
+	SDL_free(v);
+}
+
+static void set_loop(port_voice_t *v, bool loop)
+{
+	if (v->loop == loop)
+		return;
+	v->loop = loop;
+	if (v->sound->length)
+		v->position %= v->sound->length;
+	v->own.count = 0;  // what comes behind the end is another now
+}
+
+// Carries out what the engine has asked for; with the lock of the stream
+static void take()
+{
+	int n = SDL_GetAtomicInt(&taken), end = SDL_GetAtomicInt(&written);
+	for (; n != end; n++) {
+		const order_t &o = orders[(unsigned)n % ORDERS];
+		port_voice_t *v = o.voice;
+		switch (o.kind) {
+		case ORDER_SOUND:
+			o.sound->next = sounds;
+			sounds = o.sound;
+			if (o.sound->all.data)
+				kept += bytes_of(o.sound);
+			break;
+		case ORDER_FORGET:
+			o.sound->given_back = true;
+			if (!o.sound->voices)
+				drop(o.sound);
+			break;
+		case ORDER_ADD:
+			v->next = voices;
+			voices = v;
+			v->sound->voices++;
+			v->sound->used = ++started;
+			break;
+		case ORDER_DELETE:
+			drop(v);
+			break;
+		case ORDER_PLAY:
+			if (!v->playing) {
+				v->now[0] = v->gain[0];
+				v->now[1] = v->gain[1];
+				if (v->ended)
+					rewind(v, 0);
+			}
+			v->playing = true;
+			set_loop(v, o.value != 0);
+			v->turn = o.number;
+			break;
+		case ORDER_STOP:
+			v->playing = false;
+			set_loop(v, o.value != 0);
+			break;
+		case ORDER_GAIN:
+			v->gain[0] = o.gain[0];
+			v->gain[1] = o.gain[1];
+			break;
+		case ORDER_STEP:
+			v->step = o.gain[0];
+			break;
+		case ORDER_SEEK:
+			rewind(v, o.value);
+			SDL_SetAtomicInt(&v->at, o.value);
+			SDL_SetAtomicInt(&v->sought, o.number);  // after the position, for port_voice_info
+			break;
+		}
+	}
+	SDL_SetAtomicInt(&taken, n);
+}
+
+// Room for what is going to be decoded, and the decoder
+static bool begin(port_voice_t *v)
+{
+	port_trace_t trace("open a sound");
+	port_sound_t *s = v->sound;
+	decoded_t *d = v->from;
+	int room = d == &v->own ? AHEAD * 2 : s->frames, size = room * s->channels * (int)sizeof(short);
+
+	while (d == &s->all && kept + size > MOST_KEPT) {
+		port_sound_t *oldest = 0;
+		for (port_sound_t *o = sounds; o; o = o->next)
+			if (o->file && o->all.data && !o->voices && (!oldest || o->used < oldest->used))
+				oldest = o;
+		if (!oldest)
+			break;
+		forget_data(oldest);
+	}
+	ogg_t *ogg = s->file ? ogg_open(s->file, s->size) : 0;
+	short *data = ogg ? (short *)SDL_malloc(size) : 0;
+	if (!data) {
+		if (ogg)
+			ogg_close(ogg);
+		return false;
+	}
+	if (d == &s->all)
+		kept += size;
+	d->ogg = ogg;
+	d->room = room;
+	d->data = data;  // mix() looks at it only when something is counted
+	return true;
+}
+
+// The voice that would run dry first; 0: all have enough
+static port_voice_t *hungry()
+{
+	port_voice_t *v = 0;
+	int least = AHEAD;
+
+	for (port_voice_t *k = voices; k; k = k->next) {
+		int has = decoded(k);
+		bool all = k->from != &k->own ? k->from->count >= k->sound->length : !k->loop && k->position + has >= k->sound->length;
+		if (all || at_end(k) || k->from == &k->own && k->playing && unheard(k))
+			continue;
+		if (has < least) {
+			least = has;
+			v = k;
+		}
+	}
+	return v;
+}
+
+// Orders, then the next piece for one voice; false: there is nothing to do
+static bool go_on()
+{
+	SDL_LockAudioStream(output);
+	take();
+	port_voice_t *v = hungry();
+	if (!v) {
+		SDL_UnlockAudioStream(output);
+		return false;
+	}
+	port_sound_t *s = v->sound;
+	decoded_t *d = v->from;
+	bool ring = d == &v->own, seek = ring && (!d->count || v->position < d->start || v->position > d->start + d->count);
+	if (seek) {
+		d->start = v->position;
+		d->count = 0;
+	}
+	SDL_UnlockAudioStream(output);
+
+	Sint64 next = d->start + d->count;
+	int length = s->length, from = (int)(next % length), done = 0;
+	if (d->ogg || begin(v)) {
+		port_trace_t trace("decode");
+		int at = (int)(next % d->room);
+		if (ov_pcm_tell(&d->ogg->vf) != from)
+			ov_pcm_seek(&d->ogg->vf, from);
+		done = ogg_decode(d->ogg, d->data + at * s->channels, SDL_min(SDL_min(PIECE, length - from), d->room - at));
+	}
+
+	SDL_LockAudioStream(output);
+	d->count += done;
+	if (!done)
+		s->length = from;  // a damaged file ends here
+	if (ring && d->count > AHEAD + PIECE) {  // the place of what was played is free
+		d->start += d->count - (AHEAD + PIECE);
+		d->count = AHEAD + PIECE;
+	}
+	SDL_UnlockAudioStream(output);
+	if (!ring && d->count >= s->length && d->ogg) {
+		ogg_close(d->ogg);
+		d->ogg = 0;
+	}
+	return true;
+}
+
+static int SDLCALL work(void *)
+{
+	port_trace_thread("sound");
+	for (;;) {
+		{
+			port_trace_t trace("nothing to decode", PT_IDLE);
+			SDL_WaitSemaphore(wake);
+		}
+		while (SDL_TryWaitSemaphore(wake))
+			;
+		port_trace_frame();
+		do
+			if (SDL_GetAtomicInt(&stop))
+				return 0;
+		while (go_on());
+	}
+}
+
+static void order(order_kind_t kind, port_sound_t *s, port_voice_t *v, int number = 0, int value = 0, float left = 0.0f, float right = 0.0f)
+{
+	int n = SDL_GetAtomicInt(&written);
+	if (n - SDL_GetAtomicInt(&taken) == ORDERS) {
+		port_trace_t trace("orders for the sound", PT_WAIT);
+		do {
+			SDL_SignalSemaphore(wake);
+			SDL_Delay(1);
+		} while (n - SDL_GetAtomicInt(&taken) == ORDERS);
+	}
+	order_t &o = orders[(unsigned)n % ORDERS];
+	o.kind = kind;
+	o.sound = s;
+	o.voice = v;
+	o.number = number;
+	o.value = value;
+	o.gain[0] = left;
+	o.gain[1] = right;
+	SDL_SetAtomicInt(&written, n + 1);
+	if (kind == ORDER_PLAY)  // the others have time until mix() wakes the thread
+		SDL_SignalSemaphore(wake);
+}
+
+void port_sound_close()
+{
+	if (!output)
+		return;
+	SDL_SetAtomicInt(&stop, 1);
+	SDL_SignalSemaphore(wake);
+	SDL_WaitThread(thread, 0);
+	thread = 0;
+	SDL_DestroyAudioStream(output);
+	take();
+	output = 0;
+	while (voices)
+		drop(voices);
+	while (sounds)
+		drop(sounds);
+	SDL_DestroySemaphore(wake);
+	wake = 0;
+	SDL_QuitSubSystem(SDL_INIT_AUDIO);
 }
 
 const char *port_sound_open(int rate)
@@ -228,163 +545,184 @@ const char *port_sound_open(int rate)
 	if (!output) {
 		SDL_AudioSpec spec = { SDL_AUDIO_F32, 2, rate };
 		output_rate = rate;
-		if (!SDL_InitSubSystem(SDL_INIT_AUDIO) || !(output = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, mix, 0)))
+		SDL_SetAtomicInt(&stop, 0);
+		if (!(wake = SDL_CreateSemaphore(0)) || !SDL_InitSubSystem(SDL_INIT_AUDIO) || !(output = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, mix, 0)))
 			return SDL_GetError();
+		SDL_PropertiesID p = SDL_CreateProperties();
+		SDL_SetPointerProperty(p, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)work);
+		SDL_SetStringProperty(p, SDL_PROP_THREAD_CREATE_NAME_STRING, "sound");
+		SDL_SetNumberProperty(p, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, 1 << 18);  // the decoder has its tables there; the Vita gives only 64 KB
+		thread = SDL_CreateThreadWithProperties(p);
+		SDL_DestroyProperties(p);
+		if (!thread) {
+			SDL_DestroyAudioStream(output);
+			output = 0;
+			return SDL_GetError();
+		}
 		SDL_ResumeAudioStreamDevice(output);
 	}
 	return 0;
 }
 
-void port_sound_close()
-{
-	if (!output)
-		return;
-	SDL_DestroyAudioStream(output);
-	output = 0;
-	while (voices)
-		port_voice_delete(voices);
-	SDL_QuitSubSystem(SDL_INIT_AUDIO);
-}
-
 const char *port_sound_driver() { return output ? SDL_GetCurrentAudioDriver() : "none"; }
 
-static port_voice_t *add(port_voice_t *v)
+// Looks at the pages of an Ogg file without decoding: one stream of Vorbis from its beginning, as every encoder writes it. Else the decoder has to be asked.
+static bool ogg_look(port_sound_t *s)
 {
-	v->step = (float)v->rate / output_rate;
+	const unsigned char *p = (const unsigned char *)s->file, *end = p + s->size, *first = p;
+	Sint64 frames = 0;
+
+	if (s->size < 58 || SDL_memcmp(p + 28, "\1vorbis", 7))
+		return false;
+	s->channels = p[39];
+	s->rate = p[40] | p[41] << 8 | p[42] << 16 | p[43] << 24;
+	while (p < end) {
+		if (end - p < 27 || SDL_memcmp(p, "OggS", 4) || SDL_memcmp(p + 14, first + 14, 4) || (p[5] >> 1 & 1) != (p == first) || end - p < 27 + p[26])
+			return false;
+		Sint64 at;  // the frames up to the end of this page
+		SDL_memcpy(&at, p + 6, sizeof(at));  // not at an even address
+		at = SDL_Swap64LE(at);
+		if (at > 0)
+			frames = at;
+		int size = 27 + p[26];
+		for (int k = 0; k < p[26]; k++)
+			size += p[27 + k];
+		if (end - p < size)
+			return false;
+		p += size;
+	}
+	s->frames = (int)frames;
+	return s->channels > 0 && s->channels <= 2 && s->rate > 0 && frames > 0 && frames < 0x7fffffff / 4;
+}
+
+static bool wav_read(port_sound_t *s, const void *file, int size)
+{
+	SDL_AudioSpec has, wanted;
+	Uint8 *data, *samples = 0;
+	Uint32 length;
+	int bytes = 0;
+
+	if (!SDL_LoadWAV_IO(SDL_IOFromConstMem(file, size), true, &has, &data, &length))
+		return false;
+	wanted.format = SDL_AUDIO_S16;
+	wanted.channels = SDL_min(has.channels, 2);
+	wanted.freq = has.freq;
+	bool ok = SDL_ConvertAudioSamples(&has, data, (int)length, &wanted, &samples, &bytes);
+	SDL_free(data);
+	s->channels = wanted.channels;
+	s->rate = has.freq;
+	s->all.data = (short *)samples;
+	s->all.count = s->all.room = s->frames = bytes / (int)(s->channels * sizeof(short));
+	return ok && s->frames > 0;
+}
+
+port_sound_t *port_sound_new(const void *file, int size)
+{
+	port_sound_t *s = output ? (port_sound_t *)SDL_calloc(1, sizeof(port_sound_t)) : 0;
+	if (!s)
+		return 0;
+	bool ok;
+	if (size > 12 && !SDL_memcmp(file, "RIFF", 4))
+		ok = wav_read(s, file, size);
+	else {
+		void *copy = SDL_malloc(size + 1);
+		if (copy)
+			SDL_memcpy(copy, file, size);
+		s->file = copy;
+		s->size = size;
+		ok = copy && ogg_look(s);
+		if (copy && !ok) {
+			ogg_t *ogg = ogg_open(copy, size);
+			if (ogg) {
+				s->channels = ov_info(&ogg->vf, -1)->channels;
+				s->rate = ov_info(&ogg->vf, -1)->rate;
+				s->frames = (int)ov_pcm_total(&ogg->vf, -1);
+				ok = s->channels <= 2 && s->rate > 0 && s->frames > 0;
+				ogg_close(ogg);
+			}
+		}
+	}
+	if (!ok) {
+		SDL_free((void *)s->file);
+		SDL_free(s->all.data);
+		SDL_free(s);
+		return 0;
+	}
+	s->length = s->frames;
+	order(ORDER_SOUND, s, 0);
+	return s;
+}
+
+void port_sound_delete(port_sound_t *s)
+{
+	if (output)
+		order(ORDER_FORGET, s, 0);  // else port_sound_close has done it
+}
+
+static port_voice_t *add(port_sound_t *s, bool ring)
+{
+	port_voice_t *v = output ? (port_voice_t *)SDL_calloc(1, sizeof(port_voice_t)) : 0;
+	if (!v)
+		return 0;
+	v->sound = s;
+	v->from = ring && s->file ? &v->own : &s->all;
+	v->step = v->asked_step = (float)s->rate / output_rate;
 	rewind(v, 0);
-	SDL_LockAudioStream(output);
-	v->next = voices;
-	voices = v;
-	SDL_UnlockAudioStream(output);
+	order(ORDER_ADD, 0, v);
 	return v;
 }
 
-static port_voice_t *drop(port_voice_t *v)
-{
-	if (v) {
-		if (v->ogg)
-			ogg_close(v->ogg);
-		SDL_free(v->file);
-		SDL_free(v->data);
-		SDL_free(v);
-	}
-	return 0;
-}
+port_voice_t *port_voice_new(port_sound_t *s) { return add(s, false); }
 
-port_voice_t *port_voice_new(const short *samples, int frames, int channels, int rate)
-{
-	port_voice_t *v = (port_voice_t *)SDL_calloc(1, sizeof(port_voice_t));
-	size_t size = frames * channels * sizeof(short);
-	if (!v || !(v->data = (short *)SDL_malloc(size + 1)))
-		return drop(v);
-	SDL_memcpy(v->data, samples, size);
-	v->count = v->frames = frames;
-	v->channels = channels;
-	v->rate = rate;
-	return add(v);
-}
-
-port_voice_t *port_voice_stream(const void *file, int size, bool loop)
-{
-	port_voice_t *v = (port_voice_t *)SDL_calloc(1, sizeof(port_voice_t));
-	if (!v || !(v->file = SDL_malloc(size + 1)))
-		return drop(v);
-	SDL_memcpy(v->file, file, size);
-	if (!(v->ogg = ogg_open(v->file, size)))
-		return drop(v);
-	v->channels = ov_info(&v->ogg->vf, -1)->channels;
-	v->rate = ov_info(&v->ogg->vf, -1)->rate;
-	v->frames = (int)ov_pcm_total(&v->ogg->vf, -1);
-	size_t frame = v->channels * sizeof(short);
-	v->keep = loop && v->frames > 0 && v->frames <= MOST_KEPT / (int)frame && (v->data = (short *)SDL_malloc(v->frames * frame));
-	if (!v->data && !(v->data = (short *)SDL_malloc(PIECE * frame)))
-		return drop(v);
-	return add(v);
-}
+port_voice_t *port_voice_stream(port_sound_t *s, bool loop) { return add(s, !loop || bytes_of(s) > LONG_STREAM); }
 
 void port_voice_delete(port_voice_t *v)
 {
 	if (output)
-		SDL_LockAudioStream(output);
-	for (port_voice_t **p = &voices; *p; p = &(*p)->next)
-		if (*p == v) {
-			*p = v->next;
-			break;
-		}
-	if (output)
-		SDL_UnlockAudioStream(output);
-	drop(v);
+		order(ORDER_DELETE, 0, v);  // else port_sound_close has done it
 }
 
 void port_voice_play(port_voice_t *v, bool on, bool loop)
 {
-	SDL_LockAudioStream(output);
-	if (on && !v->playing) {
-		v->now[0] = v->gain[0];
-		v->now[1] = v->gain[1];
-		if (v->ended)
-			rewind(v, 0);
-	}
-	v->playing = on;
-	v->loop = loop;
-	SDL_UnlockAudioStream(output);
+	v->on = on;
+	if (on)
+		order(ORDER_PLAY, 0, v, ++v->asked_turn, loop);
+	else
+		order(ORDER_STOP, 0, v, 0, loop);
 }
 
 bool port_voice_playing(port_voice_t *v)
 {
-	SDL_LockAudioStream(output);
-	bool playing = v->playing;
-	SDL_UnlockAudioStream(output);
-	return playing;
+	return v->on && SDL_GetAtomicInt(&v->finished) != v->asked_turn;
 }
 
 void port_voice_gain(port_voice_t *v, float left, float right)
 {
-	SDL_LockAudioStream(output);
-	v->gain[0] = left;
-	v->gain[1] = right;
-	SDL_UnlockAudioStream(output);
+	if (v->asked_gain[0] == left && v->asked_gain[1] == right)
+		return;
+	v->asked_gain[0] = left;
+	v->asked_gain[1] = right;
+	order(ORDER_GAIN, 0, v, 0, 0, left, right);
 }
 
 void port_voice_rate(port_voice_t *v, float rate)
 {
-	SDL_LockAudioStream(output);
-	v->step = rate / output_rate;
-	SDL_UnlockAudioStream(output);
+	float step = rate / output_rate;
+	if (v->asked_step == step)
+		return;
+	v->asked_step = step;
+	order(ORDER_STEP, 0, v, 0, 0, step);
 }
 
 void port_voice_seek(port_voice_t *v, int position)
 {
-	SDL_LockAudioStream(output);
-	rewind(v, SDL_clamp(position, 0, v->frames));
-	SDL_UnlockAudioStream(output);
+	v->asked_position = SDL_clamp(position, 0, v->sound->frames);
+	order(ORDER_SEEK, 0, v, ++v->asked_seek, v->asked_position);
 }
 
 void port_voice_info(port_voice_t *v, int *rate, int *frames, int *position)
 {
-	SDL_LockAudioStream(output);
-	*rate = v->rate;
-	*frames = v->frames;
-	*position = v->position;
-	SDL_UnlockAudioStream(output);
-}
-
-bool port_ogg_open(port_ogg_t *o, const void *file, int size)
-{
-	ogg_t *ogg = ogg_open(file, size);
-	if (!ogg)
-		return false;
-	o->ogg = ogg;
-	o->channels = ov_info(&ogg->vf, -1)->channels;
-	o->rate = ov_info(&ogg->vf, -1)->rate;
-	o->frames = (int)ov_pcm_total(&ogg->vf, -1);
-	return true;
-}
-
-int port_ogg_read(port_ogg_t *o, short *samples)
-{
-	int n = ogg_decode((ogg_t *)o->ogg, samples, o->frames);
-	ogg_close((ogg_t *)o->ogg);
-	o->ogg = 0;
-	return n;
+	*rate = v->sound->rate;
+	*frames = v->sound->frames;
+	*position = SDL_GetAtomicInt(&v->sought) == v->asked_seek ? SDL_GetAtomicInt(&v->at) : v->asked_position;
 }
