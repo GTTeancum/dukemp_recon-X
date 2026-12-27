@@ -554,8 +554,13 @@ def place(u, module, rva):
     """where a function that is not in the unit yet belongs: in front of the next one of the original, behind the types and variables that stand there. Ties of registers, operands and stack slots depend
     on what stands in front; at the end of the file a search proves nothing (tools/consistent.py). The only rule for this: search.py, attempt.py, evo.py, ties.py and slots.py use it"""
     pos = {}
-    for n, r in addresses(module).items(): pos.setdefault(plain(n), r)
-    d = [(pos[t], a, b) for f, a, b, h, _ in items(u) if f and (t := title(h)) in pos and pos[t] != rva]; high = [q for q in d if q[0] > rva]
+    for n, r in addresses(module).items(): pos.setdefault(plain(n), []).append(r)
+    here = [(title(h), a, b) for f, a, b, h, _ in items(u) if f]; many = {}
+    for t, a, _ in here: many.setdefault(t, []).append(a)
+    def at(t, a):
+        # overloads have one title: those that still stand in the unit take the other addresses in their order, if the number fits
+        r = sorted(set(pos[t]) - {rva}); return r[many[t].index(a)] if len(r) == len(many[t]) else pos[t][0]
+    d = [(at(t, a), a, b) for t, a, b in here if t in pos]; d = [q for q in d if q[0] != rva]; high = [q for q in d if q[0] > rva]
     return min(high)[1] if high else max(d)[2] if d else len(u)
 
 
