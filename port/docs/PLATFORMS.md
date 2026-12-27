@@ -9,7 +9,7 @@ As of 2026-12-27. "Runs" means that the automatic checks passed on that system o
 | Android 10+, arm64-v8a and x86_64 | here | yes: x86_64 in the emulator (Android 16), arm64-v8a on a Samsung S24 Ultra (version 0.2) | released |
 | Android 5+, armeabi-v7a (`-Plegacy=true`) | here | yes, on a **real tablet**: Samsung Galaxy Tab A of 2016 (Android 8.1, Mali-T830, 2 GB). All checks but the choice of the folder at the first start; 53 to 60 frames in a second at 1920x1200 | released since 0.2.1 |
 | Windows x86, 32 bits | here | yes | only a test of the 32-bit code |
-| Linux ARM64 (Raspberry Pi 4 and 5), `tar.gz` and AppImage | GitHub, on ARM64 | started without the game there. Not played, no Pi yet | released as experimental |
+| Linux ARM64 (Raspberry Pi 4 and 5), `tar.gz` and AppImage | GitHub, on ARM64 | played on a Raspberry Pi 5 without a desktop | released as experimental; 0.2.1 has faults there that are repaired since |
 | PortMaster handhelds (ARM64) | the same program | not on a handheld | released as experimental |
 | macOS 11+, Apple Silicon | GitHub, on a Mac | started without the game there (OpenGL 4.1 of Apple). Not played | released as experimental |
 | Nintendo Switch homebrew | GitHub, devkitPro | **never started anywhere** | released as experimental |
@@ -80,7 +80,10 @@ Memory and speed below that tablet are unknown.
 
 on the device itself, or with `-DDUKEMP_CPU=aarch64 -DDUKEMP_SYSROOT=<system>` on a PC. The 626 units compile for `aarch64-linux-gnu`; that test borrowed the headers of an x86-64 system. Mesa on the Pi has OpenGL 3.1 and ES 3.1:
 llvmpipe told to say 3.1 makes the port take ES 3.0 by itself, and with 2.1 and ES 2.0 it takes ES 2.0.
-The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. OpenGL ES has its threads there as on Android (ARCHITECTURE.md, "A second thread"). To do: a Pi.
+The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. OpenGL ES has its thread there as on Android (ARCHITECTURE.md, "A second thread").
+
+Played on a Raspberry Pi 5 with Debian 12, in text mode (SDL's `kmsdrm`), 2026-12-27: V3D 7.1 with ES 3.1 of Mesa 23.2, the demos to their end; sound opens through PulseAudio, nobody has listened to it yet; speeds in ARCHITECTURE.md. Without a desktop 0.2.1 has three faults, all repaired since: it ends with a crash (textures were deleted after the driver was gone), it goes to 640x480 whatever the screen is, and the arrow of the system stays in the corner. Not tried there: a desktop, a gamepad, a Pi 4.
+"Out of range" or only 1024x768 come from the screen, not from the game: `video=` in `/boot/firmware/cmdline.txt` can force a mode that the screen does not know, and a screen whose description does not arrive (`EDID ... checksum is invalid` in the log of the kernel) offers no other modes.
 
 ## Steam Deck
 
@@ -120,7 +123,7 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
 - **Enums.** The GCC of VitaSDK gives an enum as few bytes as it needs. The structures of the engine need four, so everything of ours and SDL are compiled with `-fno-short-enums`; the linker warns of that, and it is meant.
 - **Memory.** 128 MB for the C library. Counted in Linux in four levels, the program itself takes at most 91 MB with a pool of 64 MB. The rest, and the 128 MB of the graphics chip, is for textures.
 - **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
-- **Speed.** Unknown. In the tablet above the thread of the engine needs 10 to 16 million cycles for a typical frame of the demos and up to 22 in fights, with OpenGL and the vertices on two other cores (ARCHITECTURE.md, "A third thread"). At 444 MHz that would be 30 frames in a second nearly always in light scenes, in heavy ones in about four of five frames, with EFFECTS lowest in more than nine of ten.
+- **Speed.** Unknown. On the tablet of ARCHITECTURE.md the thread of the engine needs 12 to 17 million cycles for a typical frame of 1/30 s and up to 24 in fights, that of OpenGL 6 to 8, the sound about 70 million in a second. At 444 MHz a core has 14.8 million for 1/30 s: enough in light scenes, not always in heavy ones.
   It is an estimate: another processor, another memory, and vitaGL in the place of the driver.
   [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
 

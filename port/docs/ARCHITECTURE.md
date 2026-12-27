@@ -94,29 +94,68 @@ With OpenGL ES the engine draws into the window itself. With OpenGL 3.3, where a
 | State that OpenGL already had was sent for each draw (`apply_state`) | the driver's part of the processor time fell from 83% to 66% of the game's own |
 
 With `r_scale` 50 a frame had taken 38 ms, so the scale seemed to do nothing: these costs did not depend on it. What is left is the game's own work, spread over many functions.
-**A second thread** (`platform/gl_thread.cpp`, 2026-12-27). A third of the time of the engine was the driver's. On Android, the Vita and Linux on ARM the calls of OpenGL ES are written down, with the vertices they need, and made by another thread, at most one picture later.
-`render.cpp` knows of it in three places only; calls that answer something wait. SDL takes the context of the thread that asks for events when an app goes to the background, so it is given back before (`port_gl_release`). `DUKEMP_THREAD=0` turns it off, `1` on with OpenGL ES elsewhere.
-On the same tablet the thread of the engine needs about 11.5 instead of 18 million cycles for a frame of `e01p01_a02` (one counter at a time in `simpleperf stat`: several share the hardware and count too little; its clock changes between 0.7 and 1.6 GHz, so times mislead). In `e03p01_a01` and `e08p01_a01` more than one frame in 20 came too late for the screen, now fewer; the pictures are the same to the last bit.
-NEON for the points of models and matrices, and one instruction instead of a call for the rounding and adding of colors (32-bit ARM only: elsewhere compilers do it) save about 6% more, with the same results.
+**A second thread** (`platform/gl_thread.cpp`). A third of the time of the engine was the driver's. On Android, the Vita and Linux on ARM the calls of OpenGL ES are written down, with the vertices they need, and made by another thread, at most one picture later.
+`render.cpp` knows of it in few places; calls that answer something wait. SDL takes the context of the thread that asks for events when an app goes to the background, so it is given back before (`port_gl_release`). `DUKEMP_THREAD=0` turns it off, `1` on with OpenGL ES elsewhere.
+That thread also joins draws: those that follow each other with no other call between them have the same state and are made as one (`joined_t`).
 
-**A third thread and the heavy scenes** (2026-12-27). The four demos of the disc, played for 45 s on the same tablet; millions of cycles that the thread of the engine needs for a frame, typical and exceeded by one frame in 20. "Late" are frames over 18.5 million: about what the processor of a Vita has for 1/30 s
-(444 MHz are 14.8; the same frames need about a fifth fewer cycles at a low clock, because the memory is then not so far away). The same scene differs between runs, "late" by up to 7 points.
+**What the game gives the renderer** (2026-12-27; the four demos of the disc). The numbers decide what is worth doing:
 
-| | before | now | late before | late now | late with EFFECTS lowest |
-|---|---|---|---|---|---|
-| `demo000` | 14.1, 18.7 | 11.9, 15.2 | 6% | 1% | |
-| `demo001` | 12.2, 17.6 | 10.0, 13.9 | 3% | 0% | |
-| `demo002`, a fight | 18.3, 27.9 | 15.6, 21.7 | 48% | 20 to 23% | 2% |
-| `demo003`, a large level | 18.4, 27.5 | 14.4, 21.7 | 48% | 11 to 18% | 7% |
+- Geometry is tiny: a whole level has 3,500 to 10,700 vertices in 365 to 1,202 meshes. A frame has about 1,000 vertices of the level (40 KB), 3,000 of models and 900 of effects and text.
+  So keeping the level in the memory of the graphics chip would save next to nothing, although the original does it with Direct3D 8 (`packet->cache` in `src/dx8`).
+- Draws are many and small, 130 to 360 in a frame, and each costs the driver of the tablet some 30,000 cycles. Joining them is what counts.
+- Work was done again and again: a model was skinned for each of its shaders, 31 to 60 times in a frame where 21 to 34 would do; a looped sound was unpacked in each round.
+- Light on vertices is not repeated: 11,500 to 16,000 times a lamp on a vertex, each needed.
 
-- With three cores, `port_vertices` gives the shapes of the models (`mesh::Deform`), the light on the vertices (`color_vertex`) and mirrored surroundings to a thread between the engine and OpenGL. What they need is decided or copied by the engine; an operation that reads what is not there yet waits; and all is done before the game goes on (`port_vertices_end`). So the game itself stays in one thread and in its order. `DUKEMP_VERTICES=0` turns it off.
-- Small parts of textures (light maps, many in a frame) are copied instead of waited for.
-- The places of the lights are asked for once in a pass, not for each packet (`rend_get_light_set`); NEON for `rend_sphere_visible`; meshes of a level are asked for in advance; the clock is read only when somebody looks at its numbers.
-- Saving the state of a level made tens of thousands of writes of a few bytes: 140 to 190 million cycles, a stop of a third of a second at each checkpoint. They are collected now (`port_store_begin`); the files are the same to the last byte.
-- The settings of the game: before this, EFFECTS lowest took 8 to 14% off a typical frame and a fifth off the worst; SHADOWS off 5 to 6%; textures and gore 1 to 3%.
-- The original draws shaders of the same priority in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next. The port takes the order in which they were made, and two runs give the same pictures to the last bit (`tests/run.py threads`).
+**What was done**, in the order of the gain, each measured on its own:
 
-What is left is spread out: drawing about 60%, the game itself 20 to 25%, animation 5%, the display 5%; few functions have more than 3% of their own.
+| | before | now |
+|---|---|---|
+| Sound: looped streams are unpacked once and kept (up to 4 MB), a voice that cannot be heard only moves on, a mixer without a call for each sample | 13 to 16% of a core | 4 to 5% |
+| Light maps of a level in one texture (`page_t`), so that meshes can be joined. One that changes has a texture of its own until it has been the same for a second | thread of OpenGL, `demo003`: 12.5 million cycles in a frame | 8.3 |
+| A model is skinned once for all its shaders (`DeformOnce`) | 10.8% of the engine's thread | 6.9% |
+| Environment maps in the vertex shader. The original has this way, `uv_environment_hw`, but the condition for it can never be true | 3.2% | 0 |
+| Light on vertices with NEON (`include/neon_light.h`) | `demo003`: 17.6 million cycles in a frame of the engine | 16.4 |
+
+The pictures of the demos and of the start of all 63 levels differ from those before by at most 1 of 255.
+
+**What was not done, and why**
+
+- *A third thread* for models and light was there for a day (70a38cf). It took load from the engine's thread but gave no more frames, and every reader of a vertex had to know what was not finished yet. Less work did more than spreading it. A thread more is worth it only for what the same frame does not need.
+- *Skinning in the vertex shader*: the light on vertices reads the skinned points and would have to move too, and each model has its own bones, so its draws could no longer be joined.
+- *Lamps in the vertex shader*: five kinds of lamps, up to four on a mesh, other ones on the next, so no joining again; with NEON the loops themselves are cheap.
+- *The meshes of a level joined when it is loaded*: visibility, lamps and shaders are decided for each mesh. Joining when drawing gets most of it without touching that.
+
+**What it adds up to.** Millions of cycles for a frame on the tablet, typical and exceeded by one frame in 20; each frame carries 1/30 s of the game, twice what it does at 60 frames in a second:
+
+| | engine before | engine now | OpenGL before | OpenGL now |
+|---|---|---|---|---|
+| `demo001` | 13.0, 17.8 | 12.2, 17.2 | 7.5, 12.4 | 5.8, 11.3 |
+| `demo002`, a fight | 18.3, 25.4 | 17.1, 24.3 | 6.5, 8.8 | 6.7, 10.0 |
+| `demo003`, a large level | 18.2, 24.9 | 16.4, 23.7 | 12.7, 19.5 | 8.3, 14.3 |
+
+"Before" is 8f34c51, with two threads. Runs of the same program differ by about 3%.
+
+**The same measured on a Raspberry Pi 5**, which repeats to 0.2%: millions of instructions for a frame, mean over 1,200 frames, `DUKEMP_STEP=33333`.
+
+| | engine, `demo003` | OpenGL, `demo003` | engine, `demo002` | OpenGL, `demo002` |
+|---|---|---|---|---|
+| 8f34c51 | 6.07 | 4.90 | 5.66 | 1.78 |
+| models skinned once | 5.35 | 4.90 | 5.21 | 1.78 |
+| environment maps in the shader | 5.33 | 4.91 | 5.18 | 1.79 |
+| light maps in one texture | 5.35 | 2.46 | 5.18 | 1.75 |
+| NEON for the light | 4.97 | 2.46 | 5.05 | 1.75 |
+
+Use a Pi to compare two programs: count instructions, not time. The tablet differs by 3% from run to run and changes its clock; it is there for what the Pi cannot tell, a slow in-order core and a small graphics chip.
+
+**Playing in real time.** The tablet (1920x1200, world at 50%) draws 57.6 frames in a second in `demo003` and 57 in `demo002`; before the last step below 54.7 and 55. What holds it back is the graphics chip, whose cost for the full window does not depend on the scene, so work saved on the processor shows as less heat and load, not as more frames.
+A world smaller than the window was copied into it with its depth in each frame, although only a model on the 2D layer (a menu) needs that. The depth is copied only then now (`copy_depth`).
+The Pi 5 at 1920x1080 and 120 Hz draws `demo003` at 117 frames in a second with the thread for OpenGL and at 89 without; at 60 Hz both are even. Its graphics chip needs 1.6 ms for a frame at 640x480, 5.3 at 1080p and 18.9 at 4K, where RESOLUTION has to go down for 60.
+Before that, in the same days: NEON for the points of models and matrices and one instruction for the rounding and adding of colors (32-bit ARM only: elsewhere compilers do it); the places of the lights are asked for once in a pass; NEON for `rend_sphere_visible`; meshes of a level are asked for in advance; the clock is read only when somebody looks at its numbers.
+Saving the state of a level made tens of thousands of writes of a few bytes, a stop of a third of a second at each checkpoint. They are collected now (`port_store_begin`); the files are the same to the last byte.
+The original draws shaders of the same priority in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next. The port takes the order in which they were made, and two runs give the same pictures to the last bit (`tests/run.py threads`).
+The settings of the game: EFFECTS lowest took 8 to 14% off a typical frame and a fifth off the worst; SHADOWS off 5 to 6%; textures and gore 1 to 3%.
+
+What is left is spread out: drawing about 60%, the game itself 20 to 25%, animation 5%; few functions have more than 3% of their own.
 
 To measure: `DUKEMP_STEP` without the limit of `port_gl_swap`, else waiting for the screen rounds every time up to 17, 33 or 50 ms; `simpleperf` of the NDK with a debuggable app for the functions.
 
@@ -169,7 +208,7 @@ In dialogs of the game only up and down of a gamepad move the choice (`duke_base
 
 - `port_path` knows two folders: the current one, where the port writes, and `DUKEMP_DATA`, which it only reads. A file to be changed is copied first. Saves, configuration and log go to the first.
 - Where upper and lower case matter, names are looked up without regard to case.
-- The engine runs on one thread. SDL has one more for sound, which touches only the mixer.
+- The engine runs on one thread. SDL has one more for sound, which touches only the mixer, and OpenGL ES may have one ("A second thread").
 - The engine puts large buffers on the stack (`_alloca`). On Android the activity starts it on a thread with 16 MB.
 
 ## Android
