@@ -167,7 +167,7 @@ def options(t):
 @check
 def controls(t):
     """OPTIONS, CONTROLS with a finger: a swipe moves the list and chooses nothing; a tap on the fourth line of what is there then, CLEAR; the page for the screen, SIZE; ACCEPT"""
-    t.start(MENU + '4000 ui s menu_controls:screen:ui_hdl_options_controls ui/scripts/scr_options_controls.sc\n6000 shot list.ppm\n12000 shot list_moved.ppm\n26000 quit\n'); t.wait('shot list.ppm'); time.sleep(0.5)
+    t.start(MENU + '4000 ui s menu_controls:screen:ui_hdl_options_controls ui/scripts/scr_options_controls.sc\n6000 shot list.ppm\n12000 shot list_moved.ppm\n36000 quit\n'); t.wait('shot list.ppm'); time.sleep(0.5)
     t.shell('input swipe {} {} {} {} 300'.format(*t.place(400, 340), *t.place(400, 140))); time.sleep(2); t.shell('input swipe {} {} {} {} 300'.format(*t.place(400, 140), *t.place(400, 360))); time.sleep(1); t.shell('input swipe {} {} {} {} 300'.format(*t.place(400, 140), *t.place(400, 360))); t.wait('shot list_moved.ppm'); time.sleep(0.5)
     t.tap(400, 185); time.sleep(1); t.tap(120, 440); time.sleep(1); t.tap(400, 70); time.sleep(1); t.tap(400, 70); time.sleep(1); t.screen('controls_page'); t.tap(400, 143); time.sleep(1); t.tap(540, 440); ok = t.end(60); t.picture('list'); t.picture('list_moved')
     kept = t.shell(f'cat {HOME}/duke/base/config.cfg'); lost = [n for n in ('larrow "left', 'rarrow "right', 'uarrow "up', 'darrow "down', 'lctrl "jump', 'lalt "attack', 'space "kick', 'z "pipebomb') if f'bind_imp {n}' not in kept]
