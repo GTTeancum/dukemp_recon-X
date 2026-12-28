@@ -97,6 +97,17 @@ inline int port_fstat(int fd, struct port_stat_t *d)
 inline void *operator new[](size_t size) { return operator new(size); }
 inline void operator delete[](void *p) { operator delete(p); }
 
+// The generator of the C library of Visual C++, 0 to 32767. Other systems give 0 to 2147483647, which the entity rnd took for nearly always more than half,
+// and on Android the rest of the process draws from the same sequence.
+inline void port_srand(unsigned int seed) { port_random = seed; }
+inline int port_rand()
+{
+	port_random = port_random * 214013 + 2531011;
+	return port_random >> 16 & 0x7fff;
+}
+#define srand port_srand
+#define rand port_rand
+
 // A number with a point by way of 64 bits, as Visual C++ 6 converts it: the x86 gives -2^63 for infinity, for what is too large and for no number, of which
 // the callers keep the lower half, 0. ARM gives 2^63 - 1 for the first two, so -1. port/tools/overlay.py writes it for (__int64).
 struct port_int64 {

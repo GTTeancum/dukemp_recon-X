@@ -76,7 +76,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py touch` | each control for fingers gives its impulse and nothing else; 22 situations show their own controls; held ones stay, none flickers; none with a gamepad; a finger works the menu; a lost GL context |
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
 | `... run.py demos` | the four demos of the disc begin: whole saved states of the original are read in step |
-| `... run.py threads` | the four demos look the same to the last bit with and without the threads of OpenGL ES, joined draws and short ways |
+| `... run.py threads` | the four demos look the same to the last bit with and without the threads of OpenGL ES, joined draws and short ways, and everything in them moves the same |
 | `... run.py mods` | the same with the shaders of the game rewritten at random, for what only levels and mods of others would use; about four minutes |
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
 | `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs; with `r_widescreen 100` all of the 4:3 picture and more at the sides |

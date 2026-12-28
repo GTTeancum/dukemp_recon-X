@@ -212,16 +212,19 @@ def demos(a):
 
 
 def both_ways(a, name, files={}):
-    """The demos played as the original draws (no thread, no joined draws, none of the short ways of the port) and with all of these: the same pictures to the last bit"""
+    """The demos played as the original draws (no thread, no joined draws, none of the short ways of the port) and with all of these: the same pictures and the same places and velocities of everything, to the last bit"""
     names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); times = range(10, 31, 5); jobs = [(n, t) for n in names for t in '01']
-    script = '1000 uset s_music_enabled 0\n1000 uset s_sfx_enabled 0\n' + MENU + '4000 play {}\n' + ''.join(f'{t}000 shot s{t}.ppm\n' for t in times) + '30500 quit\n'
+    script = '1000 uset s_music_enabled 0\n1000 uset s_sfx_enabled 0\n' + MENU + '4000 play {}\n4500 state state.txt\n' + ''.join(f'{t}000 shot s{t}.ppm\n' for t in times) + '30500 quit\n'
     env = lambda t: {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': t, 'DUKEMP_JOIN': t, 'DUKEMP_ASIDE': t, 'DUKEMP_PLAIN': '10'[int(t)]}
     with ThreadPoolExecutor(4) as ex: runs = dict(zip(jobs, ex.map(lambda j: Run(a, f'{name}_{j[0]}_{j[1]}', [], {**files, 'script.txt': script.format(j[0])}, env(j[1]), 100), jobs)))
     out = []
     for n in names:
         one, two = ([(r.dir / f's{t}.ppm').read_bytes() if (r.dir / f's{t}.ppm').exists() else None for t in times] for r in (runs[n, '0'], runs[n, '1'])); same = sum(x is not None and x == y for x, y in zip(one, two))
         played = all(re.findall(r"playing demo from 'demo/(\w+)", runs[n, t].log)[-1:] == [n] for t in '01')
-        out.append((played and same == len(times) and runs[n, '1'].code == 0, f'{n}: {same} of {len(times)} pictures the same, the right demo played: {played}'))
+        one, two = ((runs[n, t].dir / 'state.txt').read_text().split('frame ') for t in '01'); first = next((x.split()[0] for x, y in zip(one, two) if x != y), None if len(one) == len(two) else 'the end')
+        out.append((played and same == len(times) and len(one) > 700 and not first and runs[n, '1'].code == 0, f'{n}: {same} of {len(times)} pictures the same, {len(one)} frames, another state from: {first}, the right demo played: {played}'))
+        # What spawner_entity_e throws out flies up, as the original does it (750 units a second at first); from a variable that nobody had set it once fell to the ground
+        if n == 'demo002': out.append((re.search(r'(?m)^107 ego \S+ \S+ \S+ \S+ 43a5', one[0] + ''.join(one[1:])) is not None, 'demo002: the ego is thrown up'))
     return out or [(False, 'no demos')], runs
 
 

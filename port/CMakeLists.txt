@@ -54,6 +54,18 @@ target_compile_options(engine-flags INTERFACE
     # What Visual C++ 6 promised and a compiler of today does not:
     -fsigned-char -fwrapv -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-strict-return -ffp-contract=off -fno-strict-enums
     -Wno-everything -Werror=return-type-c-linkage)
+# The original reads some local variables that nobody has set, and there it does no harm. A compiler of today may take such a value for whatever suits it, and
+# what is computed from it as well: a thing that spawner_entity_e throws out fell to the ground at once. So they are 0, the same on every device.
+# Not the big ones, which are room for something that is then written: to clear them as well takes 12 to 16% more time on a 32-bit ARM, this no more than 2%.
+# Not for MemorySanitizer, which looks for them.
+if(NOT DUKEMP_SAN STREQUAL "memory")
+    target_compile_options(engine-flags INTERFACE -ftrivial-auto-var-init=zero)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 16)  # which wants to hear that it is meant
+        target_compile_options(engine-flags INTERFACE -enable-trivial-auto-var-init-zero-knowing-it-will-be-removed-from-clang)
+    elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 18)  # the older ones do not know a limit
+        target_compile_options(engine-flags INTERFACE -ftrivial-auto-var-init-max-size=64)
+    endif()
+endif()
 if(ANDROID)  # the NDK asks for a frame pointer and a guard in every function with a vector on its stack: 6% of the engine's time on ARMv7. The guard stays where text is
     target_compile_options(engine-flags INTERFACE -fomit-frame-pointer -momit-leaf-frame-pointer -fstack-protector)
 endif()

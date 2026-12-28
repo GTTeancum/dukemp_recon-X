@@ -37,5 +37,7 @@ void (*port_aside)(void (*work)());  // aside.cpp; the checks of single modules 
 void (*port_aside_wait)();
 bool port_aside_busy;
 
+unsigned int port_random = 1;
+
 // The compiler puts it into the place of functions without a body.
 extern "C" void __cxa_pure_virtual() { __builtin_trap(); }

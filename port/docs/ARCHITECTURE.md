@@ -239,6 +239,20 @@ The PC had other work at that time; two runs of each differed by a few percent.
 That is 37 to 60 frames in a second on average, and the slowest twentieth takes about one and a half times as long. So an even 30 is likely, an even 60 is not. Unknown are the time of vitaGL for some 130 to 360 draws and that of the graphics chip. `DUKEMP_TRACE` on a console would answer all of it.
 What still could give much is only the cut at `rend_flush_pools` with a renderer that takes finished draws; no single function has more than 8% left.
 
+## The same on every device
+
+A demo with a fixed step (`DUKEMP_STEP`) gives the same places and velocities of all objects and all pieces of debris to the last bit on Windows (x64), a Raspberry Pi (ARM64) and an Android tablet (ARMv7), with and without the threads.
+The word `state FILE` of a script writes them for every frame, with the place in the sequence of random numbers (`engine/check.cpp`); `run.py threads` compares them. Three things had to be right for that:
+
+- *Floating point* without joined operations (`-ffp-contract=off`) and without shortcuts for SIMD that are not exact.
+- *Random numbers*: `rand()` is the one of Visual C++ (`include/prelude.h`), 0 to 32767. That of other systems goes to 2147483647. The entity `rnd` compares with half of 32767 when its range is two values, so it nearly always gave the larger one there;
+  the campaign has none with such a range, levels of others may. On Android something else in the process also drew numbers, so the debris flew in another way each time.
+- *Local variables that nobody has set*: small ones are 0 (`engine-flags` in `CMakeLists.txt`). In the original they hold what an earlier call left, and there it does no harm. `spawner_entity_e::sub_b6450` turns the velocity of what it throws out by an angle that
+  only a monster has. The original (seen with a debugger in `demo002`) finds 2.6e-29 there and the ego flies up with 750 units a second; the optimiser of today left the calculation out, so in the port it fell to the ground at once (seen on Windows and on the Pi).
+  `actor_player_e::sub_78aa0` puts the dust of a landing from a ladder where such a variable says: in the original far away as well.
+
+Not covered: what waits for the end of a sound (`punch_flash_e`) follows the clock of the player, so a demo that runs faster than that needs `uset s_sfx_enabled 0` to be the same twice.
+
 ## Threads: who owns what
 
 | Thread | Owns | Gets | Never |

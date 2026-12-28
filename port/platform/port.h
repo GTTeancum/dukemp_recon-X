@@ -14,6 +14,7 @@ void port_set_data(const char *dir);
 // Clock and computer (sdl_system.cpp)
 unsigned long long port_us();                                                  // the time an Android app spends in the background is left out
 unsigned int port_ms();
+extern unsigned int port_random;                                                // where rand() of the game is in its sequence, prelude.h
 unsigned long long port_frame_us();                                            // at the beginning of a frame: port_us(), but even while the frames keep step with the screen
 unsigned long long port_counter();
 unsigned int port_counts_per_us();

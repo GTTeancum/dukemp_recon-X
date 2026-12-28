@@ -18,6 +18,12 @@
 #include "p3/p3_entities.h"
 #include "p3/p3_system.h"
 #include "game/gen/decal_wrap_e.h"
+struct snd_element_t;  // for the headers of the game
+snd_element_t *snd_new(const char *, int, entity_proc_t *);
+void snd_delete(snd_element_t *);
+class skmod_model_t;
+class skmod_anim_t;
+#include "game/gen/actor_debris_e.h"
 #include "decal_file.h"
 #include "port.h"
 
@@ -259,6 +265,56 @@ static void where()
 		fprintf(where_file, "%.3f %.3f %.3f %.3f\n", time * 1000.0, player->mass.r_position[0], player->mass.r_position[1], player->mass.r_position[2]);
 }
 
+static FILE *state_file;
+
+static void state_line(const entity_t *e, const char *kind, const float *v, bool stopped)
+{
+	fprintf(state_file, "%d %s", e->uid, kind);
+	for (int i = 0; i < 9; i++) {
+		unsigned int bits;
+		memcpy(&bits, &v[i], 4);
+		fprintf(state_file, " %08x", bits);
+	}
+	fprintf(state_file, " %d\n", stopped);
+}
+
+// For every frame the time and the place in the sequence of random numbers, then what has moved since the frame before: each object of the level and each piece
+// of debris with its place and its velocity, to the last bit. Two runs with DUKEMP_STEP must write the same file: port/tests/run.py threads
+static void state()
+{
+	static double last;
+	static unsigned int seen[8192];
+	double time = sys_get_time();
+	entity_t *e;
+
+	if (time == last)
+		return;
+	last = time;
+	fprintf(state_file, "frame %.3f %08x\n", time * 1000.0, port_random);
+	spawn_search("%s", "");
+	while ((e = spawn_search_get()) != 0) {
+		if (!(e->type & 1) || !e->get_classname())
+			continue;
+		const mass_t &m = ((object_e *)e)->mass;
+		const float all[9] = { m.r_position[0], m.r_position[1], m.r_position[2], m.position_velocity[0], m.position_velocity[1], m.position_velocity[2], m.c_rotation[0], m.c_rotation[1], m.c_rotation[2] };
+		unsigned int crc = crc32(0, (const unsigned char *)all, sizeof(all)), *slot = &seen[e->uid & 8191];
+		if (*slot != crc)
+			state_line(e, e->get_classname(), all, 0);
+		*slot = crc;
+		if (strcmp(e->get_classname(), "actor_debris"))
+			continue;
+		for (const psys_debris_t *d = ((actor_debris_e *)e)->particles.first_debris; d; d = d->next) {
+			const float now[9] = { d->position[0], d->position[1], d->position[2], d->velocity[0], d->velocity[1], d->velocity[2], d->rotation[0], d->rotation[1], d->rotation[2] };
+			state_line(e, "debris", now, d->stopped);
+		}
+		for (const psys_particle_t *p = ((actor_debris_e *)e)->particles.first; p; p = p->next) {
+			const float now[9] = { p->pos[0], p->pos[1], p->pos[2], p->velocity[0], p->velocity[1], p->velocity[2], p->size, p->alpha, p->life };
+			state_line(e, "particle", now, p->stopped);
+		}
+	}
+	spawn_search_stop();
+}
+
 // One word of a script. Gives true when e is an event for the window
 static bool script_word(char *what, port_event_t *e, port_event_t *up, unsigned int *up_time)
 {
@@ -283,6 +339,10 @@ static bool script_word(char *what, port_event_t *e, port_event_t *up, unsigned 
 	if (!strcmp(what, "where") && where_file) {
 		fclose(where_file);
 		where_file = 0;
+		return false;
+	}
+	if (word == 5 && !strncmp(what, "state", 5)) {
+		state_file = fopen(arg, "w");
 		return false;
 	}
 	if (!strcmp(what, "reach")) {
@@ -444,6 +504,8 @@ bool port_script(port_event_t *e)
 	}
 	if (where_file)
 		where();
+	if (state_file)
+		state();
 	if (offers_file)
 		offers(now - start);
 	if (reach_wanted)
