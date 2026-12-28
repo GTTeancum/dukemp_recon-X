@@ -92,6 +92,7 @@ void port_edges(float *x, float *y)
 	*y = SDL_max(1.0f / wide, 1.0f);
 }
 
+bool (*port_mind)(class entity_t *e, unsigned int *v);
 void (*port_reach)(const vec3_t &pos, float *right, float *left);
 
 float port_menu_angle(float fov)

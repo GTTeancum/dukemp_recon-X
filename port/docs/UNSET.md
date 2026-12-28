@@ -21,6 +21,8 @@ was seen to find, what that does, and what the port does instead. `src/` stays a
 | `game_base_proc_t::handler`, `started` | never 0: the highest byte of an address in a library (0x76 or 0x09) | a few frames at the start of a demo: which clock moves the animations | true; was false |
 | angle of the light at a babe's bonds | 1.00401 = 501/499, an element of the projection matrix, 855 of 855 | one degree | 501/499; was 0 |
 | angle of the light of a force field | 0 in 9,984 of 9,984 | none | 0 |
+| `physics_t::trace_bound`, `plane`: the plane of a hit when the box is already inside the other thing. What is thrown or shot | always some direction, never 0. In 36 of 40 hits of pipe bombs one row of the bomb's own matrix or the way it just went, else parts of addresses or text, which the x87 still makes a direction of length one | the bomb bounces on the spot, slower each time, and stays there; which direction it is changes nothing (3 of 3 runs the same in two recordings) | up. **The port had 0**: the bomb then left the monster out for 0.3 s and fell through it. It exploded 26 and 48 lower, in one recording with other random numbers from there on |
+| the same for players, monsters and questions of the game | a plane of an earlier clip, or anything | none seen: 1,469 such hits of a hovermech in `e02p03_a01`, all in step | 0 |
 | angle of the light of the torpedo | addresses, 1e-25 and 3e-29 (7,032 times). The torpedo was made with a spawner, not in the fight with the boss | none | 0 |
 
 `started`: that the byte is not 0 on another Windows as well is an assumption; it depends on where the libraries lie.
@@ -29,7 +31,14 @@ was seen to find, what that does, and what the port does instead. `src/` stays a
 
 | Value | Seen in the original | What it does | Port |
 |---|---|---|---|
-| `monst_gloppoid3_e::cloak_alpha`; in the campaign only the boss of `e06p03_a02` has it | 0 at each first load in a session and after the level before it (7e-43). After loading again: 0 three times, 0.14, 0.33, 1.0 | how far the boss is visible when it first fades in; the fade is shorter, so the random numbers after it differ | 0 |
+| `monst_gloppoid3_e::cloak_alpha`; in the campaign only the boss of `e06p03_a02` has it | 0 at each first load in a session and after the level before it (7e-43). After loading again: 0 three times, 0.14, 0.33, 1.0. Put into another level in a disposable copy, 60 times with loading, saving and starting again: 0 in 47, else 0.02 to 1, 13.3 and -0.24 | how far the boss is visible when it first fades in; the fade is shorter, so the random numbers after it differ | 0 |
+| `player_state_15_t::end_time`: when the last sliding kick ended. Set when the player leaves that state, read when he wants to go into it | 0 or next to 0 in 17 of 20 starts; 1e24, 4e27 and 5e33 in 3 | the first sliding kick after a level begins is refused if the value lies ahead of the clock and, by the code, every later one until the player is made anew. A bug of the original | 0: the kick always works |
+| Wozma, `field_b20`: which way her touch pushes the player | 0 in 7 of 9, (1, 0, 0) once, next to 0 once; nothing in the game ever sets it | the way of the push, and of the force of a joystick | 0 |
+| Gatoroid, `leap_time` before the first leap | 0 or next to 0 mostly, 0.31, 0.92, and 3e20 once | how soon the first leap can come | 0 |
+| Femech, `taunt_end_time` | 0 in 12 of 12 | when the first taunt can come | 0 |
+| Porkchopper, `track_speed` and `track_dir` | 0, once 3e-29; `init` sets the speed | none | 0 |
+| juke box, `waited` | mostly 0, else above it | none: the time to wait is 0 in all levels | 0 |
+| security camera, `old_target`, `old_pos`, `last_position` | 0 in the first level, then anything | none seen: cameras in the first, second and third level of a session, switched on, off and on, are in step in all of 845 pictures | 0 |
 | `actor_debris_e`, `field_c74`: how the box is turned in which the drops of a splash of glopp appear; in the campaign the two spawners of the boss of `e03p03_a03_r01` | (0, 0, 0) in 815 of 831 splashes, up to 2 degrees in 15, (-350, 0, 100) once | where the drops begin; only seen, no random numbers | 0 |
 | fire particles, `gravity` | 0 in 708 of 709, 0x80 once; the code asks for 1 | none seen | 0 (safety net) |
 | `water_e`, list of visible waters at the first call | 0 in 9 of 12, else 0x08 or 0x63 | waves are worked out one frame earlier | 0 (safety net) |

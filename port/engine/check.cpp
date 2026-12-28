@@ -286,7 +286,8 @@ static void state_line(const entity_t *e, const char *kind, const float *v, bool
 static void state()
 {
 	static double last;
-	static unsigned int seen[8192];
+	static unsigned int seen[8192], thought[8192];
+	int count = 0;
 	double time = sys_get_time();
 	entity_t *e;
 
@@ -307,6 +308,12 @@ static void state()
 		if (*slot != crc || e->uid < 0)  // things without a number share the last place
 			state_line(e, e->get_classname(), all, 0);
 		*slot = crc;
+		count++;
+		unsigned int now[3];
+		if (port_mind && port_mind(e, now) && ((crc = crc32(0, (const unsigned char *)now, sizeof(now))) != thought[e->uid & 8191] || e->uid < 0)) {
+			fprintf(state_file, "%d %s:mind %08x %08x %08x\n", e->uid, e->get_classname(), now[0], now[1], now[2]);
+			thought[e->uid & 8191] = crc;
+		}
 		if (strcmp(e->get_classname(), "actor_debris"))
 			continue;
 		for (const psys_debris_t *d = ((actor_debris_e *)e)->particles.first_debris; d; d = d->next) {
@@ -319,6 +326,7 @@ static void state()
 		}
 	}
 	spawn_search_stop();
+	fprintf(state_file, "0 objects %08x\n", count);  // so that one that is gone is missed
 }
 
 static FILE *draws_file;
@@ -326,11 +334,29 @@ static FILE *draws_file;
 // What is drawn, in its order: shader, its number, priority and distance (only the pools that sort by them set these), pieces. tools/runs.py compares it with the original
 static void bucket_line(const r_bucket_t *bucket)
 {
+	static const int part[9] = { 3, 7, 11, 0, 1, 2, 8, 9, 10 };  // where the picture is seen from, and two of its axes
 	static double last;
+	static float from[9];
 	double time = sys_get_time();
-	if (time != last)
+	const matrix_t *m = rend_camera_matrix();
+	if (time != last) {
 		fprintf(draws_file, "frame %.3f\n", time * 1000.0);
+		memset(from, 0, sizeof(from));
+	}
 	last = time;
+	float now[9];
+	for (int i = 0; i < 9; i++)
+		now[i] = m ? m->data[part[i]] : 0.0f;
+	if (memcmp(now, from, sizeof(now))) {
+		memcpy(from, now, sizeof(now));
+		fprintf(draws_file, "view");
+		for (int i = 0; i < 9; i++) {
+			unsigned int bits;
+			memcpy(&bits, &now[i], 4);
+			fprintf(draws_file, " %08x", bits);
+		}
+		fprintf(draws_file, "\n");
+	}
 	fprintf(draws_file, "%s %lu %d %d %d %u\n", bucket->shader_item->name, bucket->shader_item->index, bucket->mode, bucket->priority, bucket->z_dist, bucket->queue.get_count());
 }
 
@@ -379,6 +405,8 @@ static bool script_word(char *what, port_event_t *e, port_event_t *up, unsigned 
 	}
 	if (word == 3 && !strncmp(what, "put", 3)) {
 		put_wanted = sscanf(arg, "%f %f %f", &put_place[0], &put_place[1], &put_place[2]) == 3;
+		if (put_wanted)
+			put();
 		return false;
 	}
 	if (word == 4 && !strncmp(what, "size", 4)) {

@@ -61,6 +61,7 @@ extern float port_widescreen_try;                                             //
 float port_camera_angle(float fov);                                           // of the longer side, for the world: more than fov on a wide screen if port_widescreen is not 0; degrees
 float port_menu_angle(float fov);                                             // of the longer side, for models that belong to the 2D layer: they keep their place in its 4:3 part; degrees
 class vec3_t;
+extern bool (*port_mind)(class entity_t *e, unsigned int *v);                                              // tests: health, state and animation of a figure; set by include/play_report.h
 extern void (*port_reach)(const vec3_t &pos, float *right, float *left);                            // tests: how far a shot flies to the sides; set by include/play_report.h
 bool port_gl_open();
 void port_gl_close();

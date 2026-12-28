@@ -1672,13 +1672,13 @@
    ]
   },
   {
-   "why": "a box that is already inside a thing when it moves: the clip gives no plane, and what lay on the stack was taken for one; the grenade, which bounced from it anywhere, has a way of its own for a plane that is zero",
+   "why": "a box that is already inside a thing when it moves: the clip gives no plane, and what lay on the stack was taken for one. For what is thrown or shot that was always some direction, never zero, so a grenade inside a monster bounces on the spot until it rests there; which direction it is changes nothing. With zero it left the monster out and fell through it. All others: zero (docs/UNSET.md)",
    "port_only": true,
    "edits": [
     [
      "src/prism3d/physics.cpp",
      "\tvec3_t hit;\n\tvec4_t plane;\n\tfloat best = vec3_dist_squared(from, to) + 5.0f;",
-     "\tvec3_t hit;\n\tvec4_t plane(0.0f, 0.0f, 0.0f, 0.0f);\n\tfloat best = vec3_dist_squared(from, to) + 5.0f;"
+     "\tvec3_t hit;\n\tvec4_t plane(0.0f, current && (current->type & 2) && (current->type_user & 0x400) ? 1.0f : 0.0f, 0.0f, 0.0f);\n\tfloat best = vec3_dist_squared(from, to) + 5.0f;"
     ]
    ]
   },
@@ -2141,10 +2141,26 @@
    "why": "the phases of the engine in the timeline of DUKEMP_TRACE (port/platform/trace.cpp)",
    "port_only": true,
    "edits": [
-    ["src/prism3d/process.cpp", "\tsys_frame();\n\tn = process", "\tport_trace_t trace(\"frame\", PT_WORK, port_ms());\n\tsys_frame();\n\tn = process"],
-    ["src/prism3d/process.cpp", "\t\t\tp->handler();", "\t\t\tport_trace_t trace(p->name);\n\t\t\tp->handler();"],
-    ["src/prism3d/server.cpp", "\t\trun_physics();\n}", "\t{\n\t\tport_trace_t trace(\"physics\");\n\t\trun_physics();\n\t}\n}"],
-    ["src/prism3d/server.cpp", "\tif (flag_1) {\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time", "\tif (flag_1) {\n\t\tport_trace_t trace(\"choose\");\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time"]
+    [
+     "src/prism3d/process.cpp",
+     "\tsys_frame();\n\tn = process",
+     "\tport_trace_t trace(\"frame\", PT_WORK, port_ms());\n\tsys_frame();\n\tn = process"
+    ],
+    [
+     "src/prism3d/process.cpp",
+     "\t\t\tp->handler();",
+     "\t\t\tport_trace_t trace(p->name);\n\t\t\tp->handler();"
+    ],
+    [
+     "src/prism3d/server.cpp",
+     "\t\trun_physics();\n}",
+     "\t{\n\t\tport_trace_t trace(\"physics\");\n\t\trun_physics();\n\t}\n}"
+    ],
+    [
+     "src/prism3d/server.cpp",
+     "\tif (flag_1) {\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time",
+     "\tif (flag_1) {\n\t\tport_trace_t trace(\"choose\");\n\t\tvptrlist_t::node_t *node;\n\n\t\trend_set_time"
+    ]
    ]
   },
   {
@@ -2632,6 +2648,1175 @@
    ]
   },
   {
+   "why": "random waits, lifetimes and what the cloak of a gloppoid does in a frame: rand() times a hundredth goes on unrounded in the original (fild, fmul, fadd at 53 bits) and is rounded once, when it is stored; rounded twice the last bit differs, and a wait that ends at the time of a frame ended one frame too early: other traffic in e02p01_a02, and other random numbers from there on (docs/ROUNDING.md)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/obstacle_mgr_e.cpp",
+     "interval = (rand() % (int)interval) * 0.01f + interval_min;",
+     "interval = (rand() % (int)interval) * (double)0.01f + interval_min;"
+    ],
+    [
+     "src/duke_base/classes/actor_jetpack_e.cpp",
+     "next_flicker = (rand() % 200) * 0.001f + now + 0.15f;",
+     "next_flicker = (rand() % 200) * (double)0.001f + now + 0.15f;"
+    ],
+    [
+     "src/duke_base/classes/actor_jetpack_e.cpp",
+     "next_flicker = (rand() % 500) * 0.001f + now + 0.7f;",
+     "next_flicker = (rand() % 500) * (double)0.001f + now + 0.7f;"
+    ],
+    [
+     "src/duke_base/classes/babe_e.cpp",
+     "field_e54 = get_time() + (rand() % 100) * 0.1f;",
+     "field_e54 = get_time() + (rand() % 100) * (double)0.1f;"
+    ],
+    [
+     "src/duke_base/classes/barrel_e.cpp",
+     "flicker_time = (rand() % 50 * 0.001f + 0.03f) + time;",
+     "flicker_time = (rand() % 50 * (double)0.001f + 0.03f) + time;"
+    ],
+    [
+     "src/duke_base/classes/barrel_e.cpp",
+     "flicker_time = (rand() % 10 * 0.01f + 0.1f) + time;",
+     "flicker_time = (rand() % 10 * (double)0.01f + 0.1f) + time;"
+    ],
+    [
+     "src/duke_base/classes/class_12b838.cpp",
+     "hyper_mode->spark_delay = rand() % 100 * 0.01f + 0.1f;",
+     "hyper_mode->spark_delay = rand() % 100 * (double)0.01f + 0.1f;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "float delay = (rand() % 100) * 0.01f;",
+     "float delay = (rand() % 100) * (double)0.01f;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "\t\tif (!cloak_shader && cloak_alpha > 0.01f) {\n\t\t\talpha = cloak_alpha - (rand() % 200) * 0.0001f;",
+     "\t\tif (!cloak_shader && cloak_alpha > 0.01f) {\n\t\t\talpha = cloak_alpha - (rand() % 200) * (double)0.0001f;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "cloak_alpha += (rand() % 200) * 0.0001f;",
+     "cloak_alpha += (rand() % 200) * (double)0.0001f;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "cloak_alpha -= (rand() % 200) * 0.0001f;",
+     "cloak_alpha -= (rand() % 200) * (double)0.0001f;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "alpha = cloak_alpha + (rand() % 400) * 0.0001f;",
+     "alpha = cloak_alpha + (rand() % 400) * (double)0.0001f;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "\t\t} else if (cloak_alpha > 0.01f) {\n\t\t\talpha = cloak_alpha - (rand() % 200) * 0.0001f;",
+     "\t\t} else if (cloak_alpha > 0.01f) {\n\t\t\talpha = cloak_alpha - (rand() % 200) * (double)0.0001f;"
+    ],
+    [
+     "src/duke_base/classes/monst_securitymech.cpp",
+     "advance_time = (rand() % 30) * 0.1f + 1.0f;",
+     "advance_time = (rand() % 30) * (double)0.1f + 1.0f;"
+    ],
+    [
+     "src/duke_base/classes/particle_jetwash_e.cpp",
+     "float life = 2.0f - (rand() % 100) * 0.01f;",
+     "float life = 2.0f - (rand() % 100) * (double)0.01f;"
+    ],
+    [
+     "src/duke_base/classes/particle_jetwash_e.cpp",
+     "float life = 1.0f - (rand() % 25) * 0.01f;",
+     "float life = 1.0f - (rand() % 25) * (double)0.01f;"
+    ],
+    [
+     "src/duke_base/classes/particle_jetwash_e.cpp",
+     "next_time = ((rand() % 100) * 0.0001f + 0.01f) * (1.0f / rate);",
+     "next_time = ((rand() % 100) * (double)0.0001f + 0.01f) * (1.0f / rate);"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_fm_bolt_e.cpp",
+     "part->effect->set_interval(rand() % 400 * 0.001f + 0.3f);",
+     "part->effect->set_interval(rand() % 400 * (double)0.001f + 0.3f);"
+    ],
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "p->life = (rand() % 50) * 0.1f + 1.0f;",
+     "p->life = (rand() % 50) * (double)0.1f + 1.0f;"
+    ],
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "return (rand() % field_f7c) * 0.01f + field_c0c;",
+     "return (rand() % field_f7c) * (double)0.01f + field_c0c;"
+    ],
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "return (rand() % field_f84) * 0.01f + field_f88;",
+     "return (rand() % field_f84) * (double)0.01f + field_f88;"
+    ],
+    [
+     "src/duke_base/classes/actor_gibs_e.cpp",
+     "p->life = (rand() % 50) * 0.1f + 1.0f;",
+     "p->life = (rand() % 50) * (double)0.1f + 1.0f;"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_glopp_e.cpp",
+     "p->life = (rand() % 50) * 0.1f + 1.0f;",
+     "p->life = (rand() % 50) * (double)0.1f + 1.0f;"
+    ],
+    [
+     "src/duke_base/classes/explo_effect1_e.cpp",
+     "float life = (rand() % life_range) * 0.1f + min_life;",
+     "float life = (rand() % life_range) * (double)0.1f + min_life;"
+    ],
+    [
+     "src/duke_base/classes/sprite_explosion_e.cpp",
+     "puffs[i].life = (rand() % 101) * 0.01f + 0.15f;",
+     "puffs[i].life = (rand() % 101) * (double)0.01f + 0.15f;"
+    ],
+    [
+     "src/duke_base/damage_effect.cpp",
+     "next_flicker = (float)(now + (rand() % 50 * 0.001f + 0.03f));",
+     "next_flicker = (float)(now + (rand() % 50 * (double)0.001f + 0.03f));"
+    ],
+    [
+     "src/duke_base/damage_effect.cpp",
+     "next_flicker = (float)(now + (rand() % 10 * 0.01f + 0.1f));",
+     "next_flicker = (float)(now + (rand() % 10 * (double)0.01f + 0.1f));"
+    ],
+    [
+     "src/duke_base/electric_effect.cpp",
+     "return rand() % n * 0.01f + min_delay;",
+     "return rand() % n * (double)0.01f + min_delay;"
+    ],
+    [
+     "src/duke_base/model_effect.cpp",
+     "part->effect->set_interval(rand() % 400 * 0.001f + 0.3f);",
+     "part->effect->set_interval(rand() % 400 * (double)0.001f + 0.3f);"
+    ]
+   ]
+  },
+  {
+   "why": "divisions by a constant: Visual C++ 6 multiplies by the reciprocal, rounded to the type of the constant (all forms tried with the compiler, docs/ROUNDING.md). What counts most is v_atof(), which reads every property of every level: 6.000 is 6000 * 0.1f * 0.1f * 0.1f = 6.0000005 there, and e02p01_a02 took its random waits from 199 numbers, not from 200",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/vstring.cpp",
+     "\tfloat val;\n\tint sign;\n\tint c;\n\tint decimal, total;",
+     "\tdouble val;\n\tint sign;\n\tint c;\n\tint decimal, total;"
+    ],
+    [
+     "src/p3shared/vstring.cpp",
+     "\t\tval /= 10;",
+     "\t\tval *= 0.1f;"
+    ],
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "(now - field_d84) / 0.1f",
+     "(now - field_d84) * (1.0 / 0.1f)"
+    ],
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "(now - field_c90) / 0.1f",
+     "(now - field_c90) * (1.0 / 0.1f)"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_homing_grenade_e.cpp",
+     "damage / 3.0f",
+     "damage * (1.0f / 3.0f)"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "rising[i].pos[1] += (0.2f + 0.8f * (rising[i].rotation / 360.0f))",
+     "rising[i].pos[1] += (0.2f + 0.8f * (rising[i].rotation * (1.0f / 360.0f)))"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "(falling[j].rotation / 360.0f)",
+     "(falling[j].rotation * (1.0f / 360.0f))"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "(float)alpha / 255.0f",
+     "(float)alpha * (1.0f / 255.0f)"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "float speed = (0.2f + 0.8f * (rising[i].rotation / 360.0f))",
+     "float speed = (0.2f + 0.8f * (rising[i].rotation * (1.0f / 360.0f)))"
+    ],
+    [
+     "src/duke_base/classes/actor_teleffect_e.cpp",
+     "(falling[i].rotation / 360.0f)",
+     "(falling[i].rotation * (1.0f / 360.0f))"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_credits_e.cpp",
+     "time / 6.0f",
+     "time * (1.0f / 6.0f)"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_credits_e.cpp",
+     "(phase - 4.8f) / 1.2f",
+     "(phase - 4.8f) * (1.0f / 1.2f)"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_credits_e.cpp",
+     "phase /= 0.6f",
+     "phase *= 1.0f / 0.6f"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_nuke_e.cpp",
+     "time / 1.5f",
+     "time * (1.0f / 1.5f)"
+    ],
+    [
+     "src/p3shared/light.cpp",
+     "pow(10.0, intensity / 5.0f)",
+     "pow(10.0, intensity * 0.2f)"
+    ],
+    [
+     "src/p3shared/light.cpp",
+     "bound_radius = intensity / 5.0f",
+     "bound_radius = intensity * 0.2f"
+    ],
+    [
+     "src/p3shared/light.cpp",
+     "pow(intensity / 5.0f, 0.5)",
+     "pow(intensity * 0.2f, 0.5)"
+    ],
+    [
+     "src/p3shared/light.cpp",
+     "pow(intensity / 5.0f, 0.333333)",
+     "pow(intensity * 0.2f, 0.333333)"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "floor(x * 100.0f + 0.5f) / 100.0f",
+     "floor(x * 100.0f + 0.5f) * 0.01f"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "floor(y * 100.0f + 0.5f) / 100.0f",
+     "floor(y * 100.0f + 0.5f) * 0.01f"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "floor(z * 100.0f + 0.5f) / 100.0f",
+     "floor(z * 100.0f + 0.5f) * 0.01f"
+    ],
+    [
+     "src/prism3d/sys.cpp",
+     "sys_timer->delta / 1000000.0",
+     "sys_timer->delta * (1.0 / 1000000.0)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.x / 65535.0f",
+     "events->joy.x * (1.0f / 65535.0f)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.y / 65535.0f",
+     "events->joy.y * (1.0f / 65535.0f)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.z / 65535.0f",
+     "events->joy.z * (1.0f / 65535.0f)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.rx / 65535.0f",
+     "events->joy.rx * (1.0f / 65535.0f)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.ry / 65535.0f",
+     "events->joy.ry * (1.0f / 65535.0f)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.rz / 65535.0f",
+     "events->joy.rz * (1.0f / 65535.0f)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.slider[0] / 65535.0f",
+     "events->joy.slider[0] * (1.0f / 65535.0f)"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "events->joy.slider[1] / 65535.0f",
+     "events->joy.slider[1] * (1.0f / 65535.0f)"
+    ]
+   ]
+  },
+  {
+   "why": "the table of normals of .pmd models: the angle stays in a register at 53 bits in the original, 24, 18 and 10 steps around. Rounded in every step it took 25 and 17, and most of the 246 normals were others than the numbers in a model mean",
+   "port_only": true,
+   "edits": [
+    [
+     "src/pmd/normgen.cpp",
+     "\tfloat z, phi;\n",
+     "\tfloat z;\n\tdouble phi;\n"
+    ]
+   ]
+  },
+  {
+   "why": "the clock and the times of an animation: of two calls Visual C++ 6 rounds the one that has to wait in memory, the other stays a double (read from the machine code: fstp dword, call, fsubr dword). What is left of an animation decides when the player may go on",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/player_state.cpp",
+     "(float)skmod_get_time() - (float)skmod_get_anim_parm(",
+     "(float)skmod_get_time() - skmod_get_anim_parm("
+    ],
+    [
+     "src/duke_base/classes/player_state.cpp",
+     "(float)skmod_get_anim_parm(model, anims[i], 1) - (float)skmod_get_time())",
+     "(float)skmod_get_anim_parm(model, anims[i], 1) - skmod_get_time())"
+    ],
+    [
+     "src/duke_base/classes/player_state_3.cpp",
+     "(float)skmod_get_time() - (float)skmod_get_anim_parm(",
+     "(float)skmod_get_time() - skmod_get_anim_parm("
+    ],
+    [
+     "src/duke_base/classes/player_state_9.cpp",
+     ", 1) - (float)skmod_get_anim_parm(",
+     ", 1) - skmod_get_anim_parm("
+    ],
+    [
+     "src/duke_base/classes/player_state_9.cpp",
+     "(float)skmod_get_time() - (float)skmod_get_anim_parm(",
+     "(float)skmod_get_time() - skmod_get_anim_parm("
+    ],
+    [
+     "src/duke_base/classes/player_state_14.cpp",
+     "now - (float)skmod_get_anim_parm(",
+     "now - skmod_get_anim_parm("
+    ],
+    [
+     "src/duke_base/classes/class_130c50.cpp",
+     "(float)skmod_get_anim_parm(model, cur_anim, 1) - 0.05f",
+     "skmod_get_anim_parm(model, cur_anim, 1) - 0.05f"
+    ],
+    [
+     "src/duke_base/classes/monst_pigoid.cpp",
+     "(float)skmod_get_anim_parm(model_inst, anim_handle, 0) + 6.1f",
+     "skmod_get_anim_parm(model_inst, anim_handle, 0) + 6.1f"
+    ],
+    [
+     "src/duke_base/ai_server.cpp",
+     "(float)sys_get_time() - state->kill_times[4]",
+     "sys_get_time() - state->kill_times[4]"
+    ]
+   ]
+  },
+  {
+   "why": "a random wait of a sound of a monster: as above, unrounded until it is stored",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/game/monst_types.h",
+     "* 0.01f + min_delay",
+     "* (double)0.01f + min_delay"
+    ]
+   ]
+  },
+  {
+   "why": "the clock of the level in a variable that is called float: in 24 of 80 places it never leaves the register and is not rounded; three of them are written to a file next, and three only add before they are stored (each read from the machine code: fld qword, then no fstp dword), among them the cloak of a gloppoid and the leap of a gatoroid",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/actor_groundfire_e.cpp",
+     "float left = end_time - server->loc_time;",
+     "double left = end_time - server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_fm_bolt2_e.cpp",
+     "float now = get_time();",
+     "double now = get_time();"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_fm_bolt_e.cpp",
+     "float now = get_time();",
+     "double now = get_time();"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_smech_r_e.cpp",
+     "\tvfs_write(file, &speed, 4);\n\tfloat now = server->loc_time;",
+     "\tvfs_write(file, &speed, 4);\n\tdouble now = server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_smech_r_e.cpp",
+     "\tvfs_read(file, &time, 4);\n\tfloat now = server->loc_time;",
+     "\tvfs_read(file, &time, 4);\n\tdouble now = server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_base_e.cpp",
+     "float time = server->loc_time;",
+     "double time = server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/breakable_obstacle_e.cpp",
+     "float time = server->loc_time;",
+     "double time = server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/class_12b838.cpp",
+     "{\n\tfloat now = server->loc_time;\n\tanim_desc_t *desc;",
+     "{\n\tdouble now = server->loc_time;\n\tanim_desc_t *desc;"
+    ],
+    [
+     "src/duke_base/classes/monst_femech.cpp",
+     "{\n\tfloat now = server->loc_time;\n\tstep_time += now;",
+     "{\n\tdouble now = server->loc_time;\n\tstep_time += now;"
+    ],
+    [
+     "src/duke_base/classes/monst_gatoroid.cpp",
+     "\t}\n\tfloat now = server->loc_time;\n\tnext_attack_time = now + 0.55f;",
+     "\t}\n\tdouble now = server->loc_time;\n\tnext_attack_time = now + 0.55f;"
+    ],
+    [
+     "src/duke_base/classes/monst_gatoroid.cpp",
+     "{\n\tfloat now = server->loc_time;",
+     "{\n\tdouble now = server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "{\n\tfloat now = server->loc_time;\n\tfloat alpha;",
+     "{\n\tdouble now = server->loc_time;\n\tfloat alpha;"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "{\n\tfloat now = server->loc_time;\n\tcloak_time += now;",
+     "{\n\tdouble now = server->loc_time;\n\tcloak_time += now;"
+    ],
+    [
+     "src/duke_base/classes/obstacle_mgr_e.cpp",
+     "float now = server->loc_time;",
+     "double now = server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/sprite_explosion_e.cpp",
+     "float now = server->loc_time;",
+     "double now = server->loc_time;"
+    ],
+    [
+     "src/duke_base/classes/monst_pigoid.cpp",
+     "\t\tfloat now = skmod_get_time();\n\t\tif ((now > start + 4.6 ",
+     "\t\tdouble clock = skmod_get_time();\n\t\tfloat now = clock;\n\t\tif ((clock > start + 4.6 "
+    ]
+   ]
+  },
+  {
+   "why": "on which side of a plane a corner is, and where a line meets a plane, in double as in the original: a box that stands in a wall was let through where the original holds it. A hovermech of e02p03_a01 starts in a blocker and hung 45 lower",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/vmath.cpp",
+     "bool compute_equation(const vec3_t &p, const vec3_t &a, const vec3_t &b, vec4_t *out, float eps)\n{\n\tout->cross_product(a, b);\n\tfloat len = out->length();\n\tif (len < eps)\n\t\treturn false;\n\tout->div(len);\n\t(*out)[3] = vec3_dot(*out, p);\n\treturn true;\n}\n",
+     "bool compute_equation(const vec3_t &p, const vec3_t &a, const vec3_t &b, vec4_t *out, float eps)\n{\n\tout->cross_product(a, b);\n\tdouble len = out->length();\n\tif (len < eps)\n\t\treturn false;\n\tout->div(len);\n\t(*out)[3] = vec3_dot(*out, p);\n\treturn true;\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "int compute_edge_plane_intersection(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, float eps)\n{\n\tvec3_t d;\n\tfloat t, c;\n\td.subm(b, a);\n\tif (d.length_squared() < 1e-08) {\n\t\t*out = a;\n\t\treturn 1;\n\t}\n\tc = vec3_dot(d, plane);\n\tif (fabs(c) > eps)\n\t\tt = (plane[3] - vec3_dot(plane, a)) / c;\n\telse\n\t\treturn 0;\n\tout->scaled_addm(a, d, t);\n\treturn t >= 0.0 ? 1 : -1;\n}\n",
+     "int compute_edge_plane_intersection(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, float eps)\n{\n\tvec3_t d;\n\tdouble t, c;\n\td.subm(b, a);\n\tif (d.length_squared() < 1e-08) {\n\t\t*out = a;\n\t\treturn 1;\n\t}\n\tc = vec3_dot(d, plane);\n\tif (fabs(c) > eps)\n\t\tt = (plane[3] - vec3_dot(plane, a)) / c;\n\telse\n\t\treturn 0;\n\tout->scaled_addm(a, d, t);\n\treturn t >= 0.0 ? 1 : -1;\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "bool compute_limited_plane_intersection(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, float eps)\n{\n\tvec3_t d;\n\tdouble t, c;\n\td.subm(b, a);\n\tdouble len, dist;\n\tif ((len = vec3_length_squared(d)) < 1e-06) {\n\t\t*out = b;\n\t\treturn false;\n\t}\n\tc = vec3_dot(d, plane);\n\tif (fabs(c) > 0.0001)\n\t\tt = (plane[3] - vec3_dot(plane, a)) / c;\n\telse {\n\t\t*out = b;\n\t\treturn false;\n\t}\n\tout->scaled_addm(a, d, (float)t);\n\tdist = sqrt_acc((float)len);\n\tt *= dist;\n\tif (t < -eps || t > dist + eps)\n\t\treturn false;\n\treturn true;\n}\n",
+     "bool compute_limited_plane_intersection(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, float eps)\n{\n\tvec3_t d;\n\tdouble t, c;\n\td.subm(b, a);\n\tdouble len, dist;\n\tif ((len = vec3_length_squared(d)) < 1e-06) {\n\t\t*out = b;\n\t\treturn false;\n\t}\n\tc = vec3_dot(d, plane);\n\tif (fabs(c) > 0.0001)\n\t\tt = (plane[3] - vec3_dot(plane, a)) / c;\n\telse {\n\t\t*out = b;\n\t\treturn false;\n\t}\n\tout->scaled_addm(a, d, t);\n\tdist = sqrt_acc((float)len);\n\tt *= dist;\n\tif (t < -eps || t > dist + eps)\n\t\treturn false;\n\treturn true;\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "bool compute_limited_plane_intersection(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, const vec3_t &box, float eps)\n{\n\tvec3_t d;\n\tfloat t, c;\n\td.subm(b, a);\n\tc = vec3_dot(d, plane);\n\tif (fabs(c) > 1e-06)\n\t\tt = (plane[3] + vec3_dot_abs(plane, box) - vec3_dot(plane, a)) / c;\n\telse\n\t\treturn false;\n\tout->scaled_addm(a, d, t);\n\tfloat len = d.length_squared();\n\tt = t * t * len;\n\tif (t < -(eps * eps) || t > (len + eps) * (len + eps))\n\t\treturn false;\n\treturn true;\n}\n",
+     "bool compute_limited_plane_intersection(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, const vec3_t &box, float eps)\n{\n\tvec3_t d;\n\tdouble t, c;\n\td.subm(b, a);\n\tc = vec3_dot(d, plane);\n\tif (fabs(c) > 1e-06)\n\t\tt = (plane[3] + vec3_dot_abs(plane, box) - vec3_dot(plane, a)) / c;\n\telse\n\t\treturn false;\n\tout->scaled_addm(a, d, t);\n\tdouble exact = d.length_squared();\n\tfloat len = (float)exact;\n\tt = t * t * exact;\n\tif (t < -((double)eps * eps) || t > ((double)len + eps) * ((double)len + eps))\n\t\treturn false;\n\treturn true;\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "void compute_limited_plane_intersection_c(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, const vec3_t &box, float)\n{\n\tvec3_t d;\n\tfloat t, c;\n\td.subm(b, a);\n\tc = vec3_dot(plane, d);\n\tif (fabs(c) > 1e-06)\n\t\tt = (plane[3] + vec3_dot_abs(plane, box) - vec3_dot(plane, a)) / c;\n\telse\n\t\treturn;\n\tout->scaled_addm(a, d, t);\n}\n",
+     "void compute_limited_plane_intersection_c(const vec3_t &a, const vec3_t &b, const vec4_t &plane, vec3_t *out, const vec3_t &box, float)\n{\n\tvec3_t d;\n\tdouble t, c;\n\td.subm(b, a);\n\tc = vec3_dot(plane, d);\n\tif (fabs(c) > 1e-06)\n\t\tt = (plane[3] + vec3_dot_abs(plane, box) - vec3_dot(plane, a)) / c;\n\telse\n\t\treturn;\n\tout->scaled_addm(a, d, t);\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "int point_side(const vec3_t &p, const vec4_t &plane, float eps)\n{\n\tfloat d = vec3_dot(p, plane) - plane[3];\n\tif (fabs(d) <= eps)\n\t\treturn 0;\n\tif (d > 0.0f)\n\t\treturn 1;\n\treturn -1;\n}\n",
+     "int point_side(const vec3_t &p, const vec4_t &plane, float eps)\n{\n\tdouble d = vec3_dot(p, plane) - plane[3];\n\tif (fabs(d) <= eps)\n\t\treturn 0;\n\tif (d > 0.0f)\n\t\treturn 1;\n\treturn -1;\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "int point_side(const vec3_t &p, const vec4_t &plane)\n{\n\tfloat d = vec3_dot(p, plane) - plane[3];\n\tif (fabs(d) == 0)\n\t\treturn 0;\n\treturn d > 0.0f ? 1 : -1;\n}\n",
+     "int point_side(const vec3_t &p, const vec4_t &plane)\n{\n\tdouble d = vec3_dot(p, plane) - plane[3];\n\tif (fabs(d) == 0)\n\t\treturn 0;\n\treturn d > 0.0f ? 1 : -1;\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "int point_side(const vec3_t &p, const vec4_t &plane, const vec3_t &box, float eps)\n{\n\tfloat d = vec3_dot(p, plane) - plane[3] - vec3_dot_abs(box, plane);\n\tif (fabs(d) <= eps)\n\t\treturn 0;\n\tif (d >= 0.0f)\n\t\treturn 1;\n\treturn -1;\n}\n",
+     "int point_side(const vec3_t &p, const vec4_t &plane, const vec3_t &box, float eps)\n{\n\tdouble d = vec3_dot(p, plane) - plane[3] - vec3_dot_abs(box, plane);\n\tif (fabs(d) <= eps)\n\t\treturn 0;\n\tif (d >= 0.0f)\n\t\treturn 1;\n\treturn -1;\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "int point_side(const vec3_t &p, const vec4_t &plane, const vec3_t &box)\n{\n\tfloat d = vec3_dot(p, plane) - plane[3] - vec3_dot_abs(box, plane);\n\tif (d == 0.0f)\n\t\treturn 0;\n\tif (d >= 0.0f)\n\t\treturn 1;\n\treturn -1;\n}\n",
+     "int point_side(const vec3_t &p, const vec4_t &plane, const vec3_t &box)\n{\n\tdouble d = vec3_dot(p, plane) - plane[3] - vec3_dot_abs(box, plane);\n\tif (d == 0.0f)\n\t\treturn 0;\n\tif (d >= 0.0f)\n\t\treturn 1;\n\treturn -1;\n}\n"
+    ],
+    [
+     "src/duke_base/classes/map_e.cpp",
+     "float dist = vec3_dist_squared(v, polygon[j]);",
+     "double dist = vec3_dist_squared(v, polygon[j]);"
+    ],
+    [
+     "src/duke_base/classes/map_e.cpp",
+     "if (!hit || vec3_length_squared(move) <= vec3_length_squared(best_move)) {",
+     "if (!hit || vec3_length_squared(move) <= (float)vec3_length_squared(best_move)) {"
+    ],
+    [
+     "src/duke_base/classes/map_e.cpp",
+     "if (vec3_length_squared(move) <= vec3_length_squared(best_move) + 0.01f) {",
+     "if (vec3_length_squared(move) <= (float)vec3_length_squared(best_move) + (double)0.01f) {"
+    ],
+    [
+     "src/duke_base/classes/map_e.cpp",
+     "float side = vec3_dot(dir, normal);\n\t\t\t\t\tif (side <= best_side)",
+     "double side = vec3_dot(dir, normal);\n\t\t\t\t\tif (side <= best_side)"
+    ]
+   ]
+  },
+  {
+   "why": "the camera moves when it is farther than a distance from where it should be, and it comes to rest exactly there: the length stays a double as in the original",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_module.cpp",
+     "\tfloat length = delta.length();\n\tif (length >= min_distance) {\n\t\tvec3_t velocity;\n\t\tvelocity = (old_target - target) * dt;\n\t\tfloat force = (velocity ^ delta) / length * damp + (min_distance - length) * spring;\n",
+     "\tdouble length = pos.dist(target);\n\tif (length >= min_distance) {\n\t\tvec3_t velocity;\n\t\tvelocity = (old_target - target) * dt;\n\t\tfloat force = (float)((velocity ^ delta) / length * damp + (min_distance - length) * spring);\n"
+    ]
+   ]
+  },
+  {
+   "why": "the curves along which traffic and the player go: what stays in a register of the x87 between two stores is a double here too. A car on a level road went up and down by the last bit of its height",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/game/point_dist.h",
+     "static __inline float point_dist(const vec3_t &a, const vec3_t &b)\n{\n\tfloat l = ((a[0] - b[0]) * (a[0] - b[0])) + ((a[1] - b[1]) * (a[1] - b[1])) + ((a[2] - b[2]) * (a[2] - b[2]));\n\treturn (float)sqrt(l);\n}\n",
+     "static __inline double point_dist(const vec3_t &a, const vec3_t &b) { return a.dist(b); }\n"
+    ],
+    [
+     "src/include/game/point_dist.h",
+     "static __inline float point_dist_squared(const vec3_t &a, const vec3_t &b)\n{\n\treturn ((a[0] - b[0]) * (a[0] - b[0])) + ((a[1] - b[1]) * (a[1] - b[1])) + ((a[2] - b[2]) * (a[2] - b[2]));\n}\n",
+     "static __inline double point_dist_squared(const vec3_t &a, const vec3_t &b) { return a.dist_squared(b); }\n"
+    ],
+    [
+     "src/duke_base/classes/utility_track_e.cpp",
+     "static inline void curve_point(const vec3_t &p0, const vec3_t &p1, const vec3_t &p2, const vec3_t &p3, float t, vec3_t *out)\n{\n\tfloat t2 = t * t;\n\tfloat t3 = t2 * t;\n\tfloat s = 1.0f - t;\n\tfloat s2 = s * s;\n\tfloat a = s2 * s;\n\tfloat b = s2 * t * 3.0f;\n\tfloat c = s * t2 * 3.0f;\n\tout->set(a * p0[0] + b * p1[0] + c * p2[0] + t3 * p3[0],\n\t\ta * p0[1] + b * p1[1] + c * p2[1] + t3 * p3[1],\n\t\ta * p0[2] + b * p1[2] + c * p2[2] + t3 * p3[2]);\n}\n",
+     "static inline void curve_point(const vec3_t &p0, const vec3_t &p1, const double *p2, const vec3_t &p3, double t, vec3_t *out)\n{\n\tdouble t2 = t * t;\n\tdouble s = 1.0 - t;\n\tdouble s2 = s * s;\n\tfloat t3 = (float)(t2 * t);\n\tfloat a = (float)(s2 * s);\n\tfloat b = (float)(s2 * t * 3.0);\n\tfloat c = (float)(s * t2 * 3.0);\n\tfor (int i = 0; i < 3; i++)\n\t\t(*out)[i] = (float)((double)a * p0[i] + (double)b * p1[i] + (double)t3 * p3[i] + c * p2[i]);\n}\n"
+    ],
+    [
+     "src/duke_base/classes/utility_track_e.cpp",
+     "\tvec3_t to_control = route_point[to] - offset;\n\tcurve_points",
+     "\tdouble to_control[3] = { (float)((double)route_point[to][0] - offset[0]), (double)route_point[to][1] - offset[1], (double)route_point[to][2] - offset[2] };\n\tcurve_points"
+    ],
+    [
+     "src/duke_base/classes/utility_track_e.cpp",
+     "i * route_step, &curve_points",
+     "(double)i * route_step, &curve_points"
+    ],
+    [
+     "src/p3shared/smooth.cpp",
+     "static inline float mix(float a, float b, float s, float t)\n{\n\treturn s * a + t * b;\n}\n\nstatic inline void bezier_point(const vec3_t &a, const vec3_t &b, const vec3_t &c, const vec3_t &d, float t, vec3_t &out)\n{\n\tfloat s = 1.0f - t;\n\tfloat s3 = s * s * s;\n\tfloat t3 = t * t * t;\n\tout.set(s3 * a[0] + mix(b[0], c[0], s, t) * s * t * 3.0f + t3 * d[0],\n\t\ts3 * a[1] + mix(b[1], c[1], s, t) * s * t * 3.0f + t3 * d[1],\n\t\ts3 * a[2] + mix(b[2], c[2], s, t) * s * t * 3.0f + t3 * d[2]);\n}\n\nstatic inline void bezier_tangent(const vec3_t &a, const vec3_t &b, const vec3_t &c, const vec3_t &d, float t, vec3_t &out)\n{\n\tfloat t2 = t * t;\n\tfloat d0 = 6.0f * t - 3.0f * t2 - 3.0f;\n\tfloat d1 = t2 * 9.0f - t * 12.0f + 3.0f;\n\tfloat d2 = 6.0f * t - 9.0f * t2;\n\tfloat d3 = t2 * 3.0f;\n\tout.set(d[0] * d3 + b[0] * d1 + d2 * c[0] + d0 * a[0],\n\t\td[1] * d3 + b[1] * d1 + d2 * c[1] + d0 * a[1],\n\t\td[2] * d3 + b[2] * d1 + d2 * c[2] + d0 * a[2]);\n}\n\nvoid smooth_curve(const vec3_t &from, const vec3_t &start, const vec3_t &to, const vec3_t &end, float t, vec3_t *pos, vec3_t *tangent)\n{\n\tvec3_t p0(from), p1(from + start), p2(to - end), p3(to);\n\tbezier_point(p0, p1, p2, p3, t, *pos);\n\tbezier_tangent(p0, p1, p2, p3, t, *tangent);\n",
+     "static inline void bezier_point(const vec3_t &a, const double *b, const double *c, const vec3_t &d, float t, vec3_t &out)\n{\n\tdouble s = 1.0 - t;\n\tfloat s3 = (float)(s * s * s);\n\tfloat t3 = (float)((double)t * t * t);\n\tfor (int i = 0; i < 3; i++)\n\t\tout[i] = (float)((s * b[i] + t * c[i]) * s * t * 3.0 + (double)t3 * d[i] + (double)s3 * a[i]);\n}\n\nstatic inline void bezier_tangent(const vec3_t &a, const double *b, const double *c, const vec3_t &d, float t, vec3_t &out)\n{\n\tfloat t2 = (float)((double)t * t);\n\tfloat t6 = t * 6.0f;\n\tfloat d0 = (float)(t6 - 3.0 * t2 - 3.0);\n\tfloat d1 = (float)(t2 * 9.0 - t * 12.0 + 3.0);\n\tfloat d2 = (float)(t6 - 9.0 * t2);\n\tfloat d3 = t2 * 3.0f;\n\tfor (int i = 0; i < 3; i++)\n\t\tout[i] = (float)(d2 * c[i] + d1 * b[i] + (double)d3 * d[i] + (double)d0 * a[i]);\n}\n\nvoid smooth_curve(const vec3_t &from, const vec3_t &start, const vec3_t &to, const vec3_t &end, float t, vec3_t *pos, vec3_t *tangent)\n{\n\tvec3_t p0(from), p3(to);\n\tdouble p1[3] = { (double)from[0] + start[0], (double)from[1] + start[1], (double)from[2] + start[2] };\n\tdouble p2[3] = { to[0] - end[0], to[1] - end[1], (double)to[2] - end[2] };\n\tbezier_point(p0, p1, p2, p3, t, *pos);\n\tbezier_tangent(p0, p1, p2, p3, t, *tangent);\n"
+    ]
+   ]
+  },
+  {
+   "why": "sine and cosine: degrees become radians in double, and the result comes back unrounded, as in the original: the cosine of 90 degrees is 1.2e-8 there and not -4.4e-8",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/p3/p3_macros.h",
+     "#define DEG2RAD(a) ((a) * 0.01745329251994f)",
+     "#define DEG2RAD(a) ((a) * (double)0.01745329251994f)"
+    ],
+    [
+     "src/include/p3/p3_cpu.h",
+     "float default_sin_d(float a);",
+     "double default_sin_d(float a);"
+    ],
+    [
+     "src/include/p3/p3_cpu_ptr.h",
+     "P3_API extern float (*t_sin_d)(float);",
+     "P3_API extern double (*t_sin_d)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "P3_API float (*t_sin_d)(float);",
+     "P3_API double (*t_sin_d)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "float default_sin_d(float a) { return (float)sin(DEG2RAD(a)); }",
+     "double default_sin_d(float a) { return sin(DEG2RAD(a)); }"
+    ],
+    [
+     "src/include/p3/p3_cpu.h",
+     "float default_sin_r(float a);",
+     "double default_sin_r(float a);"
+    ],
+    [
+     "src/include/p3/p3_cpu_ptr.h",
+     "P3_API extern float (*t_sin_r)(float);",
+     "P3_API extern double (*t_sin_r)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "P3_API float (*t_sin_r)(float);",
+     "P3_API double (*t_sin_r)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "float default_sin_r(float a) { return (float)sin(a); }",
+     "double default_sin_r(float a) { return sin((double)a); }"
+    ],
+    [
+     "src/include/p3/p3_cpu.h",
+     "float default_cos_d(float a);",
+     "double default_cos_d(float a);"
+    ],
+    [
+     "src/include/p3/p3_cpu_ptr.h",
+     "P3_API extern float (*t_cos_d)(float);",
+     "P3_API extern double (*t_cos_d)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "P3_API float (*t_cos_d)(float);",
+     "P3_API double (*t_cos_d)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "float default_cos_d(float a) { return (float)cos(DEG2RAD(a)); }",
+     "double default_cos_d(float a) { return cos(DEG2RAD(a)); }"
+    ],
+    [
+     "src/include/p3/p3_cpu.h",
+     "float default_cos_r(float a);",
+     "double default_cos_r(float a);"
+    ],
+    [
+     "src/include/p3/p3_cpu_ptr.h",
+     "P3_API extern float (*t_cos_r)(float);",
+     "P3_API extern double (*t_cos_r)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "P3_API float (*t_cos_r)(float);",
+     "P3_API double (*t_cos_r)(float);"
+    ],
+    [
+     "src/p3shared/trig.cpp",
+     "float default_cos_r(float a) { return (float)cos(a); }",
+     "double default_cos_r(float a) { return cos((double)a); }"
+    ],
+    [
+     "src/p3shared/vector_def.cpp",
+     "\tfloat c2 = t_cos_d(ypr[2]);\n\tfloat x, y, z;\n\t*r = v;",
+     "\tdouble c2 = t_cos_d(ypr[2]);\n\tdouble x, y, z;\n\t*r = v;"
+    ]
+   ]
+  },
+  {
+   "why": "the small functions of vec3_t and vec4_t (length, distance, product, normalize, division): Visual C++ 6 hands their result back in a register of the x87, with 53 bits, and what is compared with it sees them; prism3d, input and loaders were built with /Op and round what they store (x87_t in prelude.h, docs/ROUNDING.md). The length of a unit vector is above 1 there or not, and the camera behind the player came nearer a picture late",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/p3/p3_vec3.h",
+     "float operator^(const vec3_t &v) const { return V3_DOT(dp(), v.dp()); }  // body inferred",
+     "double operator^(const vec3_t &v) const { return (double)dp()[0] * v.dp()[0] + (double)dp()[1] * v.dp()[1] + (double)dp()[2] * v.dp()[2]; }  // body inferred"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &operator*=(float f) { V3_MUL(dp(), f); return *this; }",
+     "vec3_t &operator*=(x87_t f) { V3_MUL(dp(), f); return *this; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &operator/=(float f) { V3_MUL(dp(), (1.0f / f)); return *this; }",
+     "vec3_t &operator/=(x87_t f) { x87_t r = (x87_t)(1.0 / f); V3_MUL(dp(), r); return *this; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &mul(const float f) { V3_MUL(dp(), f); return *this; }",
+     "vec3_t &mul(const x87_t f) { V3_MUL(dp(), f); return *this; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &div(const float f) { V3_MUL(dp(), (1.0f / f)); return *this; }",
+     "vec3_t &div(const x87_t f) { return *this /= f; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &mulm(const vec3_t &v, float f) { V3_SCALE(dp(), v.dp(), f); return *this; }  // body inferred",
+     "vec3_t &mulm(const vec3_t &v, x87_t f) { V3_SCALE(dp(), v.dp(), f); return *this; }  // body inferred"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &divm(const vec3_t &v, float f) { V3_SCALE(dp(), v.dp(), 1.0f / f); return *this; }",
+     "vec3_t &divm(const vec3_t &v, x87_t f) { x87_t r = (x87_t)(1.0 / f); V3_SCALE(dp(), v.dp(), r); return *this; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &scaled_add(const vec3_t &v, float f) { do { dp()[0] += v.dp()[0] * f; dp()[1] += v.dp()[1] * f; dp()[2] += v.dp()[2] * f; } while (0); return *this; }",
+     "vec3_t &scaled_add(const vec3_t &v, x87_t f) { do { dp()[0] += v.dp()[0] * (double)f; dp()[1] += v.dp()[1] * (double)f; dp()[2] += v.dp()[2] * (double)f; } while (0); return *this; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &scaled_addm(const vec3_t &a, const vec3_t &b, float f) { do { dp()[0] = a.dp()[0] + b.dp()[0] * f; dp()[1] = a.dp()[1] + b.dp()[1] * f; dp()[2] = a.dp()[2] + b.dp()[2] * f; } while (0); return *this; }",
+     "vec3_t &scaled_addm(const vec3_t &a, const vec3_t &b, x87_t f) { do { dp()[0] = a.dp()[0] + b.dp()[0] * (double)f; dp()[1] = a.dp()[1] + b.dp()[1] * (double)f; dp()[2] = a.dp()[2] + b.dp()[2] * (double)f; } while (0); return *this; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &scaled_sub(const vec3_t &v, float f) { do { dp()[0] -= v.dp()[0] * f; dp()[1] -= v.dp()[1] * f; dp()[2] -= v.dp()[2] * f; } while (0); return *this; }  // body ours",
+     "vec3_t &scaled_sub(const vec3_t &v, x87_t f) { do { dp()[0] -= v.dp()[0] * (double)f; dp()[1] -= v.dp()[1] * (double)f; dp()[2] -= v.dp()[2] * (double)f; } while (0); return *this; }  // body ours"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t &scaled_subm(const vec3_t &a, const vec3_t &b, float f) { do { dp()[0] = a.dp()[0] - b.dp()[0] * f; dp()[1] = a.dp()[1] - b.dp()[1] * f; dp()[2] = a.dp()[2] - b.dp()[2] * f; } while (0); return *this; }  // body: copy at duke_base 0xefaf0",
+     "vec3_t &scaled_subm(const vec3_t &a, const vec3_t &b, x87_t f) { do { dp()[0] = a.dp()[0] - b.dp()[0] * (double)f; dp()[1] = a.dp()[1] - b.dp()[1] * (double)f; dp()[2] = a.dp()[2] - b.dp()[2] * (double)f; } while (0); return *this; }  // body: copy at duke_base 0xefaf0"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t operator*(float f) const { vec3_t r; V3_SCALE(r.dp(), dp(), f); return r; }",
+     "vec3_t operator*(x87_t f) const { vec3_t r; V3_SCALE(r.dp(), dp(), f); return r; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "vec3_t operator/(float f) const { vec3_t r; V3_SCALE(r.dp(), dp(), 1.0f / f); return r; }  // body by analogy with operator/=",
+     "vec3_t operator/(x87_t f) const { vec3_t r; x87_t q = (x87_t)(1.0 / f); V3_SCALE(r.dp(), dp(), q); return r; }  // body by analogy with operator/="
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "float dist(const vec3_t &v) const { return (float)sqrt(V3_DIST2(dp(), v.dp())); }",
+     "x87_t dist(const vec3_t &v) const { return (x87_t)sqrt(dist_squared(v)); }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "float dist_squared(const vec3_t &v) const \n    {\n        return (dp()[0] - v.dp()[0]) * (dp()[0] - v.dp()[0]) + (dp()[1] - v.dp()[1]) * (dp()[1] - v.dp()[1])\n            + (dp()[2] - v.dp()[2]) * (dp()[2] - v.dp()[2]);\n    }",
+     "double dist_squared(const vec3_t &v) const\n    {\n        double dx = (double)dp()[0] - v.dp()[0], dy = (double)dp()[1] - v.dp()[1], dz = (double)dp()[2] - v.dp()[2];\n        return dx * dx + dy * dy + dz * dz;\n    }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "float length(void) const { return (float)sqrt(V3_DOT(dp(), dp())); }",
+     "x87_t length(void) const { return (x87_t)sqrt(length_squared()); }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "float length_squared(void) const { return V3_DOT(dp(), dp()); }",
+     "double length_squared(void) const { return (double)dp()[0] * dp()[0] + (double)dp()[1] * dp()[1] + (double)dp()[2] * dp()[2]; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "static __inline float vec3_dot(const vec3_t &a, const vec3_t &b) { return a.dp()[0] * b.dp()[0] + a.dp()[1] * b.dp()[1] + a.dp()[2] * b.dp()[2]; }",
+     "static __inline double vec3_dot(const vec3_t &a, const vec3_t &b) { return (double)a.dp()[0] * b.dp()[0] + (double)a.dp()[1] * b.dp()[1] + (double)a.dp()[2] * b.dp()[2]; }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "static __inline float vec3_length_squared(const vec3_t &v) { return vec3_dot(v, v); }",
+     "static __inline double vec3_length_squared(const vec3_t &v) { return vec3_dot(v, v); }"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "static __inline float vec3_dist_squared(const vec3_t &a, const vec3_t &b)\n{\n    vec3_t d;\n    vec3_sub(&d, a, b);\n    return vec3_dot(d, d);\n}",
+     "static __inline double vec3_dist_squared(const vec3_t &a, const vec3_t &b)\n{\n    vec3_t d;\n    vec3_sub(&d, a, b);\n    return vec3_dot(d, d);\n}"
+    ],
+    [
+     "src/include/p3/p3_vec3.h",
+     "    float l = vec3_dot(*v, *v);\n    if (l != 0.0f)\n        v->mul(1.0f / (float)sqrt(l));",
+     "    x87_t l = (x87_t)vec3_dot(*v, *v);\n    if (l != 0.0f)\n        v->div((x87_t)sqrt((double)l));"
+    ],
+    [
+     "src/include/p3/p3_vec4.h",
+     "static __inline float vec3_dot(const vec4_t &a, const vec4_t &b) { return V3_DOT(a.dp(), b.dp()); }",
+     "static __inline double vec3_dot(const vec4_t &a, const vec4_t &b) { return (double)a.dp()[0] * b.dp()[0] + (double)a.dp()[1] * b.dp()[1] + (double)a.dp()[2] * b.dp()[2]; }"
+    ],
+    [
+     "src/include/p3/p3_vec4.h",
+     "static __inline float vec3_dot_abs(const vec3_t &a, const vec3_t &b)\n{\n    return (float)(fabs(a.dp()[0] * b.dp()[0]) + fabs(a.dp()[1] * b.dp()[1]) + fabs(a.dp()[2] * b.dp()[2]));",
+     "static __inline double vec3_dot_abs(const vec3_t &a, const vec3_t &b)\n{\n    return fabs((double)a.dp()[0] * b.dp()[0]) + fabs((double)a.dp()[1] * b.dp()[1]) + fabs((double)a.dp()[2] * b.dp()[2]);"
+    ],
+    [
+     "src/include/p3/p3_vec4.h",
+     "static __inline float vec3_dot_abs(const vec3_t &v, float f)\n{\n    return (float)(fabs(v.dp()[0] * f) + fabs(v.dp()[1] * f) + fabs(v.dp()[2] * f));",
+     "static __inline double vec3_dot_abs(const vec3_t &v, double f)\n{\n    return fabs(v.dp()[0] * f) + fabs(v.dp()[1] * f) + fabs(v.dp()[2] * f);"
+    ],
+    [
+     "src/duke_base/classes/decal_scaled_e.cpp",
+     "v_max(shard->radius, (shard->points[i] - shard->points[0]).length())",
+     "v_max(shard->radius, (float)(shard->points[i] - shard->points[0]).length())"
+    ],
+    [
+     "src/duke_base/classes/decal_e_1469e8.cpp",
+     "v_max(shard->radius, (shard->points[i] - shard->points[0]).length())",
+     "v_max(shard->radius, (float)(shard->points[i] - shard->points[0]).length())"
+    ],
+    [
+     "src/duke_base/classes/decal_wrap_e.cpp",
+     "v_max(shard->radius, (shard->points[i] - shard->points[0]).length())",
+     "v_max(shard->radius, (float)(shard->points[i] - shard->points[0]).length())"
+    ]
+   ]
+  },
+  {
+   "why": "these stand in for the SSE routines that the original chooses on every processor since the Pentium III, which round each step to a float: so no double here",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/vector_def.cpp",
+     "*r = sqrt_acc(vec3_dot(v, v));",
+     "*r = sqrt_acc(V3_DOT(v, v));"
+    ],
+    [
+     "src/p3shared/vector_def.cpp",
+     "*r = sqrt_rgh(vec3_dot(v, v));",
+     "*r = sqrt_rgh(V3_DOT(v, v));"
+    ],
+    [
+     "src/p3shared/vector_def.cpp",
+     "float la = vec3_dot(a, a);",
+     "float la = V3_DOT(a, a);"
+    ],
+    [
+     "src/p3shared/vector_def.cpp",
+     "float lb = vec3_dot(b, b);",
+     "float lb = V3_DOT(b, b);"
+    ],
+    [
+     "src/p3shared/vector_def.cpp",
+     "float l = sqrt_acc(vec3_dot(v, v));",
+     "float l = sqrt_acc(V3_DOT(v, v));"
+    ]
+   ]
+  },
+  {
+   "why": "functions whose result stays in a register of the x87, and what they work out on the way (69 give one back like that, read from the machine code; here those that decide where traffic, lifts and the player on a track are). A car had 7e-9 s less when it passed a point of its path",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/utility_track_e.cpp",
+     "float utility_track_e::vf_96(int from, int to, int flags, float speed, float length)\n{\n\tfloat section = vf_95(from, to);\n\tif (flags & 0x20) {\n\t\tfloat speeds[2];\n\t\tspeeds[0] = route_speed[from];\n\t\tspeeds[1] = route_speed[to];\n\t\tif (speeds[0] != speeds[1]) {\n\t\t\tfloat square = speeds[0] * speeds[0];\n\t\t\tfloat to_square = speeds[1] * speeds[1];\n\t\t\treturn (sqrt_rgh(length / section * (to_square - square) + square) - speeds[0]) * (2.0f / (to_square - square) * section);\n\t\t}\n\t\treturn length / speeds[0];\n\t}\n\tif (speed != 0.0f)\n\t\treturn length / speed;\n\treturn 0.0f;\n}\n",
+     "double utility_track_e::vf_96(int from, int to, int flags, float speed, float length)\n{\n\tfloat section = vf_95(from, to);\n\tif (flags & 0x20) {\n\t\tfloat speeds[2];\n\t\tspeeds[0] = route_speed[from];\n\t\tspeeds[1] = route_speed[to];\n\t\tif (speeds[0] != speeds[1]) {\n\t\t\tdouble square = (double)speeds[0] * speeds[0];\n\t\t\tfloat diff = (float)((double)speeds[1] * speeds[1] - square);\n\t\t\treturn ((double)sqrt_rgh((float)((double)length / section * diff + square)) - speeds[0]) * (2.0 / diff * section);\n\t\t}\n\t\treturn (double)length / speeds[0];\n\t}\n\tif (speed != 0.0f)\n\t\treturn (double)length / speed;\n\treturn 0.0f;\n}\n"
+    ],
+    [
+     "src/include/game/gen/utility_track_e.h",
+     "float vf_96(int from, int to, int flags, float speed, float length);",
+     "double vf_96(int from, int to, int flags, float speed, float length);"
+    ],
+    [
+     "src/duke_base/classes/mover_e.cpp",
+     "float mover_e::vf_112(int from, int to, float time)\n{\n\tfloat length = vf_115(from, to);\n\tvec2_t speed;\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tvec2_t square;\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = square[1] - square[0];\n\t\tfloat dist = diff / (length * 4.0f) * time * time;\n\t\tdist += speed[0] * time;\n\n\t\tfloat acc = diff / (length * 2.0f);\n\n\t\tif (acc < 0.0f && time > speed[0] / fabs(acc) && dist < length)\n\t\t\tdist = length;\n\t\tif (dist < 0.0f)\n\t\t\tdist = length;\n\t\treturn dist;\n\t}\n\treturn speed[0] * time;\n}\n",
+     "double mover_e::vf_112(int from, int to, float time)\n{\n\tfloat length = vf_115(from, to);\n\tdouble speed[2];\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tdouble square[2];\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = (float)(square[1] - square[0]);\n\t\tdouble dist = diff / (length * 4.0) * time * time;\n\t\tdist += speed[0] * time;\n\n\t\tdouble acc = diff / (length * 2.0);\n\n\t\tif (acc < 0.0f && time > speed[0] / fabs(acc) && dist < length)\n\t\t\tdist = length;\n\t\tif (dist < 0.0f)\n\t\t\tdist = length;\n\t\treturn dist;\n\t}\n\treturn speed[0] * time;\n}\n"
+    ],
+    [
+     "src/include/game/gen/mover_e.h",
+     "float vf_112(int from, int to, float time);",
+     "double vf_112(int from, int to, float time);"
+    ],
+    [
+     "src/duke_base/classes/mover_e.cpp",
+     "float mover_e::vf_113(int from, int to, float dist)\n{\n\tfloat length = vf_115(from, to);\n\tvec2_t speed;\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tvec2_t square;\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = square[1] - square[0];\n\t\treturn (float)((sqrt(dist / length * diff + square[0]) - speed[0]) * (2.0f / diff * length));\n\t}\n\treturn dist / speed[0];\n}\n",
+     "double mover_e::vf_113(int from, int to, float dist)\n{\n\tfloat length = vf_115(from, to);\n\tdouble speed[2];\n\n\tspeed[0] = path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tdouble square[2];\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tdouble diff = square[1] - square[0];\n\t\treturn (sqrt((double)dist / length * diff + square[0]) - speed[0]) * (2.0 / diff * length);\n\t}\n\treturn dist / speed[0];\n}\n"
+    ],
+    [
+     "src/include/game/gen/mover_e.h",
+     "float vf_113(int from, int to, float dist);",
+     "double vf_113(int from, int to, float dist);"
+    ],
+    [
+     "src/duke_base/classes/class_12b838.cpp",
+     "float class_12b838::sub_35420(float time)\n{\n\tif (hyper_mode && hyper_mode->active == true)\n\t\treturn time / hyper_mode->speed;\n\treturn time;\n}\n",
+     "double class_12b838::sub_35420(float time)\n{\n\tif (hyper_mode && hyper_mode->active == true)\n\t\treturn (double)time / hyper_mode->speed;\n\treturn time;\n}\n"
+    ],
+    [
+     "src/include/game/gen/class_12b838.h",
+     "float sub_35420(float time);",
+     "double sub_35420(float time);"
+    ],
+    [
+     "src/duke_base/classes/player_state_10.cpp",
+     "float player_state_10_t::sub_85160(float t, const float *y, const float *x, int i)\n{\n\treturn (t - x[i]) / (x[i + 1] - x[i]) * (y[i + 1] - y[i]) + y[i];\n}\n",
+     "float player_state_10_t::sub_85160(float t, const float *y, const float *x, int i)\n{\n\treturn (float)(((double)t - x[i]) / ((double)x[i + 1] - x[i]) * ((double)y[i + 1] - y[i]) + y[i]);\n}\n"
+    ],
+    [
+     "src/duke_base/classes/class_137000.cpp",
+     "float class_137000::sub_8bc30(vec3_t pos, object_e *object, float radius)\n{\n\tfloat size = object->mass.bsphere.radius;\n\tvec3_t delta;\n\tif (object->type & 2)\n\t\tdelta.subm(pos, ((class_137000 *)object)->vf_94(&size));\n\telse\n\t\tdelta.subm(pos, object->get_world_pos());\n\tfloat length2 = delta.length_squared();\n\tfloat length = sqrtf(length2);\n\tif (length - size > radius)\n\t\treturn radius + 1.0f;\n\tfloat min_x = object->mass.bbox.min[0];\n\tfloat min_y = object->mass.bbox.min[1];\n\tfloat min_z = object->mass.bbox.min[2];\n\tfloat max_x = object->mass.bbox.max[0];\n\tfloat max_y = object->mass.bbox.max[1];\n\tfloat max_z = object->mass.bbox.max[2];\n\tbool in_x = false, in_y = false, in_z = false;\n\tif (delta[0] >= min_x && delta[0] <= max_x)\n\t\tin_x = true;\n\tif (delta[1] >= min_y && delta[1] <= max_y)\n\t\tin_y = true;\n\tif (delta[2] >= min_z && delta[2] <= max_z)\n\t\tin_z = true;\n\tif (in_x && in_y && in_z)\n\t\treturn 0.0f;\n\tfloat x0 = delta[0] - min_x;\n\tfloat x1 = delta[0] - max_x;\n\tfloat y0 = delta[1] - min_y;\n\tfloat y1 = delta[1] - max_y;\n\tfloat z0 = delta[2] - min_z;\n\tfloat z1 = delta[2] - max_z;\n\tx0 *= x0;\n\tx1 *= x1;\n\ty0 *= y0;\n\ty1 *= y1;\n\tz0 *= z0;\n\tz1 *= z1;\n\tfloat best = x0;\n\tbest += y1;\n\tbest += z1;\n\tvec3_t corner(min_x, max_y, max_z);\n\tfloat dist = x1;\n\tdist += y1;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, min_z);\n\t}\n\tfloat t = vec3_dot(delta, corner) / length2;\n\tif (t > 1.0f)\n\t\treturn 0.0f;\n\treturn (1.0f - t) * length;\n}\n",
+     "float class_137000::sub_8bc30(vec3_t pos, object_e *object, float radius)\n{\n\tfloat size = object->mass.bsphere.radius;\n\tvec3_t delta;\n\tif (object->type & 2)\n\t\tdelta.subm(pos, ((class_137000 *)object)->vf_94(&size));\n\telse\n\t\tdelta.subm(pos, object->get_world_pos());\n\tfloat length2 = delta.length_squared();\n\tfloat length = sqrtf(length2);\n\tif (length - size > radius)\n\t\treturn radius + 1.0f;\n\tfloat min_x = object->mass.bbox.min[0];\n\tfloat min_y = object->mass.bbox.min[1];\n\tfloat min_z = object->mass.bbox.min[2];\n\tfloat max_x = object->mass.bbox.max[0];\n\tfloat max_y = object->mass.bbox.max[1];\n\tfloat max_z = object->mass.bbox.max[2];\n\tbool in_x = false, in_y = false, in_z = false;\n\tif (delta[0] >= min_x && delta[0] <= max_x)\n\t\tin_x = true;\n\tif (delta[1] >= min_y && delta[1] <= max_y)\n\t\tin_y = true;\n\tif (delta[2] >= min_z && delta[2] <= max_z)\n\t\tin_z = true;\n\tif (in_x && in_y && in_z)\n\t\treturn 0.0f;\n\tfloat x0 = delta[0] - min_x;\n\tfloat x1 = delta[0] - max_x;\n\tfloat y0 = delta[1] - min_y;\n\tfloat y1 = delta[1] - max_y;\n\tfloat z0 = delta[2] - min_z;\n\tfloat z1 = delta[2] - max_z;\n\tx0 *= x0;\n\tx1 *= x1;\n\ty0 *= y0;\n\ty1 *= y1;\n\tz0 *= z0;\n\tz1 *= z1;\n\tfloat best = x0;\n\tbest += y1;\n\tbest += z1;\n\tvec3_t corner(min_x, max_y, max_z);\n\tfloat dist = x1;\n\tdist += y1;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, min_z);\n\t}\n\tfloat t = vec3_dot(delta, corner) / length2;\n\tif (t > 1.0f)\n\t\treturn 0.0f;\n\treturn (float)((1.0 - t) * length);\n}\n"
+    ],
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "float particles_e::random(float min, float max)\n{\n\treturn min + (max - min) * ((rand() % 10000) * 0.0001f);\n}\n",
+     "float particles_e::random(float min, float max)\n{\n\treturn (float)(min + ((double)max - min) * ((rand() % 10000) * (double)0.0001f));\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "void get_edge_point(const vec3_t &a, const vec3_t &b, const vec3_t &p, vec3_t *out)\n{\n\tvec3_t d;\n\td.subm(b, a);\n\td.normalize();\n\tout->scaled_addm(a, d, vec3_dot(d, p) - vec3_dot(d, a));\n}\n",
+     "void get_edge_point(const vec3_t &a, const vec3_t &b, const vec3_t &p, vec3_t *out)\n{\n\tdouble x = (double)b[0] - a[0], y = (double)b[1] - a[1];\n\tfloat z = b[2] - a[2];\n\tdouble length2 = (double)z * z + x * x + y * y;\n\tif (length2 != 0.0) {\n\t\tdouble scale = 1.0 / sqrt(length2);\n\t\tx *= scale;\n\t\ty *= scale;\n\t\tz = (float)(z * scale);\n\t}\n\tfloat t = (float)(((double)z * p[2] + y * p[1] + x * p[0]) - ((double)z * a[2] + x * a[0] + y * a[1]));\n\tout->set((float)(x * t + a[0]), (float)(y * t + a[1]), (float)((double)z * t + a[2]));\n}\n"
+    ],
+    [
+     "src/p3shared/vmath.cpp",
+     "float project_point_on_line(const vec3_t &a, const vec3_t &b, const vec3_t &p, vec3_t *out)\n{\n\tvec3_t d = b - a;\n\tvec3_t e = p - a;\n\tfloat len = vec3_dot(d, d);\n\tfloat t = vec3_dot(e, d) / len;\n\tout->scaled_addm(a, d, t);\n\treturn t;\n}\n",
+     "float project_point_on_line(const vec3_t &a, const vec3_t &b, const vec3_t &p, vec3_t *out)\n{\n\tdouble x = (double)b[0] - a[0];\n\tfloat y = b[1] - a[1], z = b[2] - a[2];\n\tdouble t = (((double)p[2] - a[2]) * z + ((double)p[1] - a[1]) * y + ((double)p[0] - a[0]) * x) / ((double)z * z + (double)y * y + x * x);\n\tout->set((float)(x * t + a[0]), (float)(y * t + a[1]), (float)(z * t + a[2]));\n\treturn (float)t;\n}\n"
+    ]
+   ]
+  },
+  {
+   "why": "whether a ray meets a triangle or the side of a box is decided before the number is rounded. An explosion that lay exactly on the edge of a wall found the ledge under it and threw debris once more; the original missed it by less than a float can show",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/map_e.cpp",
+     "inline bool ray_hits_triangle(vec3_t start, vec3_t dir, const vec3_t &a, const vec3_t &b, const vec3_t &c, float *t)\n{\n\tfloat u, v;\n\tvec3_t edge1, edge2, p, q, s;\n\tedge1 = b - a;\n\tedge2 = c - a;\n\tvec3_cross(&p, dir, edge2);\n\tfloat det = vec3_dot(edge1, p);\n\tif (det > 0.000001f) {\n\t\ts = start - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u < 0.0f || u > det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, edge1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v < 0.0f || u + v > det)\n\t\t\treturn false;\n\t} else if (det < -0.000001f) {\n\t\ts = start - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u > 0.0f || u < det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, edge1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v > 0.0f || u + v < det)\n\t\t\treturn false;\n\t} else\n\t\treturn false;\n\t*t = vec3_dot(edge2, q) * (1.0f / det);\n\tif (*t < 0.0f || *t > 1.0f)\n\t\treturn false;\n\treturn true;\n}\n",
+     "inline bool ray_hits_triangle(vec3_t start, vec3_t dir, const vec3_t &a, const vec3_t &b, const vec3_t &c, float *t)\n{\n\tfloat u;\n\tdouble v;\n\tvec3_t edge1, edge2, p, q, s;\n\tedge1 = b - a;\n\tedge2 = c - a;\n\tvec3_cross(&p, dir, edge2);\n\tfloat det = vec3_dot(edge1, p);\n\tif (det > 0.000001f) {\n\t\ts = start - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u < 0.0f || u > det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, edge1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v < 0.0f || u + v > det)\n\t\t\treturn false;\n\t} else if (det < -0.000001f) {\n\t\ts = start - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u > 0.0f || u < det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, edge1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v > 0.0f || u + v < det)\n\t\t\treturn false;\n\t} else\n\t\treturn false;\n\tdouble r = vec3_dot(edge2, q) * (1.0 / det);\n\t*t = (float)r;\n\tif (r < 0.0 || r > 1.0)\n\t\treturn false;\n\treturn true;\n}\n"
+    ],
+    [
+     "src/p3shared/cd_object.cpp",
+     "bool cd_object_t::ray_triangle(const vec3_t &a, const vec3_t &b, const vec3_t &c, float *t)\n{\n\tvec3_t dir = ray_delta;\n\tvec3_t from = ray_from;\n\tvec3_t e1, e2, p, q, s;\n\te1 = b - a;\n\te2 = c - a;\n\tvec3_cross(&p, dir, e2);\n\tfloat det = vec3_dot(e1, p);\n\tfloat u, v;\n\tif (det > 0.000001f) {\n\t\ts = from - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u < 0.0f || u > det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, e1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v < 0.0f || u + v > det)\n\t\t\treturn false;\n\t} else if (det < -0.000001f) {\n\t\ts = from - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u > 0.0f || u < det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, e1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v > 0.0f || u + v < det)\n\t\t\treturn false;\n\t} else\n\t\treturn false;\n\tfloat r = vec3_dot(e2, q) * (1.0f / det);\n\t*t = r;\n\tif (r < 0.0f || r > 1.0f)\n\t\treturn false;\n\treturn true;\n}\n",
+     "bool cd_object_t::ray_triangle(const vec3_t &a, const vec3_t &b, const vec3_t &c, float *t)\n{\n\tvec3_t dir = ray_delta;\n\tvec3_t from = ray_from;\n\tvec3_t e1, e2, p, q, s;\n\te1 = b - a;\n\te2 = c - a;\n\tvec3_cross(&p, dir, e2);\n\tfloat det = vec3_dot(e1, p);\n\tfloat u;\n\tdouble v;\n\tif (det > 0.000001f) {\n\t\ts = from - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u < 0.0f || u > det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, e1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v < 0.0f || u + v > det)\n\t\t\treturn false;\n\t} else if (det < -0.000001f) {\n\t\ts = from - a;\n\t\tu = vec3_dot(s, p);\n\t\tif (u > 0.0f || u < det)\n\t\t\treturn false;\n\t\tvec3_cross(&q, s, e1);\n\t\tv = vec3_dot(dir, q);\n\t\tif (v > 0.0f || u + v < det)\n\t\t\treturn false;\n\t} else\n\t\treturn false;\n\tdouble r = vec3_dot(e2, q) * (1.0 / det);\n\t*t = (float)r;\n\tif (r < 0.0 || r > 1.0)\n\t\treturn false;\n\treturn true;\n}\n"
+    ],
+    [
+     "src/duke_base/classes/map_e.cpp",
+     "bool map_e::ray_hits_side(const box_node_t *node, int axis, int u, int v)\n{\n\tfloat t, p;\n\tif ((ray_start[axis] < node->max[axis]) != (ray_end[axis] < node->max[axis])) {\n\t\tt = (node->max[axis] - ray_start[axis]) * ray_scale[axis];\n\t\tp = ray_dir[u] * t + ray_start[u];\n\t\tif (p <= node->max[u] && p >= node->min[u]) {\n\t\t\tp = ray_dir[v] * t + ray_start[v];\n\t\t\tif (p <= node->max[v] && p >= node->min[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\tif ((ray_start[axis] < node->min[axis]) != (ray_end[axis] < node->min[axis])) {\n\t\tt = (node->min[axis] - ray_start[axis]) * ray_scale[axis];\n\t\tp = ray_dir[u] * t + ray_start[u];\n\t\tif (p <= node->max[u] && p >= node->min[u]) {\n\t\t\tp = ray_dir[v] * t + ray_start[v];\n\t\t\tif (p <= node->max[v] && p >= node->min[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\treturn false;\n}\n",
+     "bool map_e::ray_hits_side(const box_node_t *node, int axis, int u, int v)\n{\n\tdouble t, p;\n\tif ((ray_start[axis] < node->max[axis]) != (ray_end[axis] < node->max[axis])) {\n\t\tt = ((double)node->max[axis] - ray_start[axis]) * ray_scale[axis];\n\t\tp = ray_dir[u] * t + ray_start[u];\n\t\tif (p <= node->max[u] && p >= node->min[u]) {\n\t\t\tp = (double)ray_dir[v] * (float)t + ray_start[v];\n\t\t\tif (p <= node->max[v] && p >= node->min[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\tif ((ray_start[axis] < node->min[axis]) != (ray_end[axis] < node->min[axis])) {\n\t\tt = ((double)node->min[axis] - ray_start[axis]) * ray_scale[axis];\n\t\tp = ray_dir[u] * t + ray_start[u];\n\t\tif (p <= node->max[u] && p >= node->min[u]) {\n\t\t\tp = (double)ray_dir[v] * (float)t + ray_start[v];\n\t\t\tif (p <= node->max[v] && p >= node->min[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\treturn false;\n}\n"
+    ],
+    [
+     "src/p3shared/cd_object.cpp",
+     "bool cd_object_t::ray_hits_side(const kdop_node_t *node, int axis, int u, int v)\n{\n\tvec3_t lo, hi;\n\tlo = vec3_t(node->min[0], node->min[1], node->min[2]);\n\thi = vec3_t(node->max[0], node->max[1], node->max[2]);\n\tif ((ray_from[axis] < hi[axis]) != (ray_to[axis] < hi[axis])) {\n\t\tfloat t = (hi[axis] - ray_from[axis]) * ray_inverse[axis];\n\t\tfloat c = t * ray_delta[u] + ray_from[u];\n\t\tif (c <= hi[u] && c >= lo[u]) {\n\t\t\tc = t * ray_delta[v] + ray_from[v];\n\t\t\tif (c <= hi[v] && c >= lo[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\tif ((ray_from[axis] < lo[axis]) != (ray_to[axis] < lo[axis])) {\n\t\tfloat t = (lo[axis] - ray_from[axis]) * ray_inverse[axis];\n\t\tfloat c = t * ray_delta[u] + ray_from[u];\n\t\tif (c <= hi[u] && c >= lo[u]) {\n\t\t\tc = t * ray_delta[v] + ray_from[v];\n\t\t\tif (c <= hi[v] && c >= lo[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\treturn false;\n}\n",
+     "bool cd_object_t::ray_hits_side(const kdop_node_t *node, int axis, int u, int v)\n{\n\tvec3_t lo, hi;\n\tlo = vec3_t(node->min[0], node->min[1], node->min[2]);\n\thi = vec3_t(node->max[0], node->max[1], node->max[2]);\n\tif ((ray_from[axis] < hi[axis]) != (ray_to[axis] < hi[axis])) {\n\t\tdouble t = ((double)hi[axis] - ray_from[axis]) * ray_inverse[axis];\n\t\tdouble c = t * ray_delta[u] + ray_from[u];\n\t\tif (c <= hi[u] && c >= lo[u]) {\n\t\t\tc = (double)(float)t * ray_delta[v] + ray_from[v];\n\t\t\tif (c <= hi[v] && c >= lo[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\tif ((ray_from[axis] < lo[axis]) != (ray_to[axis] < lo[axis])) {\n\t\tdouble t = ((double)lo[axis] - ray_from[axis]) * ray_inverse[axis];\n\t\tdouble c = t * ray_delta[u] + ray_from[u];\n\t\tif (c <= hi[u] && c >= lo[u]) {\n\t\t\tc = (double)(float)t * ray_delta[v] + ray_from[v];\n\t\t\tif (c <= hi[v] && c >= lo[v])\n\t\t\t\treturn true;\n\t\t}\n\t}\n\treturn false;\n}\n"
+    ],
+    [
+     "src/p3shared/object_e.cpp",
+     "static inline float dist_squared(const vec3_t &a, const vec3_t &b)",
+     "static inline double dist_squared(const vec3_t &a, const vec3_t &b)"
+    ],
+    [
+     "src/p3shared/object_e.cpp",
+     "bool object_e::ray_collide(const vec3_t &from, const vec3_t &to, vec3_t *hit, vec4_t *plane, void **, int *material)\n{\n\tbool result = false;\n\tvec3_t pos;\n\tpos = get_world_pos();\n\tvec3_t a, b;\n\ta.subm(from, pos);\n\tb.subm(to, pos);\n\tfloat yred = mass.dimensions_yred;\n\ta[1] += yred;\n\tb[1] += yred;\n\tvec3_t dim;\n\tdim = mass.dimensions;\n\tdim[1] -= (float)fabs(mass.dimensions_yred);\n\tvec3_t center;\n\tcenter = pos;\n\tcenter[1] -= yred;\n\tmatrix_t matrix, inverse;\n\tif (plane)\n\t\tcreate_translation_matrix(&matrix, &inverse, center);\n\n\tcdata_t *cdata = link_clist(a, b, dim);\n\tvec4_t normal;\n\tvec3_t point;\n\tfloat best = dist_squared(a, b) + 10.0f;\n\tfor (; cdata; cdata = cdata->next) {\n\t\tif (cdata_clip_vector(cdata, a, b, dim, &point, &normal)) {\n\t\t\tfloat dist = dist_squared(point, a);\n\t\t\tif (dist < best) {\n\t\t\t\tbest = dist;\n\t\t\t\tV3_ADD(*hit, point, center);\n\t\t\t\tif (plane)\n\t\t\t\t\ttransform_plane(plane, normal, inverse);\n\t\t\t\tresult = true;\n\t\t\t}\n\t\t}\n\t}\n\tif (material)\n\t\t*material = -1;\n\treturn result;\n}\n",
+     "bool object_e::ray_collide(const vec3_t &from, const vec3_t &to, vec3_t *hit, vec4_t *plane, void **, int *material)\n{\n\tbool result = false;\n\tvec3_t pos;\n\tpos = get_world_pos();\n\tvec3_t a, b;\n\ta.subm(from, pos);\n\tb.subm(to, pos);\n\tfloat yred = mass.dimensions_yred;\n\ta[1] += yred;\n\tb[1] += yred;\n\tvec3_t dim;\n\tdim = mass.dimensions;\n\tdim[1] -= (float)fabs(mass.dimensions_yred);\n\tvec3_t center;\n\tcenter = pos;\n\tcenter[1] -= yred;\n\tmatrix_t matrix, inverse;\n\tif (plane)\n\t\tcreate_translation_matrix(&matrix, &inverse, center);\n\n\tcdata_t *cdata = link_clist(a, b, dim);\n\tvec4_t normal;\n\tvec3_t point;\n\tfloat best = (float)(dist_squared(a, b) + 10.0);\n\tfor (; cdata; cdata = cdata->next) {\n\t\tif (cdata_clip_vector(cdata, a, b, dim, &point, &normal)) {\n\t\t\tdouble dist = dist_squared(point, a);\n\t\t\tif (dist < best) {\n\t\t\t\tbest = (float)dist;\n\t\t\t\tV3_ADD(*hit, point, center);\n\t\t\t\tif (plane)\n\t\t\t\t\ttransform_plane(plane, normal, inverse);\n\t\t\t\tresult = true;\n\t\t\t}\n\t\t}\n\t}\n\tif (material)\n\t\t*material = -1;\n\treturn result;\n}\n"
+    ]
+   ]
+  },
+  {
+   "why": "how far the walk is blended in: the age of the animation and its share stay a double until the weight is stored. Where the gun is, and with it where a shot starts, hangs on it",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/player_state_3.cpp",
+     "float age = (float)skmod_get_time() - skmod_get_anim_parm(",
+     "double age = (float)skmod_get_time() - skmod_get_anim_parm("
+    ],
+    [
+     "src/duke_base/classes/player_state_3.cpp",
+     "float t = V_MAX(0.0f, V_MIN(1.0f, age * 3.3333333f));",
+     "double t = V_MAX(0.0f, V_MIN(1.0f, age * 3.3333333f));"
+    ],
+    [
+     "src/duke_base/classes/player_state_3.cpp",
+     "float weight = t * speed;",
+     "float weight = (float)(t * speed);"
+    ],
+    [
+     "src/duke_base/classes/player_state_3.cpp",
+     "float weight = (1.0f - speed) * t;",
+     "float weight = (float)((1.0 - speed) * t);"
+    ]
+   ]
+  },
+  {
+   "why": "the length of a picture in a sum: Visual C++ 6 takes the double as it is, whatever the source says of float; what is put into a variable or handed on is a float there too. Every countdown is made so (cooldowns of weapons, delays of attacks, fades), and with the rounded one it ended a picture earlier or later than in the original",
+   "port_only": true,
+   "every": [
+    [
+     "src/duke_base",
+     "- (float)server->loc_tdelta",
+     "- server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "+ (float)server->loc_tdelta",
+     "+ server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "* (float)server->loc_tdelta",
+     "* server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "/ (float)server->loc_tdelta",
+     "/ server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "-= (float)server->loc_tdelta",
+     "-= server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "+= (float)server->loc_tdelta",
+     "+= server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "(float)server->loc_tdelta *",
+     "server->loc_tdelta *"
+    ],
+    [
+     "src/duke_base",
+     "(float)server->loc_tdelta +",
+     "server->loc_tdelta +"
+    ],
+    [
+     "src/duke_base",
+     "(float)server->loc_tdelta /",
+     "server->loc_tdelta /"
+    ],
+    [
+     "src/duke_base",
+     "- (float)get_tdelta()",
+     "- get_tdelta()"
+    ],
+    [
+     "src/duke_base",
+     "+ (float)get_tdelta()",
+     "+ get_tdelta()"
+    ],
+    [
+     "src/duke_base",
+     "* (float)get_tdelta()",
+     "* get_tdelta()"
+    ],
+    [
+     "src/duke_base",
+     "/ (float)get_tdelta()",
+     "/ get_tdelta()"
+    ],
+    [
+     "src/duke_base",
+     "-= (float)get_tdelta()",
+     "-= get_tdelta()"
+    ],
+    [
+     "src/duke_base",
+     "+= (float)get_tdelta()",
+     "+= get_tdelta()"
+    ],
+    [
+     "src/duke_base",
+     "(float)get_tdelta() *",
+     "get_tdelta() *"
+    ],
+    [
+     "src/duke_base",
+     "(float)get_tdelta() +",
+     "get_tdelta() +"
+    ],
+    [
+     "src/duke_base",
+     "(float)get_tdelta() /",
+     "get_tdelta() /"
+    ],
+    [
+     "src/duke_base",
+     "(float)p->server->loc_tdelta *",
+     "p->server->loc_tdelta *"
+    ],
+    [
+     "src/duke_base",
+     "(float)credits->server->loc_tdelta *",
+     "credits->server->loc_tdelta *"
+    ],
+    [
+     "src/duke_base",
+     "- (float)get_server_tdelta(world)",
+     "- get_server_tdelta(world)"
+    ],
+    [
+     "src/duke_base",
+     "+ (float)get_server_tdelta(world)",
+     "+ get_server_tdelta(world)"
+    ]
+   ]
+  },
+  {
+   "why": "waves of water and of loose strips: worked out in double up to the place that is stored, as in the original. The last digit of the water's normal decides if a piece of debris bounces off it",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/wave_set.cpp",
+     "float wave_set_t::triangle(float x)",
+     "double wave_set_t::triangle(float x)"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\tfloat t = (float)fmod(x, 6.283f) / 6.283f;",
+     "\tdouble t = fmod((double)x, 6.283f) * (1.0f / 6.283f);"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\tfloat start = (float)sin(t * -6.283f) * amplitude;",
+     "\t\t\tfloat start = (float)(sin((double)speed * time * -6.283f) * amplitude);"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\tfloat y = (float)sin((inverse_length * in[j][2] + t) * -6.283f) * amplitude;",
+     "\t\t\t\tdouble y = sin(((double)inverse_length * in[j][2] + t) * -6.283f) * amplitude;"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\tfloat start = triangle(t * -6.283f);\n\t\t\tstart *= amplitude;",
+     "\t\t\tfloat start = (float)(triangle((float)((double)speed * time * -6.283f)) * amplitude);"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\tfloat y = triangle((inverse_length * in[j][2] + t) * -6.283f) * amplitude;",
+     "\t\t\t\tdouble y = triangle((float)(((double)inverse_length * in[j][2] + t) * -6.283f)) * amplitude;"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\tfloat pos = (float)fmod((inverse_length * in[j][2] + t) * 6.283f, 19.0);",
+     "\t\t\t\tdouble pos = fmod(((double)inverse_length * in[j][2] + t) * 6.283f, 19.0);"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\tfloat y = ((float)fmod(pos, 1.0) * (b - a) + a) * amplitude;",
+     "\t\t\t\tdouble y = (fmod((float)pos, 1.0) * ((double)b - a) + a) * amplitude;"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\tout[j][axis] = t_sin_r((in[j][b] + in[j][a]) * w->inverse_length + t * w->speed) * w->amplitude + in[j][axis];",
+     "\t\t\t\tout[j][axis] = (float)(t_sin_r((float)(((double)in[j][b] + in[j][a]) * w->inverse_length + (double)t * w->speed)) * w->amplitude + in[j][axis]);"
+    ],
+    [
+     "src/include/game/wave_set.h",
+     "\tfloat triangle(float x);\t// 0xcdbc0",
+     "\tdouble triangle(float x);\t// 0xcdbc0"
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\t\tfloat f = 1.0f - z * inverse;\n\t\t\t\t\tif (f > 0.0f)\n\t\t\t\t\t\tout[j][1] = f * y + in[j][1];",
+     "\t\t\t\t\tdouble f = 1.0f - (double)z * inverse;\n\t\t\t\t\tif (f > 0.0f)\n\t\t\t\t\t\tout[j][1] = (float)(f * y + in[j][1]);",
+     3
+    ],
+    [
+     "src/duke_base/wave_set.cpp",
+     "\t\t\t\t} else\n\t\t\t\t\tout[j][1] = y + in[j][1];",
+     "\t\t\t\t} else\n\t\t\t\t\tout[j][1] = (float)(y + in[j][1]);",
+     3
+    ]
+   ]
+  },
+  {
    "why": "arguments that take random numbers: Visual C++ 6 works out the last one first, asked for each of these 29 places (docs/ROUNDING.md); clang the first one first, so that yaw and pitch, or x and z, had each other's number: debris, sparks, dust and explosions flew another way",
    "port_only": true,
    "edits": [
@@ -2850,8 +4035,16 @@
    "why": "what is cut to a whole number: the original works it out in double precision and then drops the fraction, so where the result is next to a whole number single precision gives another one. The range of sizes of debris was 30 and not 29, an arc had 18 solid pieces and not 17; the assault rifle could fire a shot a turn earlier (docs/ROUNDING.md)",
    "port_only": true,
    "every": [
-    ["src/duke_base", "(int)(", "PORT_CUT("],
-    ["src/duke_base", "PORT_CUT(__int64)", "(int)(__int64)"]
+    [
+     "src/duke_base",
+     "(int)(",
+     "PORT_CUT("
+    ],
+    [
+     "src/duke_base",
+     "PORT_CUT(__int64)",
+     "(int)(__int64)"
+    ]
    ],
    "edits": [
     [

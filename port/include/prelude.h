@@ -120,6 +120,14 @@ inline int port_rand()
 void port_qsort(void *base, size_t count, size_t size, int (*compare)(const void *, const void *));
 #define qsort port_qsort
 
+// What a value is that Visual C++ 6 keeps in a register of the x87: a double (the original sets it to 53 bits). prism3d, input and loaders were built with
+// /Op, which rounds a value where it is stored and where the source has a cast (docs/toolchain.md, docs/ROUNDING.md).
+#ifdef DUKEMP_OP
+typedef float x87_t;
+#else
+typedef double x87_t;
+#endif
+
 // (int)(...) in the code of the game (overlay.json, docs/ROUNDING.md): what is cut to a whole number is worked out in double precision, as the original does. (0.6f - 0.3f) * 100.0f is 29 there and 30 in single precision.
 #define PORT_CUT(...) __extension__({ _Pragma("clang fp eval_method(double)") (int)(__VA_ARGS__); })
 

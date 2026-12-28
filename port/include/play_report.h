@@ -418,4 +418,20 @@ static void reach(const vec3_t &pos, float *right, float *left)
 
 static bool reach_known = (port_reach = reach) != 0;
 
+// For the state of port/engine/check.cpp: health, state and animation of a figure, the same as mind() in tools/runs.py. false: it has none
+static bool mind(entity_t *e, unsigned int *v)
+{
+	int state;
+	float health = play_health(e, &state);
+
+	if (!(e->type_user & 0x120) && strncmp(e->get_classname(), "boss_", 5))
+		return false;
+	memcpy(&v[0], &health, 4);
+	v[1] = state;
+	v[2] = e->type_user & 0x100 ? ((actor_player_e *)e)->field_c10 : e->type_user & 0x20 ? ((class_12b838 *)e)->anim : 0;
+	return health != -1.0f;
+}
+
+static bool mind_known = (port_mind = mind) != 0;
+
 #endif

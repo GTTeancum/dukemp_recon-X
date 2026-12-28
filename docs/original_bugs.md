@@ -17,6 +17,8 @@ A bug that can crash or hang the game is mended in the port (`port/overlay.json`
 | the same, 0x3ad70 | the order of the hits is decided by the difference of squared distances cut to a whole number: less than 1 apart is "equal" | kept |
 | the same, 0x3acce | asks the first hit whether it takes a decal, and hands over the collision looked at last | kept |
 | `seesaw_e.cpp`, 0xc2720 | assignments where comparisons are meant, so it always starts as at the beginning | kept |
+| `player_state_15_t` (sliding kick), 0x833b0 | `end_time` is read before the state was ever left: seen in 3 of 20 starts, the first sliding kick of a level is refused | kept; the port has 0 there, as the original in the other 17 ([UNSET.md](../port/docs/UNSET.md)) |
+| Wozma, `field_b20`, 0x17d00 | the direction in which her touch pushes is never set | kept; 0 in the port, as mostly in the original |
 | `actor_player_e.cpp`, 0x7cd50 | a length above 0.0001 and below 0.0001 at once: that branch never runs | kept |
 | the same, 0x79cc5 | the count of nukes left is unset if the table of episodes is missing | kept |
 | plasma, 0x4e358, 0x4f0e2 | reads behind an array of one; the value is only compared | kept |
@@ -57,3 +59,5 @@ Details and what is accepted: [port/docs/ROUNDING.md](../port/docs/ROUNDING.md).
 - `sys_rand()` could give exactly 1, once in 32,768 calls; the original never does. The choice of a place to start then took one behind the last, and the port could crash.
 - How long a turn takes was rounded to a float; the original goes on unrounded in 160 of 244 places.
 - Whole numbers cut from a rounded product, now also in `actor_debris_e.h`, `monst_types.h`, `game_process.cpp` and `r_device.cpp`.
+- A pipe bomb that hit a monster from the inside fell through it; in the original it stays there. This one came with an earlier correction of the port ([UNSET.md](../port/docs/UNSET.md)).
+- Constants, waits, planes, paths, waves and matrices worked out as the original does, all with the reason in `ROUNDING.md`.

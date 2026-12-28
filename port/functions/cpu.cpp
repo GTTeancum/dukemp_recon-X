@@ -9,12 +9,14 @@ struct rows_t {
 	rows_t(const matrix_t &m) { memcpy(row, m.data, sizeof(row)); }
 };
 
+// The sum of a place in the order of the original's SSE code: (x + y) + (z + the offset)
+static inline float4 point4(const float4 *row, const float *v) { return (row[0] * v[0] + row[1] * v[1]) + (row[2] * v[2] + row[3]); }
+
 template<bool point> static inline void mult_all(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
 {
 	rows_t r(*m);
 	for (; count; count--) {
-		float4 sum = turn3(r.row, &(*in)[0]);
-		put3(&(*out)[0], point ? sum + r.row[3] : sum);
+		put3(&(*out)[0], point ? point4(r.row, &(*in)[0]) : turn3(r.row, &(*in)[0]));
 		out = (vec3_t *)((char *)out + out_size);
 		in = (const vec3_t *)((const char *)in + in_size);
 	}
@@ -29,6 +31,20 @@ void cpu_mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
 }
 
 void cpu_mult_points(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<true>(out, in, m, count, out_size, in_size); }
+
+// Divided by w. Of w = 1, which is what the game has, mult_point_matrix_sse makes 1 - 2^-24: rcpss gives 1 - 2^-12, and one step of Newton leaves that. So every place that
+// a matrix gives in the original is that much closer to the middle of the world, and a rocket misses the edge that it would meet at the exact place.
+void cpu_mult_places(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
+{
+	rows_t r(*m);
+	for (; count; count--) {
+		float4 sum = point4(r.row, &(*in)[0]);
+		put3(&(*out)[0], sum * (sum[3] == 1.0f ? 0x1.fffffep-1f : 1.0f / sum[3]));
+		out = (vec3_t *)((char *)out + out_size);
+		in = (const vec3_t *)((const char *)in + in_size);
+	}
+}
+
 void cpu_mult_vectors(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<false>(out, in, m, count, out_size, in_size); }
 
 // The last column of both is 0, 0, 0, 1
@@ -99,7 +115,7 @@ void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 	translate_matrix = default_translate_matrix;
 	scale_matrix = default_scale_matrix;
 	rotate_matrix = rotate_all;
-	mult_point_matrix = default_mult_point_matrix;
+	mult_point_matrix = cpu_mult_places;
 	mult_point_matrixf = cpu_mult_points;
 	mult_point_matrix_z = default_mult_point_matrix_z;
 	mult_vector_matrix = cpu_mult_vectors;
