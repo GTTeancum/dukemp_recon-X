@@ -32,5 +32,10 @@ void *GetProcAddress(HINSTANCE__ *module, const char *name)
 	return 0;
 }
 
+const float (*port_frustum)[4];  // set by the engine, read by the game
+void (*port_aside)(void (*work)());  // aside.cpp; the checks of single modules have no threads
+void (*port_aside_wait)();
+bool port_aside_busy;
+
 // The compiler puts it into the place of functions without a body.
 extern "C" void __cxa_pure_virtual() { __builtin_trap(); }

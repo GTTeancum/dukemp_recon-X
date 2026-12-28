@@ -110,6 +110,7 @@ int main(int argc, char **argv)
 	}
 	port_trace_start();
 	port_trace_thread("engine");
+	port_aside_start();
 	port_open_module("p3shared");
 	int (*start)(int, char **) = (int (*)(int, char **))GetProcAddress(port_open_module(""), "port_main");
 	int r = start(argc, argv);

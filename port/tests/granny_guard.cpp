@@ -58,6 +58,7 @@ void __wrap_free(void *q)
 
 // What the module takes from platform/: the clock goes on with every look at it, so that every run gives the same
 static unsigned int clock_reads;
+bool port_plain;
 unsigned int port_ms() { return clock_reads++; }
 unsigned long long port_counter() { return clock_reads++; }
 unsigned int port_counts_per_us() { return 1; }

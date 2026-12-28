@@ -102,4 +102,5 @@ The question behind any second thread for drawing: what does `rend_flush_pools` 
 - The place to cut is `rend_flush_pools`. On its left side are 2.0 (`demo003`) and 2.8 (`demo002`) million instructions, on its right 2.2 and 1.4.
 - Nothing on the right side can simply go on while the game moves. Ten kinds of data would have to be copied or held first, and the cache of items, which every module calls, is not made for two threads.
 - Work can be handed out *inside* the drawing without any copy, because nothing moves there. What is pure calculation is skinning and lamps: 0.8 to 1.1 of 4.2 million.
+- Between `GrannyAdvanceTime` and the next call of Granny nobody touches the models either. The port moves and skins them there on another core (`port/docs/ARCHITECTURE.md`, "Threads").
 - With a renderer of our own that takes finished draws (pointers that are held, a matrix, numbers of the lamps, bones) instead of asking packets back, the cut is clean, and it does not matter which thread draws. That would replace `render_bucket`, `r_ops.cpp` and the five tables in the port, not in `src/`.

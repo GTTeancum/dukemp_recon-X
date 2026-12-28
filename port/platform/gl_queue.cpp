@@ -519,16 +519,21 @@ bool start_thread()
 
 unsigned long long port_gl_waited;
 
+bool port_threads(int cores)
+{
+#ifdef __vita__
+	return cores <= 3;  // SDL does not know them
+#elif defined(__ANDROID__) || (defined(__linux__) && (defined(__arm__) || defined(__aarch64__)))  // the second: a Raspberry Pi, which has only OpenGL ES
+	return SDL_GetNumLogicalCPUCores() >= cores;
+#else
+	return false;
+#endif
+}
+
 bool port_gl_queue(port_gl_t *gl, bool es)
 {
 	const char *wanted = SDL_getenv("DUKEMP_THREAD"), *join = SDL_getenv("DUKEMP_JOIN");
-#ifdef __vita__
-	bool on = !wanted || *wanted != '0';  // SDL does not know its three cores
-#elif defined(__ANDROID__) || (defined(__linux__) && (defined(__arm__) || defined(__aarch64__)))  // the second: a Raspberry Pi, which has only OpenGL ES
-	bool on = wanted ? *wanted != '0' : SDL_GetNumLogicalCPUCores() > 1;
-#else
-	bool on = wanted && *wanted == '1';
-#endif
+	bool on = wanted ? *wanted != '0' : port_threads(2);
 	port_programs(gl);
 	real = *gl;
 	buffers = !es;

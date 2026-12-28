@@ -58,6 +58,7 @@ The copies exist only in the build folder; the compiler sees them at the path of
 | `map_resources.cpp`: `texture_table_load` | reads a file straight into a structure with 4-byte pointers |
 | `accel.cpp`: `flush` | exported `inline` function that other units call |
 | `granny.cpp`: lock counters, `multiply_divide`, `TextToInteger`, `choose_lead`, `measure_lead`, `fill_words` | inline assembler |
+| `granny.cpp`: `session::AdvanceTime`; `map_e.cpp`: `draw_geometry`; `cpu.cpp`: products of matrices and points | speed, see "Memory, SIMD and compilers" |
 
 ## The tiny windows.h
 
@@ -127,7 +128,7 @@ It takes 10% off the engine's thread in `demo003` and 5% in `demo002` (4.18 to 3
 **What the game gives the renderer** (2026-12-27; the four demos of the disc). The numbers decide what is worth doing:
 
 - Geometry is tiny: a whole level has 3,500 to 10,700 vertices in 365 to 1,202 meshes. A frame has about 1,000 vertices of the level (40 KB), 3,000 of models and 900 of effects and text.
-  So keeping the level in the memory of the graphics chip would save next to nothing, although the original does it with Direct3D 8 (`packet->cache` in `src/dx8`).
+  So keeping the level in the memory of the graphics chip should save next to nothing, although the original does it with Direct3D 8 (`packet->cache` in `src/dx8`). Tried 2026-12-28, see "Memory, SIMD and compilers": it is slower.
 - Draws are many and small, 130 to 360 in a frame, and each costs the driver of the tablet some 30,000 cycles. Joining them is what counts.
 - Work was done again and again: a model was skinned for each of its shaders, 31 to 60 times in a frame where 21 to 34 would do; a looped sound was unpacked in each round.
 - Light on vertices is not repeated: 11,500 to 16,000 times a lamp on a vertex, each needed.
@@ -146,7 +147,7 @@ The pictures of the demos and of the start of all 63 levels differ from those be
 
 **What was not done, and why**
 
-- *A third thread* for models and light was there for a day (70a38cf). It took about a fifth off the engine's thread, and every reader of a vertex had to know what was not finished yet. On the tablet it gave no more frames, but the graphics chip held that tablet back then, so this says little about a Vita.
+- *A third thread for models and light inside the drawing* was there for a day (70a38cf). Every reader of a vertex had to know what was not finished yet. The thread for models that is there now (see "Threads") has the whole of Granny for a while instead, and nobody has to know.
 - *The drawing on another core* than the game. [`docs/engine.md`](../../docs/engine.md) shows where the engine could be cut (`rend_flush_pools`) and the ten kinds of data that the second half reads while the first would already change them. Estimates from the parts measured on the Pi, for `demo003` and `demo002`:
   helpers for skinning and lamps inside the drawing save at most 0.9 and 0.7 of 4.2 million instructions, less what the handing over costs; the full cut leaves the engine's thread some 2.5 and 3.2, but needs copies of all ten, and a picture is shown one later.
   Even that is not 60 frames in a second on a Vita, and cheap handhelds with four cores at 1.3 GHz or more should not need it. It becomes sensible with a renderer in the port that gets finished draws instead of asking the engine's packets back.
@@ -190,12 +191,49 @@ Saving the state of a level made tens of thousands of writes of a few bytes, a s
 The original draws shaders of the same priority in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next. The port takes the order in which they were made, and two runs give the same pictures to the last bit (`tests/run.py threads`).
 The settings of the game: EFFECTS lowest took 8 to 14% off a typical frame and a fifth off the worst; SHADOWS off 5 to 6%; textures and gore 1 to 3%.
 
-**60 on a Vita.** A frame costs the same whether it carries 1/60 s or 1/30 s of the game (Pi, `demo003`: 4.55 and 4.70 million instructions), so 60 is twice the work of 30. A core of the Vita has 7.4 million cycles for it; the engine's thread needs 12 to 17 million on the tablet, whose cores are of a similar kind. No function is left that would give that much.
+**60 on a Vita** (written 2026-12-27; what was won since is in the next section). A frame costs the same whether it carries 1/60 s or 1/30 s of the game (Pi, `demo003`: 4.55 and 4.70 million instructions), so 60 is twice the work of 30. A core of the Vita has 7.4 million cycles for it; the engine's thread needs 12 to 17 million on the tablet, whose cores are of a similar kind. No function is left that would give that much.
 The engine's thread in `demo003`: choosing and sorting what is seen 22%, carrying out shaders with light and skinning 44%, the game and its physics, animation and sound the rest. Cut where the collected lists are drawn (`rend_flush_pools`), the halves are about 9 and 7 million; what the first hands to the second would have to be a copy that nobody changes (`docs/engine.md`).
 
 What is left is spread out: drawing about 60%, the game itself 20 to 25%, animation 5%; few functions have more than 3% of their own.
 
 To measure: `DUKEMP_STEP` without the limit of `port_gl_swap`, else waiting for the screen rounds every time up to 17, 33 or 50 ms; `simpleperf` of the NDK with a debuggable app for the functions.
+
+## Memory, SIMD and compilers
+
+What the engine's thread waits for, counted on a Raspberry Pi 5 with the 32-bit program for a Vita (2026-12-28, `demo003` and `demo002`, a frame): 59,000 and 70,000 misses of the first cache, 27,000 and 37,000 lines from memory (about 2 MB); half of all cycles it stands still behind them. Branches guessed wrong are 11,000 to 23,000.
+At most 15 of 100 instructions calculate with floating point at all, 7 of them with NEON already, and what is left is spread over hundreds of functions. So more SIMD can win a few percent at best; reading less memory wins more.
+
+**What was done.** Cycles of the engine's thread for a frame in millions, 32-bit, no driver:
+
+| | `demo003` | `demo002` |
+|---|---|---|
+| before (0.2.3) | 3.85 | 4.25 |
+| The original walks a tree of 1,250 nodes and 500 meshes, scattered over the memory, to find the 90 to 130 meshes in sight. Now the spheres of a sector lie one behind the other and are compared four at a time (`map_e.cpp`) | 3.62 | 3.83 |
+| Whether the lamps of a light map changed is read from a short record beside the texture (`same_light`); the routines that the original chooses for the kind of processor are called directly (`cpu_calls.h`) | 3.44 | 3.87 |
+| Skinned points are drawn from where they were made, without two copies (`PosePoints`) | 3.36 | 3.81 |
+| Models on a thread of their own | 2.91 | 3.34 |
+
+Together 24 and 21% of the cycles. 64-bit: 3.64 and 4.02 before, 2.84 and 3.20 now. The tablet, milliseconds of the engine's thread: 10.8 and 11.3 before, 9.8 and 10.6 without the thread for models, 8.9 and 9.8 with it.
+
+**The compiler.** All programs are built with `-O2`. Tried with the same demos:
+
+| | |
+|---|---|
+| What the NDK of Android adds (a frame pointer in every function, a guard on the stack of nearly every one) | cost 5 to 6% of the cycles. Now without the frame pointer, and the guard only where there is text on the stack |
+| `-O3`, `-fno-math-errno`, lifting what Visual C++ 6 promised (`engine-flags`) | 0 to 1%: not changed |
+| Link-time optimisation, a module at a time | nothing |
+| ARM in the place of Thumb-2 | 3 to 4% on the Pi for 14% more program. A Vita has smaller caches, so that is for a console to decide |
+| A profile from two demos (PGO) | 3 to 4% (2% with 64 bits). Not used: the profile, 665 KB of text, would have to be made again whenever functions change |
+| Loops and lines made SIMD by the compiler | on ARMv7 it refuses floating point, because NEON there is not exact to the last bit for the smallest numbers: 274 places against 1,656 with 64 bits. The loops that matter are written for it (`lamps.h`, `skinning.h`, `vectors.h`, `map_e.cpp`) |
+
+**What did not pay, and is not there**
+
+- *The meshes of a level in buffers of the driver*, so that nobody copies their vertices. 1 to 3% less for the engine, but the Pi went from 420 to 356 frames in a second in `demo002` and the tablet from 87 to 36: its driver seems to work through everything between the lowest and the highest vertex of a draw.
+- *Skinning bones without weights four points at a time*: no difference that could be measured. *Lamps that shine twice on the same vertices*: 2 to 15% of the vertices, less than 1% to win.
+- *A faster search for things that touch* (physics, collisions): 5 to 6% of a frame, spread over several functions.
+
+**Against the original.** The same demo on the same PC in windows of 1024x768 with OpenGL, both 32-bit programs, million cycles for a frame, found by asking the processor where the thread is: the parts of the original that are its own (`prism3d`, `p3shared`, `duke_base`, `gl`, `granny`) take 4.9 to 5.1, the port 2.3 to 2.5. Waiting apart, the driver takes about the same with both.
+The PC had other work at that time; two runs of each differed by a few percent.
 
 ## Threads: who owns what
 
@@ -203,11 +241,24 @@ To measure: `DUKEMP_STEP` without the limit of `port_gl_swap`, else waiting for 
 |---|---|---|---|
 | Engine | the game, all objects and caches of the engine, which draws are made and in which order | events, answers at the start and when the size changes | waits for a sound, a shader or a texture |
 | OpenGL (`gl_queue.cpp`, `gl_programs.cpp`) | the context, the programs with the places of their uniforms, all calls of the driver, the swap | a queue of 6 blocks of 128 KB with copies of vertices, pictures and texts of shaders; the engine chooses the names of textures and the numbers of programs | reads anything of the engine |
+| Models (`aside.cpp`) | all of Granny, but only from `GrannyAdvanceTime` until the engine calls any function of Granny again | one piece of work at a time: move all models and work out the meshes that the last frame drew (`SkinAhead`) | is asked for anything else |
 | Sounds (`sdl_sound.cpp`) | the list of sounds, voices, decoders, their memory | orders | touches files |
 | Mixer (thread of SDL) | nothing; mixes what is decoded | pieces of decoded sound, under a lock that is held for a moment | decodes |
 
 There is no pool of jobs, and no core is chosen for a thread; the system does that better (tried on the Pi). On the Vita, where a program has to choose, OpenGL has core 1, the others 0 and 2.
 The thread of OpenGL is on where it was measured to help (see above); without it the engine plays the same queue.
+
+**The models are lent, not shared.** After `GrannyAdvanceTime` the engine goes on with the interface and the game and does not touch Granny for a while; that is when the other thread has it. The first call of any of Granny's functions waits until the work is done, so everybody sees finished bones, and nothing is copied or locked: two semaphores for a frame.
+On with Android, the Vita and Linux on ARM where there are three cores; `DUKEMP_ASIDE=0`, or no thread to be had, and the engine does the same work itself at the same place. The pictures are the same to the last bit.
+
+| as fast as it goes | engine, ms of a frame | models | engine waits for it | frames in a second | 95%, 99% of the frames |
+|---|---|---|---|---|---|
+| Pi 5, `demo003` | 1.75, now 1.61 | 0.22 | below 0.03 | 359, now 367 | 6.20, 24.0; now 6.14, 24.0 |
+| Pi 5, `demo002` | 2.06, now 1.86 | 0.21 | below 0.03 | 418, now 421 | 3.98, 5.13; now 3.90, 4.79 |
+| Tablet, `demo003` | 9.80, now 8.88 | 1.16 | 0.11 | 64.7, now 67.3 | 20.2, 26.0; now 20.3, 25.7 |
+| Tablet, `demo002` | 10.56, now 9.82 | 1.01 | 0.03 | 86.0, now 87.5 | 17.2, 18.5; now 17.4, 18.3 |
+
+More than nine tenths of the work happen while the engine works too. Few more frames come of it here, because the graphics chip holds back both devices; it is meant for a Vita, whose cores are slow.
 
 **Order of the pictures.** The engine asks for events and begins a frame only when the thread of OpenGL has begun to show the last but one. So at most one finished picture waits, and what the player presses is seen soon.
 Waiting for the own picture would cost a tenth of the frames; more pictures or more blocks in the queue give 1 to 3% more frames and up to 6 ms more delay for the slowest twentieth. The place of a block's end (`ENOUGH`) matters little between 1,024 and 4,096 vertices.
@@ -227,7 +278,7 @@ Waiting for the own picture would cost a tenth of the frames; more pictures or m
 - *Converting pictures of textures, light maps, the page of light maps.* On the tablet all of it takes the engine 0.35 s of 49 s, 0.1 to 0.2 ms of a frame. The source belongs to the cache of the engine, which may throw it away, so it would have to be copied or held; that costs what it saves. Smaller copies (mipmaps) are made by the driver, on the thread of OpenGL.
 - *Buffers to draw into* are made at the start and when the window changes; those calls wait, and may.
 - *What OpenGL already has set* (`apply_state`) is known without asking the driver, and draws can be joined only where it is known.
-- *Lamps and skinning* take 1.2 to 1.6 ms of 11 on the tablet. On the thread of OpenGL, which has 5 ms of its own, they would need copies of the models' state.
+- *Lamps on models.* They ask for lamps that the game moves, so they stay with the engine.
 - *The whole second half of drawing.* On paper, from the timelines of the tablet, a frame of `demo003` would go from 11.0 ms to 9.4 with two threads and 7.4 with three, but the slowest twentieth from 14.7 to 16.9 with two; it needs copies of the ten kinds of data in [`docs/engine.md`](../../docs/engine.md). At 60 Hz nothing would be gained on the devices we have.
 
 **Timelines.** `DUKEMP_TRACE=FILE` writes one for all threads, which `ui.perfetto.dev` opens and `python -I port/tools/trace.py FILE` sums up: how even the frames are, the work of the processor and the waits of each thread (for a full queue, an empty one, the driver, the screen, a core), how much of the work happens at the same time,

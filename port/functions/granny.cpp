@@ -1,15 +1,16 @@
 // unit: src/granny/lock_counter.h
 // replaces: static __inline void lock_increment(long volatile *counter)
-// Port: the inline assembly of the original (lock inc, lock dec, mul and div, fistp, rdtsc, rep stos) in C.
+// Port: the inline assembly of the original (lock inc, lock dec, mul and div, fistp, rdtsc, rep stos) in C. The counters are counted without a lock: only one
+// thread at a time has Granny (platform/aside.cpp), and on ARM a locked count costs as much as dozens of instructions.
 static __inline void lock_increment(long volatile *counter)
 {
-	__sync_fetch_and_add(counter, 1);
+	++*counter;
 }
 // unit: src/granny/lock_counter.h
 // replaces: static __inline void lock_decrement(long volatile *counter)
 static __inline void lock_decrement(long volatile *counter)
 {
-	__sync_fetch_and_sub(counter, 1);
+	--*counter;
 }
 // unit: src/granny/bink/bink_assembly.h
 // replaces: static __inline unsigned int multiply_divide(unsigned int value, unsigned int multiplier, unsigned int divisor)
@@ -17,6 +18,15 @@ static __inline unsigned int multiply_divide(unsigned int value, unsigned int mu
 {
 	return (unsigned int)((unsigned long long)value * multiplier / divisor);
 }
+// unit: src/granny/text.cpp
+// replaces: void MemoryCopy(void *To, void const *From, uint32 Size)
+// Port: the original copies byte by byte.
+#include <string.h>
+void MemoryCopy(void *To, void const *From, uint32 Size)
+{
+	memmove(To, From, Size);
+}
+
 // unit: src/granny/text.cpp
 // replaces: int32 TextToInteger(char const *Text)
 // Port: rounds to the nearest number, a half to the even one, and gives the smallest number for a value that does not fit, as fistp does.
@@ -84,4 +94,30 @@ bone *FindBone(skeleton &Skeleton, string const &Name)
 	while (Each != Skeleton.GetEndBone() && strcmp(Each->Name.GetText(), Text))
 		++Each;
 	return Each;
+}
+
+// unit: src/granny/session.cpp
+// replaces: granny_result session::AdvanceTime(real32 Time, call_log_entry &Call)
+// Port: a thread beside that of the engine does it, if there is one, and then the meshes that will be asked for. The answer was always GrannyOK.
+void SkinAhead();  // include/skinning.h
+static controller *Advanced;
+static real32 AdvancedBy;
+static void Advance()
+{
+	try {
+		Advanced->AddTime(AdvancedBy);
+		SkinAhead();
+	} catch (...) {
+	}
+}
+
+granny_result session::AdvanceTime(real32 Time, call_log_entry &Call)
+{
+	Advanced = Controller.GetPointer();
+	AdvancedBy = Time;
+	if (port_aside && !port_plain)
+		port_aside(Advance);
+	else
+		Advanced->AddTime(Time);
+	return Call.End(GrannyOK);
 }

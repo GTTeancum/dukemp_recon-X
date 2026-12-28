@@ -6,8 +6,10 @@
 #endif
 uchar_or_bool rend_sphere_visible(const vec3_t &pos, float radius)
 {
-	if (dirty)
+	if (dirty) {
 		update_frustum();
+		port_frustum = (const float (*)[4])planes;
+	}
 #ifdef __ARM_NEON
 	for (unsigned int i = 0; i < num_planes; i += 4) {
 		float32x4x4_t p = vld4q_f32(&planes[i][0]);

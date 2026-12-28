@@ -1905,17 +1905,6 @@
    ]
   },
   {
-   "why": "the meshes of a level lie all over the memory, and the processor of a phone waits for each: the next ones are asked for in advance",
-   "port_only": true,
-   "edits": [
-    [
-     "src/duke_base/classes/map_e.cpp",
-     "\tfor (int i = node->list.count; i != 0; i--, index++) {\n\t\tmesh_t *mesh = table->meshes[*index];\n\t\tif (mesh->stamp != stamp) {",
-     "\tfor (int i = node->list.count; i != 0; i--, index++) {\n\t\tif (i > 3)\n\t\t\t__builtin_prefetch(&table->meshes[index[3]]->stamp);\n\t\tmesh_t *mesh = table->meshes[*index];\n\t\tif (mesh->stamp != stamp) {"
-    ]
-   ]
-  },
-  {
    "why": "shaders of the same priority were drawn in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next; now in the order in which they were made",
    "port_only": true,
    "edits": [
@@ -1968,13 +1957,33 @@
    "edits": [
     [
      "src/granny/session.cpp",
+     "State->Points.Data = DeformedPoints.Begin();",
+     "State->Points.Data = PosePoints ? (void *)PosePoints : DeformedPoints.Begin();"
+    ],
+    [
+     "src/granny/session.cpp",
+     "State->Normals.Data = DeformedNormals.Begin();",
+     "State->Normals.Data = PoseNormals ? (void *)PoseNormals : DeformedNormals.Begin();"
+    ],
+    [
+     "src/granny/session.cpp",
      "\t\t\tMesh->Deform(RenderingMesh->Binding, DeformedPoints, PointsWanted, DeformedNormals, NormalsWanted, NormalizeNormals != 0);",
      "\t\t\tDeformOnce(*Mesh, RenderingMesh->Binding, DeformedPoints, PointsWanted, DeformedNormals, NormalsWanted, NormalizeNormals != 0);"
     ],
     [
      "src/granny/session.cpp",
      "granny_result session::LockNextRenderingState(",
-     "void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Points, bool PointsWanted, array<mesh_point> &Normals, bool NormalsWanted, bool Normalized);\n\ngranny_result session::LockNextRenderingState("
+     "void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Points, bool PointsWanted, array<mesh_point> &Normals, bool NormalsWanted, bool Normalized);\nextern vector3 const *PosePoints, *PoseNormals;\n\ngranny_result session::LockNextRenderingState("
+    ],
+    [
+     "src/granny/mesh_binding.cpp",
+     "mesh_binding::~mesh_binding() {}",
+     "void ForgetPoses(void const *Gone);\n\nmesh_binding::~mesh_binding() { ForgetPoses(this); }"
+    ],
+    [
+     "src/granny/call_log.cpp",
+     "ArgumentCount(0)\n{\n",
+     "ArgumentCount(0)\n{\n\tif (port_aside_busy)\n\t\tport_aside_wait();\n"
     ],
     [
      "src/granny/mesh.cpp",
@@ -2137,6 +2146,17 @@
      "src/duke_base/game_module.cpp",
      "\t\t\t\treturn -1;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::sub_e9240(",
      "\t\t\t\treturn -1;\n\t\t\tint angle = *(int *)&trigger->axis[8];  // pov in prism3d/inp.h: hundredths of a degree from up, clockwise; 10: released\n\t\t\tif (angle >= 0 && angle != 10)\n\t\t\t\treturn axis == 0 ? (angle > 0 && angle < 18000) - (angle > 18000) : axis == 1 ? (angle > 9000 && angle < 27000) - (angle < 9000 || angle > 27000) : 0;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::sub_e9240("
+    ]
+   ]
+  },
+  {
+   "why": "calls through the pointers that the original sets for the kind of processor go to the routines at once (port/include/cpu_calls.h)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/p3/p3_math.h",
+     "#include \"p3_vec2.h\"\n",
+     "#include \"p3_vec2.h\"\n#include \"cpu_calls.h\"\n"
     ]
    ]
   }

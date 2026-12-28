@@ -137,6 +137,13 @@ struct port_trace_t {                                                          /
 	~port_trace_t() { if (on) port_trace_end(); }
 };
 
+// Work beside the engine's thread (aside.cpp)
+bool port_threads(int cores);                                                 // this device has so many, and the engine alone is too slow for it (gl_queue.cpp)
+void port_aside_start();
+extern void (*port_aside)(void (*work)());                                    // 0: there is no thread for it
+extern void (*port_aside_wait)();                                             // for the end of the work, if port_aside_busy
+extern bool port_aside_busy;                                                  // only the engine's thread reads and writes it
+
 // Sound (sdl_sound.cpp): sounds, and voices that play them with a volume for each side. They belong to a thread of their own, which also decodes them; nothing
 // here waits for it. A frame has one sample of each channel.
 struct port_sound_t;
@@ -169,5 +176,8 @@ bool port_pad_can_rumble(int i);
 void port_pad_rumble(int i, float strength);
 void port_pad_test(float x, float y, int buttons);                            // tests, with DUKEMP_TEST_PAD; 0x400, 0x800: the triggers; 0x1000 and on: the cross up, down, left, right
 bool port_pad_menu();                                                         // no keyboard: Start is Escape (the Vita, the Switch, a Steam Deck, or DUKEMP_PAD_MENU=1)
+
+// Drawing (port/functions)
+extern const float (*port_frustum)[4];                                       // the six planes of the view, valid after rend_sphere_visible: for loops over many spheres
 
 #endif

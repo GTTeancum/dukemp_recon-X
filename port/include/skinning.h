@@ -4,21 +4,17 @@
 // The game asks for a model once for each of its shaders, and Granny works out all parts of the model again each time: twice as much as a frame needs. The last
 // results stay here together with the bones they were made from; the same mesh with the same bones gives the same numbers.
 struct mesh_pose {
-	mesh const *Mesh;                            // 0: free
+	mesh *Mesh;                                  // 0: free
 	mesh_binding const *Binding;
 	matrix_transform *Bones;                     // behind them the points and the normals
+	bool Made, Wanted;
 };
 enum { POSES = 128, MOST_BONES = 64 };               // a crowded frame has about 60 poses, the largest model of the game 41 bones
 static mesh_pose Poses[POSES];
 static uint32 NextPose;
 
-// To: the place for a result, which is made as large as it has to be
-static void CopyPose(vector3 const *From, array<mesh_point> &To, uint32 Count)
-{
-	if (Count > To.GetCount())
-		To.Allocate(Count, false);
-	memcpy(To.Begin(), From, Count * sizeof(vector3));
-}
+// Where the last results are: here, so that nobody has to copy them, or in the arrays of the session (0)
+vector3 const *PosePoints, *PoseNormals;
 
 static inline void PutPoint(float4 Point, float4 Normal, vector3 *NewPoint, vector3 *NewNormal)
 {
@@ -74,51 +70,74 @@ static void DeformFast(mesh &Mesh, mesh_binding const &Binding, vector3 *NewPoin
 	}
 }
 
+// The points and normals of the pose for the bones as they are now, if they are not known yet
+static vector3 const *Renew(mesh_pose &Pose)
+{
+	mesh &Mesh = *Pose.Mesh;
+	mesh_binding const &Binding = *Pose.Binding;
+	uint32 Count = Mesh.Points.GetCount(), BoneCount = Mesh.GetBoneCount();
+	bool Same = Pose.Made;
+	for (uint32 Bone = 0; Bone < BoneCount; ++Bone) {
+		matrix_transform const &Now = Binding.Skeleton->GetBone(Binding.BoneIndices[Bone])->CurrentMatrix;
+		if (!Same || memcmp(&Pose.Bones[Bone], &Now, sizeof(Now))) {
+			Same = false;
+			memcpy(&Pose.Bones[Bone], &Now, sizeof(Now));
+		}
+	}
+	vector3 *Made = (vector3 *)(Pose.Bones + BoneCount);
+	if (!Same)
+		DeformFast(Mesh, Binding, Made, Made + Count);
+	Pose.Made = true;
+	return Made;
+}
+
 // Points and normals of the mesh for the bones as they are now
 void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Points, bool PointsWanted, array<mesh_point> &Normals, bool NormalsWanted, bool Normalized)
 {
-	uint32 Count = Mesh.Points.GetCount(), BoneCount = Mesh.GetBoneCount(), Bone = 0;
-	uint32 const *BoneIndex = Binding.BoneIndices.Begin();
+	uint32 Count = Mesh.Points.GetCount(), BoneCount = Mesh.GetBoneCount();
+	bool Fast = !port_plain && Count && BoneCount && BoneCount <= MOST_BONES && Mesh.Normals.GetCount() == Count && (Mesh.WeightedCount || Mesh.IsRigid()) && PointsWanted && NormalsWanted && Normalized;
 	mesh_pose *Pose = Poses;
-	if (port_plain || !Count || !BoneCount || BoneCount > MOST_BONES || Mesh.Normals.GetCount() != Count || !(Mesh.WeightedCount || Mesh.IsRigid()) || !PointsWanted || !NormalsWanted || !Normalized) {
+	PosePoints = PoseNormals = 0;
+	while (Fast && Pose != Poses + POSES && !(Pose->Mesh == &Mesh && Pose->Binding == &Binding))
+		++Pose;
+	if (Fast && Pose == Poses + POSES) {
+		if (Mesh.WeightedCount)
+			for (uint32 Each = 0; Each < BoneCount; ++Each)
+				if (Mesh.Bones[Each].Weights.GetCount())  // weights of both kinds
+					Fast = false;
+		if (Fast) {
+			Pose = &Poses[NextPose++ % POSES];
+			free(Pose->Bones);
+			Pose->Bones = (matrix_transform *)malloc(BoneCount * sizeof(matrix_transform) + Count * 2 * sizeof(vector3));
+			Pose->Mesh = Pose->Bones ? &Mesh : 0;
+			Pose->Binding = &Binding;
+			Pose->Made = false;
+			Fast = Pose->Bones != 0;
+		}
+	}
+	if (!Fast) {
 		Mesh.Deform(Binding, Points, PointsWanted, Normals, NormalsWanted, Normalized);
 		return;
 	}
-	while (Pose != Poses + POSES && !(Pose->Mesh == &Mesh && Pose->Binding == &Binding))
-		++Pose;
-	if (Pose == Poses + POSES) {
-		Pose = &Poses[NextPose++ % POSES];
-		free(Pose->Bones);
-		Pose->Mesh = 0;
-		Pose->Bones = (matrix_transform *)malloc(BoneCount * sizeof(matrix_transform) + Count * 2 * sizeof(vector3));
-		if (!Pose->Bones) {
-			Mesh.Deform(Binding, Points, true, Normals, true, true);
-			return;
-		}
-	} else
-		while (Bone < BoneCount && !memcmp(&Pose->Bones[Bone], &Binding.Skeleton->GetBone(BoneIndex[Bone])->CurrentMatrix, sizeof(matrix_transform)))
-			++Bone;
-	if (Bone != BoneCount && Mesh.WeightedCount)
-		for (uint32 Each = 0; Each < BoneCount; ++Each)
-			if (Mesh.Bones[Each].Weights.GetCount()) {  // weights of both kinds
-				Mesh.Deform(Binding, Points, true, Normals, true, true);
-				return;
-			}
-	vector3 *Made = (vector3 *)(Pose->Bones + BoneCount);
-	if (Bone != BoneCount) {
-		Pose->Mesh = &Mesh;
-		Pose->Binding = &Binding;
-		for (; Bone < BoneCount; ++Bone)
-			memcpy(&Pose->Bones[Bone], &Binding.Skeleton->GetBone(BoneIndex[Bone])->CurrentMatrix, sizeof(matrix_transform));
-		DeformFast(Mesh, Binding, Made, Made + Count);
-	}
-	CopyPose(Made, Points, Count);
-	CopyPose(Made + Count, Normals, Count);
+	Pose->Wanted = true;
+	PosePoints = Renew(*Pose);
+	PoseNormals = PosePoints + Count;
 }
 
-void ForgetPoses(mesh const *Mesh)
+// Beside the thread of the engine (platform/aside.cpp): the poses that were wanted since the last time, most likely wanted again. DeformOnce looks at the bones all the same.
+void SkinAhead()
 {
 	for (mesh_pose *Pose = Poses; Pose != Poses + POSES; ++Pose)
-		if (Pose->Mesh == Mesh)
+		if (Pose->Mesh && Pose->Wanted) {
+			Pose->Wanted = false;
+			Renew(*Pose);
+		}
+}
+
+// The mesh or the binding is gone
+void ForgetPoses(void const *Gone)
+{
+	for (mesh_pose *Pose = Poses; Pose != Poses + POSES; ++Pose)
+		if (Pose->Mesh == Gone || Pose->Binding == Gone)
 			Pose->Mesh = 0;
 }

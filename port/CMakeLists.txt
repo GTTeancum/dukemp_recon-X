@@ -54,6 +54,9 @@ target_compile_options(engine-flags INTERFACE
     # What Visual C++ 6 promised and a compiler of today does not:
     -fsigned-char -fwrapv -fno-strict-aliasing -fno-delete-null-pointer-checks -fno-strict-return -ffp-contract=off -fno-strict-enums
     -Wno-everything -Werror=return-type-c-linkage)
+if(ANDROID)  # the NDK asks for a frame pointer and a guard in every function with a vector on its stack: 6% of the engine's time on ARMv7. The guard stays where text is
+    target_compile_options(engine-flags INTERFACE -fomit-frame-pointer -momit-leaf-frame-pointer -fstack-protector)
+endif()
 target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT}/port/platform" $<$<NOT:$<PLATFORM_ID:Windows>>:${ROOT}/port/include/posix> $<$<PLATFORM_ID:Darwin>:${ROOT}/port/include/macos> "${ROOT}/src" "${ROOT}/src/include")
 
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/config/link.json" "${ROOT}/config/units_granny.json" "${ROOT}/port/replaced.txt" "${ROOT}/port/tools/modules.py")
@@ -106,7 +109,7 @@ if(TARGET granny-objects)
     target_compile_options(granny-objects PRIVATE -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=void-pointer-to-int-cast)
 endif()
 
-set(PROGRAM engine/modules.cpp platform/sdl_files.cpp platform/store.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp platform/vita.cpp platform/gl_queue.cpp platform/gl_programs.cpp platform/talk.cpp platform/trace.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
+set(PROGRAM engine/modules.cpp platform/sdl_files.cpp platform/store.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp platform/vita.cpp platform/gl_queue.cpp platform/gl_programs.cpp platform/aside.cpp platform/talk.cpp platform/trace.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
 if(ANDROID)
     add_library(main SHARED ${PROGRAM})
 else()

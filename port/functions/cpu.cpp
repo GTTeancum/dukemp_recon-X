@@ -9,7 +9,7 @@ struct rows_t {
 	rows_t(const matrix_t &m) { memcpy(row, m.data, sizeof(row)); }
 };
 
-template<bool point> static void mult_all(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
+template<bool point> static inline void mult_all(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
 {
 	rows_t r(*m);
 	for (; count; count--) {
@@ -20,13 +20,16 @@ template<bool point> static void mult_all(vec3_t *out, const vec3_t *in, const m
 	}
 }
 
-static void __fastcall mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
+void cpu_mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
 {
 	rows_t x(a), y(b);
 	for (int i = 0; i < 4; i++)
 		x.row[i] = turn3(y.row, (float *)&x.row[i]) + y.row[3] * x.row[i][3];
 	memcpy(r->data, x.row, sizeof(x.row));
 }
+
+void cpu_mult_points(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<true>(out, in, m, count, out_size, in_size); }
+void cpu_mult_vectors(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<false>(out, in, m, count, out_size, in_size); }
 
 // The last column of both is 0, 0, 0, 1
 static void __fastcall mult_sparse_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
@@ -97,13 +100,13 @@ void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 	scale_matrix = default_scale_matrix;
 	rotate_matrix = rotate_all;
 	mult_point_matrix = default_mult_point_matrix;
-	mult_point_matrixf = mult_all<true>;
+	mult_point_matrixf = cpu_mult_points;
 	mult_point_matrix_z = default_mult_point_matrix_z;
-	mult_vector_matrix = mult_all<false>;
-	mult_vector_matrixf = mult_all<false>;
-	mult_matrix_matrix_lo = mult_matrix;
-	mult_matrix_matrix_ro = mult_matrix;
-	mult_matrix_matrix_no = mult_matrix;
+	mult_vector_matrix = cpu_mult_vectors;
+	mult_vector_matrixf = cpu_mult_vectors;
+	mult_matrix_matrix_lo = cpu_mult_matrix;
+	mult_matrix_matrix_ro = cpu_mult_matrix;
+	mult_matrix_matrix_no = cpu_mult_matrix;
 	mult_sparse_matrix_matrix_no = mult_sparse_matrix;
 	transpose_matrix = default_transpose_matrix;
 	matrix_get_inverse = default_matrix_get_inverse;

@@ -86,6 +86,11 @@ enum { A_POSITION, A_NORMAL, A_COLOR, A_TEXCOORD };  // places of the vertex att
 struct page_t;
 struct place_t;
 
+struct switched_t {  // a lamp that can be switched and has a picture of its light on a light map
+	const light_e *lamp;
+	unsigned int change;        // of the lamp when the light map was mixed the last time
+};
+
 struct texture_t {  // what c_item_t::hw_data of a picture points to
 	GLuint id;                  // 0: only on a page
 	bool alpha;                 // false: GL_RGB in the original
@@ -94,6 +99,9 @@ struct texture_t {  // what c_item_t::hw_data of a picture points to
 	place_t *place;
 	bool still;                 // without the light of moving lamps
 	unsigned int changed;       // when, in frames
+	switched_t *switched;       // of a light map, see same_light; 0: not known yet
+	int switched_count;
+	bool lit;                   // a lamp of the game shone on it the last time
 	float scale[2], offset[2];  // from its own texture coordinates to those of the page
 
 	GLuint name() const;
@@ -258,6 +266,8 @@ private:
 	void draw(GLuint mode, int v_count, const unsigned short *index, int i_count);
 	bool draw_level(r_bucket_t *bucket);
 	bool take_light_map(unsigned int unit, c_item_t *item);
+	bool same_light(const mesh_t *mesh);
+	void update_light();
 	void draw_mesh(const mesh_t *mesh, const level_pass_t &pass);
 	void present();
 	void draw_controls(target_t *t);
@@ -1429,6 +1439,7 @@ void render_device_t::hw_free(c_item_t *item)
 			if (!--texture->page->used)  // the end of a level
 				close_page(texture->page);
 		}
+		free(texture->switched);
 		delete texture;
 	}
 	ci_hwlru_remove(item);
@@ -1683,6 +1694,46 @@ bool render_device_t::take_light_map(unsigned int unit, c_item_t *item)
 	return true;
 }
 
+// Nothing has changed the light of a mesh since its light map was mixed, so that r_device_t::update would do nothing. It finds that out in the pictures of all switched
+// lamps on this light map, which lie far apart between their pixels: a tenth of the time in which the engine waits for memory. What it needs is kept together here.
+bool render_device_t::same_light(const mesh_t *mesh)
+{
+	const c_item_t *item = reg.proto->lmap_item;
+	light_e **lights;
+
+	if (!item || !(reg.vpacket->flags & 1))
+		return true;
+	const texture_t *texture = (texture_t *)item->hw_data;
+	if (!texture || !texture->switched || texture->lit)
+		return false;
+	for (int i = 0; i < texture->switched_count; i++)
+		if (texture->switched[i].lamp->change > texture->switched[i].change)
+			return false;
+	return !rend_get_light_set(mesh->center, mesh->radius, &lights, 4, true);
+}
+
+void render_device_t::update_light()
+{
+	update();
+	texture_t *texture = (texture_t *)reg.proto->lmap_item->hw_data;
+	if (!texture)
+		return;
+	const hbmp_t *bitmap = (hbmp_t *)ci_get_mem_nofail(reg.proto->lmap_item), *patch;
+	int count = 0;
+	for (patch = bitmap->next; patch; patch = patch->next)
+		count += patch->l.ctrl != 0;
+	if (!texture->switched)
+		texture->switched = (switched_t *)malloc((count + 1) * sizeof(switched_t));
+	texture->switched_count = 0;
+	for (patch = bitmap->next; patch; patch = patch->next)
+		if (patch->l.ctrl) {
+			switched_t *s = &texture->switched[texture->switched_count++];
+			s->lamp = patch->l.ctrl;
+			s->change = patch->l.stamp;
+		}
+	texture->lit = bitmap->flags & 0x2000;
+}
+
 bool light_points(ireg_t *r, unsigned long *dst, const vec3_t *points, const vec3_t *normals, int count, light_qual_t quality);
 
 void render_device_t::draw_mesh(const mesh_t *mesh, const level_pass_t &pass)
@@ -1776,7 +1827,8 @@ bool render_device_t::draw_level(r_bucket_t *bucket)
 		}
 		if (mesh->vertex_count) {
 			stats.mc++;
-			update();
+			if (!same_light(mesh))
+				update_light();
 			for (i = 0; i < count; i++) {
 				const level_pass_t &pass = passes[i];
 				if (pass.light_map >= 0) {

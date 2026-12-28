@@ -215,7 +215,7 @@ def both_ways(a, name, files={}):
     """The demos played as the original draws (no thread, no joined draws, none of the short ways of the port) and with all of these: the same pictures to the last bit"""
     names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); times = range(10, 31, 5); jobs = [(n, t) for n in names for t in '01']
     script = '1000 uset s_music_enabled 0\n1000 uset s_sfx_enabled 0\n' + MENU + '4000 play {}\n' + ''.join(f'{t}000 shot s{t}.ppm\n' for t in times) + '30500 quit\n'
-    env = lambda t: {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': t, 'DUKEMP_JOIN': t, 'DUKEMP_PLAIN': '10'[int(t)]}
+    env = lambda t: {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': t, 'DUKEMP_JOIN': t, 'DUKEMP_ASIDE': t, 'DUKEMP_PLAIN': '10'[int(t)]}
     with ThreadPoolExecutor(4) as ex: runs = dict(zip(jobs, ex.map(lambda j: Run(a, f'{name}_{j[0]}_{j[1]}', [], {**files, 'script.txt': script.format(j[0])}, env(j[1]), 100), jobs)))
     out = []
     for n in names:
