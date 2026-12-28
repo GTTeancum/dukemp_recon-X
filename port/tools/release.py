@@ -110,8 +110,9 @@ def built(a, made):
     def notes(how, needs, more={}, where=where): return {'README.txt': README.format(version=a.version, how=how, where=where, needs=needs).encode(), 'THIRD-PARTY.txt': licences(a, True, more).encode()}
     folder = f'dukemp-{a.version}-linux-arm64'; f = plain(untar(a.built / 'dukemp-linux-aarch64/dukemp-linux-aarch64.tar.gz'))
     tar(a.out / f'{folder}.tar.gz', folder, {**f, **notes(ARM.format(folder=folder), 'Needs a 64-bit ARM system with glibc 2.31 or newer, for example Raspberry Pi OS of 2021 or later, and OpenGL ES 2.0.\n')}, {'dukemp'}); made.append(f'{folder}.tar.gz')
-    folder = f'dukemp-{a.version}-macos-arm64'; f = plain(untar(a.built / 'dukemp-macos-arm64/dukemp-macos-arm64.tar.gz'))
-    tar(a.out / f'{folder}.tar.gz', folder, {**f, **notes(MAC.format(folder=folder), 'Needs macOS 11 or newer on Apple Silicon.\n')}, {'dukemp'}); made.append(f'{folder}.tar.gz')
+    folder, mac = f'dukemp-{a.version}-macos-arm64', a.built / 'dukemp-macos-arm64/dukemp-macos-arm64.tar.gz'
+    if not mac.exists(): print('WITHOUT macOS: GitHub has not built it')     # can wait for a machine for hours
+    else: f = plain(untar(mac)); tar(a.out / f'{folder}.tar.gz', folder, {**f, **notes(MAC.format(folder=folder), 'Needs macOS 11 or newer on Apple Silicon.\n')}, {'dukemp'}); made.append(f'{folder}.tar.gz')
     n = f'dukemp-{a.version}-portmaster-arm64.zip'; f = untar(a.built / 'dukemp-linux-aarch64/dukemp-portmaster.tar.gz'); f.update({f'dukemp/{k}': b for k, b in notes(HANDHELD, 'Needs OpenGL ES 2.0.\n', where='the folder "dukemp"').items()}); f['dukemp/gamedata/put the game here.txt'] = b'prism3d.ini, sys and duke\n'
     with zipfile.ZipFile(a.out / n, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for k, b in f.items():

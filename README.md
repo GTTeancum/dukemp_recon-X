@@ -1,17 +1,64 @@
-# Duke Nukem: Manhattan Project, reconstructed source
+<p align="center"><img src="docs/img/banner.svg" alt="Duke Nukem: Manhattan Project, matching decompilation and native ports" width="100%"></p>
 
-The source code of Duke Nukem: Manhattan Project (Sunstorm Interactive, 2002) and its Prism3D engine (SCS Software), in a form that
-compiles back into the original machine code.
+<p align="center">
+<a href="https://github.com/missingno7/dukemp_recon/releases/latest"><img src="https://img.shields.io/github/v/release/missingno7/dukemp_recon?label=download&color=ffc21a&style=for-the-badge" alt="Latest release"></a>
+<a href="#the-matching-decompilation"><img src="https://img.shields.io/badge/matching%20decompilation-100%25-2ea44f?style=for-the-badge" alt="Matching decompilation, 100%"></a>
+<a href="#pick-your-platform"><img src="https://img.shields.io/badge/runs%20on-Windows%20%7C%20Linux%20%7C%20Android%20%7C%20ARM-e2571b?style=for-the-badge" alt="Runs on Windows, Linux, Android and ARM"></a>
+<a href="https://ko-fi.com/missingno7"><img src="https://img.shields.io/badge/ko--fi-support%20me-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white" alt="Support me on Ko-fi"></a>
+</p>
 
-As far as we know, neither the game nor this version of the engine was ever released as source. This project reconstructs them function by
-function. A function counts as done only when the original compiler produces the same bytes as the original program, and every address in it
-points to the right place.
+<h3 align="center">A complete matching decompilation of Duke Nukem: Manhattan Project (2002), and native ports made from it</h3>
 
-**The game builds and runs from this source.** `python -I tools/build.py` makes all programs of the game except `granny.dll`, the animation library
-of a third party ([docs/build.md](docs/build.md)). The port in `port/` uses our reconstruction of that library too, for the part the game needs. A few functions are not exact yet; the build uses the closest version of each. You need the
-data of the original game. A short test beside the original found no difference in behaviour ([docs/runtime.md](docs/runtime.md)).
+The platform shooter is back, **as native programs for today's machines, from a 4K desktop to a ten-year-old tablet**.
 
-## Status
+This is no emulator and no remake. It is a **matching decompilation**: we rebuilt the C++ source of the game and of its Prism3D engine until the original compiler, Visual C++ 6.0, turned it into **exactly the original machine code: all 12,337 functions, every byte**.
+As far as we know, neither was ever released as source. The ports are made from that code, so Duke jumps, kicks and shoots the way he did in 2002.
+
+**[Download the latest version](https://github.com/missingno7/dukemp_recon/releases/latest)** and add your own copy of the game, for example the one from GOG.
+
+## Why play this version
+
+- **Full detail on weak devices.** The aim is the whole picture, with its dynamic lights, shadows and effects, on hardware that was never meant for it. We make the engine do less work, not show less.
+- **The same game.** It is compared with the original program picture by picture: the same movement, monsters, damage and even the same random numbers. Differences are looked into until their cause is known.
+- **Any screen.** The full resolution of the display, wide screens, 120 Hz and more, with settings for how much more a wide screen shows, texture filter, render scale and frame limit.
+- **Any controls.** Keyboard, gamepad, or touch controls that change with what Duke is doing.
+- **Fewer crashes.** Bugs of the original that we found to crash the game are fixed. Its quirks stay.
+- **Room for mods.** All features of the engine are kept, also those the campaign never uses.
+
+## How it runs
+
+| Device | Result |
+|---|---|
+| Samsung Galaxy S24 Ultra (2024) | 120 frames a second at 3120x1440 |
+| Raspberry Pi 5 | 117 frames a second at 1920x1080 on a 120 Hz screen |
+| Samsung Galaxy Tab A (2016), a small tablet that was never fast | 57 to 60 frames a second with effects and shadows on, with the world drawn at half resolution |
+| R36S handheld with PortMaster | played, frame rate not measured |
+
+The Pi and the tablet were measured with the recorded demos of the game. Next goals: smooth play on cheap handhelds and, once somebody can test it, on a PS Vita. How the time of a frame is spent, and what was tried, is in [the design notes](port/docs/ARCHITECTURE.md).
+
+## Pick your platform
+
+| Platform | State |
+|---|---|
+| Windows 10 or newer, 64 bit | Tested through the whole campaign by script |
+| Linux x86-64 (archive or AppImage) | Tested |
+| Android 10 or newer, 64 bit | Tested, and played by touch on a phone |
+| Android 5 or newer, 32-bit ARM | Tested on a tablet |
+| Raspberry Pi 4 and 5, other ARM64 Linux | Experimental: demos run on a Pi 5 |
+| Handhelds with PortMaster | Experimental: played on an R36S |
+| macOS on Apple Silicon | Experimental: nobody has played it yet |
+| Nintendo Switch and PS Vita with homebrew | Experimental: never tried on a console |
+
+**To start:** unpack the program into the folder of the installed game, the one with `prism3d.ini`, and run it. On Android install the APK and choose that folder. The original files are only read, and settings and saved games are kept apart.
+
+**Have one of the experimental devices?** Please try it and [tell us](https://github.com/missingno7/dukemp_recon/issues), also when it works. That is what this project needs most.
+
+## The matching decompilation
+
+A function counts only when Visual C++ 6.0 turns our source into the same bytes as in the original program, and every address in it points to the right place. **That is now true for the whole game**, and for every part of Granny, the animation library, that the game uses. What is left is reading: many names are still placeholders, because no original names survived for them.
+
+<details>
+<summary><b>All numbers, and what counts</b></summary>
 
 <!-- progress:begin -->
 
@@ -53,7 +100,7 @@ December 2001, all three files are identical to the originals except for the bui
 **What it does not show.** The numbers compare function by function. The linked programs are compared too, and `loaders.dll` and `input.dll` are identical files except for the build time stamps; the others are not yet
 ([docs/linking.md](docs/linking.md)).
 
-## How it works
+</details>
 
 **The original program is the judge.** The game was built with Visual C++ 6.0 (Service Pack 5 with the Processor Pack). We use the same
 compiler. It is sensitive to how code is written, so an exact match also rules out many wrong guesses about the source.
@@ -78,12 +125,17 @@ A few rules keep the result honest:
 - The checker is tested with deliberate mistakes that it has to reject.
 - Results that were accepted once are checked again on every run.
 
-## Port
+## The port
 
-[`port/`](port) turns the same source into a 64-bit program for Windows, Linux and Android. Window, picture, sound and input are written on SDL3 instead of DirectX. It is a separate layer: it never changes
-`src/`, which stays the reconstruction ([design](port/docs/ARCHITECTURE.md), [building](port/docs/BUILD.md), [other platforms](port/docs/PLATFORMS.md)). On a 64-bit PC a script plays the whole game, from the first level to the closing credits, on all three difficulties ([`play.py`](port/tests/play.py)); it puts the player at each place, so no person has walked all the ways yet. The Android app is played by touch and runs on a phone at 120 frames per second; long play on a phone is not tested yet. Characters move with the reconstructed Granny.
+[`port/`](port) turns the same source into native 32-bit and 64-bit programs. Window, picture, sound and input are written on SDL3 and OpenGL instead of DirectX. It is a separate layer and never changes `src/`, which stays the reconstruction.
+Sound, models and OpenGL have threads of their own, and the results are the same to the last bit with and without them.
 
-## What you need
+Read more: [design and measurements](port/docs/ARCHITECTURE.md), [building](port/docs/BUILD.md), [platforms](port/docs/PLATFORMS.md), [how it is compared with the original](port/docs/ROUNDING.md), [how the engine makes a picture](docs/engine.md),
+[bugs of the original](docs/original_bugs.md).
+
+## For developers
+
+`python -I tools/build.py` makes the original programs of the game from the source, all but `granny.dll` ([details](docs/build.md)). A short test beside the original found no difference in behaviour ([details](docs/runtime.md)).
 
 This repository holds source code, tools and documentation. It does not contain game data, original programs or compilers.
 
@@ -98,7 +150,8 @@ python -I tools/verify.py --report    # compile everything and compare it with t
 python -I tools/readme.py             # update the progress table above
 ```
 
-## Source tree
+<details>
+<summary><b>Source tree</b></summary>
 
 | Directory | Contents |
 |---|---|
@@ -112,13 +165,19 @@ python -I tools/readme.py             # update the progress table above
 | [`src/ds8`](src/ds8), [`src/input`](src/input), [`src/client`](src/client) | Sound, input and client |
 | [`src/vexgen`](src/vexgen) | Functions that connect the modules, shared by several programs |
 | [`src/include`](src/include) | Headers |
-| [`port`](port) | The 64-bit port on SDL3 |
+| [`port`](port) | The native port on SDL3 |
 | [`tools`](tools) | Comparison, analysis and generators |
 | [`config`](config) | Compiler and game file hashes, list of source files, accepted functions |
 | [`db`](db) | Generated lists of functions and names |
 | [`docs`](docs) | [Findings](docs/findings.md), [how the engine makes a picture](docs/engine.md), [bugs of the original and mistakes of ours](docs/original_bugs.md), [plan](docs/campaign.md), [Toolchain](docs/toolchain.md), [matching rules](docs/matching.md), [linking](docs/linking.md), [source patterns](docs/idioms.md), [external sources](docs/external.md), [public source used](docs/sources.md) |
 
 [AGENTS.md](AGENTS.md) has the working rules for contributors.
+
+</details>
+
+## Support
+
+The project is free and made in spare time. If you enjoy it, you can [buy me a coffee on Ko-fi](https://ko-fi.com/missingno7). A star, a bug report or a test on a device from the table above helps just as much.
 
 ## Legal
 
