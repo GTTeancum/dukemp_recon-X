@@ -15,7 +15,7 @@ static __inline unsigned int multiply_divide(unsigned int value, unsigned int mu
 	}
 }
 
-static __inline void wait_for_lock(long *counter)
+static __inline void wait_for_lock(long volatile *counter)
 {
 	if (*counter != 1) {
 		do {

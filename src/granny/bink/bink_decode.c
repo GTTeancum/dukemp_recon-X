@@ -712,7 +712,6 @@ int __stdcall bink_copy_frame(struct bink *bink, void *to, int pitch, unsigned i
 	return skipped;
 }
 
-/* Near: 8 bytes, the order of one load. */
 int __stdcall bink_decode_frame(struct bink *bink)
 {
 	unsigned char *from;

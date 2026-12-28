@@ -7,7 +7,9 @@ struct bink;
 
 /* Every name is ours. The comment says what in the code shows the meaning; field_XX: not shown. Times are in milliseconds (0x46400).
    volatile is used only where a strict match is impossible without it: thread_state (reading_thread, bink_close) and the file
-   reader, where every field of bink_io below 0x88 that 0x46400-0x46c30 uses is needed volatile except most_buffered (checked one by one). */
+   reader, where every field of bink_io below 0x88 that 0x46400-0x46c30 uses is needed volatile except most_buffered (checked one by one).
+   In bink, bink_decode_frame is strict with two more volatile loads: sound_lock, which other threads count, and one of read_error,
+   decoded_frame and first_frame_time; that it is read_error is a guess (docs/granny.md). */
 struct bink_io {                                                 /* 0xcc bytes, at 0x110 of bink; the file reader 0x464b0-0x46c30 */
 	int (__stdcall *read_header)(struct bink_io *io, int offset, void *to, unsigned int size);           /* 0x00, reads from the file */
 	unsigned int (__stdcall *read_frame)(struct bink_io *io, unsigned int frame, int offset, void *to, unsigned int size);  /* 0x04 */
@@ -66,7 +68,7 @@ struct bink {                                                    /* 0x3a4 bytes 
 	unsigned int frame_number;                                       /* 0x0c, counts from 1; indexes frame_offsets */
 	unsigned int field_10;                                           /* 0x10, receives a frame number; not read here */
 	unsigned int frame_rate, frame_rate_divisor;                     /* 0x14, frame times are divisor * 1000 / rate */
-	int read_error;                                                  /* 0x1c, copy of reader.read_error; bink_decode_frame then returns 1 */
+	volatile int read_error;                                         /* 0x1c, copy of io.read_error; bink_decode_frame then returns 1 */
 	unsigned int open_flags;                                         /* 0x20, the flags of bink_open and some of the header */
 	unsigned int header_flags;                                       /* 0x24 */
 	unsigned int file_size;                                          /* 0x28, header; the data to preload ends there */
@@ -122,7 +124,7 @@ struct bink {                                                    /* 0x3a4 bytes 
 	unsigned char *sound_buffer, *sound_end, *sound_write, *sound_read;                                  /* 0x288 */
 	void *sound_decompressor;                                        /* 0x298 */
 	unsigned int sound_buffered;                                     /* 0x29c, bytes in the ring buffer */
-	long sound_lock;                                                 /* 0x2a0, counted up and down with lock inc / dec */
+	volatile long sound_lock;                                        /* 0x2a0, counted up and down with lock inc / dec */
 	int sound_8_bit;                                                 /* 0x2a4, bytes are cut to 8 bits when copied out */
 	struct bink_sound sound;                                         /* 0x2a8 */
 	unsigned int skipped_this_frame;                                 /* 0x368 */

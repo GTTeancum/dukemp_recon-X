@@ -1334,6 +1334,13 @@ the three statements around a tie together (tools/evo.py, some thousand texts in
 - 0x14c70: a dot product written out in place of `v ^ dir` is no test there, it frees the inline budget and changes 779 bytes (6,360 texts).
 - NEGATIVE, the same idea: 0x3f7d0 stays at 9 bytes (900 texts of the colour block, 7,260 of the stretch in front of it, 1,092 with the colour components in a struct or array), 0xc270 at 1 (5,600 texts).
 
+## Two operands exchanged: read their numbers first (2026-12-28)
+
+PROVEN on granny 0x47880 and 0x3def0 (docs/granny.md, last section). Before any search, trace the sort of the operands and ask what the wrong number stands for:
+
+- Two variables: parameters are numbered before all locals. If the original puts a value first that should come second, the other one is probably a parameter that the author changed in place, not a copy in a local.
+- A value in memory: number of its address modulo 4, counted over the distinct expressions in front. A `volatile` load counts one less than an ordinary one.
+
 ## Neutral spellings: move the numbers, not the code (2026-12-27)
 
 0xd3710, 0x14c70 and p3shared 0xc270 are strict now. All three had stood at 1 to 4 bytes after tens of thousands of texts, because the searches varied the place that differs.

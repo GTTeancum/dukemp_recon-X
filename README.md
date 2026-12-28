@@ -37,7 +37,7 @@ Not part of the game and not counted above: `granny.dll`, a library of a third p
 
 | Library | Byte-identical (STRICT) | Functions | Bytes |
 |---|---|---:|---:|
-| granny.dll, part the game uses | `█████████████████████████████░` 98.2% | 2,498 / 2,502 | 224,655 / 228,700 |
+| granny.dll, part the game uses | `█████████████████████████████░` 99.2% | 2,500 / 2,502 | 226,980 / 228,700 |
 
 <!-- progress:end -->
 

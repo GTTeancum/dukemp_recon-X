@@ -198,13 +198,14 @@ void set_blit_routines(unsigned int flags, int *pitch, unsigned int width, unsig
 	blit_align_mask = blit_align - 1;
 }
 
-/* 0x47880: draws the planes of a picture into the output with the routines of a blit_table. Near: 6 bytes, the operands of from_y * from_pitch (the original loads from_y first). */
+/* 0x47880: draws the planes of a picture into the output with the routines of a blit_table.
+   full_width is the distance of two rows in the planes, doubled when every other row is drawn. */
 void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned char *from, unsigned int from_x, unsigned int from_y,
 	unsigned int width, unsigned int height, unsigned int full_width, unsigned int full_height, unsigned int flags, unsigned char *mask,
 	struct blit_table *table)
 {
-	unsigned int from_pitch, half_pitch;
-	int from_skip, half_skip;
+	unsigned int half_pitch;
+	int skip, from_skip, half_skip;
 	unsigned int row, last_row, head, odd, count;
 	unsigned int rest;
 	int line_pitch = pitch;
@@ -214,9 +215,7 @@ void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned 
 		height >>= 1;
 		full_height >>= 1;
 		pitch *= 2;
-		from_pitch = full_width * 2;
-	} else {
-		from_pitch = full_width;
+		full_width *= 2;
 	}
 	if (table->pixel_bytes == 2) {
 		if (((unsigned int)to & 3) == 2) {
@@ -239,23 +238,23 @@ void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned 
 	if ((flags & 0x70000000) == 0x20000000 || (flags & 0x70000000) == 0x50000000) {
 		pitch *= 2;
 	}
-	set_blit_routines(flags, &pitch, width, height, table, (int *)&full_width);
+	set_blit_routines(flags, &pitch, width, height, table, &skip);
 	blit_to_second = blit_to_first + pitch;
-	blit_from_first = from + (from_y * from_pitch + from_x);
-	blit_from_second = blit_from_first + from_pitch;
-	blit_extra_first = mask + (from_y * from_pitch + from_x);
-	blit_extra_second = blit_extra_first + from_pitch;
-	half_pitch = from_pitch >> 1;
-	from_skip = from_pitch - width;
+	blit_from_first = from + (from_y * full_width + from_x);
+	blit_from_second = blit_from_first + full_width;
+	blit_extra_first = mask + (from_y * full_width + from_x);
+	blit_extra_second = blit_extra_first + full_width;
+	half_pitch = full_width >> 1;
+	from_skip = full_width - width;
 	half_skip = half_pitch - (width >> 1);
 	if ((width & 1) && (from_x & 1)) {
 		half_skip--;
 	}
 	if (flags & 0x10000) {
-		blit_from_138 = from + from_pitch * full_height;
+		blit_from_138 = from + full_width * full_height;
 		blit_from_13c = blit_from_138 + (full_height >> 1) * half_pitch;
 	} else {
-		blit_from_13c = from + from_pitch * full_height;
+		blit_from_13c = from + full_width * full_height;
 		blit_from_138 = blit_from_13c + (full_height >> 1) * half_pitch;
 	}
 	blit_from_138 += (from_x >> 1) + (from_y >> 1) * half_pitch;
@@ -265,12 +264,12 @@ void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned 
 	if ((from_y & 1) && (int)row <= (int)last_row) {
 		blit_row(from_x, width);
 		blit_from_first += from_skip;
-		blit_from_second = blit_from_first + from_pitch;
+		blit_from_second = blit_from_first + full_width;
 		blit_extra_first += from_skip;
-		blit_extra_second = blit_extra_first + from_pitch;
+		blit_extra_second = blit_extra_first + full_width;
 		blit_from_138 += half_skip;
 		blit_from_13c += half_skip;
-		blit_to_first += (int)full_width;
+		blit_to_first += skip;
 		blit_to_second = blit_to_first + pitch;
 		row++;
 	}
@@ -318,12 +317,12 @@ void draw_picture(void *to, unsigned int x, unsigned int y, int pitch, unsigned 
 		}
 		measure_lead();
 		blit_from_first = blit_from_second + from_skip;
-		blit_from_second = blit_from_first + from_pitch;
+		blit_from_second = blit_from_first + full_width;
 		blit_extra_first = blit_extra_second + from_skip;
-		blit_extra_second = blit_extra_first + from_pitch;
+		blit_extra_second = blit_extra_first + full_width;
 		blit_from_138 += half_skip;
 		blit_from_13c += half_skip;
-		blit_to_first = blit_to_second + (int)full_width;
+		blit_to_first = blit_to_second + skip;
 		blit_to_second = blit_to_first + pitch;
 	}
 	if ((int)row <= (int)last_row) {

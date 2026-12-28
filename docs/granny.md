@@ -428,7 +428,7 @@ Origin (evidence level STRONG unless marked)
 - Trap: a comparison that masks relocations calls a function equal although it takes the wrong table. The two colours of a doubled pattern block were exchanged that way; only the full check found it.
 
 ### Open functions, what is excluded
-- 0x3def0 bink_decode_frame, 8 bytes: order of two loads at +0x2f0. Excluded: about 4800 variants, also scopes of all locals and shapes of the wrap branch.
+- (Solved since, see the end.) 0x3def0 bink_decode_frame, 8 bytes: order of two loads at +0x2f0. Excluded: about 4800 variants, also scopes of all locals and shapes of the wrap branch.
 - 0x3c460 GetLayout (5 bytes) and 0x3c510 GetLayoutAs (3 bytes): the register of Height. Excluded: about 10000 variants, functions and declarations in front, 16 switches. **Solved since: wrong compiler settings, see the end.**
 
 ### Assembly
@@ -469,7 +469,7 @@ STRICT now (2026-12-23):
   World (or Source->CurrentMatrix) in all places is NEGATIVE, a reference to the position only too.
 
 Nearer:
-- 0x47880 draw_picture: 6 of 1059 (was 225). The registers of the loop are solved: `rest` is a variable of the function, `rest = left; left = (~blit_align_mask >> 2) & (left >> 2); rest -= left << 2;`,
+- (Solved since, see the end.) 0x47880 draw_picture: 6 of 1059 (was 225). The registers of the loop are solved: `rest` is a variable of the function, `rest = left; left = (~blit_align_mask >> 2) & (left >> 2); rest -= left << 2;`,
   left then counts the runs; `source_x += left * 4;` stands in front of the last blit_part. Left: the original loads from_y and multiplies by from_pitch, ours the other way round
   (0x47988). NEGATIVE: 512 spellings of the two products, a local for the offset, `row` instead of from_y, order of the seven lines around it, type of from_pitch, spelling of its assignment (about 2,400).
 
@@ -477,7 +477,7 @@ Open:
 - (Solved since, see the end.) 0x3c460 / 0x3c510 GetLayout: Height gets edx as in the original as soon as `Layout.Width` and `Layout.Height` are stored before the stride is computed (the order of the raw and S3 handlers) and the stride goes
   through `uint32 &Stride = Layout.Stride`. One difference is then left in 0x3c510: Height is loaded before the product instead of behind the store of Width (13 bytes move, so src keeps the text with 3 bytes).
   In 0x3c460 the same difference (8 bytes) is left with Height and Stride as references. About 9,000 more texts NEGATIVE.
-- 0x3def0 bink_decode_frame: 359 more texts of the wrap branch (local start, pointer to sound_write, out reused, casts, write through sound_write first) NEGATIVE.
+- (Solved since, see the end.) 0x3def0 bink_decode_frame: 359 more texts of the wrap branch (local start, pointer to sound_write, out reused, casts, write through sound_write first) NEGATIVE.
 - Method: tools/evo.py takes no .c unit and is slow for bink_texture_handler.cpp; compiling the whole unit for every text (about 20 to 35 per second) was enough.
 
 ## Order of terms: count the variables (2026-12-24)
@@ -495,7 +495,7 @@ thousands of spellings of the product itself had not helped. The rows above that
 - 0x3c510: Height gets ecx because its value and the one of Width are never alive together; the original (edx) needs both alive when registers are given (STRONG, traced with the Processor Pack back end, which
   gives the same 3 bytes).
 - The back end of the Processor Pack makes nearly the same code as the one of Granny, so the trace tools for it (`tools/ties.py`, `tools/regs.py`) can be used for a diagnosis here; only a compile with Granny's own compiler counts.
-- NEGATIVE: 0x47880 (6 bytes, the original loads from_y before it multiplies by from_pitch): all orders of the five statements of the first branch, all orders of the five declaration lines and 130 forms of
+- NEGATIVE (solved since, see the end): 0x47880 (6 bytes, the original loads from_y before it multiplies by from_pitch): all orders of the five statements of the first branch, all orders of the five declaration lines and 130 forms of
   the two offsets; every one that keeps the size of the function loads from_pitch first. The trace tools do not help: the Processor Pack back end makes other code from this file.
 
 ## A local that is a member of a local object (2026-12-24)
@@ -526,12 +526,21 @@ thousands of spellings of the product itself had not helped. The rows above that
 - PROVEN: `bink_texture_handler.cpp` (0x3c280-0x3c6d0) was compiled like the Bink library (`-O2 -G6`), not like Granny (`-Ow -GR -GX`). With that, 0x3c460 and 0x3c510 are strict with the plain text of the raw
   and S3 handlers, and the other 17 functions of the unit stay strict. About 130,000 texts had been tried with the wrong settings. Lesson: with a rest that no text moves, first compile the unit with other settings
   and compilers, with its matched functions as control. A unit whose functions match may still have a wrong flag.
-- For 0x37780, 0x47880 and 0x3def0 the settings are right (PROVEN: their matched neighbours, 40, 25 and 23 functions, match only with them or with compilers that give the same code; RTM to SP6, with and without
+- For 0x37780 (and for 0x47880 and 0x3def0, solved below) the settings are right (PROVEN: their matched neighbours, 40, 25 and 23 functions, match only with them or with compilers that give the same code; RTM to SP6, with and without
   the Processor Pack, solve none of the three).
-- 0x3def0 (8 bytes): what decides is the member that is added in `sound_write = out_size + sound_buffer`, not the memcpy in front of it. `sound_end`, `sound_buffered`, `compressed_frame` and `history_move_bytes`
-  come out in the order of the original, nearly all others as ours. The original order also appears with `sound_buffer = sound_buffer;` at two places in front, or with 830 to 910 unused variables: diagnosis only,
-  not a source. So the number of the member is wrong (STRONG). NEGATIVE: reads of the member that are dropped (120), types of the member and of the sum (48), places of all declarations (1,200), rewrites of the loop
-  (1,000), the parts of the function as inline functions (51), declarations in front (292), memcpy as an expression (15).
-- 0x47880 (6 bytes): NEGATIVE casts, types and orders of the product (1,000), copies of the parameters and orders of the declarations (1,100), the offset in a variable (216), declarations in front (292), extra
-  variables (180), assignments of a parameter to itself at every statement (145). Nothing moves it.
 - 0x37780 (4 bytes): NEGATIVE 63,900 edits of `tools/search.py` (`climb` and `mix`). `search.py` cannot take the other two out of their units.
+
+## The two Bink functions: ask what the number stands for (2026-12-28, later)
+
+Both had stood at 6 and 8 bytes after thousands of texts. A trace of the operand sort of the SP5 back end (0x1070f584, key at +0xc of the operand, called from 0x1070d904 and 0x1070da92) told in both cases what was wrong.
+Keys: a variable or parameter with number n has 32*n, a value loaded through the address with value number n has (n mod 4)*0x4000 + 7; the higher key comes first.
+
+- PROVEN (0x47880 draw_picture, strict): the original multiplies `from_y` by a **parameter**. Parameters are numbered before all locals, so a local copy `from_pitch` always came first. The author changes the
+  parameter in place (`full_width *= 2;`) and `skip`, the result of set_blit_routines, is a local of its own. Our text had it the other way round, because `skip` lies in the stack slot of `full_width`:
+  a local whose address is taken gets the slot of a parameter that is dead by then (also 0x3def0: out_size lies in the slot of `bink`). So a write to a parameter's slot does not prove a write to the parameter.
+- PROVEN (0x3def0 bink_decode_frame, strict): `out_size + bink->sound_buffer` needs the address of sound_buffer to have a value number that is 0 modulo 4. Ours was 618. Every distinct address, load, sum and
+  comparison in front counts one; an ordinary load counts two (0x14c and 0x15d), a **volatile** load one. With two more numbers
+  anywhere in front (forced in the debugger) the function is equal. Two volatile loads that we had as ordinary ones make that difference in the source.
+  STRONG: that `sound_lock` is volatile (a counter another thread changes; the wait loop reads it). HYPOTHESIS: that the second is `read_error`, the copy of the volatile flag of the file reader;
+  `decoded_frame` or `first_frame_time` in its place give the same bytes, all three together do not.
+- NEGATIVE: 45 single edits and 121 forms of the two clamps leave the number alone: comparisons are brought into one form before they are counted, equal expressions count once.
