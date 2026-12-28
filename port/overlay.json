@@ -249,6 +249,42 @@
    ]
   },
   {
+   "why": "the tag of a sound is the address of its level, or -1 for none, and the original asks for less than 0. An address is less than 0 above 2 GB with 32 bits, and on Android with ARM64, which keeps a mark in its highest byte: there the music of a level began while that of the one before still played, for as long as the loading took",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/snd.cpp",
+     "\tif (tag > -1 && tag != current_tag)",
+     "\tif (tag != -1 && tag != current_tag)"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "\t\tif (e->tag >= 0) {\n\t\t\tif (e->tag == tag) {\n\t\t\t\tif (e->flags & SND_MUTED)\n",
+     "\t\tif (e->tag != -1) {\n\t\t\tif (e->tag == tag) {\n\t\t\t\tif (e->flags & SND_MUTED)\n"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "\t\tif (e->tag >= 0) {\n\t\t\tif (e->tag == tag) {\n\t\t\t\tif (e->flags & SND_MUTED) {\n",
+     "\t\tif (e->tag != -1) {\n\t\t\tif (e->tag == tag) {\n\t\t\t\tif (e->flags & SND_MUTED) {\n"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "\tif (tag < 0)\n\t\treturn;",
+     "\tif (tag == -1)\n\t\treturn;"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "\t\tif (e->tag >= 0 && e->tag == tag && !(e->flags & SND_MUTED))\n",
+     "\t\tif (e->tag == tag && !(e->flags & SND_MUTED))\n"
+    ],
+    [
+     "src/prism3d/snd.cpp",
+     "\t\tif (e->tag >= 0 && e->tag == tag && !(e->flags & SND_MUTED)) {\n",
+     "\t\tif (e->tag == tag && !(e->flags & SND_MUTED)) {\n"
+    ]
+   ]
+  },
+  {
    "why": "the numbers of animations and poses travel as pointers; the upper half of a pointer is undefined when the function returns int",
    "edits": [
     [
