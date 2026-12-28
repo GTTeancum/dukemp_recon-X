@@ -8817,6 +8817,7 @@
 "granny:0x36f00": {"name": "?GetBoneIndexFromName@session@@QAEIPAIPBDABUgranny_sequence@@AAVcall_log_entry@@@Z", "size": 160, "unit": "src/granny/session.cpp"},
 "granny:0x36fa0": {"name": "?GetBoneState@session@@QAEIPAUgranny_transform_state@@ABUgranny_sequence@@IIAAVcall_log_entry@@@Z", "size": 640, "unit": "src/granny/session.cpp", "self": 1},
 "granny:0x3750": {"name": "_GrannyLockNextNewTexture@8", "size": 496, "unit": "src/granny/granny.cpp", "self": 1, "asm": "lock_decrement", "cleanup": {"0x5b030": 8, "0x5b038": 11, "0x5b043": 10}},
+"granny:0x37780": {"name": "?LockSequenceForRayIntersection@session@@QAEIABUgranny_sequence@@PBM1PAU2@AAVcall_log_entry@@@Z", "size": 1712, "unit": "src/granny/session.cpp", "self": 1, "cleanup": {"0x5ddc0": 11, "0x5ddcb": 11, "0x5ddd6": 11, "0x5dde1": 10}},
 "granny:0x37e30": {"name": "?GetIntersectionsLeft@session@@QAEIABUgranny_sequence@@PAIAAVcall_log_entry@@@Z", "size": 64, "unit": "src/granny/session.cpp"},
 "granny:0x37e70": {"name": "?GetNextIntersection@session@@QAEIABUgranny_sequence@@PAUintersection_info@@AAVcall_log_entry@@@Z", "size": 176, "unit": "src/granny/session.cpp"},
 "granny:0x37f20": {"name": "?UnlockIntersection@session@@QAEIABUgranny_sequence@@AAVcall_log_entry@@@Z", "size": 112, "unit": "src/granny/session.cpp"},

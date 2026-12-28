@@ -1,7 +1,5 @@
 // granny.dll 0x18640-0x1b2f0: the collections that own meshes, textures and controllers, and what keeps one object of them alive or loaded.
 // File, class and member names are ours, but the class names mesh (ours) and cas::rst_controller (RTTI).
-// Not equal yet: Release and the destructors of lock and read_lock. Length, calls and stack are those of the original, only the registers of `this` and of the
-// second list are exchanged. 12,000 spellings, dead code and other texts of owned_pointer::Free do not change that.
 #include "granny/geometry_constants.h"
 #include "granny/counted.h"
 #include "granny/mesh.h"

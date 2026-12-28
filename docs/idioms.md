@@ -1305,8 +1305,8 @@ PROVEN in C2.DLL 13.00.9044 by tracing GrgNewGlobreg 0x1070637f, ColRemoveGlobre
 Levers: a local that is mentioned earlier (set where it is declared), one more or one fewer constant with a single use. No lever: priorities, a declaration without a value, signed/unsigned, while/for, unless they change the first mention.
 - skmod 0x2f80: `bytes` was mentioned behind `inst`. `unsigned int bytes = 0;` at the top and `return bytes;` at the end: STRICT.
 - Original habit, PROVEN by accepted functions: values set at the declaration and set again before use (`int count = 0;` 0x7e3e0, `int new_episode = -1; int new_part = -1;` 0xe2640); without them both functions are lost.
-- granny 0x37780: the registers are edi = Mesh, ebx = its second counter (Mesh + const, 48 a step), ebp = this. Ours: this 33, counter 38, Mesh 58; the original needs Mesh < counter < this. `this` gets the number of the x87 value that is given up last
-  (now Distance 33), the counter that of the one before (Cosine 38), Mesh that of the group in front of the four (58). So the original has a fifth x87 value there, or Distance is given up earlier and one more split name is mentioned before Mesh. HYPOTHESIS which.
+- granny 0x37780 (PROVEN, strict): one more x87 value was needed in front of the names; it came from an inline helper that called `sqrtf` instead of `(float)sqrt`. Both give the same instructions, but the inline
+  function of math.h has a parameter and a result of its own. So the call of a C runtime function in a helper is a lever: `sqrtf`/`(float)sqrt`, `fabsf`/`(float)fabs` and the like.
 
 ## Folded index (2026-12-24)
 PROVEN: duke_base 0xfd4e0. Inside `if (.. && field_cdc == 0)` the source uses `way_point[field_cdc]`; VC6 puts in the known 0, so the code reads `way_point[0]`. The expression still takes part in the numbering: the index

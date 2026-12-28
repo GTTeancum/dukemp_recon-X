@@ -104,7 +104,7 @@ inline bool IsPositive(real64 Value) { return Value > 0.00001; }
 
 inline real32 Absolute(real32 Value) { return (real32)fabs(Value); }
 
-inline real32 Length(vector3 const &A) { return (real32)sqrt(Dot(A, A)); }
+inline real32 Length(vector3 const &A) { return sqrtf(Dot(A, A)); }
 inline vector3 &operator/=(vector3 &A, real32 B) { return A *= 1.0f / B; }
 inline vector3 operator/(vector3 const &A, real32 B) { return A * (1.0f / B); }
 
@@ -1205,7 +1205,6 @@ inline bool IsFurther(intersection_record const &A, intersection_record const &B
 }
 
 // Finds all triangles of a sequence that a ray goes through and keeps them in the order of their distances.
-// Not equal yet, but complete: 4 of 1,710 bytes, the order in which two registers are loaded again at the end of the loop over the triangles.
 granny_result session::LockSequenceForRayIntersection(granny_sequence const &Sequence, real32 const *Origin, real32 const *Direction, granny_sequence *Lock, call_log_entry &Call)
 {
 	sequence_entry *Entry;

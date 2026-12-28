@@ -198,7 +198,7 @@ Sizes are inline units of cl 12 (diagnostic: each empty statement `0;` adds 2). 
 - Limits: `ToMatrix` at most 454 units (441 now; 0x39cd0 expands it twice). `growing_array::Reserve` at least 97. `vector3` constructor between 52 and 88.
   `transform()` 0x1df40 breaks at 117, 0x3a3d0 at 125.
 
-### 0x37780 (4 of 1,710 bytes, body complete)
+### 0x37780 (was 4 of 1,710 bytes; solved since, see the end)
 - Needed: references to the three points and the three normals in the order A, B, C before Position; `(real32)(1.0f - U - V)`; the handle copied field by field (`Granny`, `Sequence`);
   one more small inline call after the division of the normal. Without that call operator/ has a pool of 92 units and expands operator* (90). STRONG that it exists.
   HYPOTHESIS that it is the comparison of two records (`IsFurther`): 12 other places give the same code.
@@ -284,7 +284,7 @@ Equal now: 0x18a60, 0x19060, 0x19220, 0x19580, 0x19b50, 0x19e40, 0x1a180, 0x1a31
 ### Open, cause measured
 | function | differs | cause, what is excluded |
 |---|---|---|
-| 0x37780 | 4 | order of the reloads at the end of the loop: original edi, ebx, ebp. 208 more combinations NEGATIVE |
+| 0x37780 | 4 (solved since, see the end) | order of the reloads at the end of the loop: original edi, ebx, ebp. 208 more combinations NEGATIVE |
 
 ## The session class (0x31c60-0x3c280)
 
@@ -314,7 +314,7 @@ All names are ours (inferred) unless said otherwise.
 
 | Function | State | What decides |
 |---|---|---|
-| LockSequenceForRayIntersection 0x37780 | 4 of 1710 | reload order of two registers, see "Facts from GR17" |
+| LockSequenceForRayIntersection 0x37780 | 4 of 1710 (solved since, see the end) | reload order of two registers, see "Facts from GR17" |
 
 The trials used padded headers in build/x only; nothing of them is in src.
 
@@ -514,7 +514,7 @@ thousands of spellings of the product itself had not helped. The rows above that
 - Method: compile every layout with a listing and look only at the order of the stores. That shows what a constructor in a place does, also when the byte count gets no better.
 - PROVEN (0x27650 transform::Blend, strict): the nine sums of Scale do not all have the same form. Some go through `Mix` (reference and a named sum), others stand directly. 168 of the 512 ways to split them are
   exact; about 150 forms that treat all nine alike are not. The first one has to be a `Mix`. Ours: the first row through `Mix`; which split the author had is open.
-- NEGATIVE: 0x37780 stays at 4 bytes (2,460 texts with references for some uses of `Mesh`, its binding, the list and the counter).
+- NEGATIVE (solved since, see the end): 0x37780 stays at 4 bytes (2,460 texts with references for some uses of `Mesh`, its binding, the list and the counter).
 
 ## GetLayout again (2026-12-27)
 
@@ -526,9 +526,9 @@ thousands of spellings of the product itself had not helped. The rows above that
 - PROVEN: `bink_texture_handler.cpp` (0x3c280-0x3c6d0) was compiled like the Bink library (`-O2 -G6`), not like Granny (`-Ow -GR -GX`). With that, 0x3c460 and 0x3c510 are strict with the plain text of the raw
   and S3 handlers, and the other 17 functions of the unit stay strict. About 130,000 texts had been tried with the wrong settings. Lesson: with a rest that no text moves, first compile the unit with other settings
   and compilers, with its matched functions as control. A unit whose functions match may still have a wrong flag.
-- For 0x37780 (and for 0x47880 and 0x3def0, solved below) the settings are right (PROVEN: their matched neighbours, 40, 25 and 23 functions, match only with them or with compilers that give the same code; RTM to SP6, with and without
+- For 0x37780, 0x47880 and 0x3def0 (all solved below) the settings are right (PROVEN: their matched neighbours, 40, 25 and 23 functions, match only with them or with compilers that give the same code; RTM to SP6, with and without
   the Processor Pack, solve none of the three).
-- 0x37780 (4 bytes): NEGATIVE 63,900 edits of `tools/search.py` (`climb` and `mix`). `search.py` cannot take the other two out of their units.
+- 0x37780 (4 bytes, solved below): NEGATIVE 63,900 edits of `tools/search.py` (`climb` and `mix`). `search.py` cannot take the other two out of their units.
 
 ## The two Bink functions: ask what the number stands for (2026-12-28, later)
 
@@ -544,3 +544,12 @@ Keys: a variable or parameter with number n has 32*n, a value loaded through the
   STRONG: that `sound_lock` is volatile (a counter another thread changes; the wait loop reads it). HYPOTHESIS: that the second is `read_error`, the copy of the volatile flag of the file reader;
   `decoded_frame` or `first_frame_time` in its place give the same bytes, all three together do not.
 - NEGATIVE: 45 single edits and 121 forms of the two clamps leave the number alone: comparisons are brought into one form before they are counted, equal expressions count once.
+
+## The last one: 0x37780 LockSequenceForRayIntersection (2026-12-28)
+
+- PROVEN (strict, 1,710 bytes): `Length` is `return sqrtf(Dot(A, A));`, not `(real32)sqrt(Dot(A, A))`. `sqrtf` is an inline function of math.h, so one more float value reaches the x87 candidates and the numbers behind
+  it become Mesh 45, counter 60, this 71: the reloads stand as in the original (edi, ebx, ebp). The code of the square root itself is the same in both forms, which is why nothing pointed at it. A named variable for the
+  square or for the result changes nothing; `(real32)sqrt` gives the 4 bytes in every form.
+- PROVEN: 0x5dde1 (10 bytes) is the entry of its exception code and is compared with it, like 0x5ddc0, 0x5ddcb and 0x5ddd6. With that all 2,502 functions of the part the game uses are strict.
+- Found by a search over the **helpers** (258 texts), after 66,000 texts of the function itself had failed. The trace had already said "one more x87 value"; the place to look for it was an inline function, not the body.
+- The other square roots of the library (normals.cpp, quaternion.cpp, transform.cpp, Length of a quaternion in session.cpp) match with `(real32)sqrt`; whether they were `sqrtf` as well is not known.
