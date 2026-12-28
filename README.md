@@ -21,7 +21,7 @@ As far as we know, neither was ever released as source. The ports are made from 
 - **Full detail on weak devices.** The aim is the whole picture, with its dynamic lights, shadows and effects, on hardware that was never meant for it. We make the engine do less work, not show less.
 - **The same game.** It is compared with the original program picture by picture: the same movement, monsters, damage and even the same random numbers. Differences are looked into until their cause is known.
 - **Any screen.** The full resolution of the display, wide screens, 120 Hz and more, with settings for how much more a wide screen shows, texture filter, render scale and frame limit.
-- **Any controls.** Keyboard, gamepad, or touch controls that change with what Duke is doing.
+- **Any controls.** Keyboard, gamepad, or touch controls that change with what Duke is doing. Each one plays the whole game alone, and every action, from quick save to pause, can go on any key, button or place on the screen ([how](port/docs/CONTROLS.md)).
 - **Fewer crashes.** Bugs of the original that we found to crash the game are fixed. Its quirks stay.
 - **Room for mods.** All features of the engine are kept, also those the campaign never uses.
 

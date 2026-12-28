@@ -92,7 +92,7 @@ AppImage and writes to `dukemp-port` there; it was started in WSL and played the
 
 ## PortMaster
 
-`pack.sh portmaster` lays out the port: script, `port.json`, program, `gamedata` for the game. The controls come through SDL's gamepads, so no key mapping is needed. The script makes Start open the menu and L2, R2 change the weapon, and the log
+`pack.sh portmaster` lays out the port: script, `port.json`, program, `gamedata` for the game. The controls come through SDL's gamepads, so no key mapping is needed (Start is the menu, L2 and R2 change the weapon). The script makes Start open the menu and L2, R2 change the weapon, and the log
 (`conf/prism3d.log`) says every ten seconds how fast the game runs. The report from the R36S: [issue 1](https://github.com/missingno7/dukemp_recon/issues/1). Some devices give A and B, X and Y the other way round; they can be bound in the options of the game.
 To do: a picture, a README and the checks of the PortMaster project. SDL3 has to have the KMS/DRM driver in it.
 
@@ -123,7 +123,7 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
   says so when it is missing. The port builds vitaGL itself, with a store for compiled shaders: the one in VitaSDK would compile each again in every run, with a stop each time.
 - **Enums.** The GCC of VitaSDK gives an enum as few bytes as it needs. The structures of the engine need four, so everything of ours and SDL are compiled with `-fno-short-enums`; the linker warns of that, and it is meant.
 - **Memory.** 128 MB for the C library. Counted in Linux in four levels, the program itself takes at most 91 MB with a pool of 64 MB. The rest, and the 128 MB of the graphics chip, is for textures.
-- **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
+- **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the next weapon, Start the menu; the game can change them ([CONTROLS.md](CONTROLS.md)).
 - **Speed.** Unknown: nobody has measured it on a console. See "What vitaGL costs" below for what could be measured without one.
   [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
 

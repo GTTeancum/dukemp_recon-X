@@ -398,8 +398,7 @@ The original cannot be played with a gamepad alone: some places listen to the ke
 - Films: button 1 or 3 (the kick; its key is Space, which skips them). The credits: any button. The pages of the story: any button.
 - The sliders for volume and gamma take effect at once; that for gamma did not at all.
 
-Menu: Start is the key Escape on the Vita, the Switch, a Steam Deck and where `DUKEMP_PAD_MENU=1` is set (PortMaster), and the triggers are buttons 7 and 8 there, the weapon before and after. Elsewhere Start stays button 8 as in the original.
-Still for a keyboard only: F5, F9, F10 (quick save and load, restart) and the password for the gore; the game saves at checkpoints and when it is left.
+All actions, their triggers and the pages for them: [CONTROLS.md](CONTROLS.md). Start opens the menu everywhere. Still for a keyboard only: a name of one's own for a saved game, and the password for the gore.
 
 ## Files, saves, threads
 

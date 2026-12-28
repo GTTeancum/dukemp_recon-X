@@ -29,7 +29,7 @@ LINUX = '''1. Install or unpack the game, for example the GOG installer with inn
 ARM = '''1. Install or unpack the game, for example the GOG installer with innoextract, and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
 2. Start ./dukemp in it. dukemp.png is the icon, for a shortcut of your own.
 
-EXPERIMENTAL: demos of the game were run to their end on a Raspberry Pi 5 without a desktop. Not tried: a desktop, a gamepad, other devices. Without a keyboard set DUKEMP_PAD_MENU=1: Start then opens the menu.
+EXPERIMENTAL: demos of the game were run to their end on a Raspberry Pi 5 without a desktop. Not tried: a desktop, a gamepad, other devices.
 '''
 MAC = '''1. Unpack the game, for example the GOG installer with innoextract (Homebrew has it), and put the whole folder "{folder}" into the folder with prism3d.ini and the folder "duke".
 2. The program is not signed with a key that Apple knows. Allow it once in a terminal:  xattr -dr com.apple.quarantine {folder}

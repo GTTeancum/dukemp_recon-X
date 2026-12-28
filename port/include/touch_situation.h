@@ -71,7 +71,14 @@ static void touch_situation(game_base_proc_t *game)
 	s.skip = s.jetpack = false;
 	s.weapons = 0;
 	if (game->mode != 7 || !game->world || game->demo_file) {  // no game, or a demo: the menu can still be opened
+		s.paused = false;
 		s.offer = PO_MENU;
+		return;
+	}
+	s.paused = s.paused && game->maps_asleep;
+	if (s.paused) {
+		game_module->sub_e8da0("PAUSED", 1.0f);  // a message fades in its last second, so this one does when the game goes on
+		s.offer = PO_GO | PO_MENU;
 		return;
 	}
 	// The results of a part, and the story after them: both say "press any key". Whatever state the player is still in, there is nothing else to do.

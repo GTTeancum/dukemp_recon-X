@@ -37,6 +37,8 @@ void (*port_aside)(void (*work)());  // aside.cpp; the checks of single modules 
 void (*port_aside_wait)();
 bool port_aside_busy;
 
+class port_input_t *port_input;  // controls.cpp
+
 unsigned int port_random = 1;
 
 // The compiler puts it into the place of functions without a body.

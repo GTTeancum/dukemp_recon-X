@@ -47,7 +47,7 @@ def state(p):
 
 def one(a, seed):
     levels = level_names(argparse.Namespace(data=Path(a.game))); text, seconds, counts = script(seed, a.hours, levels); d = Path(a.out) / f'soak_{seed}'; shutil.rmtree(d, ignore_errors=True); d.mkdir(parents=True); (d / 'script.txt').write_text(text)
-    env = {**os.environ, 'DUKEMP_DATA': str(Path(a.game).resolve()), 'DUKEMP_HIDDEN': '1', 'DUKEMP_WINDOW': '640x480', 'SDL_AUDIO_DRIVER': 'dummy', 'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_STEP': str(a.step), 'DUKEMP_CLOCK': str(a.clock)}
+    env = {**os.environ, 'DUKEMP_DATA': str(Path(a.game).resolve()), 'DUKEMP_HIDDEN': '1', 'DUKEMP_TEST_PAD': '0', 'DUKEMP_WINDOW': '640x480', 'SDL_AUDIO_DRIVER': 'dummy', 'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_STEP': str(a.step), 'DUKEMP_CLOCK': str(a.clock)}
     if sys.platform != 'win32': env['SDL_VIDEO_DRIVER'] = 'dummy'
     begin = time.time(); seen = []; last_size = -1; still = 0
     with open(d / 'stderr.txt', 'w') as e:

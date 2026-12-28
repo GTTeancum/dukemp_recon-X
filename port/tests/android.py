@@ -165,6 +165,16 @@ def options(t):
 
 
 @check
+def controls(t):
+    """OPTIONS, CONTROLS with a finger: a swipe moves the list and chooses nothing; a tap on the fourth line of what is there then, CLEAR; the page for the screen, SIZE; ACCEPT"""
+    t.start(MENU + '4000 ui s menu_controls:screen:ui_hdl_options_controls ui/scripts/scr_options_controls.sc\n6000 shot list.ppm\n12000 shot list_moved.ppm\n26000 quit\n'); t.wait('shot list.ppm'); time.sleep(0.5)
+    t.shell('input swipe {} {} {} {} 300'.format(*t.place(400, 340), *t.place(400, 140))); time.sleep(2); t.shell('input swipe {} {} {} {} 300'.format(*t.place(400, 140), *t.place(400, 360))); time.sleep(1); t.shell('input swipe {} {} {} {} 300'.format(*t.place(400, 140), *t.place(400, 360))); t.wait('shot list_moved.ppm'); time.sleep(0.5)
+    t.tap(400, 185); time.sleep(1); t.tap(120, 440); time.sleep(1); t.tap(400, 70); time.sleep(1); t.tap(400, 70); time.sleep(1); t.screen('controls_page'); t.tap(400, 143); time.sleep(1); t.tap(540, 440); ok = t.end(60); t.picture('list'); t.picture('list_moved')
+    kept = t.shell(f'cat {HOME}/duke/base/config.cfg'); lost = [n for n in ('larrow "left', 'rarrow "right', 'uarrow "up', 'darrow "down', 'lctrl "jump', 'lalt "attack', 'space "kick', 'z "pipebomb') if f'bind_imp {n}' not in kept]
+    return [(ok, f'ended by itself after {t.took:.1f} s'), (lost == ['darrow "down'], f'moved the list, then cleared the fourth line: without a key now {lost}'), ('touch_size "105"' in kept, 'a tap on SIZE')]
+
+
+@check
 def pause(t):
     """Home button in a level: the clock of the engine stands still, the settings are saved, and the level goes on after the return. Nobody shoots at Duke in this one"""
     t.start(MENU + '5000 map e01p01_a02\n20000 shot before.ppm\n28000 shot after.ppm\n28500 quit\n'); there = t.wait('shot before.ppm', 60); time.sleep(0.5); config = f'stat -c %s {HOME}/duke/base/config.cfg 2>/dev/null'
@@ -183,7 +193,7 @@ def lost(t):
 @check
 def back(t):
     """The Back button is Escape and does not close the app"""
-    t.start(MENU + '5000 bind_cmd esc "echo back is escape" 1\n12000 quit\n'); said = lambda log: len(re.findall(r' : echo back is escape\r?$', log, re.M)); t.wait('bind_cmd esc', 15); time.sleep(1)
+    t.start(MENU + '5000 bind_cmd esc "echo back is escape" 1\n12000 quit\n'); said = lambda log: len(re.findall(r' : echo back is escape\r?$', log, re.M)); t.wait('bind_cmd esc "echo', 15); time.sleep(1)
     before = said(t.shell(f'cat {HOME}/prism3d.log')); t.shell('input keyevent BACK'); time.sleep(1); alive = bool(t.pid()); ok = t.end(20)
     return [(alive and ok, f'app goes on; ended by quit after {t.took:.1f} s'), ((before, said(t.log)) == (0, 1), 'the engine got Escape once')]
 

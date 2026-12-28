@@ -33,7 +33,7 @@ class Run:
     def __init__(self, a, name, args, files={}, env={}, timeout=60):
         self.dir = ROOT / 'build/run/tests' / name; shutil.rmtree(self.dir, ignore_errors=True); self.dir.mkdir(parents=True)
         for f, t in files.items(): p = self.dir / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t, newline='\n')
-        t = time.time(); e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_WINDOW': a.window, 'SDL_AUDIO_DRIVER': 'dummy', **env}
+        t = time.time(); e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_TEST_PAD': '0', 'DUKEMP_WINDOW': a.window, 'SDL_AUDIO_DRIVER': 'dummy', **env}
         try: self.code = subprocess.run([str(a.exe), *args], cwd=self.dir, env=e, timeout=timeout, stdout=subprocess.DEVNULL, stderr=(self.dir / 'stderr.txt').open('w')).returncode
         except subprocess.TimeoutExpired: self.code = 'time out'
         self.time = time.time() - t; self.pictures = {q.stem: picture(q) for q in self.dir.glob('*.ppm')}; self.log = (self.dir / 'prism3d.log').read_text(encoding='latin1') if (self.dir / 'prism3d.log').exists() else ''
@@ -69,7 +69,7 @@ def play(a, name, script, timeout=60, env={}): return Run(a, name, [], {'script.
 
 
 # What check_touch in engine/check.cpp does: the impulses while a finger is down, and those after it. The key Space skips films; input.cfg has it for kick, too
-TOUCH = [w + ' | ' for w in ('left', 'right', 'up', 'down', 'right up', 'jump', 'attack', 'kick', 'up', 'pipebomb')] + ['| next ', '| prev ', '| next ', 'look | ', 'kick space| ', 'escape| ']
+TOUCH = [w + ' | ' for w in ('left', 'right', 'up', 'down', 'right up', 'jump', 'attack', 'kick', 'up', 'pipebomb')] + ['| next ', '| prev ', '| next ', 'look | ', 'skip | ', '| escape ']
 PLACES = dict(pad=(.23, .27), jump=(-.12, .2), fire=(-.33, .205), kick=(-.12, .395), use=(-.32, .41), bomb=(-.1, .57), weapon=(-.27, .59), look=(-.1, .715), go=(-.12, -.12), menu=(.09, -.09), places=(-.08, -.08))    # touch_at_* in engine/touch.cpp
 
 
@@ -103,7 +103,7 @@ SCENES = {
     'hang': ('e04p01_a01', '15000 put -2500 -1598 -1856\n18000 quit\n', [('hangs on an edge', 17900, 8, 'pad jump look menu')]),
     'all': ('e01p01_a01', '16000 uset touch_all 1\n18000 uset touch_all 0\n22000 uset touch_all 1\n23000 kill\n24800 quit\n', [
         ('"always show everything"', 17900, 3, WALK + ' use bomb weapon look'), ('switched off again', 21900, 3, WALK + ' look'), ('dead with it', 24700, 0, '')]),
-    'camera': ('e02p03_a01', f'''16000 put 168 352 424\n18000 keydown 0xc8\n18300 keyup 0xc8\n22000 touch 0 {finger('go')}\n22100 lift 0 0 0\n24000 quit\n''', [
+    'camera': ('e02p03_a01', f'''16000 put 168 352 424\n18000 touch 0 {finger('use')}\n18300 lift 0 0 0\n22000 touch 0 {finger('go')}\n22100 lift 0 0 0\n24000 quit\n''', [
         ('switch of a camera', 17900, 3, WALK + ' use look'), ('camera that waits for a key', 21900, 0, 'go'), ('back from the camera', 23900, 3, WALK + ' use look')]),
     'film': ('e01_intro', f'''9000 touch 0 600 300\n9100 lift 0 600 300\n14000 touch 0 {finger('go')}\n14100 lift 0 {finger('go')}\n30000 quit\n''', [
         ('"press any key"', 8900, 0, 'go'), ('film that can be skipped', 13900, 0, 'go'), ('skipped to the first level', 29900, 3, WALK + ' look')]),
@@ -124,8 +124,8 @@ def touch(a):
     In the levels each situation of docs/TOUCH.md shows its own controls and no other"""
     r = Run(a, 'touch', ['-portcheck'], env={'DUKEMP_TOUCH': '1', 'DUKEMP_TEST_PAD': '1'}); f = r.dir / 'touch.out'; got = f.read_text().splitlines() if f.exists() else []; want = TOUCH + ['1 gamepad, controls hidden']
     env = {'DUKEMP_TOUCH': '1', 'DUKEMP_WINDOW': '1280x720'}; steps = {**env, 'DUKEMP_STEP': '16667'}; level = lambda n, l, s: ex.submit(play, a, 'touch_' + n, MENU + f'5000 map {l}\n5100 offers offers.txt\n' + s, 60, steps)     # equal steps: by the real time an enemy sometimes pushes Duke away from the switch
-    page = f'''4500 touch 0 {finger('places')}\n4600 lift 0 0 0\n5000 offers offers.txt\n5500 touch 0 {finger('fire')}\n5600 slide 0 {finger('fire', -.2, -.05)}\n5700 lift 0 0 0\n6000 touch 0 {round(640 - .085 * 720)} {round(.15 * 720)}
-6100 lift 0 0 0\n6500 touch 0 {round(640 + .255 * 720)} {round(.32 * 720)}\n6600 lift 0 0 0\n7000 quit\n'''
+    tool = lambda n: f'{round(640 + (n % 6 - (2.5 if n < 6 else 2)) * .15 * 720)} {round((.25 + n // 6 * .15) * 720)}'     # BIGGER is 1, DONE 10
+    page = f'''4500 touch 0 {finger('places')}\n4600 lift 0 0 0\n5000 offers offers.txt\n5200 touch 0 {tool(1)}\n5300 lift 0 0 0\n5500 touch 0 {finger('fire')}\n5600 slide 0 {finger('fire', -.2, -.05)}\n5700 lift 0 0 0\n6500 touch 0 {tool(10)}\n6600 lift 0 0 0\n7000 quit\n'''
     with ThreadPoolExecutor(6) as ex:
         m = ex.submit(play, a, 'finger', MENU + '4500 touch 0 320 392\n4600 lift 0 320 392\n6500 touch 0 426 326\n6600 lift 0 426 326\n', 20, {'DUKEMP_TOUCH': '1'})
         tap = lambda t, x, y: f'{t} touch 0 {x} {y}\n{t + 60} lift 0 {x} {y}\n'     # 640x480: NEW GAME opens to EASY, NORMAL, HARD in its place; OPTIONS to GRAPHICS, GAME, CONTROLS
@@ -153,7 +153,7 @@ def touch(a):
     lines = [x for x in offers(edge) if 17000 <= x[0] < 20000]; shown = ['use' in x[4] for x in lines]; changes = sum(('use' in x[3]) != ('use' in y[3]) for x, y in zip(lines, lines[1:]))
     out.append((edge.code == 0 and changes > 5 and all(shown), f'at the edge of an area "use" comes and goes {changes} times and is always seen' if all(shown) else 'it flickers at the edge of an area'))
     lines = offers(page); kept = dict(re.findall(r'uset (touch_\w+) "(.*?)"', (page.dir / 'duke/base/config.cfg').read_text(encoding='latin1'))) if (page.dir / 'duke/base/config.cfg').exists() else {}
-    moved = [float(x) for x in kept.get('touch_at_fire', '0 0').split()]; ok = kept.get('touch_size') == '110' and abs(moved[0] + .53) < .003 and abs(moved[1] - .255) < .003 and kept.get('touch_at_jump') == '-0.12 0.20'
+    moved = [float(x) for x in kept.get('touch_at_fire', '0 0').split()]; ok = kept.get('touch_size') == '110' and abs(moved[0] + .512) < .003 and abs(moved[1] - .25) < .003 and kept.get('touch_at_jump') == '-0.12 0.20'
     return out + [(page.code == 0 and ok, f'page for the places: size {kept.get("touch_size")}, fire at {moved}, kept in config.cfg')]
 
 
@@ -180,7 +180,7 @@ def input(a):
 
 @check
 def pad(a):
-    """The game with nothing but a gamepad, as on a handheld (DUKEMP_PAD_MENU=1): a new game, saving under the name that is there, or not; loading, deleting, leaving; films, credits, help, options, the weapon on the triggers"""
+    """The game with nothing but a gamepad, as on a handheld: a new game, saving under the name that is there, or not; loading, deleting, leaving; films, credits, help, options, the weapon on the triggers"""
     A, START, L2, R2, UP, DOWN, LEFT, RIGHT = 1, 0x80, 0x400, 0x800, 0x1000, 0x2000, 0x4000, 0x8000
     def press(t, *buttons): return ''.join(f'{t + 300 * i} pad 0 0 {b}\n{t + 300 * i + 120} pad 0 0 0\n' for i, b in enumerate(buttons))
     begin = press(2500, START); level = begin + '5000 new 1\n9000 map e01p01_a01\n11000 quicksave\n'; saved = level + press(13000, A); loads = saved + press(16000, START) + press(16500, A) + press(17000, DOWN, DOWN)
@@ -190,13 +190,13 @@ def pad(a):
         load=loads + press(17800, A) + press(19000, A) + '26000 quit\n', delete=loads + press(17800, RIGHT, A) + press(19000, LEFT, A) + '21000 quit\n', keep=loads + press(17800, RIGHT, A) + press(19000, A) + '21000 quit\n', leave=saved + press(16000, START) + press(16500, DOWN, DOWN, DOWN, A) + press(18500, LEFT, A) + '30000 crash\n',
         film=begin + '5000 map e01_intro\n' + press(9000, A) + '14000 quit\n', film_whole=begin + '5000 map e01_intro\n14000 quit\n', credits=begin + '5000 ui s menu_credits:screen:ui_hdl_credits ui/scripts/scr_credits.sc\n' + press(9000, A) + '12000 quit\n',
         help=begin + '5000 ui s h:screen:ui_hdl_help ui/scripts/scr_help.sc\n6000 shot one.ppm\n' + press(6500, RIGHT) + '7000 shot two.ppm\n8000 quit\n', volume=options + press(5500, DOWN, DOWN, DOWN, LEFT, LEFT, LEFT) + '8000 quit\n',
-        weapon=begin + '5000 map e01p01_a01\n6000 bind_cmd js_b7 "map trig_left"\n6100 bind_cmd js_b8 "map trig_right"\n' + press(13000, R2, L2) + '15000 quit\n', menu=begin + '5000 map e01p01_a01\n' + press(13000, START) + press(15000, START) + '17000 quit\n')
-    env = {'DUKEMP_TEST_PAD': '1', 'DUKEMP_PAD_MENU': '1', 'DUKEMP_STEP': '16667', 'DUKEMP_FAST': '1'}
+        weapon=begin + '5000 map e01p01_a01\n6000 bind_cmd js_lt "map trig_left"\n6100 bind_cmd js_rt "map trig_right"\n' + press(13000, R2, L2) + '15000 quit\n', menu=begin + '5000 map e01p01_a01\n' + press(13000, START) + press(15000, START) + '17000 quit\n')
+    env = {'DUKEMP_TEST_PAD': '1', 'DUKEMP_STEP': '16667', 'DUKEMP_FAST': '1'}
     with ThreadPoolExecutor(4) as ex: r = dict(zip(scripts, ex.map(lambda n: play(a, 'pad_' + n, scripts[n], 20, env), scripts)))
     log = lambda n: r[n].log; one, two = (next(r['help'].dir.rglob(n + '.ppm')).read_bytes() for n in ('one', 'two'))
     return [(all(x.code == 0 for x in r.values()), f'exit codes { {n: x.code for n, x in r.items() if x.code} }'), (all(games(r[n]) == ['my game.sav'] for n in ('new', 'ending', 'save', 'again', 'keep')), 'SAVE writes the game: from a new game, when the program is told to end, at once, after left and right; NO keeps it'),
         (not games(r['dont']), "DON'T SAVE writes none"), (not games(r['delete']), 'DELETE and YES take it away'), ('ui h menu_main:screen' in log('load').split('ui_hdl_episode ')[-1], 'LOAD and PLAY go into the game'),
-        ('ui_hdl_quit ' in log('leave') and ': crash' not in log('leave'), 'QUIT and YES leave'), ('ui s:l:f:b scr_tv_intro.sc' in log('film').split('> 9', 1)[-1] and log('film_whole').count('ui s:l:f:b scr_tv_intro.sc') == 1, 'a film can be skipped'), ('ui_hdl_mainmenu ' in log('credits').split('ui_hdl_credits ')[-1], 'the credits can be left'), (one != two, 'the cross turns the pages of the help'),
+        ('ui_hdl_quit ' in log('leave') and ': crash' not in log('leave'), 'QUIT and YES leave'), ('ui s:l:f:b scr_tv_intro.sc' in log('film').split('> 9', 1)[-1] and log('film').count('ui s:l:f:b scr_tv_intro.sc') == log('film_whole').count('ui s:l:f:b scr_tv_intro.sc') + 1, 'a film can be skipped'), ('ui_hdl_mainmenu ' in log('credits').split('ui_hdl_credits ')[-1], 'the credits can be left'), (one != two, 'the cross turns the pages of the help'),
         (setting(r['volume'], 'ds8_sfx_volume') < 0.75, 'the volume can be changed'), (all(f"map 'trig_{n}' was not found" in log('weapon') for n in ('left', 'right')), 'the triggers change the weapon'), ('ui h menu_main:screen' in log('menu').split('ui_hdl_mainmenu ')[-1] and log('menu').count('ui_hdl_mainmenu ') > 1, 'Start opens the menu and leaves it')]
 
 

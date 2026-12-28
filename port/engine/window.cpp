@@ -10,11 +10,9 @@
 #include "prism3d/rend.h"
 #include "prism3d/window.h"
 #include "port.h"
+#include "controls.h"
 
 bool port_script(port_event_t *e);  // check.cpp
-void port_touch(const port_event_t &p);  // touch.cpp
-void port_touch_reset();
-void port_touch_frame();
 void process_store_cfg();
 
 HWND main_hwnd;  // the port has no hidden main window: any value but 0
@@ -105,6 +103,8 @@ void port_handle(const port_event_t &p)
 	case PE_WHEEL:
 		if (inp_active) {
 			memset(&e, 0, sizeof(e));
+			if (port_list_shown())
+				port_list_move(p.code > 0 ? -3 : 3);
 			e.type = p.code > 0 ? IE_WHEEL_UP : IE_WHEEL_DOWN;
 			inp_event(&e);
 			inp_event(&e);
@@ -144,8 +144,13 @@ BOOL PeekMessage(MSG *, HWND, unsigned int, unsigned int, unsigned int)
 {
 	port_event_t e;
 
-	while (port_next_event(&e) || port_script(&e))
-		port_handle(e);
+	while (port_next_event(&e) || port_script(&e)) {
+		if ((e.type == PE_KEY_DOWN && e.code != 1) || e.type == PE_BUTTON_DOWN)  // not Escape, which is also the button Back of Android
+			port_device = PD_KEYS;
+		if (!port_capture_event(e))
+			port_handle(e);
+	}
+	port_controls_frame();
 	port_touch_frame();
 	return FALSE;
 }

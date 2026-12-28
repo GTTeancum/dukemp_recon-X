@@ -1,7 +1,7 @@
 # Touch controls
 
 Wish of the owner (2026-12-23): better than the controls of the earlier recompilation; what is on the screen depends on the situation, never more buttons than are needed.
-State: built. `include/touch_situation.h` asks the game what the player can do, `engine/touch.cpp` shows the controls for it, `render.cpp` draws them. Feel and reach have not been judged on a phone.
+State: built. Which key, button or place on the screen does what, for all devices: [CONTROLS.md](CONTROLS.md). `include/touch_situation.h` asks the game what the player can do, `engine/touch.cpp` shows the controls for it, `render.cpp` draws them. Feel and reach have not been judged on a phone.
 
 ## What the official iOS version teaches
 
@@ -12,12 +12,12 @@ Added later on demand: size, transparency and position of the controls; gamepads
 ## Rules
 
 1. The game decides what is shown, not a guess from the picture: the controls read the state of the player and of the areas around, and never write to them. They only drive the impulses of input.cfg.
-   Three things have no impulse and use what the keyboard uses: Escape for the menu, Space to skip a film, the command `weap N` (keys 1 to 8 in input.cfg; the game itself gives it for the impulses `prev` and `next`).
+   What has no impulse is a command that a key could have as well (`engine/controls.cpp`): `escape`, `skip`, `weap N`, `quicksave` ...
 2. Never move a button under a finger: jump and fire have fixed places. A button that a finger holds stays until it is let go.
 3. A button appears at once when it can be used. It stays 0.6 s longer than it is of use and then fades for 0.3 s, so that it does not flicker at the edge of an area.
 4. The touch area is a third larger than the picture. Left half: the pad appears where the thumb lands and follows it. Controls keep clear of notches and gesture edges.
 5. Jump and kick lie so that the thumb can slide from one to the other: jump-kicks were the hardest move on phones.
-6. A gamepad hides everything.
+6. A gamepad, a key or a mouse button hides everything; the first finger after that brings it back and does nothing else.
 
 ## What is shown when
 
@@ -36,6 +36,7 @@ Added later on demand: size, transparency and position of the controls; gamepads
 | Duke moves by himself: onto a track, to a ladder, into a teleporter, up an edge, at a switch | states 4, 5, 7, 9, 11 | pad (what the thumb holds counts right after); "use" at a switch that must be held |
 | At something that waits for the player | see below | + "use": a hand, a door with an arrow, or a ladder |
 | Looks at a babe, caught by a gator | states 1, 2 | menu button only |
+| The game is paused | `port_situation.paused` | menu button; "continue", or a tap anywhere |
 | Menu, dialog | bindings of the game off (`inp_game_keys`) | the finger is the pointer; in the menu also the button for the places |
 | Film, loading, death | state 0, `field_a14`, `health`, `field_534` of the game process | nothing, or one button: skip when `skipable_script` is set, continue when a view waits for a key |
 | Looking around | 0.6 s without an action in the states 3, 6, 8, 10 | + small eye; held, the directions turn the camera |
@@ -92,13 +93,18 @@ So a touch only points at first; it clicks three frames of the game later, unles
 
 ## Settings
 
-The button with three sliders at the top right of the menu opens a page: every control can be dragged to its place, and eight buttons stand for smaller, larger, fainter, stronger, mirrored for the left hand, always
-show everything, everything as it was, done. The settings are variables of the engine and are kept in its `config.cfg`: `touch_size`, `touch_alpha` (percent), `touch_mirror`, `touch_all`, `touch_at_NAME` (place).
+**Menu button.** A tap opens the menu when the finger is lifted. Held, or slid down, it shows six more: pause, quick save, quick load, restart, help, screenshot; the finger goes to one of them and is lifted. So nothing of this needs a place of its own.
+
+**Page for the places.** The button with three sliders at the top right of the menu, or PLACES in OPTIONS, CONTROLS, TOUCH SCREEN. Every control can be dragged. One that was touched is chosen, and smaller and larger are then for it alone, else for all.
+The others: fainter, stronger, mirrored for the left hand, always show everything, add a button, another action for the chosen one, remove or hide it, everything as it was, done.
+Up to eight buttons of the player's own, for any action; they are shown only when they are of use, too (a weapon that Duke has not got has no button). TOUCH SCREEN in the menu turns them on and off by name and has layouts: STANDARD, SMALLER (a tablet), LARGER, YOUR OWN.
+
+The settings are variables of the engine and are kept in its `config.cfg`: `touch_size`, `touch_alpha` (percent), `touch_mirror`, `touch_all`, `touch_at_NAME` (place, size in percent, 0 = hidden), `touch_button1` to `8` (place, size, action).
 
 ## Tests
 
 `tests/run.py touch`: each control gives its impulse and no other; a level or place for each row of the table but those named below, with exactly the expected controls; a held button survives a change of the situation;
-no flicker at the edge of an area; slide from jump to kick; choice of weapons; the page for the places. The script words `offers`, `look` and `put` of `engine/check.cpp` are for this.
+no flicker at the edge of an area; slide from jump to kick; choice of weapons; the page for the places. The script words `offers`, `look` and `put` of `engine/check.cpp` are for this. `tests/controls.py touch switching`: scrolling, a button of one's own, saving without a key, changing the device.
 
 Without a scene: the ropes of the porkchopper, a switch that is held (no level has one: `switch_type` 0 stands in no `world.scr`), bombs that lie around with none left, states 1 and 2, a ladder below.
 

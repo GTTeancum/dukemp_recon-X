@@ -27,6 +27,7 @@ typedef unsigned int skmod_control_t;
 #include "game/gen/actor_debris_e.h"
 #include "decal_file.h"
 #include "port.h"
+#include "controls.h"
 
 void port_touch(const port_event_t &p);  // touch.cpp
 void port_touch_frame();
@@ -54,6 +55,7 @@ static void check_touch()
 	port_event_t e;
 
 	port_situation.offer = ~0;
+	port_controls_frame();
 	port_touch_frame();
 	memset(&e, 0, sizeof(e));
 	for (int i = 0; out && port_controls_shown && i < 5 + (int)(sizeof(others) / sizeof(others[0])); i++) {
@@ -80,7 +82,9 @@ static void check_touch()
 			for (int k = 0; k < IMPULSES; k++)
 				if (inp_impulse_value(k, 0) != 0.0f)
 					fprintf(out, "%s ", inp_impulse_get(k)->alias);
-			fprintf(out, "%s%s", inp_trigger(1)->down ? "escape" : "", inp_trigger(0x39)->down ? "space" : "");
+			for (int t = 0; t < TRIGGERS; t++)
+				if (inp_trigger(t)->down && inp_trigger(t)->bind)
+					fprintf(out, "%s ", inp_trigger(t)->bind->command);
 			fprintf(out, up ? "\n" : "| ");
 			e.type = PE_FINGER_UP;
 			if (!up)
@@ -88,6 +92,7 @@ static void check_touch()
 		}
 	}
 	port_pads_open();
+	port_controls_frame();
 	port_touch_frame();
 	if (out) {
 		fprintf(out, "%d gamepad, controls %s\n", port_pads_count(), port_controls_shown ? "shown" : "hidden");
@@ -416,10 +421,10 @@ static bool script_word(char *what, port_event_t *e, port_event_t *up, unsigned 
 		return false;
 	}
 	if (word == 3 && !strncmp(what, "pad", 3)) {
-		float x = 0.0f, y = 0.0f;
+		float x = 0.0f, y = 0.0f, rx = 0.0f, ry = 0.0f;  // the right stick may be left out
 		int buttons = 0;
-		sscanf(arg, "%f %f %d", &x, &y, &buttons);
-		port_pad_test(x, y, buttons);
+		sscanf(arg, "%f %f %d %f %f", &x, &y, &buttons, &rx, &ry);
+		port_pad_test(x, y, rx, ry, buttons);
 		return false;
 	}
 	bool touch = word == 5 && !strncmp(what, "touch", 5), slide = word == 5 && !strncmp(what, "slide", 5);
@@ -439,6 +444,11 @@ static bool script_word(char *what, port_event_t *e, port_event_t *up, unsigned 
 	if (word == 7 && !strncmp(what, "pointer", 7)) {
 		e->type = PE_POINTER;
 		sscanf(arg, "%d %d", &e->x, &e->y);
+		return true;
+	}
+	if (word == 5 && !strncmp(what, "wheel", 5)) {
+		e->type = PE_WHEEL;
+		e->code = atoi(arg);
 		return true;
 	}
 	bool button = word == 6 && !strncmp(what, "button", 6), down = word == 7 && !strncmp(what, "keydown", 7), key = word == 3 && !strncmp(what, "key", 3);
@@ -538,7 +548,7 @@ static bool talk(port_event_t *e, port_event_t *up, unsigned int *up_time)
 }
 
 // Environment variable DUKEMP_SCRIPT: a file with lines "MILLISECONDS WHAT", the time counted from the first call. WHAT is key NUMBER [CHARACTER] (down and
-// up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, button NUMBER, touch, slide or lift FINGER X Y (pixels of
+// up 50 ms later; numbers of port_event_t), keydown, keyup, pointer X Y, wheel 1 or -1, button NUMBER, touch, slide or lift FINGER X Y (pixels of
 // the window), pad X Y BUTTONS, lost (as if Android had taken the GL context), controls (draws those for fingers), shot FILE.ppm,
 // look FILE.ppm (with the controls), offers FILE (from now on the controls that are there, are held, and what they drive),
 // where FILE (from now on the place of the player in every frame; until where alone, before the level goes), reach (how far a shot flies to both sides), put X Y Z (the player to another place), size WIDTH HEIGHT (of the window), or a command of the console.

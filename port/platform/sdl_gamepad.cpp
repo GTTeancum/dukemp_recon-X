@@ -9,18 +9,6 @@ static const SDL_GamepadButton order[] = { SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD
 	SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, SDL_GAMEPAD_BUTTON_BACK, SDL_GAMEPAD_BUTTON_START,
 	SDL_GAMEPAD_BUTTON_LEFT_STICK, SDL_GAMEPAD_BUTTON_RIGHT_STICK };
 
-// Without a keyboard nothing would open the menu, so Start is the key Escape (sdl_window.cpp) and not a button. The weapons before and after, which input.cfg of the
-// game has on Back and Start, are on the triggers as well.
-bool port_pad_menu()
-{
-#if defined(__vita__) || defined(__SWITCH__)
-	return true;
-#else
-	static const char *asked = SDL_getenv("DUKEMP_PAD_MENU"), *deck = SDL_getenv("SteamDeck");
-	return asked ? *asked == '1' : deck && *deck == '1';
-#endif
-}
-
 // Opens the new ones and closes those that are gone; sdl_window.cpp calls it for the events of SDL.
 void pads_changed()
 {
@@ -43,12 +31,15 @@ int port_pads_count() { return pad_count; }
 
 void port_pads_open()
 {
+	const char *test = SDL_getenv("DUKEMP_TEST_PAD");  // 0: none, not even one that is there; 1: only one that port_pad_test moves
 	port_pads_close();
-	if (SDL_getenv("DUKEMP_TEST_PAD"))
+	if (test && *test == '0')
+		return;
+	if (test)
 		SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");  // the window of a test is hidden
 	if (!SDL_InitSubSystem(SDL_INIT_GAMEPAD))
 		return;
-	if (SDL_getenv("DUKEMP_TEST_PAD")) {  // tests: a gamepad that port_pad_test moves
+	if (test) {
 		SDL_VirtualJoystickDesc d;
 		SDL_INIT_INTERFACE(&d);
 		d.type = SDL_JOYSTICK_TYPE_GAMEPAD;
@@ -85,17 +76,14 @@ void port_pad_read(int i, port_pad_t *p)
 	SDL_Gamepad *g = pads[i];
 	SDL_UpdateGamepads();
 	for (int b = 0; b < (int)SDL_arraysize(order); b++)
-		if (order[b] != SDL_GAMEPAD_BUTTON_START || !port_pad_menu())
-			p->buttons |= SDL_GetGamepadButton(g, order[b]) << b;
+		p->buttons |= SDL_GetGamepadButton(g, order[b]) << b;
 	p->x = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f;
 	p->y = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTY) / 32767.0f;
 	p->rx = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHTX) / 32767.0f;
 	p->ry = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHTY) / 32767.0f;
-	int left = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER), right = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER);
-	if (port_pad_menu())
-		p->buttons |= (left > 16000) << 6 | (right > 16000) << 7;
-	else
-		p->z = (left - right) / 32767.0f;
+	p->triggers[0] = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) / 32767.0f;
+	p->triggers[1] = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) / 32767.0f;
+	p->z = p->triggers[0] - p->triggers[1];
 	p->right = SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) - SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_LEFT);
 	p->down = SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_DOWN) - SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_UP);
 }
@@ -108,13 +96,60 @@ void port_pad_rumble(int i, float strength)
 	SDL_RumbleGamepad(pads[i], s, s, s ? 60000 : 0);
 }
 
-void port_pad_test(float x, float y, int buttons)
+// The words of the font of the menus: big letters without signs
+void port_pad_title(int i, int control, char *text, int size)
+{
+	enum { XBOX, PLAYSTATION, NINTENDO, KINDS };
+	static const char *const names[KINDS][24] = {
+		{ "A", "B", "X", "Y", "LB", "RB", "BACK", "START", "L3", "R3", "STICK LEFT", "STICK RIGHT", "STICK UP", "STICK DOWN", "LT", "RT" },
+		{ "CROSS", "CIRCLE", "SQUARE", "TRIANGLE", "L1", "R1", "SELECT", "START", "L3", "R3", 0, 0, 0, 0, "L2", "R2" },
+		{ "B", "A", "Y", "X", "L", "R", "MINUS", "PLUS", "L3", "R3", 0, 0, 0, 0, "ZL", "ZR" },
+	};
+	static const char *const same[8] = { "D-PAD LEFT", "D-PAD RIGHT", "D-PAD UP", "D-PAD DOWN", "R-STICK LEFT", "R-STICK RIGHT", "R-STICK UP", "R-STICK DOWN" };
+	SDL_Gamepad *g = i >= 0 && i < pad_count ? pads[i] : 0;
+	int kind = XBOX;
+	const char *name = 0;
+#if defined(__vita__)
+	kind = PLAYSTATION;
+	name = control == 4 ? "L" : control == 5 ? "R" : 0;
+#elif defined(__SWITCH__)
+	kind = NINTENDO;
+#else
+	switch (g ? SDL_GetGamepadType(g) : SDL_GAMEPAD_TYPE_STANDARD) {
+	case SDL_GAMEPAD_TYPE_PS3: kind = PLAYSTATION; break;
+	case SDL_GAMEPAD_TYPE_PS4: kind = PLAYSTATION; name = control == 6 ? "SHARE" : control == 7 ? "OPTIONS" : 0; break;
+	case SDL_GAMEPAD_TYPE_PS5: kind = PLAYSTATION; name = control == 6 ? "CREATE" : control == 7 ? "OPTIONS" : 0; break;
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO:
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_LEFT:
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_RIGHT:
+	case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR: kind = NINTENDO; break;
+	default: break;
+	}
+#endif
+	if (g && control < 4)  // some have other letters than others of their kind
+		switch (SDL_GetGamepadButtonLabel(g, order[control])) {
+		case SDL_GAMEPAD_BUTTON_LABEL_A: name = "A"; break;
+		case SDL_GAMEPAD_BUTTON_LABEL_B: name = "B"; break;
+		case SDL_GAMEPAD_BUTTON_LABEL_X: name = "X"; break;
+		case SDL_GAMEPAD_BUTTON_LABEL_Y: name = "Y"; break;
+		default: break;
+		}
+	if (!name && control >= 16)
+		name = same[control - 16];
+	if (!name)
+		name = names[kind][control] ? names[kind][control] : names[XBOX][control];
+	SDL_strlcpy(text, name, size);
+}
+
+void port_pad_test(float x, float y, float rx, float ry, int buttons)
 {
 	if (!virtual_id || !pad_count)
 		return;
 	SDL_Joystick *j = SDL_GetGamepadJoystick(pads[0]);
 	SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFTX, (Sint16)(x * 32767));
 	SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_LEFTY, (Sint16)(y * 32767));
+	SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_RIGHTX, (Sint16)(rx * 32767));
+	SDL_SetJoystickVirtualAxis(j, SDL_GAMEPAD_AXIS_RIGHTY, (Sint16)(ry * 32767));
 	for (int b = 0; b < (int)SDL_arraysize(order); b++)
 		SDL_SetJoystickVirtualButton(j, order[b], (buttons >> b) & 1);
 	for (int t = 0; t < 2; t++)

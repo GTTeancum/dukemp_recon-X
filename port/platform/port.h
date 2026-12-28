@@ -93,11 +93,12 @@ struct port_control_t {
 	float alpha;                 // 0: is not there
 	float shade;                 // not 0: no control, but a dark ground of this strength
 };
-enum { PORT_CONTROLS = 21, PORT_LINES = 12 };
+enum { PORT_CONTROLS = 33, PORT_LINES = 12 };
 extern port_control_t port_controls[PORT_CONTROLS];
 extern bool port_controls_shown;
 extern bool port_controls_in_shot;                                            // tests: port_on_swap sees them, too
-bool port_wants_controls();                                                   // a screen for fingers and no gamepad
+bool port_has_touch();                                                        // a screen for fingers
+bool port_touch_first();                                                      // and that is what the device is made for: a phone, a tablet
 void port_finger_area(int *x, int *y, int *width, int *height);               // of the window, without the holes for cameras
 
 // What the player can do now: include/touch_situation.h asks the game once in a frame, engine/touch.cpp shows the controls for it
@@ -109,6 +110,7 @@ struct port_situation_t {
 	port_use_t use;
 	bool skip;                   // PO_GO: skips a film; otherwise it ends the view of a camera
 	bool jetpack;                // PO_JUMP throws it away
+	bool paused;                 // the player has stopped the game: PO_GO lets it go on
 	bool menu;                   // the menu is open
 	const void *group;           // the line of the main menu that is open under the pointer, as NEW GAME with EASY, NORMAL, HARD in its place; 0: none
 	int weapon, weapons;         // number in the hand, and a bit for each that can be chosen
@@ -177,7 +179,7 @@ void port_voice_info(port_voice_t *v, int *rate, int *frames, int *position);
 
 // Gamepads (sdl_gamepad.cpp)
 enum { PORT_PADS = 10 };
-struct port_pad_t { float x, y, z, rx, ry; int right, down; unsigned int buttons; };  // -1 to 1, down and right positive; z: triggers, left - right
+struct port_pad_t { float x, y, z, rx, ry, triggers[2]; int right, down; unsigned int buttons; };  // -1 to 1, down and right positive; z: both triggers, left - right
 void port_pads_open();
 int port_pads_count();                                                        // changes when one comes or goes
 void port_pads_close();
@@ -185,8 +187,8 @@ const char *port_pad_name(int i);
 void port_pad_read(int i, port_pad_t *p);
 bool port_pad_can_rumble(int i);
 void port_pad_rumble(int i, float strength);
-void port_pad_test(float x, float y, int buttons);                            // tests, with DUKEMP_TEST_PAD; 0x400, 0x800: the triggers; 0x1000 and on: the cross up, down, left, right
-bool port_pad_menu();                                                         // no keyboard: Start is Escape (the Vita, the Switch, a Steam Deck, or DUKEMP_PAD_MENU=1)
+void port_pad_title(int i, int control, char *text, int size);                 // what stands on it: ten buttons, left stick (left, right, up, down), two triggers, cross, right stick
+void port_pad_test(float x, float y, float rx, float ry, int buttons);                            // tests, with DUKEMP_TEST_PAD; 0x400, 0x800: the triggers; 0x1000 and on: the cross up, down, left, right
 
 // Drawing (port/functions)
 extern const float (*port_frustum)[4];                                       // the six planes of the view, valid after rend_sphere_visible: for loops over many spheres

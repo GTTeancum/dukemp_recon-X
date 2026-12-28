@@ -184,13 +184,22 @@ static bool finger(port_event_t *e, const SDL_TouchFingerEvent &f)
 	return true;
 }
 
-bool port_wants_controls()
+bool port_touch_first()
 {
 #ifdef __ANDROID__
-	return !port_pads_count();
+	return true;
 #else
-	return SDL_getenv("DUKEMP_TOUCH") && !port_pads_count();  // tests
+	return SDL_getenv("DUKEMP_TOUCH") != 0;  // tests
 #endif
+}
+
+bool port_has_touch()
+{
+	int n = 0;
+	if (port_touch_first())
+		return true;
+	SDL_free(SDL_GetTouchDevices(&n));
+	return n > 0;
 }
 
 void port_finger_area(int *x, int *y, int *width, int *height)
@@ -239,7 +248,7 @@ bool port_next_event(port_event_t *e)
 			return true;
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
 		case SDL_EVENT_MOUSE_BUTTON_UP:
-			if (s.button.button > 3)
+			if (s.button.button > 8)
 				continue;
 			e->type = s.type == SDL_EVENT_MOUSE_BUTTON_DOWN ? PE_BUTTON_DOWN : PE_BUTTON_UP;
 			e->code = s.button.button - 1;
@@ -285,15 +294,6 @@ bool port_next_event(port_event_t *e)
 		case SDL_EVENT_GAMEPAD_REMOVED:
 			pads_changed();
 			continue;
-		case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-		case SDL_EVENT_GAMEPAD_BUTTON_UP:
-			if (s.gbutton.button != SDL_GAMEPAD_BUTTON_START || !port_pad_menu())
-				continue;
-			e->type = s.type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? PE_KEY_DOWN : PE_KEY_UP;
-			e->code = 0x01;
-			if (e->type == PE_KEY_DOWN)
-				e->text[0] = 27;
-			return true;
 		case SDL_EVENT_RENDER_DEVICE_RESET:  // Android took the context away in the background; SDL has made another
 			context = SDL_GL_GetCurrentContext();
 			e->type = PE_RESTORE;

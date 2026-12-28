@@ -2191,7 +2191,7 @@
    ]
   },
   {
-   "why": "only a gamepad: places where the original listens to the keyboard or the mouse alone. The field for the name of a saved game took the button and did nothing with it: now button 1 is Enter there, left and right choose between the two answers. In dialogs with answers side by side left and right move the choice as the keys do. LOAD: left and right go between a game and DELETE. Films: button 1, or the one for the kick, which is the key Space, skips them. Logos and credits: any button. A slider for gamma or volume that a gamepad moves takes effect at once; that for gamma never did",
+   "why": "only a gamepad: places where the original listens to the keyboard or the mouse alone. The field for the name of a saved game took the button and did nothing with it: now button 1 is Enter there, left and right choose between the two answers. In dialogs with answers side by side left and right move the choice as the keys do. LOAD: left and right go between a game and DELETE. Films: Space and button 1 are bound to the command that skips them (port/engine/controls.cpp), so that the player can choose others. Logos and credits: any button. A slider for gamma or volume that a gamepad moves takes effect at once; that for gamma never did",
    "port_only": true,
    "edits": [
     [
@@ -2226,8 +2226,8 @@
     ],
     [
      "src/duke_base/classes/ui_hdl_shortcuts_e.cpp",
-     "\t\tif (id == 999 && message == 10 && *(unsigned short *)data == 0x39) {",
-     "\t\tif (id == 999 && (message == 10 && *(unsigned short *)data == 0x39 || message == 30 && (*(int *)data & 5))) {"
+     "\tif (game && game->skipable_script) {\n\t\tif (id == 999 && message == 10 && *(unsigned short *)data == 0x39) {\n\t\t\tcmd_execute(\"skip\");\n\t\t}\n\t}\n",
+     ""
     ],
     [
      "src/duke_base/classes/ui_hdl_credits_e.cpp",
@@ -4097,6 +4097,137 @@
      "(int)(src->arg[0].f * 255.0f)",
      "PORT_CUT(src->arg[0].f * 255.0f)",
      3
+    ]
+   ]
+  },
+  {
+   "why": "controls (port/engine/controls.cpp, docs/CONTROLS.md): each trigger, direction and stick of a gamepad is a trigger of its own, behind those of the original; a direction does its command once and not with every move of the stick; the second button goes back in menus; what opens a menu is no answer in it. The key that skips films (Space) is known to the menus as before. config.cfg says which defaults of input.cfg the player has taken away",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/prism3d/inp.h",
+     "\tTRIGGERS = 333\n",
+     "\tTRIGGERS = 333 + 10 + 48  // port: ten of a gamepad, and those of the controls on the screen\n"
+    ],
+    [
+     "src/include/prism3d/inp.h",
+     "\tIE_JOY_MOVE\n};",
+     "\tIE_JOY_MOVE,\n\tIE_PAD_AGAIN  // port: for menus, a direction is still held\n};"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "{ \"js9\", \"Joystick9\", 1 }, { \"js10\", \"Joystick10\", 1 },\n",
+     "{ \"js9\", \"Joystick9\", 1 }, { \"js10\", \"Joystick10\", 1 },\n\t// port: the rest of a gamepad\n\t{ \"js_lt\", \"\", 1 }, { \"js_rt\", \"\", 1 }, { \"js_dleft\", \"\", 0.3f }, { \"js_dright\", \"\", 0.3f }, { \"js_dup\", \"\", 0.3f }, { \"js_ddown\", \"\", 0.3f },\n\t{ \"js_rleft\", \"\", 0.3f }, { \"js_rright\", \"\", 0.3f }, { \"js_rup\", \"\", 0.3f }, { \"js_rdown\", \"\", 0.3f },\n"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "#include \"prism3d/window.h\"\n",
+     "#include \"prism3d/window.h\"\n#include \"../../port/engine/controls.h\"\n"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "if (!t->bind || (!inp_game_keys && !t->bind->always)) {",
+     "if (!t->bind || (!inp_game_keys && !t->bind->always) || port_key_tells(t)) {",
+     2
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "\t\t\tt = &triggers[TR_JOY_BUTTON + first + events->joy.button];\n\t\t\tt->frame = frame;\n\t\t\tt->down = true;\n\t\t\tif (message_count < MAX_EVENTS) {",
+     "\t\t\tt = &triggers[TR_JOY_BUTTON + first + events->joy.button];\n\t\t\tif (!first && port_pad_button(t, true))\n\t\t\t\tbreak;\n\t\t\tt->frame = frame;\n\t\t\tt->down = true;\n\t\t\tif (port_pad_tells(t) && message_count < MAX_EVENTS) {"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "\t\t\tt = &triggers[TR_JOY_BUTTON + first + events->joy.button];\n\t\t\tif (frame == t->frame) {",
+     "\t\t\tt = &triggers[TR_JOY_BUTTON + first + events->joy.button];\n\t\t\tif (!first && port_pad_button(t, false))\n\t\t\t\tbreak;\n\t\t\tif (frame == t->frame) {"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "\t\t\tt->handled = false;\n\t\t\tif (message_count < MAX_EVENTS) {\n\t\t\t\tm = &message_list[message_count++];\n\t\t\t\tm->type = IM_JOY;",
+     "\t\t\tt->handled = false;\n\t\t\tif (port_pad_tells(t) && message_count < MAX_EVENTS) {\n\t\t\t\tm = &message_list[message_count++];\n\t\t\t\tm->type = IM_JOY;"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "\t\t\tclear_trigger(&triggers[first + TR_JOY_RIGHT]);\n",
+     "\t\t\tif (!first) {\n\t\t\t\tif (message_count < MAX_EVENTS && port_pad_moved(events, &message_list[message_count]))\n\t\t\t\t\tmessage_count++;\n\t\t\t\tbreak;\n\t\t\t}\n\t\t\tclear_trigger(&triggers[first + TR_JOY_RIGHT]);\n"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "\tvfs_write(f, config_header, strlen(config_header));\n",
+     "\tvfs_write(f, config_header, strlen(config_header));\n\tfor (i = 0; i < TRIGGERS; i++)\n\t\tif (port_unbound(i, line, sizeof(line)))\n\t\t\tvfs_write(f, line, strlen(line));\n"
+    ],
+    [
+     "src/prism3d/commands.cpp",
+     "static void exec_f()\n{\n",
+     "void port_executed(const char *name);  // port/engine/controls.cpp\n\nstatic void exec_f()\n{\n"
+    ],
+    [
+     "src/prism3d/commands.cpp",
+     "\t\t\tmessage(\"<cor> executing %s\", argv[i]);\n",
+     "\t\t\tchar name[64];\n\t\t\tmessage(\"<cor> executing %s\", argv[i]);\n\t\t\tv_strncpy0(name, argv[i], sizeof(name));\n"
+    ],
+    [
+     "src/prism3d/commands.cpp",
+     "\t\t\t\terror(\"failed to open %s: %s\", argv[i], v_strerror(v_errno()));\n",
+     "\t\t\t\terror(\"failed to open %s: %s\", argv[i], v_strerror(v_errno()));\n\t\t\t\tport_executed(name);\n"
+    ],
+    [
+     "src/prism3d/commands.cpp",
+     "\t\t\tmem_sys_free(text);\n\t\t}\n\t} else",
+     "\t\t\tmem_sys_free(text);\n\t\t\tport_executed(name);\n\t\t}\n\t} else"
+    ],
+    [
+     "src/prism3d/input.cpp",
+     "\t\tcase IE_JOY_MOVE:\n",
+     "\t\tcase IE_PAD_AGAIN:\n\t\t\tif (message_count < MAX_EVENTS && port_pad_moved(events, &message_list[message_count]))\n\t\t\t\tmessage_count++;\n\t\t\tbreak;\n\t\tcase IE_JOY_MOVE:\n"
+    ]
+   ]
+  },
+  {
+   "why": "PAUSE for players: \"pause game\" only stops the level and lets it go on. The command of the original, which stays, also gives a free camera, and that counts as cheating",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/game_process.cpp",
+     "void game_base_proc_t::cmd_pause()\n{\n",
+     "void game_base_proc_t::cmd_pause()\n{\n\tif (cmd_argc() > 1) {\n\t\tif (mode == 7 && !demo_file && world) {\n\t\t\tsub_e4a20(!maps_asleep);\n\t\t\tport_situation.paused = maps_asleep;\n\t\t}\n\t\treturn;\n\t}\n"
+    ]
+   ]
+  },
+  {
+   "why": "OPTIONS, CONTROLS is a window of the port with the script of the original: port/game/ui_hdl_options_controls.cpp",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/game/gen/ui_hdl_options_controls_e.h",
+     "\t// One action of the player and its keys. The names of the structure and of all members are ours.\n\tstruct action_t {\t// size 0x61\n\t\tchar alias[16];\t// 0x0: name of the impulse\n\t\tchar title[16];\t// 0x10: name on the screen\n\t\tchar key[32];\t// 0x20\n\t\tchar joystick_key[32];\t// 0x40\n\t\tbool used;\t// 0x60\n\t};\n\taction_t actions[255];\t// 0x1d4\n\tint count;\t// 0x6274\n\tint first;\t// 0x6278: action in the first of the 12 lines\n\tint selected;\t// 0x627c: action that waits for its new key, -1: none\n\tdouble blink_time;\t// 0x6280\n\tint enter_count;\t// 0x6288: the first return comes from the selection itself\n\tchar unk_628c[4];\n\tui_hdl_options_controls_e();\n\tvirtual ~ui_hdl_options_controls_e();\n\tvirtual void handler();\n\tvirtual bool vf_64(int id, int message, void *data, void *extra);\n\tvirtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);\n\tvirtual void vf_70();\n\tint add_action(impulse_t *impulse);\t// 0xa5ed0\n\tvoid read_actions();\t// 0xa62f0\n\tvoid update_lines();\t// 0xa6340\n\tbool joystick_has_force(int joystick);\t// 0xa67b0\n\tvoid next_joystick();\t// 0xa67e0\n\tvoid set_key(unsigned short code);\t// 0xa6890\n",
+     "\t// port/game/ui_hdl_options_controls.cpp\n\tint page, rows, first;\t// first: number of what stands in the first of the 12 lines\n\tint asking;\t// the action that waits for its new key, -1: none\n\tint pads;\n\tdouble asked_time, said_time, blink_time;\n\tui_view_e *page_label;\n\tui_hdl_options_controls_e();\n\tvirtual ~ui_hdl_options_controls_e();\n\tvirtual void handler();\n\tvirtual bool vf_64(int id, int message, void *data, void *extra);\n\tvirtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);\n\tvirtual ui_view_e *vf_66(ui_view_e *view);\n\tvirtual ui_view_e *vf_67(ui_view_e *view);\n\tvirtual void vf_70();\n\tvirtual void vf_71();\n\tvoid show_page(int n);\n\tvoid next_page(int step);\n\tvoid remember();\n\tbool scroll(int lines);\n\tint selected_line();\n\tvoid say(const char *text);\n\tvoid get_row(int row, char *title, char *value, char *right);\n\tvoid do_row(int row, int step);\n\tvoid set_line(ui_view_e *view, const char *text, const char *right, bool bright);\n\tvoid update_lines();\n\tvoid ask(int row);\n\tvoid end_asking(const char *text);\n\tvoid clear(int row, int kind);\n\tbool joystick_has_force(int joystick);\n\tvoid next_joystick(int step);\n"
+    ]
+   ]
+  },
+  {
+   "why": "cvar_remove leaves the head of the list at the variable that is freed if that is the newest one, e.g. the last line of config.cfg when its owner registers it at once; the next search reads freed memory",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/cvar.cpp",
+     "void cvar_remove(cvar_t *v)\n{\n",
+     "void cvar_remove(cvar_t *v)\n{\n\tif (cvar_list == v)\n\t\tcvar_list = v->next;\n"
+    ]
+   ]
+  },
+  {
+   "why": "LOAD GAME: the wheel and a finger that moves along the list turn its pages of four, as its arrows do",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
+     "#include \"plugins/p3_inl.h\"\n",
+     "#include \"plugins/p3_inl.h\"\n#include \"actions.h\"\n"
+    ],
+    [
+     "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
+     "\tui_handler_default_e::handler();\n\tsub_a3ed0(false);\n",
+     "\tui_handler_default_e::handler();\n\tif (count > 4 && window && window->is_visible()) {\n\t\tport_input->list_here(50.0f, 418.0f, 150.0f);\n\t\tint steps = port_input->list_steps();\n\t\tif (steps < 0 && first > 0 || steps > 0 && first < count - 4)\n\t\t\tvf_64(steps < 0 ? 3 : 4, 5, 0, 0);\n\t}\n\tsub_a3ed0(false);\n"
     ]
    ]
   }

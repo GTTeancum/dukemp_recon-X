@@ -26,7 +26,7 @@ class Game:
         self.fps = fps; self.dir = ROOT / 'build/run/play' / name; self.notes = []; self.hanging = None; self.held = set(); self.frames = 0
         if not keep: shutil.rmtree(self.dir, ignore_errors=True)
         self.dir.mkdir(parents=True, exist_ok=True)
-        e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_WINDOW': window or a.window, 'SDL_AUDIO_DRIVER': 'dummy', 'DUKEMP_TALK': '1', 'DUKEMP_STEP': str(round(1e6 / fps)), **env}
+        e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_TEST_PAD': '0', 'DUKEMP_WINDOW': window or a.window, 'SDL_AUDIO_DRIVER': 'dummy', 'DUKEMP_TALK': '1', 'DUKEMP_STEP': str(round(1e6 / fps)), **env}
         self.err = (self.dir / 'stderr.txt').open('w'); self.last = ''
         self.p = subprocess.Popen([str(a.exe)], cwd=self.dir, env=e, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=self.err, encoding='latin1')
     def trace(self, *what):
@@ -830,8 +830,8 @@ def menus(a, name='menus'):
             q.start(); q.seconds(1); go(q, 6, 'menu_graphics:screen', 3); slide(q, 0.99); want(words(q.view(24)) == '100', 'widescreen view: to 100, then quit'); q.quit(); want('r_widescreen "100"' not in (q.dir / 'duke/base/config.cfg').read_text(encoding='latin1'), 'widescreen view: not kept when the program ends without ACCEPT')
         go(g, 6, 'menu_graphics:screen', 3); g.point(101); g.point(6); g.point(11); slide(g, 0.5); preset = text(g); want(preset[6] != before[6] and preset[24] not in ('0', None), f'graphics options: chosen {preset}'); back(g, 2, 'graphics options, accept')
         # controls: jump gets the key J
-        go(g, 8, 'menu_controls:screen', 3); g.point(55); g.step(5); g.point(65); old = words(g.view(204)); g.point(204); g.step(20); g.shot('controls_asks'); g.say('key 0x24'); g.step(20); new = words(g.view(204))
-        want('J' in new and 'CTRL' not in new, f'jump: {old} -> {new}'); g.shot('controls_changed'); g.point(211); g.press('escape'); g.step(20); back(g, 30, 'controls') if 'menu_controls:screen' in g.shown() else None
+        go(g, 8, 'menu_controls:screen', 3); old = words(g.view(204)); g.point(204); g.step(20); g.shot('controls_asks'); g.say('key 0x24'); g.step(20); new = words(g.view(204))
+        want('J' in new and 'CTRL' not in new, f'jump: {old} -> {new}'); g.shot('controls_changed'); back(g, 30, 'controls')
         # help, its pages, credits, quit
         go(g, 4, 'menu_help:screen', r'i_help'); pages = []
         for n in range(12):
@@ -849,7 +849,7 @@ def menus(a, name='menus'):
     with Game(a, name, keep=True) as g:
         g.start(); g.seconds(1); go(g, 7, 'menu_game:screen', 3); now = {i: words(g.view(i)) for i in kept}; want(now == kept, f'game options after a new start: {kept} -> {now}'); back(g, 1, 'game options again')
         go(g, 6, 'menu_graphics:screen', 3); want(text(g) == preset, f'graphics after a new start: {preset} -> {text(g)}'); back(g, 1, 'graphics again')
-        go(g, 8, 'menu_controls:screen', 3); seen['jump after a new start'] = words(g.view(204)); back(g, 30, 'controls again')  # the page may show the old key: input.cfg binds it again at every start, before config.cfg adds the new one (init.cfg of the original)
+        go(g, 8, 'menu_controls:screen', 3); now = words(g.view(204)); want(now == new, f'jump after a new start: {new} -> {now}'); back(g, 30, 'controls again')
         g.map('e01p01_a01'); g.film(); y = float(g.player()['pos'].split()[1]); g.say('keydown 0x24'); g.step(15); up = float(g.player()['pos'].split()[1]) - y; g.say('keyup 0x24'); want(up > 30, f'J jumps by {up:.0f}')
         g.seconds(2); g.press('escape'); g.seconds(1); want(g.game()['mode'] == '10' and 'menu_main:screen' in g.shown(), f'menu over the game: {g.shown()}'); g.shot('menu_in_game'); t = g.player().get('time'); g.seconds(1); want(g.player().get('time') == t, 'the level stands still behind the menu')
         g.press('escape'); g.seconds(1); want(g.game()['mode'] == '7', 'and goes on')
@@ -889,7 +889,7 @@ def saves(a, name='saves'):
     want(sorted(x.name for x in g.dir.rglob('*.sav')) == [f'game{n}.sav' for n in range(1, 6)], 'five files')
     with Game(a, name, keep=True) as g:
         g.start(); g.seconds(1); g.point(10); g.seconds(1); g.shot('load'); want(card(g)[0].startswith('GAME5'), f'the newest first: {card(g)}'); want('PART' in card(g)[1].upper() and '2' in card(g)[1][:14], 'its card says part 2')
-        down = g.view(4); want(down is not None, 'an arrow to more games'); g.point(4); g.seconds(0.5); g.shot('load_more'); want((card(g)[0] or '').startswith('GAME1'), f'the fifth after the arrow: {card(g)}'); g.point(3); g.seconds(0.5)
+        down = g.view(4); want(down is not None, 'an arrow to more games'); g.point(4); g.seconds(0.5); g.shot('load_more'); want((card(g)[0] or '').startswith('GAME1'), f'the fifth after the arrow: {card(g)}'); g.point(3); g.seconds(0.5); g.say('wheel -1'); g.seconds(0.5); want((card(g)[0] or '').startswith('GAME1'), f'and after the wheel: {card(g)}'); g.say('wheel 1'); g.seconds(0.5); want(card(g)[0].startswith('GAME5'), f'and back: {card(g)}')
         g.point(200); g.seconds(1); want('menu_episode:screen' in g.shown(), 'the page of the episodes'); g.shot('episode'); g.point(1); g.seconds(1); want('menu_loadgame:screen' in g.shown(), 'and back'); g.point(200); g.seconds(1)
         for i in (12, 14): v = g.view(i); g.point(i) if v else None; g.step(10); g.shot(f'episode_part{i - 9}'); seen[f'part {i - 9}'] = words(g.view(500))
         g.point(11); g.step(10); g.point(3); want(bool(g.until(lambda: g.in_level('e01p02_a01'), 30, 0.02)), f'goes on in e01p02_a01: {g.game()["map"]}'); d = changed(before, state(g)); want(not d, f'as it was at F5: {d}'); g.shot('goes_on')

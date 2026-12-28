@@ -138,6 +138,8 @@ void gamepad_device_t::process_input()
 			e.z = axis(p.z);
 			e.rx = axis(p.rx);
 			e.ry = axis(p.ry);
+			e.slider[0] = axis(p.triggers[0]);  // the port only: engine/controls.cpp
+			e.slider[1] = axis(p.triggers[1]);
 			e.pov = directions[p.down + 1][p.right + 1];
 			inp_event(&e);
 			last[i] = p;
