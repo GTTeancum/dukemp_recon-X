@@ -156,7 +156,7 @@ elseif(NOT WIN32)  # Linux and macOS, toolchain-linux.cmake and toolchain-mac.cm
     if(APPLE)
         set_target_properties(main PROPERTIES INSTALL_RPATH "@executable_path")
     else()
-        target_link_libraries(main PRIVATE -static-libstdc++ -static-libgcc -lm)
+        target_link_libraries(main PRIVATE -static-libstdc++ -static-libgcc -lm -pthread)  # -pthread: a library of its own before glibc 2.34 (platform/speed.cpp)
         set_target_properties(main PROPERTIES INSTALL_RPATH "$ORIGIN")
     endif()
     set_target_properties(main PROPERTIES BUILD_WITH_INSTALL_RPATH ON)
