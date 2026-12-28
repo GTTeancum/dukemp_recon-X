@@ -135,6 +135,7 @@ To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.
 
 - how many frames, and how long 50, 95 and 99 of 100 took;
 - the work of each thread in a frame, on the Vita with its core, how often it changed the core and how often another thread took the core from it. The system counts that; that its unit is the microsecond is taken from others and not proven, so compare `opengl` with the time by the clock in the next line;
+- before them, once: `<gl> picture 960x544, world 960x544, straight into the window`. If the end is missing or the sizes differ, a copy of the picture comes on top, because the brightness or the render scale is not the normal one;
 - draws, corners, textures given, the time for OpenGL and for showing the picture, how long the engine waited for either, and free memory.
 
 It costs no memory worth mentioning (1 KB) and a few additions for each draw. `trace.cpp` needs 12 MB for each thread and is not for the Vita.

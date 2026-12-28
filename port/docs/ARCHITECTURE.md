@@ -325,7 +325,9 @@ the delay from an event to the picture. It reads the clock of the computer, not 
 | Tablet, `demo002`, as fast as it goes, 8 / 3 / 2 cores | 82 / 82 / 80 | 11.5, 17.2, 18.4 | 11.3 + 4.2 | 34% | 15, 29 |
 
 - Two cores are enough. The sound needs 1 ms of a frame on the tablet, the mixer 0.1.
-- What still waits, waits for the graphics chip or the screen: with half the render scale `demo003` on the Pi goes from 335 to 402 frames in a second, and its slowest hundredth from 24 to 5 ms.
+- What still waits, waits for the graphics chip or the screen. What was measured without a screen before version 0.2.5 does not count: SDL's offscreen driver did not send each picture to the chip (`demo003` on the Pi at 1920x1080: 217 frames in a second with 0.2.4, 306 with 0.2.5; each three times, 2% apart).
+- Drawing into the window itself is worth more than a lower render scale. The same demo and 0.2.5, frames in a second (at least two runs each): at 1920x1080 306 with the scale 100%, 133 with 99%, 226 with 50%, 286 with 25%; at 960x544 295, 221 (99%) and 277 (50%). Any scale but 100 draws the world into a buffer and copies it, any gamma but 1 the whole picture (`open_frame`, `can_be_straight`).
+  Whether a lower scale helps depends on the chip: it did on the tablet, it does not on the Pi.
 - Six demos in a row on the tablet, five minutes: 59.3 to 59.7 frames in a second after the first (57.9), 28 to 29 degrees, the clock never lowered.
 - Loading a level (0.6 to 0.8 s on the tablet) is now the engine reading files and building the level: 80 to 97% of it is work of the processor, none is waiting for another thread. The first two pictures of a level take 0.14 and 0.23 s, for its textures and light maps.
 - Most memory on the Pi: 175 and 193 MB, in 0.2.2 186 and 208. A timeline costs 5 to 10% of the time while it is written, and 2 to 4 MB.
