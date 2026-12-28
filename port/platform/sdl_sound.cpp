@@ -696,6 +696,8 @@ void port_voice_play(port_voice_t *v, bool on, bool loop)
 		order(ORDER_STOP, 0, v, 0, loop);
 }
 
+bool port_sounds_short;
+
 bool port_voice_playing(port_voice_t *v)
 {
 	return v->on && SDL_GetAtomicInt(&v->finished) != v->asked_turn;

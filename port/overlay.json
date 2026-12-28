@@ -2030,7 +2030,7 @@
    ]
   },
   {
-   "why": "solid shaders are drawn in the order of their addresses in the original. They lie in blocks of 256, so that is the order in which they were made, but for blocks that Windows put below an older one (seen in one of the levels tried, port/docs/UNSET.md). Here always the order in which they were made, on every system",
+   "why": "solid, decal and semitranslucent shaders are drawn in the order of their addresses in the original. They lie in blocks of 256, so that is the order in which they were made, but for blocks that Windows put below an older one (seen in one of the levels tried, port/docs/UNSET.md). Here always the order in which they were made, on every system",
    "port_only": true,
    "edits": [
     [
@@ -2282,6 +2282,421 @@
      "src/include/p3/p3_math.h",
      "#include \"p3_vec2.h\"\n",
      "#include \"p3_vec2.h\"\n#include \"cpu_calls.h\"\n"
+    ]
+   ]
+  },
+  {
+   "why": "how long the turn of debris and gibs was: Visual C++ 6 leaves the time in a register and takes from it the time of the turn before, which was rounded to a float. So in the turn in which they are made the original has a tiny number and not 0, and when that is negative the pieces come one turn later (docs/ROUNDING.md)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "\t\t\tfield_f54 = field_f50 - field_f58;\n",
+     "\t\t\tfield_f54 = (float)(server->loc_time - field_f58);\n"
+    ],
+    [
+     "src/duke_base/classes/actor_gibs_e.cpp",
+     "\t\ttime_step = time - last_time;\n",
+     "\t\ttime_step = (float)(server->loc_time - last_time);\n"
+    ]
+   ]
+  },
+  {
+   "why": "the time of the level is a double, and where the source has a cast to float Visual C++ 6 does not round it: the original compares and subtracts it as it is and rounds only what it stores (303 of 454 places, build from the machine code: docs/ROUNDING.md). With the cast a flame, a flash or an attack ended one turn earlier or later. The variables that are a double here stay in a register there",
+   "port_only": true,
+   "every": [
+    [
+     "src/duke_base",
+     "(float)server->loc_time",
+     "server->loc_time"
+    ],
+    [
+     "src/duke_base",
+     "(float)p->server->loc_time",
+     "p->server->loc_time"
+    ],
+    [
+     "src/duke_base",
+     "(float)get_time()",
+     "get_time()"
+    ]
+   ],
+   "edits": [
+    [
+     "src/duke_base/classes/monst_roachoid.cpp",
+     "v_min(1.0f, (server->loc_time - glopp_time) * 0.66f)",
+     "v_min(1.0f, (float)((server->loc_time - glopp_time) * 0.66f))"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_gray_e.cpp",
+     "\tif (active != true && weapon && weapon->field_cac && rand() % 20 == 0) {\n\t\tfloat time = server->loc_time;\n",
+     "\tif (active != true && weapon && weapon->field_cac && rand() % 20 == 0) {\n\t\tdouble time = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_gray_e.cpp",
+     "\tif (active && active_changed != true) {\n\t\tfloat time = server->loc_time;\n",
+     "\tif (active && active_changed != true) {\n\t\tdouble time = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_smech_r_e.cpp",
+     "\t\tfloat time = server->loc_time - start_time;\n",
+     "\t\tdouble time = server->loc_time - start_time;\n"
+    ],
+    [
+     "src/duke_base/classes/area_damage_e.cpp",
+     "\tfloat time = server->loc_time;\n",
+     "\tdouble time = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "\t\tfloat now = server->loc_time;\n",
+     "\t\tdouble now = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "\t\t\t\tfloat time = server->loc_time;\n",
+     "\t\t\t\tdouble time = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/boss_wozma_e.cpp",
+     "\t\tif (!waiting) {\n\t\t\tfloat now = server->loc_time;\n",
+     "\t\tif (!waiting) {\n\t\t\tdouble now = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/boss_wozma_e.cpp",
+     "\t\tif (!alive) {\n\t\t\tfloat now = server->loc_time;\n",
+     "\t\tif (!alive) {\n\t\t\tdouble now = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/class_12b838.cpp",
+     "\t\tfloat time = server->loc_time;\n",
+     "\t\tdouble time = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/monst_hovermech.cpp",
+     "\tclass_12b838::vf_147();\n\tfloat now = server->loc_time;\n",
+     "\tclass_12b838::vf_147();\n\tdouble now = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/monst_pigoid.cpp",
+     "\tfloat time = server->loc_time;\n",
+     "\tdouble time = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/monst_ratoid.cpp",
+     "void monst_ratoidB_e::vf_152()\n{\n\tfloat now = server->loc_time;\n",
+     "void monst_ratoidB_e::vf_152()\n{\n\tdouble now = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/monst_roachoid.cpp",
+     "\t\treturn;\n\tfloat now = server->loc_time;\n",
+     "\t\treturn;\n\tdouble now = server->loc_time;\n"
+    ],
+    [
+     "src/duke_base/classes/seesaw_e.cpp",
+     "\t\tfloat t = server->loc_time - start_time;\n",
+     "\t\tdouble t = server->loc_time - start_time;\n"
+    ]
+   ]
+  },
+  {
+   "why": "when something is due: Visual C++ 6 keeps the sum of when it began and how long it takes in a register and compares it with the time of the level without rounding it to a float. Rounded, a script, an attack of a boss or a thing that is thrown came a turn too early or too late (docs/ROUNDING.md)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/actor_proj_homing_grenade_e.cpp",
+     "(explode_time - now) * 0.33f + beep_time < now",
+     "((double)explode_time - now) * 0.33f + beep_time < now"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "server->loc_time > rocket_latency + rocket_time",
+     "server->loc_time > (double)rocket_latency + rocket_time"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "if (time > rocket_latency + rocket_time)",
+     "if (time > (double)rocket_latency + rocket_time)"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "vulcan_fire_for_time_hb * 2.5f + vulcan_fire_start <",
+     "(double)vulcan_fire_for_time_hb * 2.5f + vulcan_fire_start <"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "vulcan_fire_for_time_hb + vulcan_fire_start <",
+     "(double)vulcan_fire_for_time_hb + vulcan_fire_start <"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "vulcan_fire_tween_time_hb + vulcan_spinup <",
+     "(double)vulcan_fire_tween_time_hb + vulcan_spinup <"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "vulcan_revive_time + vulcan_lost_time <",
+     "(double)vulcan_revive_time + vulcan_lost_time <"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "vulcan_spinup + vulcan_spinup_time <",
+     "(double)vulcan_spinup + vulcan_spinup_time <"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "vulcan_spindown_time + vulcan_last_shot <",
+     "(double)vulcan_spindown_time + vulcan_last_shot <"
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "attack_start + swipe_time <",
+     "(double)attack_start + swipe_time <"
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "attack_start + barrel_spawn_time <",
+     "(double)attack_start + barrel_spawn_time <"
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "attack_start + barrel_switch_time <",
+     "(double)attack_start + barrel_switch_time <"
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "attack_start + barrel_release_time <",
+     "(double)attack_start + barrel_release_time <"
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "attack_start + spit_time <",
+     "(double)attack_start + spit_time <",
+     2
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "attack_start + 0.5f <",
+     "(double)attack_start + 0.5f <"
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "attack_start + 1.5f <",
+     "(double)attack_start + 1.5f <"
+    ],
+    [
+     "src/duke_base/classes/class_12b838.cpp",
+     "player->field_e10 + 1.5f >",
+     "(double)player->field_e10 + 1.5f >"
+    ],
+    [
+     "src/duke_base/classes/monst_femech.cpp",
+     "step_time + delay < now",
+     "(double)step_time + delay < now"
+    ],
+    [
+     "src/duke_base/classes/obstacle_mgr_e.cpp",
+     "now >= last_time + interval",
+     "now >= (double)last_time + interval"
+    ],
+    [
+     "src/duke_base/classes/script_entity_e.cpp",
+     "run_for[index] + running->start <=",
+     "(double)run_for[index] + running->start <="
+    ],
+    [
+     "src/duke_base/classes/script_entity_e.cpp",
+     "wait_value[current] + command_time) >",
+     "(double)wait_value[current] + command_time) >"
+    ],
+    [
+     "src/duke_base/classes/script_entity_e.cpp",
+     "trigger_delay[index] + running->start <",
+     "(double)trigger_delay[index] + running->start <"
+    ]
+   ]
+  },
+  {
+   "why": "arguments that take random numbers: Visual C++ 6 works out the last one first, asked for each of these 29 places (docs/ROUNDING.md); clang the first one first, so that yaw and pitch, or x and z, had each other's number: debris, sparks, dust and explosions flew another way",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/explo_effect1_e.cpp",
+     "\t\t\toffset.set((rand() % 300) * 0.01f, (rand() % 300) * 0.01f, (rand() % 300) * 0.01f);",
+     "\t\t\t{\n\t\t\t\tfloat z_ = (rand() % 300) * 0.01f, y_ = (rand() % 300) * 0.01f, x_ = (rand() % 300) * 0.01f;\n\t\t\t\toffset.set(x_, y_, z_);\n\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/explo_effect1_e.cpp",
+     "\t\tsurface_rotation.set((float)(rand() % 360), (float)(rand() % 360), 0.0f);",
+     "\t\t{\n\t\t\tfloat y_ = (float)(rand() % 360), x_ = (float)(rand() % 360);\n\t\t\tsurface_rotation.set(x_, y_, 0.0f);\n\t\t}"
+    ],
+    [
+     "src/duke_base/classes/decal_placer_e.cpp",
+     "\t\typr.addm(angles, vec3_t((random.rand() - 0.5f) * fluctuation[0] * 2.0f, (random.rand() - 0.5f) * fluctuation[1] * 2.0f, (random.rand() - 0.5f) * fluctuation[2] * 2.0f));",
+     "\t\t{\n\t\t\tfloat z_ = (random.rand() - 0.5f) * fluctuation[2] * 2.0f, y_ = (random.rand() - 0.5f) * fluctuation[1] * 2.0f, x_ = (random.rand() - 0.5f) * fluctuation[0] * 2.0f;\n\t\t\typr.addm(angles, vec3_t(x_, y_, z_));\n\t\t}"
+    ],
+    [
+     "src/duke_base/classes/actor_forcefield_e.cpp",
+     "\t\t\t\ttrails[i][j].pos += vec3_t((float)(rand() % 2), (float)(rand() % 2), (float)(rand() % 2));",
+     "\t\t\t\t{\n\t\t\t\t\tfloat z_ = (float)(rand() % 2), y_ = (float)(rand() % 2), x_ = (float)(rand() % 2);\n\t\t\t\t\ttrails[i][j].pos += vec3_t(x_, y_, z_);\n\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/particle_damage_e.cpp",
+     "\t\t\t\t\tp->sprite->pos = get_world_pos() + vec3_t((float)(rand() % 5), (float)(rand() % 5), (float)(rand() % 5));",
+     "\t\t\t\t\t{\n\t\t\t\t\t\tfloat z_ = (float)(rand() % 5), y_ = (float)(rand() % 5), x_ = (float)(rand() % 5);\n\t\t\t\t\t\tp->sprite->pos = get_world_pos() + vec3_t(x_, y_, z_);\n\t\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/particle_damage_e.cpp",
+     "\t\t\t\t\tp->velocity.rotate_delta(vec3_t((float)(rand() % 90 - 45), (float)(rand() % 90 - 45), 0.0f));",
+     "\t\t\t\t\t{\n\t\t\t\t\t\tfloat y_ = (float)(rand() % 90 - 45), x_ = (float)(rand() % 90 - 45);\n\t\t\t\t\t\tp->velocity.rotate_delta(vec3_t(x_, y_, 0.0f));\n\t\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/particle_dust_gen_e.cpp",
+     "\t\t\t\tp->velocity.rotate_delta(vec3_t((float)(rand() % 60), (float)(rand() % yaw_cone), 0.0f));",
+     "\t\t\t\t{\n\t\t\t\t\tfloat y_ = (float)(rand() % yaw_cone), x_ = (float)(rand() % 60);\n\t\t\t\t\tp->velocity.rotate_delta(vec3_t(x_, y_, 0.0f));\n\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "\t\t\tvec3_t angles((float)(rand() % 360), (float)(rand() % 360), (float)(rand() % 360));",
+     "\t\t\tfloat z_ = (float)(rand() % 360), y_ = (float)(rand() % 360), x_ = (float)(rand() % 360);\n\t\t\tvec3_t angles(x_, y_, z_);"
+    ],
+    [
+     "src/duke_base/classes/particles_e.cpp",
+     "\t\tvec3_t cone(random(0.0f, velocity_cone), random(0.0f, velocity_cone), random(0.0f, velocity_cone));",
+     "\t\tfloat z_ = random(0.0f, velocity_cone), y_ = random(0.0f, velocity_cone), x_ = random(0.0f, velocity_cone);\n\t\tvec3_t cone(x_, y_, z_);"
+    ],
+    [
+     "src/duke_base/classes/boss_mechnukem_head_e.cpp",
+     "\t\t\tpos.set((float)(rand() % (radius + radius) - radius), (float)(rand() % (radius + radius) - radius), (float)(rand() % (int)(radius * 0.5f) + radius));",
+     "\t\t\t{\n\t\t\t\tfloat z_ = (float)(rand() % (int)(radius * 0.5f) + radius), y_ = (float)(rand() % (radius + radius) - radius), x_ = (float)(rand() % (radius + radius) - radius);\n\t\t\t\tpos.set(x_, y_, z_);\n\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/boss_mechnukem_head_e.cpp",
+     "\t\t\tvec3_t pos((float)(rand() % (radius + radius) - radius), (float)(rand() % (radius + radius) - radius), (float)(rand() % (radius + radius) - radius));",
+     "\t\t\tfloat z_ = (float)(rand() % (radius + radius) - radius), y_ = (float)(rand() % (radius + radius) - radius), x_ = (float)(rand() % (radius + radius) - radius);\n\t\t\tvec3_t pos(x_, y_, z_);",
+     2
+    ],
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "\t\t\td->spin.set(rand() % 1440 - 720.0f, rand() % 1440 - 720.0f, 0.0f);",
+     "\t\t\t{\n\t\t\t\tfloat y_ = rand() % 1440 - 720.0f, x_ = rand() % 1440 - 720.0f;\n\t\t\t\td->spin.set(x_, y_, 0.0f);\n\t\t\t}",
+     4
+    ],
+    [
+     "src/duke_base/classes/actor_gibs_e.cpp",
+     "\t\t\td->spin.set((float)(rand() % 720), (float)(rand() % 720), 0.0f);",
+     "\t\t\t{\n\t\t\t\tfloat y_ = (float)(rand() % 720), x_ = (float)(rand() % 720);\n\t\t\t\td->spin.set(x_, y_, 0.0f);\n\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/class_12b838.cpp",
+     "\t\t\t\t\toffset = vec3_t(rand() % (range * 2) - range, rand() % (range * 2), rand() % (range * 2) - range);",
+     "\t\t\t\t\t{\n\t\t\t\t\t\tfloat z_ = rand() % (range * 2) - range, y_ = rand() % (range * 2), x_ = rand() % (range * 2) - range;\n\t\t\t\t\t\toffset = vec3_t(x_, y_, z_);\n\t\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/class_132820.cpp",
+     "\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, (float)(rand() % 20 + 30), (float)(rand() % 20));",
+     "\t\t\t{\n\t\t\t\tfloat z_ = (float)(rand() % 20), y_ = (float)(rand() % 20 + 30);\n\t\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, y_, z_);\n\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/class_132820.cpp",
+     "\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, -(float)(rand() % 20 + 30), (float)(rand() % 20));",
+     "\t\t\t{\n\t\t\t\tfloat z_ = (float)(rand() % 20), y_ = -(float)(rand() % 20 + 30);\n\t\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, y_, z_);\n\t\t\t}"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_gray_e.cpp",
+     "\t\tvec3_t turn(((rand() % 21) - 10.0f), ((rand() % 21) - 10.0f), 0.0f);",
+     "\t\tfloat y_ = ((rand() % 21) - 10.0f), x_ = ((rand() % 21) - 10.0f);\n\t\tvec3_t turn(x_, y_, 0.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_gray_e.cpp",
+     "\t\t\t\tvec3_t turn((float)(rand() % 21) - 10.0f, (float)(rand() % 21) - 10.0f, 0.0f);",
+     "\t\t\t\tfloat y_ = (float)(rand() % 21) - 10.0f, x_ = (float)(rand() % 21) - 10.0f;\n\t\t\t\tvec3_t turn(x_, y_, 0.0f);"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_plasma_e.cpp",
+     "\t\tfingers[i].angles.set(rand() % 80 - 40.0f, rand() % 80 - 40.0f, rand() % 80 - 40.0f);",
+     "\t\t{\n\t\t\tfloat z_ = rand() % 80 - 40.0f, y_ = rand() % 80 - 40.0f, x_ = rand() % 80 - 40.0f;\n\t\t\tfingers[i].angles.set(x_, y_, z_);\n\t\t}"
+    ],
+    [
+     "src/duke_base/classes/monst_gatoroid.cpp",
+     "\t\tpunch_flash_pos.set(0.0f, (rand() & 7) + 10.0f, (rand() & 7) + 50.0f);",
+     "\t\t{\n\t\t\tfloat z_ = (rand() & 7) + 50.0f, y_ = (rand() & 7) + 10.0f;\n\t\t\tpunch_flash_pos.set(0.0f, y_, z_);\n\t\t}"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\t\tangles.set(rand() % 21 - 10.0f, rand() % 21 - 10.0f, 0.0f);",
+     "\t\t\t\t{\n\t\t\t\t\tfloat y_ = rand() % 21 - 10.0f, x_ = rand() % 21 - 10.0f;\n\t\t\t\t\tangles.set(x_, y_, 0.0f);\n\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\t\t\td->spin.set((float)(rand() % 720), (float)(rand() % 720), 0.0f);",
+     "\t\t\t\t\t{\n\t\t\t\t\t\tfloat y_ = (float)(rand() % 720), x_ = (float)(rand() % 720);\n\t\t\t\t\t\td->spin.set(x_, y_, 0.0f);\n\t\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\t\t\td->spin.set((float)(rand() % 360), (float)(rand() % 360), 0.0f);",
+     "\t\t\t\t\t{\n\t\t\t\t\t\tfloat y_ = (float)(rand() % 360), x_ = (float)(rand() % 360);\n\t\t\t\t\t\td->spin.set(x_, y_, 0.0f);\n\t\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\t\t\t\tangles.set(rand() % 31 - 15.0f, rand() % 31 - 15.0f, 0.0f);",
+     "\t\t\t\t\t\t{\n\t\t\t\t\t\t\tfloat y_ = rand() % 31 - 15.0f, x_ = rand() % 31 - 15.0f;\n\t\t\t\t\t\t\tangles.set(x_, y_, 0.0f);\n\t\t\t\t\t\t}"
+    ],
+    [
+     "src/duke_base/electric_finger.cpp",
+     "\tsearch_rotation.set(rand() % 80 - 40.0f, rand() % 80 - 40.0f, rand() % 80 - 40.0f);",
+     "\t{\n\t\tfloat z_ = rand() % 80 - 40.0f, y_ = rand() % 80 - 40.0f, x_ = rand() % 80 - 40.0f;\n\t\tsearch_rotation.set(x_, y_, z_);\n\t}"
+    ]
+   ]
+  },
+  {
+   "why": "debris that hits a wall bounces only if the length of the wall's normal, cut to a whole number, is 1 and not 0: for a normal of length one that is decided by the last bit. The original works out both the normal and its length in double precision (the code at 0xc7560, 0xc8400, 0xc87e0; docs/ROUNDING.md); in single precision some pieces bounced that flew on in the original, and the other way round",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\t\tnormal->normalize();\n\t\t\t}\n\t\t}\n\t}\n}",
+     "\t\t\t\tdouble x = (*normal)[0], y = (*normal)[1], z = (*normal)[2], l = x * x + y * y + z * z;\n\t\t\t\tif (l != 0.0) {\n\t\t\t\t\tl = 1.0 / sqrt(l);\n\t\t\t\t\tnormal->set((float)(x * l), (float)(y * l), (float)(z * l));\n\t\t\t\t}\n\t\t\t}\n\t\t}\n\t}\n}"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\tif (!(int)normal.length_squared())",
+     "\t\tif (!(int)((double)normal[1] * normal[1] + (double)normal[2] * normal[2] + (double)normal[0] * normal[0]))"
+    ],
+    [
+     "src/duke_base/particle_system.cpp",
+     "\t\t\tif ((int)normal.length_squared()) {",
+     "\t\t\tif ((int)((double)normal[0] * normal[0] + (double)normal[2] * normal[2] + (double)normal[1] * normal[1])) {"
+    ]
+   ]
+  },
+  {
+   "why": "what is cut to a whole number: the original works it out in double precision and then drops the fraction, so where the result is next to a whole number single precision gives another one. The range of sizes of debris was 30 and not 29, an arc had 18 solid pieces and not 17; the assault rifle could fire a shot a turn earlier (docs/ROUNDING.md)",
+   "port_only": true,
+   "every": [
+    ["src/duke_base", "(int)(", "PORT_CUT("],
+    ["src/duke_base", "PORT_CUT(__int64)", "(int)(__int64)"]
+   ],
+   "edits": [
+    [
+     "src/duke_base/classes/actor_weap_arifle_e.cpp",
+     "\t\t\trounds = rounds_per_sec * delta;\n\t\t\tlast_shot = now - (delta - rounds * shot_time);",
+     "\t\t\trounds = (int)((double)rounds_per_sec * delta);\n\t\t\tlast_shot = (float)(now - (delta - (double)rounds * shot_time));"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_arifle_e.cpp",
+     "\t\t\t\tfloat cone;\n",
+     "\t\t\t\tdouble cone;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_arifle_e.cpp",
+     "\t\t\t\tcone = cone_ang_start - cone_ang_end;",
+     "\t\t\t\tcone = (double)cone_ang_start - cone_ang_end;"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_arifle_e.cpp",
+     "\t\t\t\t\tcone = cone * (cone_time / cone_ang_time) + cone_ang_end;",
+     "\t\t\t\t\tcone = cone * ((double)cone_time / cone_ang_time) + cone_ang_end;"
     ]
    ]
   }

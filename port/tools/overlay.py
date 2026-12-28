@@ -6,7 +6,7 @@
 Five sources, meant to become empty except for port/functions/:
   port/overlay.json   lines that Visual C++ 6 and a 64-bit compiler must read differently. Every entry has its reason; it keeps the
                       machine code (int and pointer are the same there). When src/ has the new line, the script says so and the entry can go. Entries with
-                      "port_only" would change the machine code.
+                      "port_only" would change the machine code. "every": [folder, old, new], each time in all units of the folder, before the "edits".
   port/offsets.json   the same for offsets of members, made by port/tools/offsets.py
   port/functions/     functions in assembler, and those that call Windows, in units that are otherwise the engine's own. "// unit:" begins a function,
                       "// replaces:" is its first line in the unit, its end the next line that is only "}"
@@ -52,7 +52,11 @@ def main():
     out = Path(sys.argv[1]).resolve(); text, log, whole = {}, [], set()
     get = lambda f: text.get(f) or (near().parent if f.startswith('near/') else ROOT).joinpath(f).read_text(encoding='latin1').replace('\r\n', '\n')  # near/...: a function that waits there for its place in src/
     for c in json.loads((ROOT / 'port/overlay.json').read_text(encoding='utf8'))['changes']:
-        for f, old, new, *k in c['edits']:  # k: how often the old text stands in the file, if not once
+        for d, old, new in c.get('every', []):  # each time in all units of a folder
+            for p in sorted((ROOT / d).rglob('*.cpp')):
+                f = p.relative_to(ROOT).as_posix(); t = get(f)
+                if old in t: text[f] = t.replace(old, new)
+        for f, old, new, *k in c.get('edits', []):  # k: how often the old text stands in the file, if not once
             t = get(f); n = t.count(old)
             if n == 0 and new and new in t: log.append(f'{f}: src/ has the new text now, drop the entry "{c["why"][:50]}"'); continue
             if n != (k or [1])[0]: raise SystemExit(f'port/overlay.json: {n} times in {f}: {old}')
@@ -95,8 +99,8 @@ def main():
         text[u] = t[:i] + f'// from {f}\n'.replace('//', '/*' if u.endswith('.c') else '//').replace('\n', ' */\n' if u.endswith('.c') else '\n') + x + t[i:]
     for x in sys.argv[2:]:
         for c in json.loads(Path(x).read_text(encoding='utf8'))['changes']:
-            for f, old, new in c['edits']:
-                if get(f).count(old) != 1: raise SystemExit(f'{x}: not once in {f}: {old}')
+            for f, old, new, *k in c['edits']:
+                if get(f).count(old) != (k or [1])[0]: raise SystemExit(f'{x}: {get(f).count(old)} times in {f}: {old}')
                 text[f] = get(f).replace(old, new)
     for f in text:  # port/include/prelude.h
         if f.endswith(('.cpp', '.h')): text[f] = text[f].replace('(__int64)', '(port_int64)')

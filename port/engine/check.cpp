@@ -17,6 +17,7 @@
 #include "prism3d/ui.h"
 #include "p3/p3_entities.h"
 #include "p3/p3_system.h"
+#include "p3/p3_memory.h"
 #include "game/gen/decal_wrap_e.h"
 struct snd_element_t;  // for the headers of the game
 snd_element_t *snd_new(const char *, int, entity_proc_t *);
@@ -303,7 +304,7 @@ static void state()
 		const mass_t &m = ((object_e *)e)->mass;
 		const float all[9] = { m.r_position[0], m.r_position[1], m.r_position[2], m.position_velocity[0], m.position_velocity[1], m.position_velocity[2], m.c_rotation[0], m.c_rotation[1], m.c_rotation[2] };
 		unsigned int crc = crc32(0, (const unsigned char *)all, sizeof(all)), *slot = &seen[e->uid & 8191];
-		if (*slot != crc)
+		if (*slot != crc || e->uid < 0)  // things without a number share the last place
 			state_line(e, e->get_classname(), all, 0);
 		*slot = crc;
 		if (strcmp(e->get_classname(), "actor_debris"))
@@ -318,6 +319,19 @@ static void state()
 		}
 	}
 	spawn_search_stop();
+}
+
+static FILE *draws_file;
+
+// What is drawn, in its order: shader, its number, priority and distance (only the pools that sort by them set these), pieces. tools/runs.py compares it with the original
+static void bucket_line(const r_bucket_t *bucket)
+{
+	static double last;
+	double time = sys_get_time();
+	if (time != last)
+		fprintf(draws_file, "frame %.3f\n", time * 1000.0);
+	last = time;
+	fprintf(draws_file, "%s %lu %d %d %d %u\n", bucket->shader_item->name, bucket->shader_item->index, bucket->mode, bucket->priority, bucket->z_dist, bucket->queue.get_count());
 }
 
 // One word of a script. Gives true when e is an event for the window
@@ -344,6 +358,15 @@ static bool script_word(char *what, port_event_t *e, port_event_t *up, unsigned 
 	if (!strcmp(what, "where") && where_file) {
 		fclose(where_file);
 		where_file = 0;
+		return false;
+	}
+	if (!strcmp(what, "short")) {  // every sound is over at once: when one ends is the clock of the sound card, and grenades, flashes and talk wait for it
+		port_sounds_short = true;
+		return false;
+	}
+	if (word == 5 && !strncmp(what, "draws", 5)) {
+		draws_file = fopen(arg, "w");
+		port_on_bucket = draws_file ? bucket_line : 0;
 		return false;
 	}
 	if (word == 5 && !strncmp(what, "state", 5)) {

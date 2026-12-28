@@ -4,6 +4,7 @@
 #include "port.h"
 
 void (*port_on_swap)();
+void (*port_on_bucket)(const r_bucket_t *bucket);
 void (*port_on_hide)();
 port_control_t port_controls[PORT_CONTROLS];
 bool port_controls_shown;

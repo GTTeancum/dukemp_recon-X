@@ -428,6 +428,8 @@ void sound_device_t::snd_resume(snd_element_t *sound)
 
 int sound_device_t::snd_playing(snd_element_t *sound)
 {
+	if (port_sounds_short)
+		return -1;
 	if (sound->flags & (SEF_PAUSED | SEF_MUTED))
 		return 1;
 	return (sound->flags & SEF_HW) && port_voice_playing(sound->voice) ? 1 : -1;

@@ -11,6 +11,8 @@ those taken before the first run (unchanged). The launcher is never started, as 
 
 `tools/watch.py` watches the original at chosen instructions, without a visible window: memory, registers, and who wrote a value. Used for [values that nobody has set](../port/docs/UNSET.md).
 
+`tools/runs.py` plays a demo in the original and in the port with the same clock and random numbers and compares every object and the order of drawing, picture by picture: a diagnosis, not a test that must pass. What was found: [rounding and order of evaluation](../port/docs/ROUNDING.md).
+
 ## Result
 
 | Scenario | Modules in `ours` | Result |

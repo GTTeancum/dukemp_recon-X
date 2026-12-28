@@ -1829,6 +1829,8 @@ bool render_device_t::draw_level(r_bucket_t *bucket)
 
 void render_device_t::render_bucket(r_bucket_t *const bucket)
 {
+	if (port_on_bucket)
+		port_on_bucket(bucket);
 	if (port_plain || !draw_level(bucket))
 		r_device_t::render_bucket(bucket);
 }

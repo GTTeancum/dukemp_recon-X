@@ -66,6 +66,8 @@ bool port_gl_open();
 void port_gl_close();
 void port_gl_swap(bool sync, float max_rate);                                 // sync: waits for the screen; max_rate: frames in a second, 0: as the screen
 extern void (*port_on_swap)();                                                // tests: called when a picture is complete
+class r_bucket_t;
+extern void (*port_on_bucket)(const r_bucket_t *bucket);                      // tests: called for all that is drawn, in its order
 void *port_gl_proc(const char *name);
 void port_pass_begin();                                                       // the engine draws, and nothing of the game moves until port_pass_end (functions/rend_fog.cpp)
 void port_pass_end();
@@ -166,6 +168,7 @@ port_voice_t *port_voice_stream(port_sound_t *s, bool loop);                  //
 void port_voice_delete(port_voice_t *v);
 void port_voice_play(port_voice_t *v, bool on, bool loop);                    // off and on again goes on at the same place
 bool port_voice_playing(port_voice_t *v);
+extern bool port_sounds_short;                                                  // for tests: no sound lasts
 void port_voice_gain(port_voice_t *v, float left, float right);
 void port_voice_rate(port_voice_t *v, float rate);                            // frames per second
 void port_voice_seek(port_voice_t *v, int position);

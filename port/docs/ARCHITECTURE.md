@@ -341,7 +341,7 @@ The port is also for levels and mods that nobody has made yet, so everything the
 - Lamps with rules of their own (`light_free_e`, `spot_light_e`, `sun_light_e`, `warn_light_e`) keep their own loops.
 
 Such shaders found errors of the original that end in a crash. The port corrects them (`overlay.json`): places in a texture or colors that are changed before there are any, an environment map without normals, a table read beyond its end by `alphamod wave`.
-Effects that do not say where they are (the flash of a pistol) were sorted by a place that nobody had set, so two runs could differ; now it is the middle of their points.
+Effects that do not say where they are (the flash of a pistol) were sorted by a place that nobody had set, so two runs could differ; now it is the origin of the object, where the original mostly had it too ([UNSET.md](UNSET.md)).
 
 What is different from the original, and stays so:
 

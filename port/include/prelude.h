@@ -120,6 +120,9 @@ inline int port_rand()
 void port_qsort(void *base, size_t count, size_t size, int (*compare)(const void *, const void *));
 #define qsort port_qsort
 
+// (int)(...) in the code of the game (overlay.json, docs/ROUNDING.md): what is cut to a whole number is worked out in double precision, as the original does. (0.6f - 0.3f) * 100.0f is 29 there and 30 in single precision.
+#define PORT_CUT(...) __extension__({ _Pragma("clang fp eval_method(double)") (int)(__VA_ARGS__); })
+
 // A number with a point by way of 64 bits, as Visual C++ 6 converts it: the x86 gives -2^63 for infinity, for what is too large and for no number, of which
 // the callers keep the lower half, 0. ARM gives 2^63 - 1 for the first two, so -1. port/tools/overlay.py writes it for (__int64).
 struct port_int64 {
