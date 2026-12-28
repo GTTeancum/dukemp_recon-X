@@ -685,7 +685,7 @@
    ]
   },
   {
-   "why": "the memory of a new object is 0, the same on every device (port_zeroed in port/include/prelude.h). The original leaves what was there before, and monst_gloppoid3_e never sets cloak_alpha, so the monster began solid, invisible or in between by chance, and every random number after it was another one",
+   "why": "the memory of a new object is 0, the same on every device (port_zeroed in port/include/prelude.h). The original leaves what was there before. A safety net: what matters has a value of its own below, with what the original was seen to have (port/docs/UNSET.md)",
    "port_only": true,
    "edits": [
     [
@@ -1470,13 +1470,54 @@
    ]
   },
   {
-   "why": "values that the original reads before anybody has stored one: `started' of the first menu (the byte lies in a slot of the stack that only earlier calls have written, and counts only with a map before the first menu exists); whether the camera of a security camera may go through walls, 0x58 in the frame of 0x737f0, which lies in the unused end of the text buffer of spawn_search() (false, as actor_camera_e has it); fields of particles that fire_effect_t does not set and the list of visible waters before the first picture, both from malloc; the context for the files of Granny is a parameter that is gone when it is read (nobody uses it)",
+   "why": "unset variables whose value in the original was observed (tools/watch.py, evidence in port/docs/UNSET.md); each gets that value. `started' of the first menu, below: true (the highest byte of a return address). The camera of a security camera goes through walls while it follows, but not in the call that switches it on (the lowest byte of the time of a frame, or 0). Dust of a landing on a ladder: the floor is looked for at (0, 0, x of the player), left there by check_ground(). What a crate throws out flies straight up (an address, as an angle next to 0). The boss of e06p03_a02 begins to appear from 0. The box in which the drops of a splash of glopp appear is not turned",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/spawner_entity_e.cpp",
+     "\t\t\t\tvec3_t dir;\n",
+     "\t\t\t\tvec3_t dir(0.0f, 0.0f, 0.0f);\n"
+    ],
+    [
+     "src/duke_base/classes/actor_player_e.cpp",
+     "\t\tdata = material_get_data(material_name2idx(\"ladder\"));\n",
+     "\t\thit.set(0.0f, 0.0f, get_world_pos()[0]);\n\t\tdata = material_get_data(material_name2idx(\"ladder\"));\n"
+    ],
+    [
+     "src/duke_base/classes/monst_gloppoid.cpp",
+     "\tcloak_rate = 100.0f;\n",
+     "\tcloak_rate = 100.0f;\n\tcloak_alpha = 0.0f;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_debris_e.cpp",
+     "\tfield_c25 = false;\n\tfield_c18 = -1;\n",
+     "\tfield_c25 = false;\n\tfield_c74.set(0.0f, 0.0f, 0.0f);\n\tfield_c18 = -1;\n"
+    ],
+    [
+     "src/duke_base/classes/security_camera_e.cpp",
+     "void security_camera_e::follow_target(entity_t *target, bool snap)\n",
+     "static bool follow_free;\n\nvoid security_camera_e::follow_target(entity_t *target, bool snap)\n"
+    ],
+    [
+     "src/duke_base/classes/security_camera_e.cpp",
+     "\t\t\tfollow_target(target, moved);\n",
+     "\t\t\tfollow_free = true, follow_target(target, moved), follow_free = false;\n"
+    ],
+    [
+     "src/duke_base/classes/force_field_e.cpp",
+     "\t\t\t\tsprite.size = 0.2f;\n",
+     "\t\t\t\tsprite.size = 0.2f;\n\t\t\t\tsprite.rotation = 0.0f;\n"
+    ]
+   ]
+  },
+  {
+   "why": "values that the original reads before anybody has stored one, and that count for little: fields of particles that fire_effect_t does not set and the list of visible waters before the first picture, both from malloc; the camera of a drawing for developers; the context for the files of Granny is a parameter that is gone when it is read (nobody uses it). See port/docs/UNSET.md",
    "port_only": true,
    "edits": [
     [
      "src/duke_base/game_process.cpp",
      "\tbool visible, ready, started;",
-     "\tbool visible = false, ready = false, started = false;"
+     "\tbool visible = false, ready = false, started = true;"
     ],
     [
      "src/granny/session.cpp",
@@ -1486,7 +1527,7 @@
     [
      "src/duke_base/classes/security_camera_e.cpp",
      "\t\tcamera_shot_t shot;\n",
-     "\t\tcamera_shot_t shot;\n\t\tshot.field_28 = false;\n"
+     "\t\tcamera_shot_t shot;\n\t\tshot.field_28 = follow_free;\n"
     ],
     [
      "src/duke_base/classes/actor_player_e.cpp",
@@ -1670,13 +1711,13 @@
    ]
   },
   {
-   "why": "the light of a babe's bonds and that of the boss's torpedo: their angle was never set",
+   "why": "angles of lights, in degrees, that nobody has set: the original finds an element of the last projection matrix for the babe's bonds (501/499), and addresses, as numbers next to 0, for the boss's torpedo and the key of a force field",
    "port_only": true,
    "edits": [
     [
      "src/duke_base/classes/babe_e.cpp",
      "\t\t\tsprite.size = 0.1f;\n\t\t\tsprite.pos = flare + to_camera;",
-     "\t\t\tsprite.size = 0.1f;\n\t\t\tsprite.rotation = 0.0f;\n\t\t\tsprite.pos = flare + to_camera;"
+     "\t\t\tsprite.size = 0.1f;\n\t\t\tsprite.rotation = 501.0f / 499.0f;\n\t\t\tsprite.pos = flare + to_camera;"
     ],
     [
      "src/duke_base/classes/actor_proj_mduke_torp_e.cpp",
@@ -1989,7 +2030,7 @@
    ]
   },
   {
-   "why": "shaders of the same priority were drawn in the order of their addresses, so surfaces that lie on each other could look a little different from one start to the next; now in the order in which they were made",
+   "why": "solid shaders are drawn in the order of their addresses in the original. They lie in blocks of 256, so that is the order in which they were made, but for blocks that Windows put below an older one (seen in one of the levels tried, port/docs/UNSET.md). Here always the order in which they were made, on every system",
    "port_only": true,
    "edits": [
     [
@@ -2151,13 +2192,13 @@
    ]
   },
   {
-   "why": "effects that do not say where they are (packet_flags without 1: the flash of the golden eagle, some explosions): the original sorts and lights them by a center that nobody has set, so they could be drawn in another order from one start to the next. Now it is the middle of their points",
+   "why": "effects that do not say where they are (packet_flags without 1: the flash of the golden eagle, some explosions): the original sorts them by what the last user of the memory has left in the place of the center: in four of five cases numbers below 2, so the origin of the object, which is taken here always (port/docs/UNSET.md)",
    "port_only": true,
    "edits": [
     [
      "src/prism3d/rend_cache.cpp",
      "\t\tg->radius = geometry->radius;\n\t\tg->center = geometry->center;\n\t}\n",
-     "\t\tg->radius = geometry->radius;\n\t\tg->center = geometry->center;\n\t} else if (points && geometry->vertex_count) {\n\t\tvec3_t low = g->point[0][0], high = low;\n\t\tfor (i = 1; i < (int)geometry->vertex_count; i++)\n\t\t\tfor (int k = 0; k < 3; k++) {\n\t\t\t\tlow[k] = __min(low[k], g->point[0][i][k]);\n\t\t\t\thigh[k] = __max(high[k], g->point[0][i][k]);\n\t\t\t}\n\t\tg->center = (low + high) * 0.5f;\n\t\tg->radius = (high - g->center).length();\n\t}\n"
+     "\t\tg->radius = geometry->radius;\n\t\tg->center = geometry->center;\n\t} else {\n\t\tg->radius = 0.0f;\n\t\tg->center.set(0.0f, 0.0f, 0.0f);\n\t}\n"
     ]
    ]
   },

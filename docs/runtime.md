@@ -9,6 +9,8 @@ A strict function cannot differ in a run; what can is the open functions (`near/
 those taken before the first run (unchanged). The launcher is never started, as it alone uses the registry. The game writes its log, configuration, states and pictures below its own folder.
 `run WHICH SCENARIO` starts the program in a window, lists the loaded modules with their hash, plays with real key presses and takes the pictures with the command of the game.
 
+`tools/watch.py` watches the original at chosen instructions, without a visible window: memory, registers, and who wrote a value. Used for [values that nobody has set](../port/docs/UNSET.md).
+
 ## Result
 
 | Scenario | Modules in `ours` | Result |

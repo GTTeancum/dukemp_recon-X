@@ -94,7 +94,12 @@ inline int port_fstat(int fd, struct port_stat_t *d)
 #define __declspec(x)
 
 // For the operators new of the engine (overlay.json): a member that no constructor sets is 0 on every device, as a local variable is (CMakeLists.txt).
+// Not for MemorySanitizer, which looks for them.
+#if __has_feature(memory_sanitizer)
+inline void *port_zeroed(void *p, size_t) { return p; }
+#else
 inline void *port_zeroed(void *p, size_t size) { return p ? memset(p, 0, size) : 0; }
+#endif
 
 // Visual C++ 6 has one operator new for objects and arrays: the module's own.
 inline void *operator new[](size_t size) { return operator new(size); }

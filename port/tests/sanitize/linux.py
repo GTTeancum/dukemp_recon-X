@@ -52,11 +52,11 @@ def one(a, name):
 
 def main():
     p = argparse.ArgumentParser(); p.add_argument('program'); p.add_argument('game'); p.add_argument('names', nargs='*'); p.add_argument('--jobs', type=int, default=4); p.add_argument('--calls', type=int, default=6)
-    p.add_argument('--time', type=int, default=900); p.add_argument('--step', type=int, default=33333); a = p.parse_args(); a.program = str(Path(a.program).resolve())
+    p.add_argument('--time', type=int, default=900); p.add_argument('--all', action='store_true', help='also the places of KNOWN'); p.add_argument('--step', type=int, default=33333); a = p.parse_args(); a.program = str(Path(a.program).resolve())
     names = [n for x in a.names or ['menu', 'fight', 'saves'] for n in (level_names(argparse.Namespace(data=Path(a.game))) if x == 'levels' else [x])]; found = {}; ok = True
     with ThreadPoolExecutor(a.jobs) as pool:
         for name, code, seconds, l, errors in pool.map(lambda n: one(a, n), names):
-            l = [x for x in l if not any(k in x[0] and any(c in y for y in x[2]) for k, c, _ in KNOWN)]; ok &= code == 0 and not l; print(f'{name}: exit code {code} after {seconds:.0f} s, {len(l)} reports, errors {errors[:2]}', flush=True)
+            l = l if a.all else [x for x in l if not any(k in x[0] and any(c in y for y in x[2]) for k, c, _ in KNOWN)]; ok &= code == 0 and not l; print(f'{name}: exit code {code} after {seconds:.0f} s, {len(l)} reports, errors {errors[:2]}', flush=True)
             for place, kind, calls, origin in l: x = found.setdefault(place, [0, set(), kind, calls, origin]); x[0] += 1; x[1].add(name)
     for place, (n, runs, kind, calls, origin) in sorted(found.items(), key=lambda x: -x[1][0]):
         print(f'\n{n} x {place}  {kind}  ({len(runs)} runs: {" ".join(sorted(runs)[:4])})', *('      ' + c[:160] for c in calls[:a.calls]), '   ' + origin[:500], sep='\n')
