@@ -1,5 +1,6 @@
 // Window, events, GL context on SDL3. See port.h.
 #include <SDL3/SDL.h>
+#include "gl_api.h"
 #include "port.h"
 
 void (*port_on_swap)();
@@ -465,6 +466,11 @@ static void swap(int wait)
 static void swap(int)
 {
 	port_trace_t trace("swap", PT_SHOW);
+	// SDL's offscreen driver, for tests, shows nothing, and Mesa's V3D then collects the pictures of minutes until the memory of the chip is used up.
+	static const bool hidden = !SDL_strcmp(SDL_GetCurrentVideoDriver(), "offscreen");
+	static void (PORT_GL_CALL *flush)() = hidden ? (void (PORT_GL_CALL *)())SDL_GL_GetProcAddress("glFlush") : 0;
+	if (flush)
+		flush();
 	SDL_GL_SwapWindow(window);
 }
 static void set_interval(int interval) { swap_interval = SDL_GL_SetSwapInterval(interval) ? interval : -1; }
