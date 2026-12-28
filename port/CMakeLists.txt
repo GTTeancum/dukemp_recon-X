@@ -143,7 +143,7 @@ elseif(DUKEMP_SAN)  # only for tests, tests/sanitize/toolchain-linux.cmake
     target_sources(main PRIVATE tests/sanitize/linux.cpp)
     target_link_libraries(main PRIVATE -lsupc++ -lm)
 elseif(NINTENDO_SWITCH)  # toolchain-switch.cmake; everything is in the one file that the homebrew menu starts
-    add_custom_command(TARGET main POST_BUILD COMMAND "${DEVKITPRO}/tools/bin/nacptool" --create "Duke Nukem: Manhattan Project" "dukemp_recon" "0.2.4" "${CMAKE_BINARY_DIR}/dukemp.nacp"
+    add_custom_command(TARGET main POST_BUILD COMMAND "${DEVKITPRO}/tools/bin/nacptool" --create "Duke Nukem: Manhattan Project" "dukemp_recon" "0.2.5" "${CMAKE_BINARY_DIR}/dukemp.nacp"
         COMMAND "${DEVKITPRO}/tools/bin/elf2nro" $<TARGET_FILE:main> "${CMAKE_BINARY_DIR}/dukemp.nro" "--icon=${DEVKITPRO}/libnx/default_icon.jpg" "--nacp=${CMAKE_BINARY_DIR}/dukemp.nacp" VERBATIM)
 elseif(VITA)  # toolchain-vita.cmake; the package that VitaShell installs
     target_link_libraries(main PRIVATE -lvitaGL -lvitashark -lSceShaccCgExt -lmathneon -ltaihen_stub -lSceShaccCg_stub -lSceKernelDmacMgr_stub -lSceCommonDialog_stub -lSceGxm_stub -lSceDisplay_stub -lSceAppMgr_stub -lScePower_stub -lm)
