@@ -235,6 +235,10 @@ Together 24 and 21% of the cycles. 64-bit: 3.64 and 4.02 before, 2.84 and 3.20 n
 **Against the original.** The same demo on the same PC in windows of 1024x768 with OpenGL, both 32-bit programs, million cycles for a frame, found by asking the processor where the thread is: the parts of the original that are its own (`prism3d`, `p3shared`, `duke_base`, `gl`, `granny`) take 4.9 to 5.1, the port 2.3 to 2.5. Waiting apart, the driver takes about the same with both.
 The PC had other work at that time; two runs of each differed by a few percent.
 
+**What that means for a Vita: an estimate, nobody has measured it.** The engine's thread needs 14 to 16 million cycles for a frame on the tablet (in order, 1.6 GHz) and 3 million on the Pi. A core of the Vita (out of order, narrow, 444 MHz, so memory is fewer cycles away) should lie at 7 to 12 million: 16 to 27 ms.
+That is 37 to 60 frames in a second on average, and the slowest twentieth takes about one and a half times as long. So an even 30 is likely, an even 60 is not. Unknown are the time of vitaGL for some 130 to 360 draws and that of the graphics chip. `DUKEMP_TRACE` on a console would answer all of it.
+What still could give much is only the cut at `rend_flush_pools` with a renderer that takes finished draws; no single function has more than 8% left.
+
 ## Threads: who owns what
 
 | Thread | Owns | Gets | Never |
