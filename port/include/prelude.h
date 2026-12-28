@@ -93,6 +93,9 @@ inline int port_fstat(int fd, struct port_stat_t *d)
 #undef __declspec
 #define __declspec(x)
 
+// For the operators new of the engine (overlay.json): a member that no constructor sets is 0 on every device, as a local variable is (CMakeLists.txt).
+inline void *port_zeroed(void *p, size_t size) { return p ? memset(p, 0, size) : 0; }
+
 // Visual C++ 6 has one operator new for objects and arrays: the module's own.
 inline void *operator new[](size_t size) { return operator new(size); }
 inline void operator delete[](void *p) { operator delete(p); }
@@ -107,6 +110,10 @@ inline int port_rand()
 }
 #define srand port_srand
 #define rand port_rand
+
+// The order of equal elements is that of Microsoft's library: platform/sort.cpp.
+void port_qsort(void *base, size_t count, size_t size, int (*compare)(const void *, const void *));
+#define qsort port_qsort
 
 // A number with a point by way of 64 bits, as Visual C++ 6 converts it: the x86 gives -2^63 for infinity, for what is too large and for no number, of which
 // the callers keep the lower half, 0. ARM gives 2^63 - 1 for the first two, so -1. port/tools/overlay.py writes it for (__int64).

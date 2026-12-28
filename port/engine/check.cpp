@@ -265,6 +265,8 @@ static void where()
 		fprintf(where_file, "%.3f %.3f %.3f %.3f\n", time * 1000.0, player->mass.r_position[0], player->mass.r_position[1], player->mass.r_position[2]);
 }
 
+P3_EXPORT object_e *wm_get_object(int i);  // wm.cpp
+
 static FILE *state_file;
 
 static void state_line(const entity_t *e, const char *kind, const float *v, bool stopped)
@@ -291,7 +293,10 @@ static void state()
 		return;
 	last = time;
 	fprintf(state_file, "frame %.3f %08x\n", time * 1000.0, port_random);
-	spawn_search("%s", "");
+	object_e *view = wm_get_object(0);  // none in the menu and while a level loads
+	if (!view)
+		return;
+	spawn_search("s=%d", view->server->sid);
 	while ((e = spawn_search_get()) != 0) {
 		if (!(e->type & 1) || !e->get_classname())
 			continue;

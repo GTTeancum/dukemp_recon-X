@@ -242,7 +242,7 @@ What still could give much is only the cut at `rend_flush_pools` with a renderer
 ## The same on every device
 
 A demo with a fixed step (`DUKEMP_STEP`) gives the same places and velocities of all objects and all pieces of debris to the last bit on Windows (x64), a Raspberry Pi (ARM64) and an Android tablet (ARMv7), with and without the threads.
-The word `state FILE` of a script writes them for every frame, with the place in the sequence of random numbers (`engine/check.cpp`); `run.py threads` compares them. Three things had to be right for that:
+The word `state FILE` of a script writes them for every frame, with the place in the sequence of random numbers (`engine/check.cpp`); `run.py threads` compares them. Five things had to be right for that:
 
 - *Floating point* without joined operations (`-ffp-contract=off`) and without shortcuts for SIMD that are not exact.
 - *Random numbers*: `rand()` is the one of Visual C++ (`include/prelude.h`), 0 to 32767. That of other systems goes to 2147483647. The entity `rnd` compares with half of 32767 when its range is two values, so it nearly always gave the larger one there;
@@ -250,6 +250,13 @@ The word `state FILE` of a script writes them for every frame, with the place in
 - *Local variables that nobody has set*: small ones are 0 (`engine-flags` in `CMakeLists.txt`). In the original they hold what an earlier call left, and there it does no harm. `spawner_entity_e::sub_b6450` turns the velocity of what it throws out by an angle that
   only a monster has. The original (seen with a debugger in `demo002`) finds 2.6e-29 there and the ego flies up with 750 units a second; the optimiser of today left the calculation out, so in the port it fell to the ground at once (seen on Windows and on the Pi).
   `actor_player_e::sub_78aa0` puts the dust of a landing from a ladder where such a variable says: in the original far away as well.
+- *Members that no constructor sets*: the memory of a new object is 0 (`port_zeroed` in `include/prelude.h`). `monst_gloppoid3_e` never sets `cloak_alpha`, so in `e06p03_a02` the monster began solid, invisible or in between, and all random numbers after it changed.
+  With glibc `MALLOC_PERTURB_=255` fills new memory with 0 and `=128` with 0x7f: both must give the same states.
+- *The order of equal elements*: `qsort` is that of Microsoft's library (`platform/sort.cpp`, compared with `msvcrt.dll` by `run.py sort`), which exchanges two equal elements. Those of Linux and Android leave them. `actor_proj_bullet_e` sorts what a shot hits by whole units of
+  the squared distance, so with two enemies at nearly the same place the other one was hit first.
+
+*Addresses as numbers.* `src/` keeps the address of a level in the `tag` of a sound and asks whether it is below 0, which the original means for -1 only. An address is below 0 above 2 GB with 32 bits (Android, Vita) and with the mark that Android has in the highest byte on ARM64:
+there two pieces of music played while a level behind a door was loaded. A test for such places is a program for the Pi whose `malloc` sets that mark (0xb4, `-Wl,--wrap=malloc`), as the processor ignores this byte: it must do the same as the one without.
 
 Not covered: what waits for the end of a sound (`punch_flash_e`) follows the clock of the player, so a demo that runs faster than that needs `uset s_sfx_enabled 0` to be the same twice.
 

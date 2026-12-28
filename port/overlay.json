@@ -658,6 +658,54 @@
    ]
   },
   {
+   "why": "a crash of the original: a door that has started a change waits in its handler for the player to appear in the other level. If the player turns back at once and that level is unloaded meanwhile, the door goes on with the address of a level that no longer exists. Here it stops to wait (found by soak.py with seed 22)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/map_change_e.cpp",
+     "\t} else if (field_c50 == 2) {\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", field_c54->sid",
+     "\t} else if (field_c50 == 2) {\n\t\tvptrlist_t::node_t *loaded = game_module->game->maps.get_first();\n\t\twhile (loaded && loaded->ptr != field_c54)\n\t\t\tloaded = loaded->next;\n\t\tif (!loaded) {\n\t\t\tfield_c5c = 0;\n\t\t\tfield_c54 = 0;\n\t\t\tfield_c50 = 0;\n\t\t\treturn;\n\t\t}\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", field_c54->sid"
+    ]
+   ]
+  },
+  {
+   "why": "a crash of the original: a search in a level that is not loaded reads from an address near 0 or from memory that was given back. The word ps of the console does so in the menu, since it names no level and gets that of an earlier search. Here such a search finds nothing",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/spawner.cpp",
+     "\ts->list = !s->by_type ? &s->world->entities",
+     "\tentity_proc_t *known = servers;\n\twhile (known && known != s->world)\n\t\tknown = known->next;\n\tif (known)\n\t\ts->list = !s->by_type ? &s->world->entities"
+    ],
+    [
+     "src/prism3d/spawner.cpp",
+     "\tsearch_t *s = &searches[search_count];\n\n\tfor (s->node",
+     "\tsearch_t *s = &searches[search_count];\n\n\tif (!s->list)\n\t\treturn 0;\n\tfor (s->node"
+    ]
+   ]
+  },
+  {
+   "why": "the memory of a new object is 0, the same on every device (port_zeroed in port/include/prelude.h). The original leaves what was there before, and monst_gloppoid3_e never sets cloak_alpha, so the monster began solid, invisible or in between by chance, and every random number after it was another one",
+   "port_only": true,
+   "edits": [
+    [
+     "src/include/plugins/basedefs.h",
+     "{ return mem_sys_alloc(size); }",
+     "{ return port_zeroed(mem_sys_alloc(size), size); }"
+    ],
+    [
+     "src/include/prism3d/new.h",
+     "{ return mem_sys_alloc(size); }",
+     "{ return port_zeroed(mem_sys_alloc(size), size); }"
+    ],
+    [
+     "src/p3shared/heap.h",
+     "{ return mem_sys_alloc(n); }",
+     "{ return port_zeroed(mem_sys_alloc(n), n); }"
+    ]
+   ]
+  },
+  {
    "why": "port/tests/play.py: notes every signal that goes along a wire; does nothing unless DUKEMP_TALK is set",
    "port_only": true,
    "edits": [

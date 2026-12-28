@@ -121,7 +121,7 @@ if(TARGET granny-objects)
     target_compile_options(granny-objects PRIVATE -Werror=pointer-to-int-cast -Werror=int-to-pointer-cast -Werror=void-pointer-to-int-cast)
 endif()
 
-set(PROGRAM engine/modules.cpp platform/sdl_files.cpp platform/store.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp platform/vita.cpp platform/gl_queue.cpp platform/gl_programs.cpp platform/aside.cpp platform/talk.cpp platform/trace.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
+set(PROGRAM engine/modules.cpp platform/sdl_files.cpp platform/store.cpp platform/sdl_system.cpp platform/sdl_window.cpp platform/sdl_sound.cpp platform/sdl_gamepad.cpp platform/sdl_main.cpp platform/pc_crash.cpp platform/android.cpp platform/vita.cpp platform/gl_queue.cpp platform/gl_programs.cpp platform/aside.cpp platform/talk.cpp platform/trace.cpp platform/sort.cpp "${CMAKE_BINARY_DIR}/modules_table.cpp")
 if(ANDROID)
     add_library(main SHARED ${PROGRAM})
 else()

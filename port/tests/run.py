@@ -405,11 +405,21 @@ def sounds(a):
 @check
 def format(a):
     """long_format.h, a part of the port for Android only, as a small program of its own"""
+    return [small('long_format')]
+
+
+@check
+def sort(a):
+    """sort.cpp gives the order of Microsoft's qsort"""
+    return [small('sort', 'port/platform/sort.cpp')]
+
+
+def small(name, *more):
     sys.path.insert(0, str(ROOT / 'port/tools')); import survey
-    d = ROOT / 'build/run/tests/format'; d.mkdir(parents=True, exist_ok=True); exe = d / 'long_format.exe'
-    c = subprocess.run([str(survey.CLANG), '--target=x86_64-w64-mingw32', '--sysroot=C:/msys64/mingw64', '-fuse-ld=lld', '-nostdinc++', '-nostdlib++', str(ROOT / 'port/tests/long_format.cpp'), '-o', str(exe)], capture_output=True, text=True)
-    if c.returncode: return [(False, c.stderr[:500])]
-    r = subprocess.run([str(exe)], capture_output=True, text=True); return [(r.returncode == 0, r.stdout.strip())]
+    d = ROOT / 'build/run/tests' / name; d.mkdir(parents=True, exist_ok=True); exe = d / f'{name}.exe'
+    c = subprocess.run([str(survey.CLANG), '--target=x86_64-w64-mingw32', '--sysroot=C:/msys64/mingw64', '-fuse-ld=lld', '-nostdinc++', '-nostdlib++', str(ROOT / f'port/tests/{name}.cpp'), *[str(ROOT / m) for m in more], '-o', str(exe)], capture_output=True, text=True)
+    if c.returncode: return False, c.stderr[:500]
+    r = subprocess.run([str(exe)], capture_output=True, text=True); return r.returncode == 0, r.stdout.strip()
 
 
 def main():
