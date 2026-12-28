@@ -49,5 +49,73 @@ void vita_gl_swap(bool sync)
 	sceKernelPowerTick(SCE_KERNEL_POWER_TICK_DISABLE_AUTO_SUSPEND);
 }
 
-void *port_gl_proc(const char *name) { return vglGetProcAddress(name); }
+// vitaGL gives a texture that changes while the graphics chip may still draw with it new memory, and copies all of it there from the old one. Programs read that memory
+// very slowly, and a lamp that flickers changes 10 x 38 pixels of a light map of 256 x 256 in every picture. So such a texture has a copy in the memory of the program, and
+// is given whole from there. This is the glTexSubImage2D that the renderer gets.
+static unsigned char *copies[16384];  // by name: vitaGL has no more
+
+static void texture_part(GLenum target, GLint level, GLint x, GLint y, GLsizei w, GLsizei h, GLenum format, GLenum type, const void *data)
+{
+	const SceGxmTexture *t = vglGetGxmTexture(target);
+	GLint id = 0;
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &id);
+	int width = sceGxmTextureGetWidth(t), height = sceGxmTextureGetHeight(t);
+	bool whole = w == width && h == height;
+	unsigned char *&copy = copies[id];
+	bool plain = !level && sceGxmTextureGetMipmapCount(t) <= 1 && format == GL_RGBA && type == GL_UNSIGNED_BYTE;
+	if (plain && !whole && !copy && (copy = (unsigned char *)SDL_malloc(width * height * 4)))
+		for (int v = 0; v < height; v++)
+			SDL_memcpy(copy + v * width * 4, (const unsigned char *)vglGetTexDataPointer(target) + v * ((width + 7) & ~7) * 4, width * 4);
+	if (!plain || !whole && !copy) {
+		glTexSubImage2D(target, level, x, y, w, h, format, type, data);
+		return;
+	}
+	if (copy)
+		for (int v = 0; v < h; v++)
+			SDL_memcpy(copy + ((y + v) * width + x) * 4, (const unsigned char *)data + v * w * 4, w * 4);
+	glTexImage2D(target, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, copy ? copy : data);
+}
+
+static void drop_copy(GLuint id)
+{
+	SDL_free(copies[id]);
+	copies[id] = 0;
+}
+
+static void texture_whole(GLenum target, GLint level, GLint inside, GLsizei w, GLsizei h, GLint border, GLenum format, GLenum type, const void *data)
+{
+	GLint id = 0;
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &id);
+	if (!level)  // the copy is of the picture before
+		drop_copy(id);
+	glTexImage2D(target, level, inside, w, h, border, format, type, data);
+}
+
+// See port_gl_idle_part
+void vita_idle_part(int x, int y, int w, int h, const void *data)
+{
+	GLint id = 0;
+	glGetIntegerv(GL_TEXTURE_BINDING_2D, &id);
+	drop_copy(id);
+	int width = (sceGxmTextureGetWidth(vglGetGxmTexture(GL_TEXTURE_2D)) + 7) & ~7;
+	unsigned char *to = (unsigned char *)vglGetTexDataPointer(GL_TEXTURE_2D);
+	for (int v = 0; v < h; v++)
+		SDL_memcpy(to + ((y + v) * width + x) * 4, (const unsigned char *)data + v * w * 4, w * 4);
+}
+
+static void delete_textures(GLsizei count, const GLuint *id)
+{
+	for (int k = 0; k < count; k++)
+		drop_copy(id[k]);
+	glDeleteTextures(count, id);
+}
+
+void *port_gl_proc(const char *name)
+{
+	if (!SDL_strcmp(name, "glTexSubImage2D"))
+		return (void *)texture_part;
+	if (!SDL_strcmp(name, "glTexImage2D"))
+		return (void *)texture_whole;
+	return !SDL_strcmp(name, "glDeleteTextures") ? (void *)delete_textures : vglGetProcAddress(name);
+}
 #endif

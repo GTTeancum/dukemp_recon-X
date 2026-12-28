@@ -138,6 +138,12 @@ struct port_trace_t {                                                          /
 	~port_trace_t() { if (on) port_trace_end(); }
 };
 
+// speed.cpp: how fast the game is, for the log. Each sum has one thread that adds to it; the last four are microseconds.
+enum port_sum_t { PORT_DRAWS, PORT_CORNERS, PORT_TEXTURES, PORT_DRAWN, PORT_SHOWN, PORT_FOR_GL, PORT_FOR_MODELS, PORT_SUMS };
+extern unsigned int port_sums[PORT_SUMS];
+void port_speed_thread(const char *name);
+bool port_speed(char (*text)[256]);
+
 // Work beside the engine's thread (aside.cpp)
 bool port_threads(int cores);                                                 // this device has so many, and the engine alone is too slow for it (gl_queue.cpp)
 void port_aside_start();

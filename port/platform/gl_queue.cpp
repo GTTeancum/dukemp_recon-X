@@ -12,6 +12,7 @@
 #include "port.h"
 
 void vita_cores(bool opengl);  // vita.cpp
+void vita_idle_part(int x, int y, int w, int h, const void *data);
 
 namespace {
 
@@ -80,6 +81,8 @@ void play_draw(char *p)
 			bool color = port_array_size[k] == 4;
 			real.VertexAttribPointer(k, color ? 4 : port_array_size[k] / 4, color ? GL_UNSIGNED_BYTE : GL_FLOAT, color, 0, arrays + b->v_room * array_place[k] + d.v * port_array_size[k]);
 		}
+	port_sums[PORT_DRAWS]++;
+	port_sums[PORT_CORNERS] += d.i_count ? d.i_count : d.v_count;
 	if (!d.i_count)
 		real.DrawArrays(d.mode, 0, d.v_count);
 	else if (real.DrawRangeElements)  // tells the driver what it otherwise looks for in the indices
@@ -110,8 +113,11 @@ void sleep_until(SDL_Semaphore *s, const char *what, port_trace_kind_t kind)
 	port_trace_t trace(what, kind);
 	Uint64 start = SDL_GetTicksNS();
 	SDL_WaitSemaphore(s);
-	if (kind == PT_WAIT)
-		port_gl_waited += SDL_GetTicksNS() - start;
+	if (kind == PT_WAIT) {
+		Uint64 waited = SDL_GetTicksNS() - start;
+		port_gl_waited += waited;
+		port_sums[PORT_FOR_GL] += (unsigned int)(waited / 1000);
+	}
 }
 
 int SDLCALL work(void *)
@@ -120,6 +126,7 @@ int SDLCALL work(void *)
 	vita_cores(true);
 #endif
 	port_trace_thread("opengl");
+	port_speed_thread("opengl");
 	for (int k = 0;; k = (k + 1) % BLOCKS) {
 		sleep_until(filled, "no block", PT_IDLE);
 		if (!blocks[k].used)  // port_gl_stop
@@ -206,10 +213,14 @@ SDL_AtomicInt drawn;    // nanoseconds of the thread for the last one
 void play_show(char *p)
 {
 	show_t *s = (show_t *)p;
-	SDL_SetAtomicInt(&drawn, (int)SDL_min(drawing + SDL_GetTicksNS() - since, 1000000000));
+	Uint64 now = SDL_GetTicksNS();
+	drawing += now - since;
+	SDL_SetAtomicInt(&drawn, (int)SDL_min(drawing, 1000000000));
 	s->f(s->value);
+	port_sums[PORT_DRAWN] += (unsigned int)(drawing / 1000);
 	drawing = 0;
 	since = SDL_GetTicksNS();
+	port_sums[PORT_SHOWN] += (unsigned int)((since - now) / 1000);
 	SDL_SignalSemaphore(shown);
 }
 
@@ -367,7 +378,7 @@ enum { MOST_COPIED = 4 << 20 };
 struct picture_t {
 	GLint level, x, y, width, height, inside;
 	GLuint target;
-	bool part;
+	bool part, idle;
 	int size;    // of the copy
 	void *copy;  // 0: there is none, or it stands behind this
 };
@@ -377,6 +388,12 @@ void play_picture(char *p)
 {
 	const picture_t *t = (picture_t *)p;
 	const void *data = t->copy ? t->copy : t->size ? t + 1 : 0;
+	port_sums[PORT_TEXTURES] += t->size;
+#ifdef __vita__
+	if (t->idle)
+		vita_idle_part(t->x, t->y, t->width, t->height, data);
+	else
+#endif
 	if (t->part)
 		real.TexSubImage2D(t->target, t->level, t->x, t->y, t->width, t->height, GL_RGBA, GL_UNSIGNED_BYTE, data);
 	else
@@ -411,14 +428,14 @@ bool put_picture(picture_t t, const void *data, const char *name)
 
 void PORT_GL_CALL texture_part(GLuint target, GLint level, GLint x, GLint y, GLint width, GLint height, GLuint format, GLuint type, const void *data)
 {
-	picture_t t = { level, x, y, width, height, 0, target, true, 0, 0 };
+	picture_t t = { level, x, y, width, height, 0, target, true, false, 0, 0 };
 	if (format != GL_RGBA || type != GL_UNSIGNED_BYTE || !put_picture(t, data, "TexSubImage2D"))
 		CALL(TexSubImage2D)::wait(target, level, x, y, width, height, format, type, data);
 }
 
 void PORT_GL_CALL texture_whole(GLuint target, GLint level, GLint inside, GLint width, GLint height, GLint border, GLuint format, GLuint type, const void *data)
 {
-	picture_t t = { level, 0, 0, width, height, inside, target, false, 0, 0 };
+	picture_t t = { level, 0, 0, width, height, inside, target, false, false, 0, 0 };
 	if (border || format != GL_RGBA || type != GL_UNSIGNED_BYTE || !put_picture(t, data, "TexImage2D"))
 		CALL(TexImage2D)::wait(target, level, inside, width, height, border, format, type, data);
 }
@@ -536,6 +553,9 @@ bool port_gl_queue(port_gl_t *gl, bool es)
 	bool on = wanted ? *wanted != '0' : port_threads(2);
 	port_programs(gl);
 	real = *gl;
+#ifdef __vita__  // it is there beside OpenGL ES 2.0, and spares vitaGL a look at each index
+	*(void **)&real.DrawRangeElements = port_gl_proc("glDrawRangeElements");
+#endif
 	buffers = !es;
 	joining = !join || *join != '0';
 	if (!make_blocks(1)) {
@@ -601,6 +621,13 @@ void port_gl_program(GLuint number, port_gl_kind_t kind, const char *vertex, con
 	t->second = second;
 	SDL_memcpy(t + 1, vertex, second);
 	SDL_memcpy((char *)(t + 1) + second, fragment, size - second);
+}
+
+void port_gl_idle_part(GLint x, GLint y, GLint width, GLint height, const void *data)
+{
+	picture_t t = { 0, x, y, width, height, 0, GL_TEXTURE_2D, true, true, 0, 0 };
+	if (!put_picture(t, data, "idle part"))
+		CALL(TexSubImage2D)::wait(GL_TEXTURE_2D, 0, x, y, width, height, GL_RGBA, GL_UNSIGNED_BYTE, data);
 }
 
 void port_gl_draw(GLuint mode, unsigned int has, int v_count, int i_count, port_draw_t *to)

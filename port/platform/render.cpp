@@ -925,42 +925,16 @@ void render_device_t::present()
 	draw_into(world.id ? &world : &frame);
 }
 
-// For devices that nobody of us has: every ten seconds the log tells those who try it how fast it is. Always on the Vita, elsewhere with DUKEMP_SPEED=1.
-static void log_speed()
-{
-#ifndef __vita__
-	static const char *asked = getenv("DUKEMP_SPEED");
-	if (!asked || *asked != '1')
-		return;
-#endif
-	static unsigned __int64 begin, last;
-	static int count, slow;
-	static unsigned int longest;
-	unsigned __int64 now = port_us();
-	if (last) {
-		unsigned int us = (unsigned int)(now - last);
-		count++;
-		slow += us > 40000;
-		if (us > longest)
-			longest = us;
-	} else
-		begin = now;
-	last = now;
-	if (now - begin < 10000000)
-		return;
-	message("<port> %.1f frames in a second, longest %u ms, %d of %d over 40 ms", count * 1e6 / (double)(now - begin), longest / 1000, slow, count);
-	begin = last = port_us();
-	count = slow = 0;
-	longest = 0;
-}
-
 void render_device_t::swap_buffers()
 {
 	if (frame.width)
 		present();
 	if (const char *problem = port_gl_problem())
 		error("<gl> %s", problem);
-	log_speed();
+	char speed[3][256];
+	if (port_speed(speed))
+		for (const char *line : speed)
+			message("<port> %s", line);
 	r_device_t::swap_buffers();
 }
 
@@ -1293,7 +1267,7 @@ void render_device_t::settle()
 			for (int v = 0; v < h; v++)
 				memcpy(rgba + v * w * 4, p.at(&place, -1, v - 1), w * 4);
 			bind(0, p.id);
-			gl.TexSubImage2D(GL_TEXTURE_2D, 0, place.x - 1, place.y - 1, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+			port_gl_idle_part(place.x - 1, place.y - 1, w, h, rgba);
 			free(rgba);
 			place.still = texture->still;
 			texture->on_page = true;

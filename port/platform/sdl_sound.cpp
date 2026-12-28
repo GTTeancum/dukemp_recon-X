@@ -248,6 +248,10 @@ void port_sound_silence(bool on) { SDL_SetAtomicInt(&silent, on); }
 
 static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 {
+	static bool known;
+	if (!known)
+		port_speed_thread("mixer");
+	known = true;
 	if (port_trace_on) {
 		port_trace_thread("mixer");
 		port_trace_frame();
@@ -482,6 +486,7 @@ static bool go_on()
 static int SDLCALL work(void *)
 {
 	port_trace_thread("sound");
+	port_speed_thread("sound");
 	for (;;) {
 		{
 			port_trace_t trace("nothing to decode", PT_IDLE);

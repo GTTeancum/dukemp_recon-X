@@ -124,15 +124,48 @@ The workflow builds it in the container of devkitPro. Nobody has started it. Ope
 - **Enums.** The GCC of VitaSDK gives an enum as few bytes as it needs. The structures of the engine need four, so everything of ours and SDL are compiled with `-fno-short-enums`; the linker warns of that, and it is meant.
 - **Memory.** 128 MB for the C library. Counted in Linux in four levels, the program itself takes at most 91 MB with a pool of 64 MB. The rest, and the 128 MB of the graphics chip, is for textures.
 - **Buttons.** Those of `input.cfg` of the game: Cross jumps, Circle attacks, Square kicks, Triangle throws a pipe bomb, L zooms, R looks, Select is the weapon before; the game can change them. A console has no keyboard, so Start is Escape there (Switch too) and does not take the next weapon.
-- **Speed.** Unknown. On the tablet of ARCHITECTURE.md the thread of the engine needs 12 to 17 million cycles for a typical frame of 1/30 s and up to 24 in fights, that of OpenGL 6 to 8, the sound about 70 million in a second. At 444 MHz a core has 14.8 million for 1/30 s: enough in light scenes, not always in heavy ones.
-  It is an estimate: another processor, another memory, and vitaGL in the place of the driver.
+- **Speed.** Unknown: nobody has measured it on a console. See "What vitaGL costs" below for what could be measured without one.
   [dnmp-vita](https://github.com/myname24/dnmp-vita), which runs the program of the iPhone, tells of 25 to 30. Nothing of it was used here.
 
 - **Emulator.** [Vita3K](https://github.com/Vita3K/Vita3K) has no compiler for shaders of its own, and `libshacccg.suprx` is not part of the firmware, so nothing is drawn there. With any file of that name in `ur0:data` the program goes on without shaders, and the engine can be tested.
   Its numbers for speed say nothing about a console. `Vita3K.exe --frontend sdl -r DKMP00001 --app-args DUKEMP_SCRIPT=script.txt` passes the variables of the tests; the run on GitHub keeps the program with its symbols (`vita-symbols`) for the addresses of a crash.
-- **Cores.** OpenGL works on a core of its own (`platform/gl_queue.cpp`), the engine and the sound have the other two.
+- **Cores.** OpenGL works on a core of its own (`platform/gl_queue.cpp`), the engine, the models and the sound have the other two, and the system decides who is where. Tying each to one core would be a guess; the log below tells whether it is needed.
 
-To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.log`, `dukemp-port/prism3d.log`), how fast is e01p01_a01. The log has the frames in a second, every ten seconds (`log_speed`).
+To try first: does the menu come up, are the shaders accepted (`ux0:data/vitaGL.log`, `dukemp-port/prism3d.log`), how fast is e01p01_a01. Every ten seconds `prism3d.log` has three lines (`platform/speed.cpp`; elsewhere with `DUKEMP_SPEED=1`), so every Vita build is also the one for testers:
+
+- how many frames, and how long 50, 95 and 99 of 100 took;
+- the work of each thread in a frame, on the Vita with its core, how often it changed the core and how often another thread took the core from it. The system counts that; that its unit is the microsecond is taken from others and not proven, so compare `opengl` with the time by the clock in the next line;
+- draws, corners, textures given, the time for OpenGL and for showing the picture, how long the engine waited for either, and free memory.
+
+It costs no memory worth mentioning (1 KB) and a few additions for each draw. `trace.cpp` needs 12 MB for each thread and is not for the Vita.
+
+### What vitaGL costs
+
+Measured on the Raspberry Pi 5 with the game of 32 bits and the real code of vitaGL (commit 0346b5f, the options of `ci/vita.sh`), where the functions of Sony only count their calls; demo002 / demo003, 1/30 s a frame, 1,200 frames. Millions of instructions in a frame:
+
+| | demo002 | demo003 |
+|---|---|---|
+| engine | 4.28 (95 of 100 below 7.5) | 4.13 (8.3) |
+| models, sound | 0.6, 0.7 | 0.5, 0.8 |
+| OpenGL with an empty driver | 0.06 | 0.07 |
+| OpenGL with vitaGL | 0.50 | 0.69 |
+
+What one change makes of the last line, each against its own run without it:
+
+| | demo002 | demo003 |
+|---|---|---|
+| `glDrawRangeElements`, so that vitaGL does not look at each index (**used now**) | -8% | -10% |
+| no copies of corners and indices (`DRAW_SPEEDHACK`, `INDICES_DRAW_SPEEDHACK`): the most that mapped buffers could save | -38% | -44% |
+| no checks and no log | -2% | -2% |
+| `SAMPLERS_SPEEDHACK` | 0 | 0 |
+| its cache for vertex layouts | +6% | +7% |
+| Thumb-2 in place of ARM code | +2% | +1% |
+
+All that vitaGL itself does is an eighth to a sixth of the work of the engine, on a core that has time left. So neither mapped buffers nor a way of our own to the graphics library (GXM) would make a frame shorter as far as this shows, and neither is worth keeping up. What Sony's functions themselves need is not in these numbers.
+
+**Textures that change** were the one real fault. If a texture was drawn within the last four frames, `glTexSubImage2D` of vitaGL gets new memory for all of it and copies the old picture there, from memory that a program reads without a cache. A lamp that flickers in demo002 changes 10 x 38 pixels in each frame, and vitaGL read
+247 KB back for it, 4.4 MB when light maps go to their page (demo003: 152 KB, 4.6 MB). How long that takes on a console is not known; memory without a cache is the slowest there is. Now it reads nothing: `vita.cpp` keeps a copy of such textures and gives them whole, and a part of a page that nothing has drawn from
+is written in place (`port_gl_idle_part`). The contents of all textures were compared with what the renderer had given, 9,688 times in both demos: none wrong; with a fault put in on purpose, 1,357.
 
 ## Faults that only another platform showed
 

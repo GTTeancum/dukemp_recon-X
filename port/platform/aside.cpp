@@ -11,6 +11,7 @@ void (*work)();
 int SDLCALL run(void *)
 {
 	port_trace_thread("models");
+	port_speed_thread("models");
 	for (;;) {
 		SDL_WaitSemaphore(begin);
 		{
@@ -31,7 +32,9 @@ void give(void (*what)())
 void wait()
 {
 	port_trace_t trace("models", PT_WAIT);
+	Uint64 start = SDL_GetTicksNS();
 	SDL_WaitSemaphore(end);
+	port_sums[PORT_FOR_MODELS] += (unsigned int)((SDL_GetTicksNS() - start) / 1000);
 	port_aside_busy = false;
 }
 }

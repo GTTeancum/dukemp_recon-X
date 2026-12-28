@@ -92,6 +92,8 @@ void port_program_make(GLuint number, port_gl_kind_t kind, const char *vertex, c
 
 bool port_gl_queue(port_gl_t *gl, bool es);  // gl_queue.cpp: from here on the calls are written down and made later
 bool port_gl_threaded();                     // by a thread of its own
+// TexSubImage2D for the texture that is bound, where nothing has drawn from this part of it for some pictures: a driver need not keep the old one for the graphics chip
+void port_gl_idle_part(GLint x, GLint y, GLint width, GLint height, const void *data);
 void port_gl_draw(GLuint mode, unsigned int has, int v_count, int i_count, port_draw_t *to);
 
 #endif
