@@ -34,7 +34,7 @@ public:
 	vptrlist_t old_maps;	// 0x108: entity_proc_t, the maps to unload, name ours
 	bmem_manager mm;	// 0x11c: nodes of both lists
 	char kept_maps[1024];	// 0x130: names one after the other
-	void *unk_530;	// 0x530: request for the player (srv_spawn_request)
+	void *spawn_request;	// 0x530: request for the player (srv_spawn_request)
 	unsigned char field_534;	// 0x534
 	int field_538;	// 0x538
 	bool maps_asleep;	// 0x53c
@@ -51,7 +51,7 @@ public:
 	bool unk_562;	// 0x562
 	bool unk_563;	// 0x563
 	bool field_564;	// 0x564: the console takes commands (0x9ef61)
-	void *field_568;	// 0x568: file of the demo
+	void *demo_file;	// 0x568: file of the demo
 	bool paused;	// 0x56c: the demo is played, not recorded (0xe35c0)
 	dstring_t unk_570;	// 0x570
 	dstring_t help_message;	// 0x574: text on the screen, name ours
@@ -149,7 +149,7 @@ public:
 	void sub_e3970(entity_proc_t *map, bool a2);
 	void sub_e4a20(bool a1);
 	void sub_e52a0(const char *text, float time, bool pause);	// show a help message
-	void sub_e35c0();	// frees field_568
+	void sub_e35c0();	// frees demo_file
 	void sub_e5190();	// plays the title music
 };
 

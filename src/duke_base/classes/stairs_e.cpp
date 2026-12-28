@@ -29,24 +29,10 @@ void stairs_e::init()
 	sub_c2c40();
 }
 
-// Geometry of a world item as this function reads it; names ours.
+// The corners are read as plain floats: with operator[] of vec3_t the inline budget of the function runs out before c_item_t::fix.
+#define COORD(v, n) (((const float *)&(v))[n])
 #define EXTEND_LO(d, v) do { (d) = V_MIN(d, v); } while (0)
 #define EXTEND_HI(d, v) do { (d) = V_MAX(d, v); } while (0)
-struct world_vertex_t { float x, y, z; };
-struct world_mesh_t {
-	int unk_0[3];	// see mesh_t in p3/p3_mesh.h
-	void *unk_c[2];
-	int unk_14[9];
-	void *unk_38[4];
-	world_vertex_t *vertices;	// 0x48
-	void *unk_4c;	// 0x4c
-	int vertex_count;	// 0x50
-};
-
-struct world_meshes_t {
-	unsigned int count;	// 0x0
-	world_mesh_t *meshes[1];	// 0x4
-};
 
 // Bounding box of all vertices
 void stairs_e::sub_c2c40()
@@ -55,20 +41,20 @@ void stairs_e::sub_c2c40()
 	vec3_t hi(0.0f, 0.0f, 0.0f);
 	c_item_t *item = mesh_item;
 	if (item) {
-		world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
+		mesh_table_t *data = (mesh_table_t *)item->get_mem_fix();
 		if (!data)
 			return;
 		unsigned int count = data->count;
 		for (unsigned int i = 0; i < count; i++) {
-			world_mesh_t *mesh = data->meshes[i];
+			mesh_t *mesh = data->meshes[i];
 			if (mesh) {
-				for (int j = 0; j < mesh->vertex_count; j++) {
-					EXTEND_LO(lo[0], mesh->vertices[j].x);
-					EXTEND_LO(lo[1], mesh->vertices[j].y);
-					EXTEND_LO(lo[2], mesh->vertices[j].z);
-					EXTEND_HI(hi[0], mesh->vertices[j].x);
-					EXTEND_HI(hi[1], mesh->vertices[j].y);
-					EXTEND_HI(hi[2], mesh->vertices[j].z);
+				for (int j = 0; j < (int)mesh->vertex_count; j++) {
+					EXTEND_LO(lo[0], COORD(mesh->vertices[j], 0));
+					EXTEND_LO(lo[1], COORD(mesh->vertices[j], 1));
+					EXTEND_LO(lo[2], COORD(mesh->vertices[j], 2));
+					EXTEND_HI(hi[0], COORD(mesh->vertices[j], 0));
+					EXTEND_HI(hi[1], COORD(mesh->vertices[j], 1));
+					EXTEND_HI(hi[2], COORD(mesh->vertices[j], 2));
 				}
 			}
 		}

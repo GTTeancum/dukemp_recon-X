@@ -148,7 +148,7 @@ P3_EXPORT bool phys_bound_collide(server_t *w, const vec3_t &from, const vec3_t 
 P3_EXPORT bool phys_ray_collide(server_t *w, const vec3_t &from, const vec3_t &to, vec3_t *hit, tmatcher_t *stop, tmatcher_t *coll);
 P3_EXPORT colldesc_t *phys_bound_test(server_t *w, const vec3_t &from, const vec3_t &to, const vec3_t &size, tmatcher_t *stop, tmatcher_t *coll);
 P3_EXPORT colldesc_t *phys_ray_test(server_t *w, const vec3_t &from, const vec3_t &to, tmatcher_t *stop, tmatcher_t *coll);
-P3_EXPORT int phys_ray_visible(server_t *w, const vec3_t &from, const vec3_t &to, tmatcher_t *stop);
+P3_EXPORT bool phys_ray_visible(server_t *w, const vec3_t &from, const vec3_t &to, tmatcher_t *stop);
 P3_EXPORT void phys_simulate_step(server_t *w, object_e *object, const vec3_t &delta, vec3_t *result);
 P3_EXPORT collision_history_t *phys_collide_history(server_t *w);
 P3_EXPORT phys_constraint_t *phys_constraint_create(server_t *w, int type, object_e *object, object_e *other);

@@ -297,7 +297,7 @@ void actor_weap_shotgun_e::run_attack()
 		}
 		vf_135(WPS_ATTACKING, variant);
 		if (model_inst && pump_anim) {
-			skmod_anim_t *anim = skmod_add_animation(model_inst, pump_anim);
+			skmod_control_t anim = skmod_add_animation(model_inst, pump_anim);
 			if (anim)
 				skmod_release_anim(model_inst, anim);
 		}

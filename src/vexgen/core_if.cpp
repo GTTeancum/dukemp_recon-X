@@ -3,13 +3,13 @@
 #include <windows.h>
 #include "p3/if_core.h"
 
-extern "C" { HWND (*core_create_context_window)(); }
-extern "C" { HWND (*core_create_context_gwindow)(); }
-extern "C" { void (*core_destroy_context_gwindow)(HWND); }
+extern "C" { struct HWND__ * (*core_create_context_window)(); }
+extern "C" { struct HWND__ * (*core_create_context_gwindow)(); }
+extern "C" { void (*core_destroy_context_gwindow)(struct HWND__ *); }
 
 void core_if_init(void *handle)
 {
-	core_create_context_window = (HWND (*)())GetProcAddress((HMODULE)handle, "core_create_context_window");
-	core_create_context_gwindow = (HWND (*)())GetProcAddress((HMODULE)handle, "core_create_context_gwindow");
-	core_destroy_context_gwindow = (void (*)(HWND))GetProcAddress((HMODULE)handle, "core_destroy_context_gwindow");
+	core_create_context_window = (struct HWND__ * (*)())GetProcAddress((HMODULE)handle, "core_create_context_window");
+	core_create_context_gwindow = (struct HWND__ * (*)())GetProcAddress((HMODULE)handle, "core_create_context_gwindow");
+	core_destroy_context_gwindow = (void (*)(struct HWND__ *))GetProcAddress((HMODULE)handle, "core_destroy_context_gwindow");
 }

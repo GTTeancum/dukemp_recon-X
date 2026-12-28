@@ -130,7 +130,7 @@ void class_130c50::vf_137()
 	float time = skmod_get_time();
 	sub_50fc0(time);
 	if (fade.active == true && cur_anim && anims) {
-		skmod_model_t *model = vf_142();
+		c_item_t *model = vf_142();
 		if (model) {
 			float frame_time = server->loc_tdelta;
 			fade.left -= frame_time;
@@ -161,7 +161,7 @@ bool class_130c50::vf_135(int id, int variant, float speed, float a4, float a5, 
 		return false;
 	if (!anims)
 		return false;
-	skmod_model_t *model = vf_142();
+	c_item_t *model = vf_142();
 	if (!model)
 		return false;
 	if (cur_anim) {
@@ -198,7 +198,7 @@ bool class_130c50::vf_135(int id, int variant, float speed, float a4, float a5, 
 
 float class_130c50::vf_136()
 {
-	skmod_model_t *model = vf_142();
+	c_item_t *model = vf_142();
 	float time = skmod_get_time();
 	if (model && cur_anim) {
 		float left = skmod_get_anim_parm(model, cur_anim, 1) - time;
@@ -210,7 +210,7 @@ float class_130c50::vf_136()
 void class_130c50::vf_138()
 {
 	if (anim_stopped != true && anims) {
-		skmod_model_t *model = vf_142();
+		c_item_t *model = vf_142();
 		if (model && cur_anim) {
 			skmod_set_anim_parm(model, cur_anim, 2, 0.0f);
 			anim_stopped = true;
@@ -221,7 +221,7 @@ void class_130c50::vf_138()
 void class_130c50::vf_139(float time, bool keep_status)
 {
 	if (anims) {
-		skmod_model_t *model = vf_142();
+		c_item_t *model = vf_142();
 		if (model && cur_anim) {
 			skmod_set_anim_parm(model, cur_anim, 2, 0.0f);
 			fade.active = true;
@@ -232,7 +232,7 @@ void class_130c50::vf_139(float time, bool keep_status)
 	}
 }
 
-skmod_model_t *class_130c50::vf_142()
+c_item_t *class_130c50::vf_142()
 {
 	if (owner && owner->type & 2 && owner->type_user & 2)
 		return ((actor_model_e *)owner)->model_inst;
@@ -481,7 +481,7 @@ void class_130c50::vf_130()
 void class_130c50::sub_51730()
 {
 	if (anims) {
-		skmod_model_t *model = vf_142();
+		c_item_t *model = vf_142();
 		if (model && cur_anim) {
 			fade.active = false;
 			skmod_set_anim_parm(model, cur_anim, 2, 1.0f);

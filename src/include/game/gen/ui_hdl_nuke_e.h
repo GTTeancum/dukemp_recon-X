@@ -17,13 +17,13 @@ public:
 	snd_element_t *open_sound;	// 0x214
 	snd_element_t *close_sound;	// 0x218
 	snd_element_t *glass_sound;	// 0x21c
-	skmod_anim_data_t *glass_break;	// 0x220
-	skmod_anim_data_t *nuke_disperse;	// 0x224
-	skmod_anim_data_t *nuke_merge;	// 0x228
-	skmod_anim_data_t *nuke_idle;	// 0x22c
+	skmod_anim_t *glass_break;	// 0x220
+	skmod_anim_t *nuke_disperse;	// 0x224
+	skmod_anim_t *nuke_merge;	// 0x228
+	skmod_anim_t *nuke_idle;	// 0x22c
 	double state_time;	// 0x230
-	skmod_anim_t *nuke_anim;	// 0x238
-	skmod_anim_t *glass_anim;	// 0x23c
+	skmod_control_t nuke_anim;	// 0x238
+	skmod_control_t glass_anim;	// 0x23c
 	int wait_frames;	// 0x240
 	bool started;	// 0x244
 	ui_hdl_nuke_e();

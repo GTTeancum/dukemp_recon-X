@@ -21,7 +21,7 @@ extern "C" { void (*spawn_disconnect)(); }
 extern "C" { entity_proc_t * (*spawn_allocate_server)(); }
 extern "C" { entity_proc_t * (*spawn_allocate_world)(const char *); }
 extern "C" { void (*spawn_deallocate_world)(entity_proc_t *); }
-extern "C" { void (*spawn_set_game_proc)(vprocess_t *); }
+extern "C" { void (*spawn_set_game_proc)(game_proc_t *); }
 extern "C" { entity_proc_t * (*spawn_game_world_alloc)(const char *); }
 extern "C" { void (*spawn_game_world_free)(entity_proc_t *); }
 extern "C" { bool (*spawn_connected)(); }
@@ -52,7 +52,7 @@ void spawn_if_init(void *handle)
 	spawn_allocate_server = (entity_proc_t * (*)())GetProcAddress((HMODULE)handle, "spawn_allocate_server");
 	spawn_allocate_world = (entity_proc_t * (*)(const char *))GetProcAddress((HMODULE)handle, "spawn_allocate_world");
 	spawn_deallocate_world = (void (*)(entity_proc_t *))GetProcAddress((HMODULE)handle, "spawn_deallocate_world");
-	spawn_set_game_proc = (void (*)(vprocess_t *))GetProcAddress((HMODULE)handle, "spawn_set_game_proc");
+	spawn_set_game_proc = (void (*)(game_proc_t *))GetProcAddress((HMODULE)handle, "spawn_set_game_proc");
 	spawn_game_world_alloc = (entity_proc_t * (*)(const char *))GetProcAddress((HMODULE)handle, "spawn_game_world_alloc");
 	spawn_game_world_free = (void (*)(entity_proc_t *))GetProcAddress((HMODULE)handle, "spawn_game_world_free");
 	spawn_connected = (bool (*)())GetProcAddress((HMODULE)handle, "spawn_connected");

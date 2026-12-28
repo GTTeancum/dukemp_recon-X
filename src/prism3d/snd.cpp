@@ -348,7 +348,7 @@ P3_EXPORT void snd_resume(snd_element_t *e)
 	e->flags &= ~SND_PAUSED;
 }
 
-P3_EXPORT int snd_paused(snd_element_t *e)
+P3_EXPORT bool snd_paused(snd_element_t *e)
 {
 	return (e->flags & SND_PAUSED) != 0;
 }

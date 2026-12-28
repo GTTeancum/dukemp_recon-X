@@ -92,7 +92,7 @@ PSM_API c_item_t *psm_alloc_inst(psm_info_t *info, const char **shaders, unsigne
 
 	char *mptr = (char *)ci_alloc_mem(item, size);
 	ci_fix(item);
-	item->flags |= CIF_MEM_VALID | CIF_MEM_FIXED;
+	item->flags |= CI_MEM | CI_NOMLRU;
 	psm_inst_t *inst = (psm_inst_t *)mptr;
 	mptr += sizeof(psm_inst_t) - sizeof(inst->adescs) + ALIGN4(max_adescs * sizeof(psm_adesc_t));
 

@@ -14,9 +14,7 @@ LINE = re.compile(r"^[|` ]*-(VarDecl|FunctionDecl) \S+ (?:prev \S+ )?(?:parent \
 
 CLASS = re.compile(r'^[|`]-CXXRecordDecl .*(?:class|struct) (\w+) definition$')
 MEMBER = re.compile(r"^[|` ] [|`]-CXX(?:Method|Destructor)Decl .*? (?:(?:used|referenced|implicit|constexpr) )*([~\w]+|operator\S+) '([^']*)'(?::'([^']*)')?.* virtual")
-KNOWN = {'client_create': 'wm.cpp passes 0 and a pointer that client.cpp does not use',
- **{'skmod_' + n: 'a number (skmod.cpp) that duke_base keeps as a pointer; only the lower half is used' for n in ('add_pose_animation anim_finished anim_priority close_pose copy_pose_bones get_anim_parm release_anim remove_anim '
-    'rmv_pose_animation set_anim_parm set_pose_bone_name set_pose_rotation add_animation open_pose').split()}}
+KNOWN = {'client_create': 'wm.cpp passes 0 and a pointer that client.cpp does not use'}
 
 
 def scan(u):

@@ -245,7 +245,7 @@ void actor_proj_gray_e::vf_137()
 		p->additive = 1;
 		p->alpha = 1.0f;
 		p->fade = 0.5f;
-		p->collision = 2;
+		p->collision = PSYS_COLLIDE_BOUNCE;
 		p->is_trail = 0;
 	}
 }
@@ -382,7 +382,7 @@ void actor_proj_gray_e::vf_136()
 						p->additive = 1;
 						p->alpha = 1.0f;
 						p->fade = 0.5f;
-						p->collision = 2;
+						p->collision = PSYS_COLLIDE_BOUNCE;
 						p->is_trail = 0;
 					}
 				}
@@ -422,7 +422,7 @@ void actor_proj_gray_e::draw(const vec3_t &camera)
 				p->additive = 1;
 				p->alpha = 1.0f;
 				p->fade = 0.5f;
-				p->collision = 2;
+				p->collision = PSYS_COLLIDE_BOUNCE;
 				p->is_trail = 0;
 			}
 		}

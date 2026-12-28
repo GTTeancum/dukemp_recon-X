@@ -1,0 +1,13 @@
+{"derived": [
+{"base": "entity_proc_t", "class": "server_t", "why": "the program works with its own server; the plugins only know the base class (both start at the same address)"},
+{"base": "vdatalist_t", "class": "collision_history_t", "why": "the list is its first member (get_list); the plugins only walk through it"},
+{"base": "entity_t", "class": "object_e", "why": "the callers hand in entity_t; the program reads members of object_e"},
+{"base": "vprocess_t", "class": "dlguard_proc_t", "why": "what sys_library returns: the DLL makes a dlguard_proc_t, the program keeps the base class"}
+],
+"other": [
+{"name": "rend_display_modes", "declared": "P6AXPAVr_renderer_t@@@Z", "defined": "P6AXXZ", "why": "the declaration is PROVEN by pmd.dll; prism3d.exe calls its empty function without an argument, see src/include/prism3d/rend.h"},
+{"name": "script_register", "declared": "P6AGPBD0_N1P6APAVentity_base_t@@0P6APAV1@0@Z@ZP6AXPAV1@@Z2@Z", "defined": "P6AGPBD0_N1P6APAVentity_t@@0PAX@ZP6AXPAV1@@Z2@Z", "why": "the last argument is the program's void * for the module; duke_base gives its factory, entity_base_t is the root class of entity_t"},
+{"name": "snd_new", "declared": "P6APAUsnd_element_t@@PBDIPAVentity_proc_t@@@Z", "defined": "P6APAUsnd_element_t@@PBDIH@Z", "why": "the tag is the server the sound belongs to or -1; the program compares it as a signed number (tag > -1). The port widens it to ptrdiff_t"},
+{"name": "snd_set_current_tag", "declared": "P6AXPAVentity_proc_t@@@Z", "defined": "P6AXH@Z", "why": "see snd_new"},
+{"name": "snd_enable_tag", "declared": "P6AXPAVentity_proc_t@@_N@Z", "defined": "P6AXH_N@Z", "why": "see snd_new"}
+]}

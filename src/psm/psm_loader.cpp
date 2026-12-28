@@ -354,7 +354,7 @@ eof:
 		ci_free_mem(item);
 	} else {
 		mm_free_mem(file);
-		item->flags |= CIF_MEM_VALID;
+		item->flags |= CI_MEM;
 		ci_unfix(item);
 		vfs_close(handle);
 		return data;
@@ -568,7 +568,7 @@ static void *psm_anim_mem_load(c_item_t *item)
 						ci_free_mem(item);
 				} else {
 					mm_free_mem(file);
-					item->flags |= CIF_MEM_VALID;
+					item->flags |= CI_MEM;
 					item->mem_data = mem;
 					ci_mlru_add(item);
 					vfs_close(handle);

@@ -148,7 +148,7 @@ bool player_state_t::start_transition(actor_player_e *p, anim_desc_t *anim, int 
 			free_slot = i;
 	}
 	if (match && free_slot > -1 && anim->anim) {
-		skmod_anim_t *a = skmod_add_animation(p->model_inst, anim->anim);
+		skmod_control_t a = skmod_add_animation(p->model_inst, anim->anim);
 		if (a) {
 			skmod_anim_priority(p->model_inst, a, anim->priority);
 			skmod_set_anim_parm(p->model_inst, a, 2, anim->speed);
@@ -212,7 +212,7 @@ bool player_state_t::start_pain(actor_player_e *p, anim_desc_t *anim, int slot)
 
 void player_state_t::vf_17(actor_player_e *p)
 {
-	skmod_anim_t **anims[2] = { p->field_d24, p->field_c94 };
+	skmod_control_t *anims[2] = { p->field_d24, p->field_c94 };
 	const char **names[2] = { p->field_d54, p->field_cc4 };
 	if (!p || !p->model_inst)
 		return;
@@ -274,7 +274,7 @@ void player_state_t::vf_17(actor_player_e *p)
 	}
 }
 
-float player_state_t::sub_89160(skmod_model_t *model, skmod_anim_t **anims)
+float player_state_t::sub_89160(c_item_t *model, skmod_control_t *anims)
 {
 	float left = 0.0f;
 	for (int i = 0; anims[i] && i < 12; i++) {

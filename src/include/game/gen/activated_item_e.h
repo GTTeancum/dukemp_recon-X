@@ -7,7 +7,7 @@ extern const char *classname_activated_item;
 
 class activated_item_e : public model_e {	// size 0xda0
 public:
-	skmod_anim_data_t *field_d58;	// 0xd58
+	skmod_anim_t *field_d58;	// 0xd58
 	bool field_d5c;	// 0xd5c
 	char activate_animation[64];	// 0xd5d
 	bool activate_once;	// 0xd9d

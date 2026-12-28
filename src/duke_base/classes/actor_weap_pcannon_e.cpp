@@ -409,7 +409,7 @@ void actor_weap_pcannon_e::launch(const vec3_t &pos, const vec3_t &dir)
 		((actor_player_e *)owner)->sub_7efc0(&recoil);
 		game_module->sub_e89a0((charge < 0.3f ? 0.3f : charge) * recoil[0] * 15000.0f, recoil[1] * (charge < 0.3f ? 0.3f : charge) * 15000.0f, 0.05f);
 	}
-	skmod_model_t *model = vf_142();
+	c_item_t *model = vf_142();
 	if (model && cur_anim)
 		skmod_set_anim_parm(model, cur_anim, 4, 1.0);
 	ball->vf_133(0);
@@ -571,7 +571,7 @@ void actor_weap_pcannon_e::run_charge_anim()
 		cur_charge_anim = variant;
 		vf_135(WPS_ATTACKING, variant);
 	}
-	skmod_model_t *model = vf_142();
+	c_item_t *model = vf_142();
 	if (model && cur_anim)
 		skmod_set_anim_parm(model, cur_anim, 4, charge);
 }

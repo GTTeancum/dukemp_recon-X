@@ -75,7 +75,7 @@ void strip_colors(char *d, const char *s)
 	*d = 0;
 }
 
-P3_EXPORT const char *message_history(int i)
+P3_EXPORT char *message_history(int i)
 {
 	return line_ptrs[(history_cur - i + HISTORY_LINES - 1) % HISTORY_LINES];
 }

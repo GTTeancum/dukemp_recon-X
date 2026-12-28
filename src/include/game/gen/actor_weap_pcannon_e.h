@@ -17,12 +17,12 @@ public:
 	snd_element_t *attack_sound;	// 0xc1c
 	snd_element_t *discharge_sound;	// 0xc20
 	bool field_c24;	// 0xc24
-	skmod_anim_data_t *open_anim;	// 0xc28
-	skmod_anim_data_t *closed_anim;	// 0xc2c
-	skmod_anim_data_t *opening_anim;	// 0xc30
-	skmod_anim_data_t *closing_anim;	// 0xc34
-	skmod_anim_t *chamber_anim;	// 0xc38: runs on the model of the weapon
-	skmod_anim_data_t *chamber_data;	// 0xc3c: data of chamber_anim
+	skmod_anim_t *open_anim;	// 0xc28
+	skmod_anim_t *closed_anim;	// 0xc2c
+	skmod_anim_t *opening_anim;	// 0xc30
+	skmod_anim_t *closing_anim;	// 0xc34
+	skmod_control_t chamber_anim;	// 0xc38: runs on the model of the weapon
+	skmod_anim_t *chamber_data;	// 0xc3c: data of chamber_anim
 	char unk_c40[1];
 	bool discharged;	// 0xc41: the ammunition ran out while charging
 	float proj_damage;	// 0xc44: with a full charge

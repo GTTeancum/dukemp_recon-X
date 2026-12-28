@@ -23,6 +23,7 @@
 #include "game/gen/class_129cd8.h"
 #include "game/gen/boss_porkchopper_e.h"
 #include "p3/if_material.h"
+#include "game/give_types.h"
 
 extern const char *classname_punch_flash, *classname_actor_proj_prpg, *classname_actor_proj_pbomb, *classname_actor_proj_plasma;
 
@@ -1291,7 +1292,7 @@ void class_12b838::vf_191(int type, float damage, const vec3_t &dir, int how, en
 			morph_health -= damage;
 			if (morph_health <= 0.0f) {
 				if (!flags.dead && who == game_module->sub_e7060(server))
-					game_module->sub_e7060(server)->sub_792f0(1, 0, (int)reward, true, false);
+					game_module->sub_e7060(server)->sub_792f0(GIVE_HEALTH, 0, (int)reward, true, false);
 				morph_health = 0.0f;
 				if (flags.explodes)
 					vf_213();
@@ -1349,7 +1350,7 @@ void class_12b838::vf_191(int type, float damage, const vec3_t &dir, int how, en
 			if (!flags.dead && !flags.shrunk)
 				sub_2f1b0(dir, 350);
 			if (!flags.dead && who == game_module->sub_e7060(server))
-				game_module->sub_e7060(server)->sub_792f0(1, 0, (int)reward, true, false);
+				game_module->sub_e7060(server)->sub_792f0(GIVE_HEALTH, 0, (int)reward, true, false);
 			bool gib = (how & 4) != 0;
 			if (!gib)
 				gib = type == 9 && flags.shrunk;

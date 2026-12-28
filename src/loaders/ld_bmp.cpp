@@ -100,7 +100,7 @@ failed:
 	image->type = RGBA;
 	*(unsigned long *)image->surface = 0xffff00ff;
 done:
-	item->flags |= CIF_MEM_VALID;
+	item->flags |= CI_MEM;
 	ci_mlru_add(item);
 	return image;
 }

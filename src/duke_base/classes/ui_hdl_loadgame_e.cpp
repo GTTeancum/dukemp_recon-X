@@ -239,10 +239,10 @@ static inline void reload_shader(const char *name)
 	if (shader) {
 		for (int i = 0; i < shader->resource_count; i++) {
 			if (shader->resource_table[i]) {
-				if (shader->resource_table[i]->flags & CIF_MEM_VALID) {
+				if (shader->resource_table[i]->flags & CI_MEM) {
 					shader->resource_table[i]->ci_ops->free(shader->resource_table[i]);
 				}
-				if (shader->resource_table[i]->flags & CIF_HW_VALID) {
+				if (shader->resource_table[i]->flags & CI_HW) {
 					shader->resource_table[i]->ci_ops->hw_free(shader->resource_table[i]);
 				}
 			}
@@ -325,7 +325,7 @@ void ui_hdl_loadgame_e::update_games()
 					sprintf(lines[0], "%02d:%02d:%02d<br>", hours, minutes, seconds);
 					total = games[first + i].get_total(RESULT_KILLS, games[first + i].difficulty, &possible);
 					sprintf(lines[1], "%d/%d<br>", (int)total, (int)__max(possible, total));
-					total = games[first + i].get_total(RESULT_1, games[first + i].difficulty, &possible);
+					total = games[first + i].get_total(RESULT_SECRETS, games[first + i].difficulty, &possible);
 					sprintf(lines[2], "%d/%d<br>", (int)total, (int)__max(possible, total));
 					total = games[first + i].get_total(RESULT_NUKES, games[first + i].difficulty, &possible);
 					sprintf(lines[3], "%d/%d<br>", (int)total, (int)__max(possible, total));
@@ -457,7 +457,7 @@ void ui_hdl_loadgame_e::get_awards_text(int index, char *str, int size)
 		if (games[index].get_total(RESULT_NUKES, i, &possible) >= possible) {
 			strcat(awards, "A");
 		}
-		if (games[index].get_total(RESULT_1, i, &possible) >= possible) {
+		if (games[index].get_total(RESULT_SECRETS, i, &possible) >= possible) {
 			strcat(awards, "C");
 		}
 		if (games[index].get_total(RESULT_KILLS, i, &possible) >= possible) {

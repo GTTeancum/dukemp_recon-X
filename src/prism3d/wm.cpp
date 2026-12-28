@@ -115,7 +115,7 @@ P3_EXPORT void wm_object(int i, object_e *e)
 		w->set_object(e);
 }
 
-P3_EXPORT object_e *wm_get_object(int i)
+P3_EXPORT entity_t *wm_get_object(int i)
 {
 	window_t *w = &windows[i];
 
@@ -142,7 +142,7 @@ P3_EXPORT void wm_input(int i, object_e *e)
 	}
 }
 
-P3_EXPORT object_e *wm_get_input(int i)
+P3_EXPORT entity_t *wm_get_input(int i)
 {
 	window_t *w = &windows[i];
 

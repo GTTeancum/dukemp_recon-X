@@ -29,10 +29,10 @@ void decal_scaled_e::new_at(const colldesc_t *contact, void *data, bool permanen
 	unsigned long color = 0xffffffff;
 	float scale = 1.0f;
 	if (params) {
-		float length = contact->field_38.dist(contact->field_44);
+		float length = contact->trace_from.dist(contact->trace_to);
 		float f;
 		if (length > 0.0f)
-			f = contact->local_pos.dist(contact->field_38) / length;
+			f = contact->local_pos.dist(contact->trace_from) / length;
 		else
 			f = 1.0f;
 		float g = 1.0f - f;

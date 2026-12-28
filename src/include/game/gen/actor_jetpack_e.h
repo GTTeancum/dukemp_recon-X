@@ -20,18 +20,18 @@ public:
 	float forward_weight;	// 0xb18
 	actor_model_e *harness;	// 0xb1c
 	snd_element_t *sounds[3];	// 0xb20: thrust, thrust before the end of the fuel, end of the fuel
-	skmod_anim_data_t *forward_thrust_data;	// 0xb2c
-	skmod_anim_data_t *forward_idle_data;	// 0xb30
-	skmod_anim_data_t *up_thrust_data;	// 0xb34
-	skmod_anim_data_t *up_idle_data;	// 0xb38
-	skmod_anim_data_t *extend_data;	// 0xb3c
-	skmod_anim_t *forward_thrust;	// 0xb40
-	skmod_anim_t *forward_idle;	// 0xb44
-	skmod_anim_t *up_thrust;	// 0xb48
-	skmod_anim_t *up_idle;	// 0xb4c
-	skmod_anim_t *extend;	// 0xb50
+	skmod_anim_t *forward_thrust_data;	// 0xb2c
+	skmod_anim_t *forward_idle_data;	// 0xb30
+	skmod_anim_t *up_thrust_data;	// 0xb34
+	skmod_anim_t *up_idle_data;	// 0xb38
+	skmod_anim_t *extend_data;	// 0xb3c
+	skmod_control_t forward_thrust;	// 0xb40
+	skmod_control_t forward_idle;	// 0xb44
+	skmod_control_t up_thrust;	// 0xb48
+	skmod_control_t up_idle;	// 0xb4c
+	skmod_control_t extend;	// 0xb50
 	particles_e *smoke;	// 0xb54
-	skmod_model_t *wash;	// 0xb58: blast on the ground below
+	c_item_t *wash;	// 0xb58: blast on the ground below
 	axial_t wash_axial;	// 0xb5c
 	bool wash_visible;	// 0xbdc
 	free_light_e *light;	// 0xbe0

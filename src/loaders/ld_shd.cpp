@@ -56,7 +56,7 @@ void *ld_shd_load(c_item_t *item)
 		error("<shd> error loading shader %s", item->name);
 		return 0;
 	}
-	item->flags |= 8;
+	item->flags |= CI_MEM;
 	ci_mlru_add(item);
 	vfs_close(file);
 	return item->mem_data;
@@ -69,7 +69,7 @@ void ld_shd_free(c_item_t *item)
 		ci_dec_refs(shader->items[k]);
 	if (item->flags & 1)
 		ci_mlru_remove(item);
-	item->flags &= ~8;
+	item->flags &= ~CI_MEM;
 	ci_free_mem(item);
 }
 

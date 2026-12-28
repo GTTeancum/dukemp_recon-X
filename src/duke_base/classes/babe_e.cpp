@@ -9,6 +9,7 @@
 #include "game/gen/actor_player_e.h"
 #include "p3/if_rend.h"
 #include "game/game_types.h"
+#include "game/give_types.h"
 #include <float.h>
 #include <stdio.h>
 #include <stddef.h>
@@ -194,8 +195,8 @@ void babe_e::vf_129(entity_t *user)
 	if ((user->type & 2) && (user->type_user & 0x100)) {
 		actor_player_e *player = (actor_player_e *)user;
 		if (field_e10 == 0) {
-			player->sub_792f0(5, 0, 1, true, true);
-			player->sub_792f0(1, 0, 20, true, true);
+			player->sub_792f0(GIVE_BOMB, 0, 1, true, true);
+			player->sub_792f0(GIVE_HEALTH, 0, 20, true, true);
 			sub_60de0(false);
 			if (field_e18) {
 				snd_play(field_e18);
@@ -229,7 +230,7 @@ void babe_e::sub_60b80(int index, bool positional)
 	}
 }
 
-void babe_e::sub_60c30(skmod_anim_data_t *data, bool loop)
+void babe_e::sub_60c30(skmod_anim_t *data, bool loop)
 {
 	if (field_e30) {
 		skmod_remove_anim(model_inst, field_e30);

@@ -15,8 +15,8 @@
 class snd_device_t : public hw_device_t {
 public:
 	virtual bool restart();                            // vslot 7
+	virtual const char *get_name();                    // vslot 8
 	virtual const char *get_hardware_name();
-	virtual const char *get_name();
 	virtual void *ci_mem_load(c_item_t *);             // vslot 10
 	virtual void ci_mem_free(c_item_t *);
 	virtual void ci_mem_move(c_item_t *, void *);

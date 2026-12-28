@@ -262,7 +262,7 @@
 #include "p3/p3_image.h"
 
 typedef entity_base_t *(*entity_factory_t)(const char *);
-P3_IF(void, script_register, (const char *, const char *, int, int, entity_base_t *(*)(const char *, entity_factory_t), void (*)(entity_base_t *), entity_factory_t));
+P3_IF(unsigned short, script_register, (const char *, const char *, bool, bool, entity_base_t *(*)(const char *, entity_factory_t), void (*)(entity_base_t *), entity_factory_t));
 
 void set_process_lock(void (*lock)(), void (*unlock)());
 void register_assets();
@@ -506,7 +506,7 @@ entity_base_t *create_entity(const char *name, entity_factory_t factory)
 	return e;
 }
 
-void register_class(const char *name, const char *category, int flag0, int flag1, entity_factory_t factory)
+void register_class(const char *name, const char *category, bool flag0, bool flag1, entity_factory_t factory)
 {
 	script_register(name, category, flag0, flag1, create_entity, delete_entity, factory);
 }

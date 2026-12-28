@@ -38,7 +38,7 @@ public:
 	virtual void vf_17(actor_player_e *p);	// slot 17
 	vec3_t sub_87fd0(actor_player_e *p, bool a2, vec3_t *view);	// direction that the input asks for
 	bool sub_88210(actor_player_e *p);	// jump
-	float sub_89160(skmod_model_t *model, skmod_anim_t **anims);	// seconds left of the animations
+	float sub_89160(c_item_t *model, skmod_control_t *anims);	// seconds left of the animations
 	object_e *sub_89230(actor_player_e *p, float range, int type_user);
 	bool sub_89390(actor_player_e *p);
 	bool sub_89510(actor_player_e *p, monkey_bar_e *bar, vec3_t *pos);

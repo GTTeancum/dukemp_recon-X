@@ -15,11 +15,11 @@ const char *classname_barrel = "barrel";
 static const char *enum_barrel_type[] = { "Normal", (const char *)0, "Exploding", (const char *)1, "Glopp", (const char *)2, "Flaming", (const char *)3, 0 };
 static int def_barrel_type = 0;
 
-evalue_def_t barrel_e::evd_barrel_type = { class_134af0::last_evalue_def(), "barrel_type", 0, &def_barrel_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(barrel_e, field_bf8), -1, -1, 0, ME_INT, (void *)enum_barrel_type };
+evalue_def_t barrel_e::evd_barrel_type = { class_134af0::last_evalue_def(), "barrel_type", 0, &def_barrel_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(barrel_e, container_type), -1, -1, 0, ME_INT, (void *)enum_barrel_type };
 
 barrel_e::barrel_e()
 {
-	field_bf8 = def_barrel_type;
+	container_type = def_barrel_type;
 	light = 0;
 	flicker_time = 0.0f;
 	field_c10 = 1;
@@ -32,18 +32,18 @@ barrel_e::~barrel_e()
 void barrel_e::init()
 {
 	class_134af0::init();
-	sub_683d0(get_classname(), field_bf8);
+	sub_683d0(get_classname(), container_type);
 	if (model_inst) {
 		int part = skmod_get_part_index(model_inst, "flame");
 		if (part > -1) {
-			if (field_bf8 == 3) {
+			if (container_type == 3) {
 				skmod_set_shader_by_name(model_inst, "shaders/effects/flame.shd", part);
 			} else {
 				skmod_set_part_visible(model_inst, part, false);
 			}
 		}
 	}
-	if (field_bf8 == 3) {
+	if (container_type == 3) {
 		light = (free_light_e *)game_module->sub_e90e0(server, "scripts/proj/free_light.sc", 0);
 		if (light) {
 			light->mass.distance = 1.0f;
@@ -88,7 +88,7 @@ void barrel_e::handler()
 
 void barrel_e::vf_144()
 {
-	switch (field_bf8) {
+	switch (container_type) {
 	case 0:
 		vf_145(-1);
 		class_134af0::vf_144();

@@ -76,11 +76,11 @@ void class_137378::destroy()
 {
 	actor_model_e::destroy();
 	if (field_b68) {
-		decal_remove_single(server, field_b68);
+		decal_remove_single(server, (decal_e *)field_b68);
 	}
 	field_b68 = 0;
 	if (field_b6c) {
-		decal_remove_single(server, field_b6c);
+		decal_remove_single(server, (decal_e *)field_b6c);
 	}
 	field_b6c = 0;
 }
@@ -113,11 +113,11 @@ void class_137378::check_ground()
 void class_137378::vf_141()
 {
 	if (field_b68) {
-		decal_remove_single(server, field_b68);
+		decal_remove_single(server, (decal_e *)field_b68);
 	}
 	field_b68 = 0;
 	if (field_b6c) {
-		decal_remove_single(server, field_b6c);
+		decal_remove_single(server, (decal_e *)field_b6c);
 	}
 	field_b6c = 0;
 }
@@ -128,10 +128,10 @@ void class_137378::vf_142()
 	game_material_t *ground = 0;
 	static cvar_t *shadows = cvar_get("g_shadows");
 	if (field_b68)
-		decal_remove_single(server, field_b68);
+		decal_remove_single(server, (decal_e *)field_b68);
 	field_b68 = 0;
 	if (field_b6c)
-		decal_remove_single(server, field_b6c);
+		decal_remove_single(server, (decal_e *)field_b6c);
 	field_b6c = 0;
 	if (game_module->sub_e8030() <= 0)
 		return;

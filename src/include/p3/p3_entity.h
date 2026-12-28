@@ -27,7 +27,7 @@ public:
     int refs;  // 0x50
     unsigned char spawn;  // 0x54
     unsigned char replicable;  // 0x55
-    void *kill_fn;  // 0x58
+    void (*kill_fn)(entity_t *);  // 0x58, the function of the module that made it (script_register)
     pin_t *pin_root;  // 0x5c
     entity_base_t *owner;  // 0x60
     entity_base_t *child_list;  // 0x64

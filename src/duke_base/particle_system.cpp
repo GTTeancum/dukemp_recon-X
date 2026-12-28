@@ -928,7 +928,7 @@ void particle_system_t::debris_bounce(psys_debris_t *d)
 			d->velocity.set(0.0f, 0.0f, 0.0f);
 			d->spin.set(0.0f, 0.0f, 0.0f);
 			d->life += 2.0f;
-			d->collision = 1;
+			d->collision = PSYS_COLLIDE_STOP;
 			d->field_3d = true;
 			d->stopped = true;
 			d->shrink = 1.0f;
@@ -950,7 +950,7 @@ void particle_system_t::debris_rest(psys_debris_t *d)
 				const colldesc_t *desc = (const colldesc_t *)vdatalist_t::get_data(node);
 				if (desc && desc->entity && ((object_e *)desc->entity)->mass.physics) {
 					d->velocity.set(0.0f, 0.0f, 0.0f);
-					d->collision = 0;
+					d->collision = PSYS_COLLIDE_NONE;
 					d->gravity = false;
 				}
 			}
@@ -986,7 +986,7 @@ void particle_system_t::debris_splash(psys_debris_t *d)
 						d->velocity.set(0.0f, 0.0f, 0.0f);
 						d->life += 2.0f;
 						d->shrink = 0.0f;
-						d->collision = 0;
+						d->collision = PSYS_COLLIDE_NONE;
 						d->gravity = false;
 						if (normal[1] > 0.0f)
 							d->trail = 0;

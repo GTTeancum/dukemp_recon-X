@@ -84,7 +84,7 @@ void ui_hdl_part_end_e::vf_80(const char *story)
 int ui_hdl_part_end_e::vf_84(int episode, int part, def_obj_t *def, int step, int ticks)
 {
 	int i;
-	int order[3] = { RESULT_KILLS, RESULT_1, RESULT_NUKES };
+	int order[3] = { RESULT_KILLS, RESULT_SECRETS, RESULT_NUKES };
 	int possible = 0;
 	int got = 0;
 	const char *names[3] = { "@@i_kills@@", "@@i_secrets@@", "@@i_nukes@@" };
@@ -100,14 +100,14 @@ int ui_hdl_part_end_e::vf_84(int episode, int part, def_obj_t *def, int step, in
 	counts[RESULT_KILLS].total = (float)def->get_int("killcount", part);
 	sprintf(key, "extrakills%02d", part);
 	counts[RESULT_KILLS].total += def->get_int(key, game_module->get_state()->difficulty);
-	counts[RESULT_1].shown = 0;
-	counts[RESULT_1].found = stats.secrets;
-	counts[RESULT_1].total = (float)def->get_int("secretcount", part);
+	counts[RESULT_SECRETS].shown = 0;
+	counts[RESULT_SECRETS].found = stats.secrets;
+	counts[RESULT_SECRETS].total = (float)def->get_int("secretcount", part);
 	counts[RESULT_NUKES].shown = 0;
 	counts[RESULT_NUKES].found = stats.nukes;
 	counts[RESULT_NUKES].total = (float)def->get_int("nukecount", part);
 	counts[RESULT_KILLS].total = __max(counts[RESULT_KILLS].total, counts[RESULT_KILLS].found);
-	counts[RESULT_1].total = __max(counts[RESULT_1].total, counts[RESULT_1].found);
+	counts[RESULT_SECRETS].total = __max(counts[RESULT_SECRETS].total, counts[RESULT_SECRETS].found);
 	counts[RESULT_NUKES].total = __max(counts[RESULT_NUKES].total, counts[RESULT_NUKES].found);
 	if (step == -1) {
 		for (i = 0; i < 3; i++) {

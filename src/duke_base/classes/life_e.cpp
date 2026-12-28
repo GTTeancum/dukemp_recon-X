@@ -6,6 +6,7 @@
 #include "game/gen/actor_player_e.h"
 #pragma hdrstop
 #include "game/gen/life_e.h"
+#include "game/give_types.h"
 
 const char *classname_life = "life";
 
@@ -21,7 +22,7 @@ life_e::~life_e()
 
 int life_e::pick_up(actor_player_e *player)
 {
-	player->sub_792f0(4, 0, 0, true, true);
+	player->sub_792f0(GIVE_BERSERK, 0, 0, true, true);
 	return class_132820::pick_up(player);
 }
 

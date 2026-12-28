@@ -419,7 +419,7 @@ void *ds8_device_t::ci_mem_load(c_item_t *item)
 	}
 	vfs_close(file);
 	if (data) {
-		item->flags |= CIF_MEM_VALID;
+		item->flags |= CI_MEM;
 		ci_mlru_add(item);
 	}
 	return data;

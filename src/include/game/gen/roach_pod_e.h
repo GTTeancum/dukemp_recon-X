@@ -15,9 +15,9 @@ public:
 	pin_t hatched;	// 0xb68
 	pin_t gibbed;	// 0xbd0
 	float field_c38;	// 0xc38
-	skmod_anim_data_t *hatched_data;	// 0xc3c
-	skmod_anim_data_t *hatch_data;	// 0xc40
-	skmod_anim_t *hatched_anim;	// 0xc44
+	skmod_anim_t *hatched_data;	// 0xc3c
+	skmod_anim_t *hatch_data;	// 0xc40
+	skmod_control_t hatched_anim;	// 0xc44
 	bool is_hatched;	// 0xc48
 	float health;	// 0xc4c
 	int spawner_uid;	// 0xc50

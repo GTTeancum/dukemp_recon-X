@@ -23,7 +23,7 @@ model_electric_t::~model_electric_t()
 }
 
 // Not more than twelve parts of the model get an effect.
-void model_electric_t::set_model(skmod_model_t *source)
+void model_electric_t::set_model(c_item_t *source)
 {
 	if (!source)
 		return;
@@ -130,7 +130,7 @@ model_fire_t::~model_fire_t()
 	}
 }
 
-void model_fire_t::set_model(skmod_model_t *source)
+void model_fire_t::set_model(c_item_t *source)
 {
 	if (!source)
 		return;
@@ -227,7 +227,7 @@ model_glow_t::~model_glow_t()
 	}
 }
 
-void model_glow_t::set_model(skmod_model_t *source)
+void model_glow_t::set_model(c_item_t *source)
 {
 	if (!source)
 		return;

@@ -110,7 +110,7 @@ void *ld_font_load(c_item_t *item)
 	}
 	((font_data_t *)font)->select_shader(0);
 	mm_free_mem(buffer);
-	item->flags |= 8;
+	item->flags |= CI_MEM;
 	ci_mlru_add(item);
 	return font;
 }
@@ -185,7 +185,7 @@ void ld_font_free(c_item_t *item)
 	ci_get_mem(item);
 	((font_data_t *)item->mem_data)->~font_data_t();
 	ci_mlru_remove(item);
-	item->flags &= ~8;
+	item->flags &= ~CI_MEM;
 	ci_free_mem(item);
 }
 

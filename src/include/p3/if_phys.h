@@ -12,7 +12,7 @@ P3_IF(bool, phys_bound_collide, (entity_proc_t *, const vec3_t &, const vec3_t &
 P3_IF(bool, phys_ray_collide, (entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *));
 P3_IF(colldesc_t *, phys_bound_test, (entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
 P3_IF(colldesc_t *, phys_ray_test, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *));
-P3_IF(int, phys_ray_visible, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *));
+P3_IF(bool, phys_ray_visible, (entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *));
 P3_IF(void, phys_simulate_step, (entity_proc_t *, object_e *, const vec3_t &, vec3_t *));
 P3_IF(vdatalist_t *, phys_collide_history, (entity_proc_t *));
 P3_IF(void, phys_reassure_touch, (entity_proc_t *, object_e *, object_e *));

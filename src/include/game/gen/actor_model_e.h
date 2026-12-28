@@ -22,15 +22,15 @@ public:
 	unsigned int att_model_count;	// 0xad8
 	char *att_skin;	// 0xadc
 	unsigned int att_skin_count;	// 0xae0
-	skmod_model_t *model_inst;	// 0xae4
-	skmod_model_t **attachments;	// 0xae8; models attached to bones, or drawn over the whole model
+	c_item_t *model_inst;	// 0xae4
+	c_item_t **attachments;	// 0xae8; models attached to bones, or drawn over the whole model
 	int attachment_count;	// 0xaec
 	bool draw_enabled;	// 0xaf0
 	bool model_enabled;	// 0xaf1; last value given to skmod_set_model_enabled
 	bool exact_collision_enabled;	// 0xaf2
 	bool collide_outside_bounds;	// 0xaf3; tests the model even where the ray misses the bounds of the object
 	int debug_draw_level;	// 0xaf4; value of g_debug from which the bounds are drawn
-	skmod_anim_t *anim;	// 0xaf8
+	skmod_control_t anim;	// 0xaf8
 	float height_scale;	// 0xafc; -1 to 1: part of the height that is left, measured from the feet, or from the head if negative
 	actor_model_e();
 	virtual ~actor_model_e();

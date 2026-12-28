@@ -6,6 +6,7 @@
 #include "game/gen/actor_player_e.h"
 #pragma hdrstop
 #include "game/gen/jetpack_e.h"
+#include "game/give_types.h"
 
 const char *classname_jetpack = "jetpack";
 
@@ -21,7 +22,7 @@ jetpack_e::~jetpack_e()
 
 int jetpack_e::pick_up(actor_player_e *player)
 {
-	player->sub_792f0(9, 0, 0, true, true);
+	player->sub_792f0(GIVE_JETPACK, 0, 0, true, true);
 	return class_132820::pick_up(player);
 }
 

@@ -22,7 +22,7 @@ struct teleffect_ring_t {	// size 0x1c: strip of triangles around the model
 
 class actor_teleffect_e : public class_137000 {	// size 0xdd8
 public:
-	c_item_t *model;	// 0xa64: skmod_model_t
+	c_item_t *model;	// 0xa64
 	c_item_t *sprite_shader;	// 0xa68
 	c_item_t *model_shader;	// 0xa6c
 	c_item_t *ring_shader;	// 0xa70
@@ -50,7 +50,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	void sub_748a0(skmod_model_t *new_model, bool backwards);
+	void sub_748a0(c_item_t *new_model, bool backwards);
 	bool sub_749b0();
 	void sub_74bb0();
 	void sub_74d90();

@@ -4,6 +4,7 @@
 #include "game/menu_command.h"
 #include <string.h>
 #include "game/gen/class_12d858.h"
+#include "game/map_resources.h"
 #include "game/gen/class_130c50.h"
 #include "game/gen/game_module_t.h"
 #include "p3/p3_collide.h"
@@ -195,19 +196,6 @@ bool class_12d858::sub_39430(vec3_t from, vec3_t to, float offset, tmatcher_t *m
 	return phys_ray_test(server, from, to + vec3_t(0.0f, 0.0f, -offset), matcher, matcher) ? false : true;
 }
 
-// Geometry of a world item as this function reads it; names ours.
-struct world_mesh_t {
-	int unk_0[3];
-	void *unk_c[2];
-	int unk_14[5];
-	vec3_t center;	// 0x28
-};
-
-struct world_meshes_t {
-	unsigned int count;	// 0x0
-	world_mesh_t *meshes[1];	// 0x4
-};
-
 bool class_12d858::sub_39670(world_e *map, vec3_t pos, float radius_limit, float *nearest, vec3_t *center)
 {
 	if (map && (map->type & 0x100) == 0x100) {
@@ -220,11 +208,11 @@ bool class_12d858::sub_39670(world_e *map, vec3_t pos, float radius_limit, float
 			c_item_t *item = map->mesh_item;
 			if (!item)
 				return true;
-			world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
+			mesh_table_t *data = (mesh_table_t *)item->get_mem_fix();
 			if (!data)
 				return true;
 			for (unsigned int i = 0; i < data->count; i++) {
-				world_mesh_t *mesh = data->meshes[i];
+				mesh_t *mesh = data->meshes[i];
 				if (mesh) {
 					float dist = mesh->center.dist(pos);
 					if (dist < *nearest)

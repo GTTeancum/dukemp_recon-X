@@ -179,7 +179,7 @@ void ui_slider_e::vf_78(ui_event_t *e)
 {
 	ui_view_e::vf_78(e);
 	if (!window || !window->field_20c) {
-		if (e->type == 1 && field_2d8) {
+		if (e->type == UIE_POINTER && field_2d8) {
 			float x = e->pointer.x;
 			float y = e->pointer.y;
 			if (!(x >= screen_area.l && x <= screen_area.r && y >= screen_area.b && y <= screen_area.t)) {

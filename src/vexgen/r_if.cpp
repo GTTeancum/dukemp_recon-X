@@ -11,8 +11,8 @@ extern "C" { void (*rend_hw_shd_load)(c_item_t *); }
 extern "C" { void (*rend_hw_shd_free)(c_item_t *); }
 extern "C" { void (*rend_line_plain)(unsigned long, const vec3_t &, const vec3_t &); }
 extern "C" { void (*rend_line_strip)(unsigned long, const vec3_t *, int); }
-extern "C" { bool (*rend_get_scissor)(rect_t *); }
-extern "C" { bool (*rend_get_viewport)(rect_t *); }
+extern "C" { uchar_or_bool (*rend_get_scissor)(rect_t *); }
+extern "C" { uchar_or_bool (*rend_get_viewport)(rect_t *); }
 extern "C" { void (*rend_clear)(unsigned long, unsigned long); }
 extern "C" { int (*rend_device_count)(); }
 extern "C" { int (*rend_renderer_count)(r_device_t *); }
@@ -31,7 +31,7 @@ extern "C" { void (*rend_cache_data)(r_geomentry_t *, r_pool_t *); }
 extern "C" { void (*rend_cache_render)(unsigned int, unsigned int, unsigned int, float, g_type, c_item_t *, unsigned int, unsigned int, vec3_t **, unsigned long **, vec2_t **, vec3_t **, unsigned long **, unsigned short *, vec3_t *, float, unsigned long); }
 extern "C" { void (*rend_bitmap)(c_item_t *, const rect_t &, unsigned long); }
 extern "C" { void (*rend_sub_bitmap)(c_item_t *, const rect_t &, const rect_t &, unsigned long); }
-extern "C" { void (*rend_sprite)(c_item_t *, const vec3_t &, float, int, sprite_t *, float, float, bool, float); }
+extern "C" { void (*rend_sprite)(c_item_t *, const vec3_t &, float, int, sprite_t *, float, float, uchar_or_bool, float); }
 extern "C" { hbmp_type (*rend_suggest_format)(hbmp_type); }
 extern "C" { int (*rend_max_texture_size)(); }
 extern "C" { void (*rend_swapbuffers)(); }
@@ -57,9 +57,9 @@ extern "C" { const matrix_t *(*rend_get_matrix)(); }
 extern "C" { const matrix_t *(*rend_get_inverse)(); }
 extern "C" { const matrix_t *(*rend_camera_matrix)(); }
 extern "C" { const matrix_t *(*rend_camera_inverse)(); }
-extern "C" { bool (*rend_sphere_visible)(const vec3_t &, float); }
-extern "C" { bool (*rend_sphere_visible_dist)(const vec3_t &, float, float); }
-extern "C" { bool (*rend_box_visible)(const vec3_t *); }
+extern "C" { uchar_or_bool (*rend_sphere_visible)(const vec3_t &, float); }
+extern "C" { uchar_or_bool (*rend_sphere_visible_dist)(const vec3_t &, float, float); }
+extern "C" { uchar_or_bool (*rend_box_visible)(const vec3_t *); }
 extern "C" { void (*rend_projection)(float, float, float); }
 extern "C" { void (*rend_projection_change)(float, float, float); }
 extern "C" { void (*rend_projection_pop)(); }
@@ -82,8 +82,8 @@ extern "C" { int (*rend_mode_count)(r_renderer_t *); }
 extern "C" { r_mode_t *(*rend_mode_get)(r_renderer_t *, int); }
 extern "C" { r_device_t *(*rend_device_get)(int); }
 extern "C" { r_device_t *(*rend_device_get_current)(); }
-extern "C" { void (*rend_register_light)(light_e *, bool); }
-extern "C" { int (*rend_get_light_set)(const vec3_t &, float, light_e ***, int, bool); }
+extern "C" { void (*rend_register_light)(light_e *, uchar_or_bool); }
+extern "C" { int (*rend_get_light_set)(const vec3_t &, float, light_e ***, int, uchar_or_bool); }
 extern "C" { void (*rend_desktop_res)(int *, int *); }
 void (*rend_set_params)(float, float, float);
 extern "C" { float (*rend_texel_offset)(); }
@@ -101,7 +101,7 @@ extern "C" { void *(*rend_get_pool)(const char *); }
 extern "C" { r_pool_t *(*rend_register_pool)(r_pool_ops *); }
 extern "C" { void (*rend_unregister_pool)(r_pool_t *); }
 extern "C" { void (*rend_set_projection_type)(projection_mode_t); }
-extern "C" { void (*rend_screen_capture)(void (*)(const hbmp_t *)); }
+extern "C" { void (*rend_screen_capture)(void (__cdecl *)(const hbmp_t *)); }
 extern "C" { void (*rend_begin_frame)(); }
 extern "C" { void (*rend_end_frame)(); }
 
@@ -114,8 +114,8 @@ void r_if_init(void *handle)
 	rend_hw_shd_free = (void (*)(c_item_t *))GetProcAddress((HMODULE)handle, "rend_hw_shd_free");
 	rend_line_plain = (void (*)(unsigned long, const vec3_t &, const vec3_t &))GetProcAddress((HMODULE)handle, "rend_line_plain");
 	rend_line_strip = (void (*)(unsigned long, const vec3_t *, int))GetProcAddress((HMODULE)handle, "rend_line_strip");
-	rend_get_scissor = (bool (*)(rect_t *))GetProcAddress((HMODULE)handle, "rend_get_scissor");
-	rend_get_viewport = (bool (*)(rect_t *))GetProcAddress((HMODULE)handle, "rend_get_viewport");
+	rend_get_scissor = (uchar_or_bool (*)(rect_t *))GetProcAddress((HMODULE)handle, "rend_get_scissor");
+	rend_get_viewport = (uchar_or_bool (*)(rect_t *))GetProcAddress((HMODULE)handle, "rend_get_viewport");
 	rend_clear = (void (*)(unsigned long, unsigned long))GetProcAddress((HMODULE)handle, "rend_clear");
 	rend_device_count = (int (*)())GetProcAddress((HMODULE)handle, "rend_device_count");
 	rend_renderer_count = (int (*)(r_device_t *))GetProcAddress((HMODULE)handle, "rend_renderer_count");
@@ -134,7 +134,7 @@ void r_if_init(void *handle)
 	rend_cache_render = (void (*)(unsigned int, unsigned int, unsigned int, float, g_type, c_item_t *, unsigned int, unsigned int, vec3_t **, unsigned long **, vec2_t **, vec3_t **, unsigned long **, unsigned short *, vec3_t *, float, unsigned long))GetProcAddress((HMODULE)handle, "rend_cache_render");
 	rend_bitmap = (void (*)(c_item_t *, const rect_t &, unsigned long))GetProcAddress((HMODULE)handle, "rend_bitmap");
 	rend_sub_bitmap = (void (*)(c_item_t *, const rect_t &, const rect_t &, unsigned long))GetProcAddress((HMODULE)handle, "rend_sub_bitmap");
-	rend_sprite = (void (*)(c_item_t *, const vec3_t &, float, int, sprite_t *, float, float, bool, float))GetProcAddress((HMODULE)handle, "rend_sprite");
+	rend_sprite = (void (*)(c_item_t *, const vec3_t &, float, int, sprite_t *, float, float, uchar_or_bool, float))GetProcAddress((HMODULE)handle, "rend_sprite");
 	rend_suggest_format = (hbmp_type (*)(hbmp_type))GetProcAddress((HMODULE)handle, "rend_suggest_format");
 	rend_max_texture_size = (int (*)())GetProcAddress((HMODULE)handle, "rend_max_texture_size");
 	rend_swapbuffers = (void (*)())GetProcAddress((HMODULE)handle, "rend_swapbuffers");
@@ -160,9 +160,9 @@ void r_if_init(void *handle)
 	rend_get_inverse = (const matrix_t *(*)())GetProcAddress((HMODULE)handle, "rend_get_inverse");
 	rend_camera_matrix = (const matrix_t *(*)())GetProcAddress((HMODULE)handle, "rend_camera_matrix");
 	rend_camera_inverse = (const matrix_t *(*)())GetProcAddress((HMODULE)handle, "rend_camera_inverse");
-	rend_sphere_visible = (bool (*)(const vec3_t &, float))GetProcAddress((HMODULE)handle, "rend_sphere_visible");
-	rend_sphere_visible_dist = (bool (*)(const vec3_t &, float, float))GetProcAddress((HMODULE)handle, "rend_sphere_visible_dist");
-	rend_box_visible = (bool (*)(const vec3_t *))GetProcAddress((HMODULE)handle, "rend_box_visible");
+	rend_sphere_visible = (uchar_or_bool (*)(const vec3_t &, float))GetProcAddress((HMODULE)handle, "rend_sphere_visible");
+	rend_sphere_visible_dist = (uchar_or_bool (*)(const vec3_t &, float, float))GetProcAddress((HMODULE)handle, "rend_sphere_visible_dist");
+	rend_box_visible = (uchar_or_bool (*)(const vec3_t *))GetProcAddress((HMODULE)handle, "rend_box_visible");
 	rend_projection = (void (*)(float, float, float))GetProcAddress((HMODULE)handle, "rend_projection");
 	rend_projection_change = (void (*)(float, float, float))GetProcAddress((HMODULE)handle, "rend_projection_change");
 	rend_projection_pop = (void (*)())GetProcAddress((HMODULE)handle, "rend_projection_pop");
@@ -185,8 +185,8 @@ void r_if_init(void *handle)
 	rend_mode_get = (r_mode_t *(*)(r_renderer_t *, int))GetProcAddress((HMODULE)handle, "rend_mode_get");
 	rend_device_get = (r_device_t *(*)(int))GetProcAddress((HMODULE)handle, "rend_device_get");
 	rend_device_get_current = (r_device_t *(*)())GetProcAddress((HMODULE)handle, "rend_device_get_current");
-	rend_register_light = (void (*)(light_e *, bool))GetProcAddress((HMODULE)handle, "rend_register_light");
-	rend_get_light_set = (int (*)(const vec3_t &, float, light_e ***, int, bool))GetProcAddress((HMODULE)handle, "rend_get_light_set");
+	rend_register_light = (void (*)(light_e *, uchar_or_bool))GetProcAddress((HMODULE)handle, "rend_register_light");
+	rend_get_light_set = (int (*)(const vec3_t &, float, light_e ***, int, uchar_or_bool))GetProcAddress((HMODULE)handle, "rend_get_light_set");
 	rend_desktop_res = (void (*)(int *, int *))GetProcAddress((HMODULE)handle, "rend_desktop_res");
 	rend_set_params = (void (*)(float, float, float))GetProcAddress((HMODULE)handle, "rend_set_params");
 	rend_texel_offset = (float (*)())GetProcAddress((HMODULE)handle, "rend_texel_offset");
@@ -204,7 +204,7 @@ void r_if_init(void *handle)
 	rend_register_pool = (r_pool_t *(*)(r_pool_ops *))GetProcAddress((HMODULE)handle, "rend_register_pool");
 	rend_unregister_pool = (void (*)(r_pool_t *))GetProcAddress((HMODULE)handle, "rend_unregister_pool");
 	rend_set_projection_type = (void (*)(projection_mode_t))GetProcAddress((HMODULE)handle, "rend_set_projection_type");
-	rend_screen_capture = (void (*)(void (*)(const hbmp_t *)))GetProcAddress((HMODULE)handle, "rend_screen_capture");
+	rend_screen_capture = (void (*)(void (__cdecl *)(const hbmp_t *)))GetProcAddress((HMODULE)handle, "rend_screen_capture");
 	rend_begin_frame = (void (*)())GetProcAddress((HMODULE)handle, "rend_begin_frame");
 	rend_end_frame = (void (*)())GetProcAddress((HMODULE)handle, "rend_end_frame");
 }

@@ -69,8 +69,8 @@ public:
 	int anim;	// 0xc68
 	int received_anim;	// 0xc6c
 	int hurt_anim;	// 0xc70
-	skmod_anim_t *anim_handle;	// 0xc74
-	skmod_anim_t *hurt_anim_handle;	// 0xc78
+	skmod_control_t anim_handle;	// 0xc74
+	skmod_control_t hurt_anim_handle;	// 0xc78
 	float field_c7c;	// 0xc7c
 	snd_element_t *squish_sound;	// 0xc80
 	snd_element_t *morph_down_sound;	// 0xc84

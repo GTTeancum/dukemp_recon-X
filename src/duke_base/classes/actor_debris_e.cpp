@@ -373,7 +373,7 @@ void actor_debris_e::spawn_glopp()
 		p->shrink = 0.0f;
 		p->gravity = use_gravity;
 		p->additive = 1;
-		p->collision = collision;
+		p->collision = (psys_collision_t)collision;
 		p->is_trail = 0;
 		p->alpha = 1.0f;
 		p->fade = 1.0f / p->life;
@@ -428,7 +428,7 @@ void actor_debris_e::spawn_pipe_bomb()
 			d->field_3d = false;
 			d->gravity = use_gravity;
 			d->model = model;
-			d->collision = 2;
+			d->collision = PSYS_COLLIDE_BOUNCE;
 		}
 	}
 }
@@ -631,7 +631,7 @@ void actor_debris_e::spawn_generic()
 			d->field_3d = false;
 			d->gravity = use_gravity;
 			d->model = model;
-			d->collision = 2;
+			d->collision = PSYS_COLLIDE_BOUNCE;
 		}
 	}
 }
@@ -684,7 +684,7 @@ void actor_debris_e::spawn_pieces()
 			d->field_3d = false;
 			d->gravity = use_gravity;
 			d->model = model;
-			d->collision = 2;
+			d->collision = PSYS_COLLIDE_BOUNCE;
 		}
 	}
 }
@@ -738,7 +738,7 @@ void actor_debris_e::spawn_robot()
 			d->field_3d = false;
 			d->gravity = use_gravity;
 			d->model = model;
-			d->collision = 2;
+			d->collision = PSYS_COLLIDE_BOUNCE;
 			if (first == true) {
 				d->trail = 2;
 				d->size = particles.meshes[i].max_size * 0.8f;
@@ -1141,7 +1141,7 @@ void actor_model_e::precache_shader(const char *name)
 void actor_model_e::precache_model(const char *path)
 {
 	if (path) {
-		skmod_model_t *model = skmod_alloc(path, 0, 0);
+		c_item_t *model = skmod_alloc(path, 0, 0);
 		if (model)
 			skmod_free(model);
 	}
@@ -1166,7 +1166,7 @@ void actor_debris_e::vf_101(int, float, const damage_source_t *source)
 			direction *= (source->radius - piece->position.dist(pos)) * 0.2f;
 			piece->velocity = direction;
 			piece->stopped = false;
-			piece->collision = 2;
+			piece->collision = PSYS_COLLIDE_BOUNCE;
 		}
 	}
 }

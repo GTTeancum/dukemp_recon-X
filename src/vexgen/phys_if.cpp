@@ -7,7 +7,7 @@ extern "C" { bool (*phys_bound_collide)(entity_proc_t *, const vec3_t &, const v
 extern "C" { bool (*phys_ray_collide)(entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *); }
 extern "C" { colldesc_t * (*phys_bound_test)(entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *); }
 extern "C" { colldesc_t * (*phys_ray_test)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *); }
-extern "C" { int (*phys_ray_visible)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *); }
+extern "C" { bool (*phys_ray_visible)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *); }
 extern "C" { void (*phys_simulate_step)(entity_proc_t *, object_e *, const vec3_t &, vec3_t *); }
 extern "C" { vdatalist_t * (*phys_collide_history)(entity_proc_t *); }
 extern "C" { void (*phys_reassure_touch)(entity_proc_t *, object_e *, object_e *); }
@@ -20,8 +20,8 @@ void phys_if_init(void *handle)
 	phys_ray_collide = (bool (*)(entity_proc_t *, const vec3_t &, const vec3_t &, vec3_t *, tmatcher_t *, tmatcher_t *))GetProcAddress((HMODULE)handle, "phys_ray_collide");
 	phys_bound_test = (colldesc_t * (*)(entity_proc_t *, const vec3_t &, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *))GetProcAddress((HMODULE)handle, "phys_bound_test");
 	phys_ray_test = (colldesc_t * (*)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *, tmatcher_t *))GetProcAddress((HMODULE)handle, "phys_ray_test");
-	phys_ray_visible = (int (*)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *))GetProcAddress((HMODULE)handle, "phys_ray_visible");
-	phys_ray_visible = (int (*)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *))GetProcAddress((HMODULE)handle, "phys_ray_visible");
+	phys_ray_visible = (bool (*)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *))GetProcAddress((HMODULE)handle, "phys_ray_visible");
+	phys_ray_visible = (bool (*)(entity_proc_t *, const vec3_t &, const vec3_t &, tmatcher_t *))GetProcAddress((HMODULE)handle, "phys_ray_visible");
 	phys_simulate_step = (void (*)(entity_proc_t *, object_e *, const vec3_t &, vec3_t *))GetProcAddress((HMODULE)handle, "phys_simulate_step");
 	phys_collide_history = (vdatalist_t * (*)(entity_proc_t *))GetProcAddress((HMODULE)handle, "phys_collide_history");
 	phys_reassure_touch = (void (*)(entity_proc_t *, object_e *, object_e *))GetProcAddress((HMODULE)handle, "phys_reassure_touch");

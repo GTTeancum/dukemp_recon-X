@@ -51,7 +51,7 @@ void *ld_script_load(c_item_t *item)
 		} while (!ok);
 		mm_free_mem(data);
 	}
-	item->flags |= CIF_MEM_VALID;
+	item->flags |= CI_MEM;
 	ci_mlru_add(item);
 	vfs_close(file);
 	return mem;

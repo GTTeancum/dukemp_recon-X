@@ -65,7 +65,7 @@ P3_EXPORT entity_t *decal_place_single(entity_proc_t *w, const vec3_t &from, con
 		cd.local_pos = pos;
 		cd.plane = plane;
 		cd.entity = e;
-		cd.field_20.subm(to, from);
+		cd.direction.subm(to, from);
 		cd.field_30 = 0;
 		cd.material_idx = 0xffff;
 		return decal_place_fast(w, &cd, script, params, fixed);
@@ -123,7 +123,7 @@ P3_EXPORT void decal_remove(tmatcher_t &matcher, entity_proc_t *w)
 	}
 }
 
-P3_EXPORT void decal_remove_from(tmatcher_t *matcher, entity_proc_t *w)
+P3_EXPORT void decal_remove_from(tmatcher_t &matcher, entity_proc_t *w)
 {
 	const vptrlist_t::node_t *n;
 
@@ -133,7 +133,7 @@ P3_EXPORT void decal_remove_from(tmatcher_t *matcher, entity_proc_t *w)
 		if (w && decal->server != w)
 			continue;
 		unsigned char type = decal->type_class;
-		int count = decal->remove_from(matcher);
+		int count = decal->remove_from(&matcher);
 		vptrlist_t::node_t *p = decals[type]->find_ptr_try(decal, 0);
 		while (p && count--) {
 			decals[type]->remove_pos(p);

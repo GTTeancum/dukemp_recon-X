@@ -60,9 +60,9 @@ P3_EXPORT void spawn_disconnect()
 	spawn_mgr->disconnect();
 }
 
-P3_EXPORT void spawn_draw_server(server_t *server, const vec3_t *eye)
+P3_EXPORT void spawn_draw_server(server_t *server, const vec3_t &eye)
 {
-	spawn_mgr->draw_server(server, eye);
+	spawn_mgr->draw_server(server, &eye);
 }
 
 P3_EXPORT void spawn_search(const char *fmt, ...)

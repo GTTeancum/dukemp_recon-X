@@ -10,7 +10,7 @@
 #include "game/api.h"
 #include "p3/if_mm.h"
 #include "p3/if_rend.h"
-#include "game/world_mesh.h"
+#include "game/map_resources.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_system.h"
 #include "pmd/engine_inline.h"
@@ -21,6 +21,7 @@
 #include "game/gen/game_module_t.h"
 #include "game/gen/class_12b838.h"
 #include "game/monst_types.h"
+#include "game/give_types.h"
 
 const char *classname_actor_proj_pbomb = "actor_proj_pbomb";
 
@@ -94,7 +95,7 @@ void actor_proj_pbomb_e::c_handler()
 		if (player->mass.bbox.intersect_trans(&mass.bbox) || player->mass.bbox.overlap_trans(&mass.bbox)
 			|| mass.bbox.intersect_trans(&player->mass.bbox) || mass.bbox.overlap_trans(&player->mass.bbox)) {
 			if (!field_c34) {
-				player->sub_792f0(2, 1, 1, true, true);
+				player->sub_792f0(GIVE_AMMO, 1, 1, true, true);
 				srv_kill(server, this);
 			}
 			field_c34 = true;
@@ -462,13 +463,13 @@ bool actor_proj_pbomb_e::find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane
 	c_item_t *item = world->mesh_item;
 	if (!item)
 		return false;
-	world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
+	mesh_table_t *data = (mesh_table_t *)item->get_mem_fix();
 	if (!data)
 		return false;
 	unsigned int count = data->count;
 	for (unsigned int i = 0; i < count; i++) {
-		world_mesh_t *mesh = data->meshes[i];
-		if (!mesh || !(mesh->flags & WMF_PLANAR))
+		mesh_t *mesh = data->meshes[i];
+		if (!mesh || !mesh->always)
 			continue;
 		float d = get_plane_dist(*pos, mesh->plane);
 		if (!(d < *dist) || pos->dist(mesh->center) > mesh->radius || mesh->plane[1] < 0.0f)

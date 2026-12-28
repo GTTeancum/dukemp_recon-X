@@ -91,7 +91,7 @@ c_item_t *pmd_alloc(const char *model_name, const char *shader_names)
 	size += hdr->num_parts * (sizeof(c_item_t *) + sizeof(vec3_t *) * 2 + sizeof(vec3_t) + sizeof(float) + sizeof(bool));
 
 	model_item = mm_get_new_anitem();
-	model_item->flags |= CIF_ANONYMOUS;
+	model_item->flags |= CI_DESTROY;
 	model_item->ci_ops = &pmd_inst_ops;
 
 	inst = (model_inst_t *)ci_alloc_mem_fix(model_item, size);
@@ -103,7 +103,7 @@ c_item_t *pmd_alloc(const char *model_name, const char *shader_names)
 		return NULL;
 	}
 
-	model_item->flags |= CIF_MEM_VALID | CIF_KEEP;
+	model_item->flags |= CI_MEM | CI_NOMLRU;
 
 	inst->model_data_item = model_data_item;
 	inst->model_item = model_item;

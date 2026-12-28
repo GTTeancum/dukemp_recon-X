@@ -10,7 +10,7 @@
 #include "game/gen/barrel_e.h"
 #include "game/gen/crate_e.h"
 #include "game/api.h"
-#include "game/world_mesh.h"
+#include "game/map_resources.h"
 #include "p3/p3_collide.h"
 #include "p3/p3_system.h"
 #include "pmd/engine_inline.h"
@@ -382,13 +382,13 @@ bool actor_proj_incend_grenade_e::find_plane(entity_t *entity, vec3_t *pos, vec4
 	c_item_t *item = world->mesh_item;
 	if (!item)
 		return false;
-	world_meshes_t *data = (world_meshes_t *)item->get_mem_fix();
+	mesh_table_t *data = (mesh_table_t *)item->get_mem_fix();
 	if (!data)
 		return false;
 	unsigned int count = data->count;
 	for (unsigned int i = 0; i < count; i++) {
-		world_mesh_t *mesh = data->meshes[i];
-		if (!mesh || !(mesh->flags & WMF_PLANAR))
+		mesh_t *mesh = data->meshes[i];
+		if (!mesh || !mesh->always)
 			continue;
 		float d = get_plane_dist(*pos, mesh->plane);
 		if (!(d < *dist) || pos->dist(mesh->center) > mesh->radius || mesh->plane[1] < 0.0f)

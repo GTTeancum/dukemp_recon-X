@@ -294,7 +294,7 @@ void decal_wrap_e::new_at(const colldesc_t *contact, void *data, bool permanent)
 			axial.unify();
 			axial.translate(pos);
 			vec3_t angles;
-			cartes_2_ypr(&angles, contact->field_20);
+			cartes_2_ypr(&angles, contact->direction);
 			axial.rotate(angles);
 			if (params) {
 				axial.rotate(vec3_t(0.0f, 0.0f, params->rotation));

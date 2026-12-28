@@ -329,7 +329,7 @@ static void *pmd_mem_load(c_item_t *item)
 	memcpy(hdr->user_tags, fptr, hdr->user_tags_len);
 
 	mm_free_mem(pmd_file);
-	item->flags |= CIF_MEM_VALID;
+	item->flags |= CI_MEM;
 	item->unfix(1);
 	vfs_close(handle);
 	return hdr;

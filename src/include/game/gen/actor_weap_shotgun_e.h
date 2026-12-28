@@ -14,7 +14,7 @@ public:
 	snd_element_t *attack_sound;	// 0xbfc
 	snd_element_t *dryfire;	// 0xc00
 	snd_element_t *pump_sound;	// 0xc04
-	skmod_anim_data_t *pump_anim;	// 0xc08: for the model of the weapon
+	skmod_anim_t *pump_anim;	// 0xc08: for the model of the weapon
 	bool shot_ready;	// 0xc0c: timer 0 ended
 	actor_debris_e *casings;	// 0xc10: child "casingdebris"
 	actor_debris_e *smoke;	// 0xc14: child "smokedebris"

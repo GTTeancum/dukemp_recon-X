@@ -13,7 +13,7 @@ struct script_command_t {	// size 0x30
 	float start;	// 0x0
 	int index;	// 0x4
 	bool triggered;	// 0x8
-	skmod_anim_t *anim;	// 0xc
+	skmod_control_t anim;	// 0xc
 	bool finished;	// 0x10
 	float track_time;	// 0x14
 	int track_point;	// 0x18
@@ -45,7 +45,7 @@ public:
 	bool *ground;	// 0xa58
 	int ground_count;	// 0xa5c
 	char (*animation)[64];	// 0xa60
-	skmod_anim_data_t **animations;	// 0xa64
+	skmod_anim_t **animations;	// 0xa64
 	int animation_count;	// 0xa68
 	int *anim_loop;	// 0xa6c
 	int anim_loop_count;	// 0xa70

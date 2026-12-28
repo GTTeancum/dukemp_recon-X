@@ -97,7 +97,7 @@ void *snd_device_t::ci_mem_load(c_item_t *item)
 	if (!vfs_fstat(f, &st)) {
 		data = ci_alloc_mem(item, st.st_size);
 		if (vfs_read(f, data, st.st_size) == st.st_size) {
-			item->flags |= CIF_MEM_VALID;
+			item->flags |= CI_MEM;
 			ci_mlru_add(item);
 		} else {
 			ci_free_mem(item);
@@ -110,10 +110,10 @@ void *snd_device_t::ci_mem_load(c_item_t *item)
 
 void snd_device_t::ci_mem_free(c_item_t *item)
 {
-	if (item->flags & CIF_LRU)
+	if (item->flags & CI_MLRU)
 		ci_mlru_remove(item);
 	ci_free_mem(item);
-	item->flags &= ~CIF_MEM_VALID;
+	item->flags &= ~CI_MEM;
 	item->mem_data = NULL;
 }
 

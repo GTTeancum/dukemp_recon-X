@@ -8,7 +8,7 @@ extern const char *classname_gun;
 class gun_e : public class_132820 {	// size 0xd1c
 public:
 	int gun_type;	// 0xd14
-	skmod_anim_data_t *pwrup_animation;	// 0xd18
+	skmod_anim_t *pwrup_animation;	// 0xd18
 	gun_e();
 	virtual ~gun_e();
 	virtual const char *get_classname() { return classname_gun; }

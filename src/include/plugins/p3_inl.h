@@ -15,12 +15,12 @@
 #define V_ASSERT(exp) do { } while (0)
 #endif
 
-enum {  // c_item_t::flags
-	CIF_MEM_LRU = 1,
-	CIF_MEM_FIXED = 2,
-	CIF_HW_VALID = 4,
-	CIF_MEM_VALID = 8,
-	CIF_MEM_READY = 0x10
+enum {  // c_item_t::flags; the meaning is read from the letters of the list the memory manager prints, all of them: prism3d/mem_inl.h
+	CI_MLRU = 1,	// in the list of what may be thrown away
+	CI_NOMLRU = 2,	// never put there
+	CI_HW = 4,	// loaded into the renderer
+	CI_MEM = 8,	// mem_data is loaded
+	CI_DESTROY = 0x10	// thrown away as soon as nobody holds it
 };
 
 inline void ci_fix(c_item_t *item)
@@ -52,7 +52,7 @@ inline void ci_unlock(c_item_t *item)
 // Memory of an item that is already loaded.
 inline void *ci_get_mem_val(const c_item_t *item)
 {
-	if (!(item->flags & CIF_MEM_VALID))
+	if (!(item->flags & CI_MEM))
 		return 0;
 	return item->mem_data;
 }
@@ -60,10 +60,10 @@ inline void *ci_get_mem_val(const c_item_t *item)
 // Loads the item when necessary.
 inline void *ci_get_mem(c_item_t *item)
 {
-	if (!(item->flags & CIF_MEM_VALID)) {
+	if (!(item->flags & CI_MEM)) {
 		if (!item->ci_ops->load(item))
 			return 0;
-	} else if ((item->flags & CIF_MEM_LRU) && item->atime != item->manager->ticker) {
+	} else if ((item->flags & CI_MLRU) && item->atime != item->manager->ticker) {
 		item->atime = item->manager->ticker;
 		ci_mlru_move_to_start(item);
 	}
@@ -73,9 +73,9 @@ inline void *ci_get_mem(c_item_t *item)
 // As ci_get_mem, without a test of the load.
 inline void *ci_get_mem_nofail(c_item_t *item)
 {
-	if (!(item->flags & CIF_MEM_VALID)) {
+	if (!(item->flags & CI_MEM)) {
 		item->ci_ops->load(item);
-	} else if ((item->flags & CIF_MEM_LRU) && item->atime != item->manager->ticker) {
+	} else if ((item->flags & CI_MLRU) && item->atime != item->manager->ticker) {
 		item->atime = item->manager->ticker;
 		ci_mlru_move_to_start(item);
 	}
@@ -85,10 +85,10 @@ inline void *ci_get_mem_nofail(c_item_t *item)
 // As ci_get_mem; the memory does not move until ci_unfix.
 inline void *ci_get_mem_fix(c_item_t *item)
 {
-	if (!(item->flags & CIF_MEM_VALID)) {
+	if (!(item->flags & CI_MEM)) {
 		if (!item->ci_ops->load(item))
 			return 0;
-	} else if ((item->flags & CIF_MEM_LRU) && item->atime != item->manager->ticker) {
+	} else if ((item->flags & CI_MLRU) && item->atime != item->manager->ticker) {
 		item->atime = item->manager->ticker;
 		ci_mlru_move_to_start(item);
 	}
@@ -99,7 +99,7 @@ inline void *ci_get_mem_fix(c_item_t *item)
 // Handle of the item in the hardware; loads the item when necessary.
 inline void *ci_get_hw(c_item_t *item)
 {
-	if (!(item->flags & CIF_HW_VALID)) {
+	if (!(item->flags & CI_HW)) {
 		item->ci_ops->hw_load(item);
 	} else if (item->atime != item->manager->ticker) {
 		item->atime = item->manager->ticker;

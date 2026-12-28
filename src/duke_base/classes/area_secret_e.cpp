@@ -8,6 +8,7 @@
 #include "game/gen/actor_player_e.h"
 #include "game/game_process.h"
 #include "game/player_stats.h"
+#include "game/give_types.h"
 #include <string.h>
 
 const char *classname_area_secret = "area_secret";
@@ -35,7 +36,7 @@ void area_secret_e::vf_111(actor_player_e *player)
 	if (area_active.value && vf_110(player) && (player->type & 2) && (player->type_user & 0x100)) {
 		area_active.send(sid, uid, 0);
 		player->field_111c->secrets += 1.0f;
-		player->sub_792f0(1, 0, 5, true, false);
+		player->sub_792f0(GIVE_HEALTH, 0, 5, true, false);
 		if (field_1074 && !game_module->game->paused)
 			snd_play(field_1074);
 	}

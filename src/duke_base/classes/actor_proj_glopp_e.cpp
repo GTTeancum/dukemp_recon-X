@@ -179,7 +179,7 @@ void actor_proj_glopp_e::init()
 		game_module->sub_e6cf0(server)->set_target(this, true);
 }
 
-skmod_model_t *actor_mover_e::sub_3e3e0(const char *shader, const char *path)
+c_item_t *actor_mover_e::sub_3e3e0(const char *shader, const char *path)
 {
 	return skmod_alloc(path, &shader, 1);
 }
@@ -207,7 +207,7 @@ void actor_proj_glopp_e::spawn_globs()
 		int count = (int)(game_module->sub_e7f40() * number);
 		if (!count)
 			count = 1;
-		skmod_model_t *model = meshes[i].item;
+		c_item_t *model = meshes[i].item;
 		for (int j = 0; j < count; j++) {
 			glopp_glob_t *glob = add_glob();
 			if (!glob)
@@ -236,7 +236,7 @@ void actor_proj_glopp_e::spawn_globs()
 			if (time < 0.01f)
 				time = 0.01f;
 			glob->fade = 1.0f / time;
-			glob->collision = 1;
+			glob->collision = PSYS_COLLIDE_STOP;
 			glob->model = model;
 			glob->shadow.shader = shadow_shader;
 			glob->halo.shader = halo_shader;

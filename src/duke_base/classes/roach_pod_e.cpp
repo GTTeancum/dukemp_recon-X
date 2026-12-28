@@ -10,6 +10,7 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_gibs_e.h"
 #include "game/gen/game_module_t.h"
+#include "game/give_types.h"
 
 const char *classname_roach_pod = "roach_pod";
 
@@ -141,7 +142,7 @@ void roach_pod_e::sub_727e0()
 {
 	sub_72950(get_world_pos() + vec3_t(0.0f, mass.dimensions[1] + 5.0f, 0.0f), false);
 	if (model_inst && hatch_data) {
-		skmod_anim_t *anim = skmod_add_animation(model_inst, hatch_data);
+		skmod_control_t anim = skmod_add_animation(model_inst, hatch_data);
 		if (anim)
 			skmod_release_anim(model_inst, anim);
 	}
@@ -159,7 +160,7 @@ void roach_pod_e::sub_728b0()
 		field_c58 = 1;
 	gibbed.send(sid, uid, 1);
 	if (!is_hatched && game_module->sub_e7060(0))
-		game_module->sub_e7060(0)->sub_792f0(1, 0, 1, 1, 0);
+		game_module->sub_e7060(0)->sub_792f0(GIVE_HEALTH, 0, 1, 1, 0);
 }
 
 void roach_pod_e::sub_72950(vec3_t position, bool large)

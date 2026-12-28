@@ -44,16 +44,6 @@
    ]
   },
   {
-   "why": "a pointer to a function becomes a pointer to data only with a cast",
-   "edits": [
-    [
-     "src/prism3d/script.cpp",
-     "e->kill_fn = c->kill;",
-     "e->kill_fn = (void *)c->kill;"
-    ]
-   ]
-  },
-  {
    "why": "a pointer is compared with the number 0 by <, which newer compilers refuse",
    "edits": [
     [
@@ -285,31 +275,6 @@
    ]
   },
   {
-   "why": "the numbers of animations and poses travel as pointers; the upper half of a pointer is undefined when the function returns int",
-   "edits": [
-    [
-     "src/skmod/skmod.cpp",
-     "#include <float.h>\n",
-     "#include <float.h>\n#include <stddef.h>\n"
-    ],
-    [
-     "src/skmod/skmod.cpp",
-     "SKMOD_API int skmod_add_animation(",
-     "SKMOD_API ptrdiff_t skmod_add_animation("
-    ],
-    [
-     "src/skmod/skmod.cpp",
-     "SKMOD_API int skmod_open_pose(",
-     "SKMOD_API ptrdiff_t skmod_open_pose("
-    ],
-    [
-     "src/skmod/skmod.cpp",
-     "SKMOD_API int skmod_add_pose_animation(",
-     "SKMOD_API ptrdiff_t skmod_add_pose_animation("
-    ]
-   ]
-  },
-  {
    "why": "the way between two blocks of memory does not fit into an int",
    "edits": [
     [
@@ -472,21 +437,6 @@
      "src/include/game/map_resources.h",
      "struct mesh_table_t {\t// mesh.gdt\n\tunsigned int count;\t// 0x0\n\tmesh_t *meshes[1];\t// 0x4\n};",
      "#pragma pack(push, 4)\t// gdata.cpp writes the number and the pointers one behind the other\nstruct mesh_table_t {\t// mesh.gdt\n\tunsigned int count;\t// 0x0\n\tmesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
-    ],
-    [
-     "src/duke_base/classes/class_12d858.cpp",
-     "struct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};",
-     "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
-    ],
-    [
-     "src/duke_base/classes/stairs_e.cpp",
-     "struct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};",
-     "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
-    ],
-    [
-     "src/include/game/world_mesh.h",
-     "struct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};",
-     "#pragma pack(push, 4)\t// see mesh_table_t in game/map_resources.h\nstruct world_meshes_t {\n\tunsigned int count;\t// 0x0\n\tworld_mesh_t *meshes[1];\t// 0x4\n};\n#pragma pack(pop)"
     ]
    ]
   },
@@ -665,6 +615,28 @@
      "src/duke_base/classes/map_change_e.cpp",
      "\t} else if (field_c50 == 2) {\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", field_c54->sid",
      "\t} else if (field_c50 == 2) {\n\t\tvptrlist_t::node_t *loaded = game_module->game->maps.get_first();\n\t\twhile (loaded && loaded->ptr != field_c54)\n\t\t\tloaded = loaded->next;\n\t\tif (!loaded) {\n\t\t\tfield_c5c = 0;\n\t\t\tfield_c54 = 0;\n\t\t\tfield_c50 = 0;\n\t\t\treturn;\n\t\t}\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", field_c54->sid"
+    ]
+   ]
+  },
+  {
+   "why": "a crash of the original: under a figure that stands on a thing of the level the material is looked for in the collisions of a ray, and when none of them is with the geometry it reads the material from address 0",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/class_137378.cpp",
+     "\t\t\tint *materials = (int *)mem_sys_alloc(params.no_decal_count * sizeof(int));",
+     "\t\t\tif (!ground)\n\t\t\t\treturn;\n\t\t\tint *materials = (int *)mem_sys_alloc(params.no_decal_count * sizeof(int));"
+    ]
+   ]
+  },
+  {
+   "why": "an endless loop of the original: a spawner gives its monsters scripts of their own with the counter it goes through its spawnscripts with (0xb60e9). Where that takes the counter back it makes the same monsters again until the memory is full. The counter now never goes back; whatever ended before gives the same",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/spawner_entity_e.cpp",
+     "\t\t\t\t\t\tfor (i = 0; i < monst_spawnscr_count; i++)\n\t\t\t\t\t\t\tmonst->set_value(\"spawnscript\", monst->spawnscript_count - i - 1, monst_spawnscr[i]);",
+     "\t\t\t\t\t\tint script = i;\n\t\t\t\t\t\tfor (i = 0; i < monst_spawnscr_count; i++)\n\t\t\t\t\t\t\tmonst->set_value(\"spawnscript\", monst->spawnscript_count - i - 1, monst_spawnscr[i]);\n\t\t\t\t\t\tif (i < script)\n\t\t\t\t\t\t\ti = script;"
     ]
    ]
   },
@@ -2400,6 +2372,149 @@
    ]
   },
   {
+   "why": "how long a turn takes is a double too, and Visual C++ 6 goes on with it unrounded in 160 of 244 places (build from the machine code; docs/ROUNDING.md). The casts themselves are in the original source: without them the code is another. The variables that are a double here stay in a register there",
+   "port_only": true,
+   "every": [
+    [
+     "src/duke_base",
+     "(float)server->loc_tdelta",
+     "server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "(float)p->server->loc_tdelta",
+     "p->server->loc_tdelta"
+    ],
+    [
+     "src/duke_base",
+     "(float)get_tdelta()",
+     "get_tdelta()"
+    ],
+    [
+     "src/duke_base",
+     "(float)owner->server->loc_time",
+     "owner->server->loc_time"
+    ],
+    [
+     "src/duke_base",
+     "(float)player->server->loc_time",
+     "player->server->loc_time"
+    ]
+   ],
+   "edits": [
+    [
+     "src/duke_base/classes/actor_forcefield_e.cpp",
+     "void actor_forcefield_e::fade_hits()\n{\n\tfloat dt = server->loc_tdelta;\n",
+     "void actor_forcefield_e::fade_hits()\n{\n\tdouble dt = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_base_e.cpp",
+     "void actor_proj_base_e::draw_bolt()\n{\n\tfloat dt = server->loc_tdelta;\n",
+     "void actor_proj_base_e::draw_bolt()\n{\n\tdouble dt = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_base_e.cpp",
+     "void actor_proj_base_e::draw_explosion()\n{\n\tfloat dt = server->loc_tdelta;\n",
+     "void actor_proj_base_e::draw_explosion()\n{\n\tdouble dt = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_laser_bolt_e.cpp",
+     "\tfloat dt = server->loc_tdelta;\n",
+     "\tdouble dt = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_plasma_e.cpp",
+     "\tplasma_flash_t *flash = &core;\n\tfloat dt = server->loc_tdelta;\n",
+     "\tplasma_flash_t *flash = &core;\n\tdouble dt = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_plasma_e.cpp",
+     "void actor_proj_plasma_e::sub_4e110()\n{\n\tfloat dt = server->loc_tdelta;\n",
+     "void actor_proj_plasma_e::sub_4e110()\n{\n\tdouble dt = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_proj_prpg_e.cpp",
+     "\tfloat frame_time = server->loc_tdelta;\n",
+     "\tdouble frame_time = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_arifle_e.cpp",
+     "\t\t\tfloat frame_time = server->loc_tdelta;\n",
+     "\t\t\tdouble frame_time = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/actor_weap_geagle_e.cpp",
+     "\t\t\t\t\tfloat frame_time = server->loc_tdelta;\n",
+     "\t\t\t\t\tdouble frame_time = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "\t\tfloat step = server->loc_tdelta * 0.5f;\n",
+     "\t\tdouble step = server->loc_tdelta * 0.5f;\n"
+    ],
+    [
+     "src/duke_base/classes/class_12b838.cpp",
+     "void class_12b838::vf_208()\n{\n\tfloat time = server->loc_tdelta;\n",
+     "void class_12b838::vf_208()\n{\n\tdouble time = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/class_12d858.cpp",
+     "\tfloat dt = server->loc_tdelta;\n",
+     "\tdouble dt = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/class_130c50.cpp",
+     "\t\t\tfloat frame_time = server->loc_tdelta;\n",
+     "\t\t\tdouble frame_time = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/class_132820.cpp",
+     "\t\tfloat dy = server->loc_tdelta * mass.position_velocity[1];\n",
+     "\t\tdouble dy = server->loc_tdelta * mass.position_velocity[1];\n"
+    ],
+    [
+     "src/duke_base/classes/mechnukem_crane_e.cpp",
+     "\t\t\t\t\tfloat step = get_tdelta() * 20.0f;\n",
+     "\t\t\t\t\tdouble step = get_tdelta() * 20.0f;\n"
+    ],
+    [
+     "src/duke_base/classes/monst_femech.cpp",
+     "\tfloat delta = get_tdelta();\n",
+     "\tdouble delta = get_tdelta();\n"
+    ],
+    [
+     "src/duke_base/classes/monst_hovermech.cpp",
+     "\t\t\t\tfloat delta = get_tdelta();\n",
+     "\t\t\t\tdouble delta = get_tdelta();\n"
+    ],
+    [
+     "src/duke_base/classes/monst_pigoid.cpp",
+     "\tfloat delta = get_tdelta();\n",
+     "\tdouble delta = get_tdelta();\n"
+    ],
+    [
+     "src/duke_base/classes/mover_lin_e.cpp",
+     "\t\tfloat step = server->loc_tdelta * speed;\n",
+     "\t\tdouble step = server->loc_tdelta * speed;\n"
+    ],
+    [
+     "src/duke_base/classes/particle_jetwash_e.cpp",
+     "\t\tfloat dt = get_tdelta();\n",
+     "\t\tdouble dt = get_tdelta();\n"
+    ],
+    [
+     "src/duke_base/classes/ui_logview_e.cpp",
+     "\tfloat step = server->loc_tdelta;\n",
+     "\tdouble step = server->loc_tdelta;\n"
+    ],
+    [
+     "src/duke_base/classes/utility_track_e.cpp",
+     "\tfloat delta = server->loc_tdelta;\n",
+     "\tdouble delta = server->loc_tdelta;\n"
+    ]
+   ]
+  },
+  {
    "why": "when something is due: Visual C++ 6 keeps the sum of when it began and how long it takes in a register and compares it with the time of the level without rounding it to a float. Rounded, a script, an attack of a boss or a thing that is thrown came a turn too early or too late (docs/ROUNDING.md)",
    "port_only": true,
    "edits": [
@@ -2671,6 +2786,67 @@
    ]
   },
   {
+   "why": "sys_rand is n * (1.0f / 32767.0f), and that float is a little less than 1/32767. The x87 hands the product on unrounded, so the original never gives 1; as a float the greatest one, one call in 32,768, becomes 1. Then (int)floor(sys_rand() * count) is count: object_e::to_spawn_point finds no start and reads address 0. The original cannot get there (docs/ROUNDING.md)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/random.cpp",
+     "virtual float rand();",
+     "virtual double rand();"
+    ],
+    [
+     "src/p3shared/random.cpp",
+     "float randomizer_t::rand()",
+     "double randomizer_t::rand()"
+    ],
+    [
+     "src/p3shared/random.cpp",
+     "return n * (1.0f / 32767.0f);",
+     "return n * (double)(1.0f / 32767.0f);"
+    ],
+    [
+     "src/include/p3/p3_vec2.h",
+     "virtual float rand();",
+     "virtual double rand();"
+    ],
+    [
+     "src/prism3d/sys.cpp",
+     "float sys_rand()",
+     "double sys_rand()"
+    ],
+    [
+     "src/include/prism3d/sys.h",
+     "P3_EXPORT float sys_rand();",
+     "P3_EXPORT double sys_rand();"
+    ],
+    [
+     "src/include/p3/if_sys.h",
+     "P3_IF(float, sys_rand, ());",
+     "P3_IF(double, sys_rand, ());"
+    ],
+    [
+     "src/include/game/api.h",
+     "P3_IF(float, sys_rand, ());",
+     "P3_IF(double, sys_rand, ());"
+    ],
+    [
+     "src/vexgen/sys_if.cpp",
+     "float (*sys_rand)()",
+     "double (*sys_rand)()"
+    ],
+    [
+     "src/vexgen/sys_if.cpp",
+     "sys_rand = (float (*)())",
+     "sys_rand = (double (*)())"
+    ],
+    [
+     "src/p3shared/def_pool.cpp",
+     "inline float rnd() { return sys_rand(); }",
+     "inline double rnd() { return sys_rand(); }"
+    ]
+   ]
+  },
+  {
    "why": "what is cut to a whole number: the original works it out in double precision and then drops the fraction, so where the result is next to a whole number single precision gives another one. The range of sizes of debris was 30 and not 29, an arc had 18 solid pieces and not 17; the assault rifle could fire a shot a turn earlier (docs/ROUNDING.md)",
    "port_only": true,
    "every": [
@@ -2697,6 +2873,37 @@
      "src/duke_base/classes/actor_weap_arifle_e.cpp",
      "\t\t\t\t\tcone = cone * (cone_time / cone_ang_time) + cone_ang_end;",
      "\t\t\t\t\tcone = cone * ((double)cone_time / cone_ang_time) + cone_ang_end;"
+    ],
+    [
+     "src/include/game/gen/actor_debris_e.h",
+     "(int)(amount_min * share)",
+     "PORT_CUT(amount_min * share)"
+    ],
+    [
+     "src/include/game/gen/actor_debris_e.h",
+     "(int)(amount_max * share)",
+     "PORT_CUT(amount_max * share)"
+    ],
+    [
+     "src/include/game/monst_types.h",
+     "rand() % (int)(max * 100.0f)",
+     "rand() % PORT_CUT(max * 100.0f)"
+    ],
+    [
+     "src/duke_base/game_process.cpp",
+     "int c = V_MIN(1, pointer_time) * 255.0f;",
+     "int c = PORT_CUT(V_MIN(1, pointer_time) * 255.0f);"
+    ],
+    [
+     "src/duke_base/game_process.cpp",
+     "int c = help_fade * 255.0f;",
+     "int c = PORT_CUT(help_fade * 255.0f);"
+    ],
+    [
+     "src/p3shared/r_device.cpp",
+     "(int)(src->arg[0].f * 255.0f)",
+     "PORT_CUT(src->arg[0].f * 255.0f)",
+     3
     ]
    ]
   }

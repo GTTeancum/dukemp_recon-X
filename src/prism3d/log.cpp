@@ -85,7 +85,7 @@ void log_enable(bool on)
 	log_enabled = on;
 }
 
-P3_EXPORT void v_assert_fail(const char *expr, const char *file, int line, const char *func)
+P3_EXPORT void v_assert_fail(const char *expr, const char *file, unsigned int line, const char *func)
 {
 	strace("%s:%d: %s: Assertion `%s' failed.", file, line, func, expr);
 	abort();

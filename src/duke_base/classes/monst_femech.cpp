@@ -554,7 +554,7 @@ void class_127ab0::sub_1a6d0(const vec3_t &position)
 		particle->fade = 1.0f;
 		particle->gravity = true;
 		particle->additive = 2;
-		particle->collision = 0;
+		particle->collision = PSYS_COLLIDE_NONE;
 		particle->ground_state = 1;
 		particle->is_trail = 0;
 	}

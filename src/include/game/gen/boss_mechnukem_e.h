@@ -15,10 +15,10 @@ public:
 	dstring_t final_track;	// 0xb84
 	def_obj_t *def;	// 0xb88
 	utility_track_e *track;	// 0xb8c, named by `final_track'
-	skmod_anim_t *attack_anim;	// 0xb90
-	skmod_anim_t *idle_anim;	// 0xb94
-	skmod_anim_data_t *attack_data;	// 0xb98
-	skmod_anim_data_t *idle_data;	// 0xb9c
+	skmod_control_t attack_anim;	// 0xb90
+	skmod_control_t idle_anim;	// 0xb94
+	skmod_anim_t *attack_data;	// 0xb98
+	skmod_anim_t *idle_data;	// 0xb9c
 	float track_start;	// 0xba0
 	bool arrived;	// 0xba4
 	int track_point;	// 0xba8

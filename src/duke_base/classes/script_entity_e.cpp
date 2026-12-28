@@ -174,7 +174,7 @@ void script_entity_e::init()
 			spawn_search_stop();
 		}
 	}
-	animations = (skmod_anim_data_t **)mem_sys_alloc(animation_count * sizeof(skmod_anim_data_t *));
+	animations = (skmod_anim_t **)mem_sys_alloc(animation_count * sizeof(skmod_anim_t *));
 	for (i = 0; i < animation_count; i++) {
 		if (animation[i][0])
 			animations[i] = skmod_load_animation(animation[i]);

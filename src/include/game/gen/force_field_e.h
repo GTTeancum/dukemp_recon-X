@@ -17,7 +17,7 @@ public:
 	unsigned long colors[12];	// 0xc64
 	c_item_t *field_c94;	// 0xc94
 	c_item_t *field_c98;	// 0xc98
-	skmod_model_t *field_c9c;	// 0xc9c
+	c_item_t *field_c9c;	// 0xc9c
 	vec3_t direction;	// 0xca0
 	vec3_t center;	// 0xcac
 	int emitter_part;	// 0xcb8

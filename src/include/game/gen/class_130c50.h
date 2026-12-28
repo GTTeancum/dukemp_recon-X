@@ -66,7 +66,7 @@ public:
 	float last_shot;	// 0xb18
 	float idle_delay;	// 0xb1c
 	anim_desc_t *anim_desc;	// 0xb20
-	skmod_anim_t *cur_anim;	// 0xb24: on the model of the owner
+	skmod_control_t cur_anim;	// 0xb24: on the model of the owner
 	bool anim_done;	// 0xb28
 	float anim_end;	// 0xb2c
 	anim_set_t *anims;	// 0xb30
@@ -98,7 +98,7 @@ public:
 	virtual void vf_139(float time, bool keep_status);	// slot 139
 	virtual void vf_140(const char *key, def_obj_t *def);	// slot 140
 	virtual void vf_141(weapon_flash_t *flash);	// slot 141
-	virtual skmod_model_t *vf_142();	// slot 142
+	virtual c_item_t *vf_142();	// slot 142
 	virtual int vf_143(const char *name);	// slot 143
 	virtual void vf_144(anim_set_t *set, const char *section);	// slot 144
 	void sub_508f0(vec3_t *pos);

@@ -366,7 +366,7 @@ void actor_gibs_e::emit_chunks()
 			d->decal_count = 0;
 			d->alpha = 1.0f;
 			d->fade = 1.0f / d->life;
-			d->collision = 4;
+			d->collision = PSYS_COLLIDE_SPLASH;
 			d->trail = 1;
 		}
 	}
@@ -517,7 +517,7 @@ void actor_gibs_e::place_puddle()
 }
 
 // The linker folded this copy with actor_mover_e::sub_3e3e0 (0x3e3e0).
-skmod_model_t *actor_gibs_e::load_model(const char *shader, const char *path)
+c_item_t *actor_gibs_e::load_model(const char *shader, const char *path)
 {
 	return skmod_alloc(path, &shader, 1);
 }
@@ -544,7 +544,7 @@ void actor_gibs_e::vf_101(int type, float damage, const damage_source_t *source)
 				dir *= (source->radius - d->position.dist(from)) * 0.2f;
 				d->velocity = dir;
 				d->gravity = use_gravity;
-				d->collision = 4;
+				d->collision = PSYS_COLLIDE_SPLASH;
 				d->trail_time = 0.0f;
 				d->decal_count = 0;
 				d->trail = 1;

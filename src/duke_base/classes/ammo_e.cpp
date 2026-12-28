@@ -9,6 +9,7 @@
 #include <stddef.h>
 #pragma hdrstop
 #include "game/gen/ammo_e.h"
+#include "game/give_types.h"
 
 const char *classname_ammo = "ammo";
 
@@ -150,7 +151,7 @@ int ammo_e::pick_up(actor_player_e *player)
 			break;
 		}
 		if (!full) {
-			player->sub_792f0(2, type, amount, true, true);
+			player->sub_792f0(GIVE_AMMO, type, amount, true, true);
 			disappear();
 			if (class_132820::pick_up(player))
 				return 1;
@@ -181,7 +182,7 @@ void ammo_e::c_handler()
 void ammo_e::precache()
 {
 	int weapon = -1;
-	def_pool_t *pool = game_module->sub_e6d10(0);
+	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
 	if (pool) {
 		switch (ammo_type) {
 		case 2:

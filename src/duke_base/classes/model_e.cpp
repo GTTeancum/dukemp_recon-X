@@ -103,7 +103,7 @@ void model_e::init()
 	(&scale)->receive(sid, uid, 100);
 	mass.physics = collision;
 	if ((unsigned int)animation_count > 0) {
-		anim_data = (skmod_anim_data_t **)mem_sys_alloc(animation_count * sizeof(skmod_anim_data_t *));
+		anim_data = (skmod_anim_t **)mem_sys_alloc(animation_count * sizeof(skmod_anim_t *));
 		for (int i = 0; i < animation_count; i++) {
 			anim_data[i] = skmod_load_animation(animation + i * 64);
 			if (!anim_data[i])

@@ -117,7 +117,7 @@ struct glopp_glob_t {	// size 0x5ac
 	float fade_delay;	// 0x3c4
 	int collision;	// 0x3c8, 1: stopped by what it hits
 	char unk_3cc[8];
-	skmod_model_t *model;	// 0x3d4
+	c_item_t *model;	// 0x3d4
 	glopp_glob_t *next;	// 0x3d8
 	psys_mesh_t *mesh;	// 0x3dc
 	glopp_quad_t shadow;	// 0x3e0, glow on the ground

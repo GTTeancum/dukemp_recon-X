@@ -8,11 +8,11 @@ class pin_t;
 // An animation of a boss, described by an "anim" block of the definition file.
 class boss_anim_t {	// size 0xc0
 public:
-	skmod_model_t *model;	// 0x8
-	skmod_anim_t *anim;	// 0xc
+	c_item_t *model;	// 0x8
+	skmod_control_t anim;	// 0xc
 	bool active;	// 0x10
 	int unk_14;	// 0x14
-	skmod_anim_data_t *data;	// 0x18
+	skmod_anim_t *data;	// 0x18
 	float priority;	// 0x1c
 	float speed;	// 0x20
 	float weight;	// 0x24

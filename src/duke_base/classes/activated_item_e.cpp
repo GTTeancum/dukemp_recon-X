@@ -49,7 +49,7 @@ void activated_item_e::vf_129(entity_t *user)
 	if (!field_d5c || !activate_once) {
 		field_d5c = true;
 		if (field_d58) {
-			skmod_anim_t *anim = skmod_add_animation(model_inst, field_d58);
+			skmod_control_t anim = skmod_add_animation(model_inst, field_d58);
 			if (anim) {
 				skmod_set_anim_parm(model_inst, anim, 3, 1.0f);
 			}
@@ -73,7 +73,7 @@ void activated_item_e::restore_user_state(void *file)
 	vfs_read(file, &version, 4);
 	vfs_read(file, &field_d5c, 1);
 	if (field_d5c && field_d58 && model_inst) {
-		skmod_anim_t *anim = skmod_add_animation(model_inst, field_d58);
+		skmod_control_t anim = skmod_add_animation(model_inst, field_d58);
 		if (anim) {
 			skmod_set_anim_parm(model_inst, anim, 3, 1.0f);
 		}

@@ -5,9 +5,9 @@
 #include "p3/if_cvar.h"
 #include "p3/if_cdl.h"
 
-extern "C" { void (*cmd_execute)(const char *); }
+extern "C" { bool (*cmd_execute)(const char *); }
 extern "C" { void (*cmd_execute_block)(const char *, int); }
-extern "C" { const char ** (*cmd_argv)(); }
+extern "C" { char ** (*cmd_argv)(); }
 extern "C" { int (*cmd_argc)(); }
 extern "C" { void (*cmd_register_command)(cmd_t *); }
 extern "C" { void (*cmd_unregister_command)(cmd_t *); }
@@ -22,9 +22,9 @@ extern "C" { const char * (*cdl_argv)(int); }
 
 void cmd_if_init(void *handle)
 {
-	cmd_execute = (void (*)(const char *))GetProcAddress((HMODULE)handle, "cmd_execute");
+	cmd_execute = (bool (*)(const char *))GetProcAddress((HMODULE)handle, "cmd_execute");
 	cmd_execute_block = (void (*)(const char *, int))GetProcAddress((HMODULE)handle, "cmd_execute");
-	cmd_argv = (const char ** (*)())GetProcAddress((HMODULE)handle, "cmd_argv");
+	cmd_argv = (char ** (*)())GetProcAddress((HMODULE)handle, "cmd_argv");
 	cmd_argc = (int (*)())GetProcAddress((HMODULE)handle, "cmd_argc");
 	cmd_register_command = (void (*)(cmd_t *))GetProcAddress((HMODULE)handle, "cmd_register_command");
 	cmd_unregister_command = (void (*)(cmd_t *))GetProcAddress((HMODULE)handle, "cmd_unregister_command");

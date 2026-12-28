@@ -13,15 +13,15 @@ public:
 	int field_e10;	// 0xe10
 	snd_element_t *field_e14;	// 0xe14
 	snd_element_t *field_e18;	// 0xe18
-	skmod_anim_data_t *field_e1c;	// 0xe1c
-	skmod_anim_data_t *field_e20;	// 0xe20
-	skmod_anim_data_t *field_e24[2];	// 0xe24: the two dances
-	skmod_anim_data_t *field_e2c;	// 0xe2c
-	skmod_anim_t *field_e30;	// 0xe30
-	skmod_anim_data_t *field_e34;	// 0xe34
-	skmod_anim_data_t *field_e38;	// 0xe38
-	skmod_model_t *field_e3c;	// 0xe3c
-	skmod_anim_t *field_e40;	// 0xe40
+	skmod_anim_t *field_e1c;	// 0xe1c
+	skmod_anim_t *field_e20;	// 0xe20
+	skmod_anim_t *field_e24[2];	// 0xe24: the two dances
+	skmod_anim_t *field_e2c;	// 0xe2c
+	skmod_control_t field_e30;	// 0xe30
+	skmod_anim_t *field_e34;	// 0xe34
+	skmod_anim_t *field_e38;	// 0xe38
+	c_item_t *field_e3c;	// 0xe3c
+	skmod_control_t field_e40;	// 0xe40
 	unsigned int field_e44;	// 0xe44: the part with the effect of the container
 	float field_e48;	// 0xe48
 	c_item_t *field_e4c;	// 0xe4c
@@ -43,7 +43,7 @@ public:
 	virtual void vf_107(double time, unsigned char type);
 	virtual void vf_129(entity_t *user);
 	void sub_60b80(int index, bool positional);
-	void sub_60c30(skmod_anim_data_t *data, bool loop);
+	void sub_60c30(skmod_anim_t *data, bool loop);
 	void sub_60de0(bool at_end);
 	virtual evalue_def_t *get_evalue_root() { return &evd_skin; }
 	static evalue_def_t evd_rotation, evd_model, evd_skin;

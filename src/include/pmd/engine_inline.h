@@ -9,11 +9,11 @@
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"
 
-// c_item_t::flags (names are ours)
-#define CIF_LRU       0x0001  // memory is discardable: tracked by atime and the memory LRU list
-#define CIF_KEEP      0x0002
-#define CIF_MEM_VALID 0x0008  // mem_data is loaded
-#define CIF_ANONYMOUS 0x0010
+// c_item_t::flags (names are ours, see prism3d/mem_inl.h)
+#define CI_MLRU 0x0001  // memory is discardable: tracked by atime and the memory LRU list
+#define CI_NOMLRU 0x0002  // never put there
+#define CI_MEM 0x0008  // mem_data is loaded
+#define CI_DESTROY 0x0010  // thrown away as soon as nobody holds it
 
 inline int c_item_t::lock(int count)
 {
@@ -26,7 +26,7 @@ inline int c_item_t::unlock(int count)
 {
 	c_item_t *item = parent ? parent : this;
 	item->locked -= count;
-	if (!item->locked && !((flags & (CIF_LRU | CIF_KEEP)) + fixed))
+	if (!item->locked && !((flags & (CI_MLRU | CI_NOMLRU)) + fixed))
 		ci_mlru_add(this);
 	return item->locked;
 }
@@ -42,7 +42,7 @@ inline int c_item_t::unfix(int count)
 {
 	c_item_t *item = parent ? parent : this;
 	item->fixed -= count;
-	if (!item->fixed && !((flags & (CIF_LRU | CIF_KEEP)) + locked))
+	if (!item->fixed && !((flags & (CI_MLRU | CI_NOMLRU)) + locked))
 		ci_mlru_add(this);
 	return item->fixed;
 }
@@ -50,16 +50,16 @@ inline int c_item_t::unfix(int count)
 // memory if it is loaded, NULL otherwise
 inline void *c_item_t::get_mem_inval(unsigned char)
 {
-	if (!(flags & CIF_MEM_VALID))
+	if (!(flags & CI_MEM))
 		return NULL;
 	return mem_data;
 }
 
 inline void *c_item_t::get_mem(void)
 {
-	if (!(flags & CIF_MEM_VALID))
+	if (!(flags & CI_MEM))
 		ci_ops->load(this);
-	else if ((flags & CIF_LRU) && atime != manager->ticker) {
+	else if ((flags & CI_MLRU) && atime != manager->ticker) {
 		atime = manager->ticker;
 		ci_mlru_move_to_start(this);
 	}
@@ -68,10 +68,10 @@ inline void *c_item_t::get_mem(void)
 
 inline void *c_item_t::get_mem_fix(void)
 {
-	if (!(flags & CIF_MEM_VALID)) {
+	if (!(flags & CI_MEM)) {
 		if (!ci_ops->load(this))
 			return NULL;
-	} else if ((flags & CIF_LRU) && atime != manager->ticker) {
+	} else if ((flags & CI_MLRU) && atime != manager->ticker) {
 		atime = manager->ticker;
 		ci_mlru_move_to_start(this);
 	}

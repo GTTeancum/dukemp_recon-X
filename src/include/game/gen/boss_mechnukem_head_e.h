@@ -78,15 +78,15 @@ public:
 	float taunt_time;	// 0x10f4
 	bool rocket_pending;	// 0x10f8
 	bool attached;	// 0x10f9, to the torso
-	skmod_model_t *villain;	// 0x10fc
-	skmod_anim_data_t *villain_idle;	// 0x1100
-	skmod_anim_data_t *villain_taunt;	// 0x1104
+	c_item_t *villain;	// 0x10fc
+	skmod_anim_t *villain_idle;	// 0x1100
+	skmod_anim_t *villain_taunt;	// 0x1104
 	int unk_1108;	// 0x1108
-	skmod_anim_t *villain_anim;	// 0x110c
+	skmod_control_t villain_anim;	// 0x110c
 	snd_element_t *lucky_shot;	// 0x1110
 	snd_element_t **torpedo_voices;	// 0x1114, two
-	skmod_anim_data_t **anim_data;	// 0x1118, six
-	skmod_anim_t *anims[2];	// 0x111c
+	skmod_anim_t **anim_data;	// 0x1118, six
+	skmod_control_t anims[2];	// 0x111c
 	int cur_anim;	// 0x1124
 	entity_base_t *last_owner;	// 0x1128, before it was attached to the torso
 	float link_frequency;	// 0x112c

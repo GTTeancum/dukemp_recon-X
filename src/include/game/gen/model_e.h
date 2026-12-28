@@ -31,9 +31,9 @@ public:
 	pin_t alt_skins;	// 0xc78
 	pin_t scale;	// 0xce0
 	bool edit_drawn;	// 0xd48
-	skmod_anim_data_t **anim_data;	// 0xd4c
+	skmod_anim_t **anim_data;	// 0xd4c
 	int anim_index;	// 0xd50
-	skmod_anim_t *anim;	// 0xd54
+	skmod_control_t anim;	// 0xd54
 	model_e();
 	virtual ~model_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_alt_skins; }

@@ -65,7 +65,7 @@
 #include "game/gen/xor_e.h"
 
 typedef entity_base_t *(*entity_factory_t)(const char *);
-P3_IF(void, script_register, (const char *, const char *, int, int, entity_base_t *(*)(const char *, entity_factory_t), void (*)(entity_base_t *), entity_factory_t));
+P3_IF(unsigned short, script_register, (const char *, const char *, bool, bool, entity_base_t *(*)(const char *, entity_factory_t), void (*)(entity_base_t *), entity_factory_t));
 
 
 static void (*process_lock_hook)();

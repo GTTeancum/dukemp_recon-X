@@ -13,7 +13,7 @@ enum wave_type_t {
 };
 
 struct wave_t {	// size 0x70
-	int type;	// 0x0, wave_type_t
+	wave_type_t type;	// 0x0
 	float amplitude;	// 0x4
 	float speed;	// 0x8
 	float length;	// 0xc

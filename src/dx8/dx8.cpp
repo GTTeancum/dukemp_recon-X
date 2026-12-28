@@ -1356,7 +1356,7 @@ void dx8_device_t::hw_load(c_item_t *item)
 		hbmp_fill(locked.pBits, surface, bmp->type, width, height, locked.Pitch, r, g, b, a, bits);
 		texture->UnlockRect(0);
 		bmp->flags &= ~0x1000;
-		item->flags |= CIF_HW_VALID;
+		item->flags |= CI_HW;
 	} else {
 		void *temp_surface = 0;
 		hbmp_t *bmp = (hbmp_t *)(item->im_data ? item->im_data : ci_get_mem_nofail(item));
@@ -1427,7 +1427,7 @@ void dx8_device_t::hw_load(c_item_t *item)
 		if (temp_surface)
 			mem_sys_free(temp_surface);
 		item->hw_data = texture;
-		item->flags |= CIF_HW_VALID;
+		item->flags |= CI_HW;
 		ci_hwlru_add(item);
 		process_get("__rend_proc")->lock();
 	}

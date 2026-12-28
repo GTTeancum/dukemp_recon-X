@@ -10,7 +10,7 @@ struct ent_class_t;
 P3_IF(void, script_init, ());
 P3_IF(void, script_link_dlls, (const char *, bool));
 P3_IF(void, script_link_client, (const char *));
-P3_IF(void, script_register, (const char *, const char *, int, int, entity_base_t *(*)(const char *, entity_base_t *(*)(const char *)), void (*)(entity_base_t *), entity_base_t *(*)(const char *)));
+P3_IF(unsigned short, script_register, (const char *, const char *, bool, bool, entity_base_t *(*)(const char *, entity_base_t *(*)(const char *)), void (*)(entity_base_t *), entity_base_t *(*)(const char *)));
 P3_IF(void, script_delete_db, ());
 P3_IF(ent_class_t *, script_get_list, ());
 

@@ -13,7 +13,7 @@ public:
 	bool ambient;	// 0xb88
 	pin_t destroyed;	// 0xb8c
 	int field_bf4;	// 0xbf4, kind of container
-	int field_bf8;	// 0xbf8
+	int container_type;	// 0xbf8
 	float field_bfc;	// 0xbfc
 	snd_element_t *field_c00;	// 0xc00
 	dstring_t field_c04;	// 0xc04

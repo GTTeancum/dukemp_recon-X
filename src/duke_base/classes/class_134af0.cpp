@@ -147,16 +147,16 @@ const char **denum_contents(void *data)
 {
 	class_134af0 *object = (class_134af0 *)data;
 	if (object->field_bf4 == 0) {
-		if (object->field_bf8 == 0)
+		if (object->container_type == 0)
 			return enum_contents_ego;
-		if (object->field_bf8 > 0)
+		if (object->container_type > 0)
 			return enum_contents_nuke;
 	} else if (object->field_bf4 == 1) {
-		if (object->field_bf8 == 0)
+		if (object->container_type == 0)
 			return enum_contents_bullet;
-		if (object->field_bf8 == 1)
+		if (object->container_type == 1)
 			return enum_contents_c5;
-		if (object->field_bf8 == 2)
+		if (object->container_type == 2)
 			return enum_contents_glopp;
 	}
 	return enum_contents_nothing;
@@ -184,14 +184,14 @@ const char *class_134af0::get_content_script(int index)
 		if (item == 0)
 			return "scripts/pwrup/nuke.sc";
 		if (field_bf4 == 0) {
-			if (field_bf8 == 0) {
+			if (container_type == 0) {
 				if (item == 1)
 					return "scripts/pwrup/shealth.sc";
 				if (item == 2)
 					return "scripts/pwrup/lhealth.sc";
 			}
 		} else if (field_bf4 == 1) {
-			if (field_bf8 == 0) {
+			if (container_type == 0) {
 				if (item == 1)
 					return "scripts/pwrup/sbullet.sc";
 				if (item == 2)
@@ -200,12 +200,12 @@ const char *class_134af0::get_content_script(int index)
 					return "scripts/pwrup/shealth.sc";
 				if (item == 4)
 					return "scripts/pwrup/lhealth.sc";
-			} else if (field_bf8 == 1) {
+			} else if (container_type == 1) {
 				if (item == 1)
 					return "scripts/pwrup/sc5.sc";
 				if (item == 2)
 					return "scripts/pwrup/lc5.sc";
-			} else if (field_bf8 == 2) {
+			} else if (container_type == 2) {
 				if (item == 1)
 					return "scripts/pwrup/sglopp.sc";
 				if (item == 2)
@@ -284,8 +284,8 @@ void class_134af0::vf_145(int how)
 		debris->mass.r_position = get_world_pos();
 		debris->init();
 	}
-	if (how > -1 && field_bf8 != 0) {
-		if (field_bf8 == 1) {
+	if (how > -1 && container_type != 0) {
+		if (container_type == 1) {
 			if (how == 0) {
 				actor_explo_e *explo = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
 				if (explo) {
@@ -305,7 +305,7 @@ void class_134af0::vf_145(int how)
 					explo->mass.r_position = mass.r_position;
 				}
 			}
-		} else if (field_bf8 == 2) {
+		} else if (container_type == 2) {
 			actor_explo_e *explo = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
 			if (explo) {
 				explo->set_value("explosion_type", "0");
@@ -315,7 +315,7 @@ void class_134af0::vf_145(int how)
 				explo->puddle.used = true;
 				explo->puddle.size = mass.dimensions;
 			}
-		} else if (field_bf8 == 3) {
+		} else if (container_type == 3) {
 			actor_explo_e *explo = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
 			if (explo) {
 				explo->set_value("explosion_type", "1");

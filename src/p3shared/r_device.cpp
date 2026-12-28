@@ -756,7 +756,7 @@ void r_device_t::update()
 		srect_t change = bitmap->change;
 		bitmap->change = light_map.bitmap.change;
 		light_map.bitmap.set_change(change.l, change.t, change.r, change.b);
-		reg.proto->lmap_item->flags &= ~CIF_HW_VALID;
+		reg.proto->lmap_item->flags &= ~CI_HW;
 	}
 done:
 	reg.proto->lmap_item->unfix(1);
@@ -1585,7 +1585,7 @@ color_done:
 			}
 		}
 	}
-	item->flags |= CIF_HW_VALID;
+	item->flags |= CI_HW;
 	item->hw_data = cshader;
 	ci_hwlru_add(item);
 	process_get("__rend_proc")->lock();

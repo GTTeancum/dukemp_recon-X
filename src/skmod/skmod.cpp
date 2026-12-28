@@ -41,7 +41,7 @@ struct skmod_inst_t {  // size 0x140
 	granny_state_t state;      // 0x10
 	granny_rendering_t rendering; // 0xdc
 	bool unk_e4;               // 0xe4
-	int control;               // 0xe8  last played animation
+	unsigned int control;               // 0xe8  last played animation
 	vec3_t center;             // 0xec
 	float radius;              // 0xf8
 	c_item_t *item;            // 0xfc
@@ -417,7 +417,7 @@ found:
 		return 0;
 	}
 	skmod_inst_t *inst = (skmod_inst_t *)ci_alloc_mem(item, sizeof(skmod_inst_t));
-	item->flags |= CIF_MEM_VALID | CIF_MEM_READY;
+	item->flags |= CI_MEM | CI_DESTROY;
 	ci_lock(item);
 	ci_fix(item);
 	inst->current = -1;
@@ -610,10 +610,10 @@ SKMOD_API void skmod_set_light_limit(c_item_t *item, unsigned int limit)
 	ci_unfix(item);
 }
 
-SKMOD_API void skmod_set_model_position(c_item_t *item, const vec3_t *position)
+SKMOD_API void skmod_set_model_position(c_item_t *item, const vec3_t &position)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
-	int err = GrannySetSequencePosition(inst->sequence, position);
+	int err = GrannySetSequencePosition(inst->sequence, &position);
 	ci_unfix(item);
 	if (err) {
 		const char *text;
@@ -668,17 +668,17 @@ inline void ray_error(int err)
 	}
 }
 
-SKMOD_API bool skmod_ray_collide(c_item_t *item, const vec3_t *from, const vec3_t *to, vec3_t *point, vec3_t *normal)
+SKMOD_API bool skmod_ray_collide(c_item_t *item, const vec3_t &from, const vec3_t &to, vec3_t *point, vec3_t *normal)
 {
 	granny_rays_t rays;
 	unsigned int count;
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	vec3_t dir;
-	dir = *to - *from;
+	dir = to - from;
 	bool hit = false;
 	float length = dir.length();
 	dir.normalize();
-	int err = GrannyLockSequenceForRayIntersection(inst->sequence, from, &dir, &rays);
+	int err = GrannyLockSequenceForRayIntersection(inst->sequence, &from, &dir, &rays);
 	if (err) {
 		ray_error(err);
 		ci_unfix(item);
@@ -695,7 +695,7 @@ SKMOD_API bool skmod_ray_collide(c_item_t *item, const vec3_t *from, const vec3_
 		granny_intersection_t isect;
 		ray_error(GrannyGetNextIntersection(rays, &isect));
 		vec3_t p(isect.point[0], isect.point[1], isect.point[2]);
-		vec3_t d = p - *from;
+		vec3_t d = p - from;
 		if (sqrtf(V3_DOT(d, d)) <= length) {
 			hit = true;
 			if (point)
@@ -924,11 +924,11 @@ SKMOD_API void skmod_play_animation(c_item_t *item, skmod_anim_t *anim, int loop
 	ci_unfix(item);
 }
 
-SKMOD_API int skmod_add_animation(c_item_t *item, skmod_anim_t *anim)
+SKMOD_API unsigned int skmod_add_animation(c_item_t *item, skmod_anim_t *anim)
 {
 	granny_control_t control;
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
-	int result = 0;
+	unsigned int result = 0;
 	if (anim) {
 		int err = GrannyAddControlledAnimation(inst->sequence, anim->anim, &control);
 		if (!err) {
@@ -945,7 +945,7 @@ SKMOD_API int skmod_add_animation(c_item_t *item, skmod_anim_t *anim)
 	return result;
 }
 
-inline granny_control_t skmod_control(skmod_inst_t *inst, int index)
+inline granny_control_t skmod_control(skmod_inst_t *inst, unsigned int index)
 {
 	granny_control_t control;
 	control.context = granny;
@@ -956,7 +956,7 @@ inline granny_control_t skmod_control(skmod_inst_t *inst, int index)
 	return control;
 }
 
-SKMOD_API void skmod_release_anim(c_item_t *item, int index)
+SKMOD_API void skmod_release_anim(c_item_t *item, unsigned int index)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	int err = GrannyReleaseControlledAnimation(skmod_control(inst, index));
@@ -968,7 +968,7 @@ SKMOD_API void skmod_release_anim(c_item_t *item, int index)
 	ci_unfix(item);
 }
 
-SKMOD_API void skmod_set_anim_parm(c_item_t *item, int index, int parm, double value)
+SKMOD_API void skmod_set_anim_parm(c_item_t *item, unsigned int index, int parm, double value)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	int err = GrannySetAnimationParameter(skmod_control(inst, index), parm, value);
@@ -980,7 +980,7 @@ SKMOD_API void skmod_set_anim_parm(c_item_t *item, int index, int parm, double v
 	ci_unfix(item);
 }
 
-SKMOD_API double skmod_get_anim_parm(c_item_t *item, int index, int parm)
+SKMOD_API double skmod_get_anim_parm(c_item_t *item, unsigned int index, int parm)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	granny_control_t control;
@@ -1000,7 +1000,7 @@ SKMOD_API double skmod_get_anim_parm(c_item_t *item, int index, int parm)
 	return value;
 }
 
-SKMOD_API void skmod_anim_priority(c_item_t *item, int index, double priority)
+SKMOD_API void skmod_anim_priority(c_item_t *item, unsigned int index, double priority)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	float value = (float)priority;
@@ -1013,7 +1013,7 @@ SKMOD_API void skmod_anim_priority(c_item_t *item, int index, double priority)
 	ci_unfix(item);
 }
 
-SKMOD_API void skmod_remove_anim(c_item_t *item, int index)
+SKMOD_API void skmod_remove_anim(c_item_t *item, unsigned int index)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	int err = GrannyRemoveControlledAnimation(skmod_control(inst, index));
@@ -1025,7 +1025,7 @@ SKMOD_API void skmod_remove_anim(c_item_t *item, int index)
 	ci_unfix(item);
 }
 
-SKMOD_API bool skmod_anim_finished(c_item_t *item, int index)
+SKMOD_API bool skmod_anim_finished(c_item_t *item, unsigned int index)
 {
 	int expired;
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
@@ -1096,13 +1096,13 @@ SKMOD_API void skmod_copy_pose_bones(int pose, c_item_t *item)
 	ci_unfix(item);
 }
 
-SKMOD_API void skmod_set_pose_position(int pose, int bone, const vec3_t *position, int flags)
+SKMOD_API void skmod_set_pose_position(int pose, int bone, const vec3_t &position, int flags)
 {
 	granny_pose_t gp;
 	gp.context = granny;
 	gp.id = pose;
 	vec3_t p;
-	p = *position;
+	p = position;
 	int err = GrannySetPoseBonePosition(gp, bone, &p, flags);
 	if (err) {
 		const char *text;
@@ -1111,13 +1111,13 @@ SKMOD_API void skmod_set_pose_position(int pose, int bone, const vec3_t *positio
 	}
 }
 
-SKMOD_API void skmod_set_pose_rotation(int pose, int bone, const vec3_t *ypr, int flags)
+SKMOD_API void skmod_set_pose_rotation(int pose, int bone, const vec3_t &ypr, int flags)
 {
 	granny_pose_t gp;
 	gp.context = granny;
 	gp.id = pose;
 	quat_t q;
-	q.set_ypr(*ypr);
+	q.set_ypr(ypr);
 	quat_t r = q;
 	int err = GrannySetPoseBoneOrientationQ(gp, bone, &r, flags);
 	if (err) {
@@ -1127,7 +1127,7 @@ SKMOD_API void skmod_set_pose_rotation(int pose, int bone, const vec3_t *ypr, in
 	}
 }
 
-SKMOD_API int skmod_add_pose_animation(c_item_t *item, int pose, double time)
+SKMOD_API unsigned int skmod_add_pose_animation(c_item_t *item, int pose, double time)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	granny_control_t control = { 0, 0, 0 };
@@ -1141,7 +1141,7 @@ SKMOD_API int skmod_add_pose_animation(c_item_t *item, int pose, double time)
 	return control.control;
 }
 
-SKMOD_API void skmod_rmv_pose_animation(c_item_t *item, int index)
+SKMOD_API void skmod_rmv_pose_animation(c_item_t *item, unsigned int index)
 {
 	skmod_inst_t *inst = (skmod_inst_t *)ci_get_mem_fix(item);
 	granny_control_t control;

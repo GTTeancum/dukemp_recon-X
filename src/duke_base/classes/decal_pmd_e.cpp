@@ -119,7 +119,7 @@ void decal_pmd_e::new_at(const colldesc_t *collision, void *params, bool permane
 	if (clip2plane)
 		cartes_2_ypr(&direction, collision->plane * -1.0f);
 	else
-		cartes_2_ypr(&direction, collision->field_20);
+		cartes_2_ypr(&direction, collision->direction);
 	vec3_t rotation;
 	rotation = model_rotation;
 	if (rand_axes & 1)

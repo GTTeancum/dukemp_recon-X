@@ -10,6 +10,7 @@
 #include <stddef.h>
 #pragma hdrstop
 #include "game/gen/gun_e.h"
+#include "game/give_types.h"
 
 const char *classname_gun = "gun";
 
@@ -63,7 +64,7 @@ void gun_e::init()
 	if (model_inst) {
 		pwrup_animation = skmod_load_animation(animation);
 		if (pwrup_animation) {
-			skmod_anim_t *anim = skmod_add_animation(model_inst, pwrup_animation);
+			skmod_control_t anim = skmod_add_animation(model_inst, pwrup_animation);
 			skmod_set_anim_parm(model_inst, anim, 3, loop_forever);
 			skmod_release_anim(model_inst, anim);
 		}
@@ -88,7 +89,7 @@ void gun_e::destroy()
 int gun_e::pick_up(actor_player_e *player)
 {
 	if (player->field_111c)
-		player->sub_792f0(3, gun_type, 1, true, true);
+		player->sub_792f0(GIVE_WEAPON, gun_type, 1, true, true);
 	return class_132820::pick_up(player);
 }
 
@@ -115,7 +116,7 @@ const char *gun_e::get_model_name()
 void gun_e::precache()
 {
 	int weapon = -1;
-	def_pool_t *pool = game_module->sub_e6d10(0);
+	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
 	if (pool) {
 		switch (gun_type) {
 		case 0:

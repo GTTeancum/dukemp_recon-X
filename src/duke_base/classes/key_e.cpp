@@ -7,6 +7,7 @@
 #include <stddef.h>
 #pragma hdrstop
 #include "game/gen/key_e.h"
+#include "game/give_types.h"
 
 const char *classname_key = "key";
 
@@ -54,7 +55,7 @@ void key_e::init()
 int key_e::pick_up(actor_player_e *player)
 {
 	if (player->field_111c && key_type >= 0 && key_type <= 2) {
-		player->sub_792f0(7, key_type, 1, true, true);
+		player->sub_792f0(GIVE_KEY, key_type, 1, true, true);
 	}
 	draw_enabled = false;
 	return class_132820::pick_up(player);

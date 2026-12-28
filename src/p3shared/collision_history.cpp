@@ -50,11 +50,11 @@ colldesc_t::colldesc_t()
 	entity = NULL;
 	plane.reset();
 	local_pos.reset();
-	field_20.reset();
+	direction.reset();
 	field_30 = 0;
 	material_idx = 0;
 	field_34 = false;
-	field_38.reset();
-	field_44.reset();
-	field_50 = 0;
+	trace_from.reset();
+	trace_to.reset();
+	speed = 0;
 }

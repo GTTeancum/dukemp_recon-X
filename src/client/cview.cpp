@@ -3,7 +3,7 @@
 #include "p3/if_rend.h"
 
 extern "C" void (*snd_listener)(const vec3_t *pos, const matrix_t *axes, const vec3_t *velocity);
-extern "C" void (*spawn_draw_server)(server_t *srv, const vec3_t *eye);
+extern "C" void (*spawn_draw_server)(server_t *srv, const vec3_t &eye);
 
 cview_t::cview_t()
 {
@@ -29,7 +29,7 @@ void cview_t::draw()
 		rend_get_camera(&eye);
 		velocity.set(0.0f, 0.0f, 0.0f);
 		snd_listener(&eye, rend_camera_inverse(), &velocity);
-		spawn_draw_server(server, &eye);
+		spawn_draw_server(server, eye);
 		rend_camera_pop();
 		server = 0;
 	}

@@ -41,10 +41,10 @@
 struct cmd_t;
 P3_IF(ui_window_e *, ui_winsert_src, (const char *, const char *, int, const char *, const char *));
 P3_IF(void, ui_wremove, (ui_window_e *));
-P3_IF(void, ui_pinsert, (int, entity_t *));
+P3_IF(void, ui_pinsert, (int, ui_window_e *));
 P3_IF(void, ui_pshow, (int));
 P3_IF(void, ui_set_ctrlcallback, (ui_ctrl_proc_t));
-P3_IF(void, ui_worder, (ui_window_e *, int));
+P3_IF(void, ui_worder, (ui_window_e *, bool));
 P3_IF(vdatalist_t *, spawn_get_master_world_list, ());
 P3_IF(void *, srv_dm_play_gethandle, (entity_proc_t *));
 P3_IF(void *, srv_dm_store_gethandle, (entity_proc_t *));
@@ -52,7 +52,7 @@ P3_IF(void, srv_dm_play_sethandle, (entity_proc_t *, void *));
 P3_IF(void, srv_dm_store_sethandle, (entity_proc_t *, void *));
 P3_IF(void, srv_gs_store, (entity_proc_t *, void *));
 P3_IF(void, snd_set_current_tag, (entity_proc_t *));
-P3_IF(void, snd_enable_tag, (entity_proc_t *, int));
+P3_IF(void, snd_enable_tag, (entity_proc_t *, bool));
 P3_IF(void, wm_object, (int, object_e *));
 P3_IF(void, wm_close, (int));
 P3_IF(cvar_t *, cvar_get_list, ());
@@ -117,10 +117,10 @@ P3_IF(entity_proc_t *, spawn_allocate_world, (const char *));
 P3_IF(void, spawn_deallocate_world, (entity_proc_t *));
 P3_IF(void, spawn_disconnect_world, (entity_proc_t *));
 P3_IF(void, spawn_update_master_list, ());
-P3_IF(void, spawn_set_game_proc, (vprocess_t *));
+P3_IF(void, spawn_set_game_proc, (game_proc_t *));
 P3_IF(void, srv_gs_restore, (entity_proc_t *, void *));
 P3_IF(void, wm_hide, (int));
-P3_IF(void, wm_input, (int, entity_t *));
+P3_IF(void, wm_input, (int, object_e *));
 P3_IF(void, decal_api_release, ());
 
 void register_variables();	// game_callbacks.cpp
@@ -239,15 +239,15 @@ game_base_proc_t::game_base_proc_t()
 	unk_e8 = 0;
 	decal_api_request(128);
 	create_windows();
-	field_568 = 0;
+	demo_file = 0;
 	paused = false;
 	pointer_time = 0;
-	unk_530 = 0;
+	spawn_request = 0;
 	field_534 = 0xff;
 	skipable_script = 0;
 	maps_asleep = false;
 	map_difficulty = 1;
-	def_pool_t *defs = game_module->sub_e6d10(0);
+	def_pool_t *defs = game_module->sub_e6d10(DEF_PLAYER);
 	if (defs) {
 		for (int i = 0; i < 10; i++) {
 			def_obj_t *def = defs->find("weap", i);
@@ -426,7 +426,7 @@ void game_base_proc_t::handler()
 		break;
 	case 5:
 		if (requests.get_count() == 0) {
-			if (map_name.get_length() > 0 || !field_568 || (cvar_get("g_demo") && atoi(cvar_get("g_demo")->value) == -1)
+			if (map_name.get_length() > 0 || !demo_file || (cvar_get("g_demo") && atoi(cvar_get("g_demo")->value) == -1)
 				|| (world && game_module->sub_e7060(world))) {
 				sub_e0ae0(6);
 				sub_e4a20(true);
@@ -434,14 +434,14 @@ void game_base_proc_t::handler()
 		}
 		break;
 	case 6:
-		if (!field_568) {
+		if (!demo_file) {
 			if (cvar_get("g_demo") && atoi(cvar_get("g_demo")->value) > -1 && requests.get_count() == 0
 				&& (nuke_state(0, 0) == 2 || nuke_state(0, 0) == 5))
 				next_demo(false, true);
 		} else if (paused && !(world->flags & 2)) {
 			struct _stat st;
-			vfs_fstat(field_568, &st);
-			if (vfs_seek(field_568, 0, SEEK_CUR) >= st.st_size) {
+			vfs_fstat(demo_file, &st);
+			if (vfs_seek(demo_file, 0, SEEK_CUR) >= st.st_size) {
 				sub_e35c0();
 				show_menu(false);
 				if (atoi(cvar_get("g_demo")->value) <= -1)
@@ -458,8 +458,8 @@ void game_base_proc_t::handler()
 	case 7:
 		if (paused && !(world->flags & 2)) {
 			struct _stat st;
-			vfs_fstat(field_568, &st);
-			if (vfs_seek(field_568, 0, SEEK_CUR) >= st.st_size) {
+			vfs_fstat(demo_file, &st);
+			if (vfs_seek(demo_file, 0, SEEK_CUR) >= st.st_size) {
 				sub_e35c0();
 				sub_e0ae0(6);
 			}
@@ -865,11 +865,11 @@ void game_base_proc_t::enter_map()
 				unk_f0 = world;
 				if (player) {
 					message("connected. attaching to existing avatar...");
-					unk_530 = 0;
+					spawn_request = 0;
 					field_534++;
 				} else {
 					message("connected. requesting avatar spawn...");
-					unk_530 = srv_spawn_request(world, "scripts/player.sc", "player");
+					spawn_request = srv_spawn_request(world, "scripts/player.sc", "player");
 					field_534++;
 				}
 			}
@@ -877,8 +877,8 @@ void game_base_proc_t::enter_map()
 		break;
 	case 4: {
 		actor_player_e *player;
-		if (unk_530) {
-			player = (actor_player_e *)srv_spawn_confirm(world, unk_530);
+		if (spawn_request) {
+			player = (actor_player_e *)srv_spawn_confirm(world, spawn_request);
 		} else {
 			spawn_search("s=%d?t=%d?g=%d", world->sid, 2, 0x100);
 			player = (actor_player_e *)spawn_search_get();
@@ -887,7 +887,7 @@ void game_base_proc_t::enter_map()
 		if (player) {
 			message("avatar spawned. spawning camera and attaching client view...");
 			field_534++;
-			unk_530 = 0;
+			spawn_request = 0;
 			actor_camera_e *camera = (actor_camera_e *)srv_spawn_script(world, "scripts/camera.sc", "camera");
 			if (camera) {
 				player->field_b38 = player->mass.r_position * -1.0f;
@@ -916,7 +916,7 @@ void game_base_proc_t::enter_map()
 		field_534++;
 		break;
 	case 6:
-		if (!field_568)
+		if (!demo_file)
 			show_view(true);
 		wm_show(0);
 		game_module->sub_e7170(1.0f, false, false);
@@ -936,12 +936,12 @@ void game_base_proc_t::enter_map()
 		field_534++;
 		break;
 	case 8:
-		if (field_568) {
+		if (demo_file) {
 			if (paused) {
-				srv_dm_play_sethandle(world, field_568);
+				srv_dm_play_sethandle(world, demo_file);
 			} else {
-				sub_e1a00(world, field_568);
-				srv_dm_store_sethandle(world, field_568);
+				sub_e1a00(world, demo_file);
+				srv_dm_store_sethandle(world, demo_file);
 			}
 		}
 		field_534 = 0xff;
@@ -954,14 +954,14 @@ void game_base_proc_t::enter_map()
 entity_proc_t *game_base_proc_t::sub_e2520(int mode, const char *name)
 {
 	entity_proc_t *map = 0;
-	if (field_568 && world) {
+	if (demo_file && world) {
 		if (paused)
 			srv_dm_play_sethandle(world, 0);
 		else
 			srv_dm_store_sethandle(world, 0);
 	}
 	if (paused) {
-		map = server_load(0, field_568);
+		map = server_load(0, demo_file);
 	} else {
 		for (vptrlist_t::node_t *node = maps.get_first(); node; node = node->next) {
 			entity_proc_t *m = (entity_proc_t *)node->ptr;
@@ -1017,7 +1017,7 @@ entity_proc_t *game_base_proc_t::load_game(int a1, const char *name, int episode
 			error("difficulty %d not enabled", skill);
 			return 0;
 		}
-		def_pool_t *defs = game_module->sub_e6d10(5);
+		def_pool_t *defs = game_module->sub_e6d10(DEF_EPISODES);
 		if (!defs) {
 			error("error reading episode info");
 			return 0;
@@ -1085,7 +1085,7 @@ entity_proc_t *game_base_proc_t::load_game(int a1, const char *name, int episode
 
 entity_proc_t *game_base_proc_t::new_episode(int mode, int skill)
 {
-	def_pool_t *defs = game_module->sub_e6d10(5);
+	def_pool_t *defs = game_module->sub_e6d10(DEF_EPISODES);
 	def_obj_t *episode = defs ? defs->find("episode", 0) : 0;
 	entity_proc_t *map = 0;
 	if (episode) {
@@ -1109,16 +1109,16 @@ void game_base_proc_t::record(int mode, const char *name)
 		sub_e35c0();
 		sprintf(path, "demo/%s.dem", name);
 		vfs_unlink(path);
-		field_568 = vfs_open(path, 0x101, 0666);
-		if (field_568) {
+		demo_file = vfs_open(path, 0x101, 0666);
+		if (demo_file) {
 			message("recording to '%s'....", path);
-			vfs_write(field_568, &version_major, sizeof(int));
-			vfs_write(field_568, &version_minor, sizeof(int));
-			vfs_write(field_568, &version_build, sizeof(int));
-			vfs_write(field_568, &state_version, sizeof(int));
-			game_module->state->write(field_568, 0);
-			sub_e1a00(world, field_568);
-			srv_dm_store_sethandle(world, field_568);
+			vfs_write(demo_file, &version_major, sizeof(int));
+			vfs_write(demo_file, &version_minor, sizeof(int));
+			vfs_write(demo_file, &version_build, sizeof(int));
+			vfs_write(demo_file, &state_version, sizeof(int));
+			game_module->state->write(demo_file, 0);
+			sub_e1a00(world, demo_file);
+			srv_dm_store_sethandle(world, demo_file);
 		}
 	} else {
 		error("must be playing game to record demo");
@@ -1133,12 +1133,12 @@ entity_proc_t *game_base_proc_t::play(int mode, const char *name)
 	vf_10(0);
 	game_module->state->remove_maps(0);
 	sprintf(path, "demo/%s.dem", name);
-	field_568 = vfs_open(path, 0, 0666);
-	if (field_568) {
-		vfs_read(field_568, &major, sizeof(int));
-		vfs_read(field_568, &minor, sizeof(int));
-		vfs_read(field_568, &build, sizeof(int));
-		vfs_read(field_568, &version, sizeof(int));
+	demo_file = vfs_open(path, 0, 0666);
+	if (demo_file) {
+		vfs_read(demo_file, &major, sizeof(int));
+		vfs_read(demo_file, &minor, sizeof(int));
+		vfs_read(demo_file, &build, sizeof(int));
+		vfs_read(demo_file, &version, sizeof(int));
 		if (version != state_version) {
 			message("cannot play demo! ('%s' version:%d) [expected version:%d]", path, version, state_version);
 			sub_e35c0();
@@ -1146,8 +1146,8 @@ entity_proc_t *game_base_proc_t::play(int mode, const char *name)
 		}
 		message("playing demo from '%s'....", path);
 		paused = true;
-		game_module->state->read(field_568, 0);
-		entity_proc_t *map = server_load(0, field_568);
+		game_module->state->read(demo_file, 0);
+		entity_proc_t *map = server_load(0, demo_file);
 		if (map) {
 			set_world(map);
 			field_534 = 0;
@@ -1164,7 +1164,7 @@ void game_base_proc_t::leave_map(int mode)
 {
 	if (world) {
 		field_5b4 = 0.0f;
-		if (field_568) {
+		if (demo_file) {
 			sub_e0ae0(6);
 			sub_e35c0();
 			vf_10(0);
@@ -1213,7 +1213,7 @@ void game_base_proc_t::sub_e33e0(const hbmp_t *picture)
 
 void game_base_proc_t::sub_e35c0()
 {
-	if (field_568) {
+	if (demo_file) {
 		message("demo complete.");
 		if (world && (srv_dm_play_gethandle(world) || srv_dm_store_gethandle(world))) {
 			if (paused)
@@ -1221,9 +1221,9 @@ void game_base_proc_t::sub_e35c0()
 			else
 				srv_dm_store_sethandle(world, 0);
 		}
-		vfs_close(field_568);
+		vfs_close(demo_file);
 	}
-	field_568 = 0;
+	demo_file = 0;
 	paused = false;
 }
 
@@ -1379,7 +1379,7 @@ void game_base_proc_t::cmd_map()
 {
 	char path[256];
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc < 2) {
 		if (world)
 			message("current map: %s", world->name);
@@ -1414,7 +1414,7 @@ void game_base_proc_t::cmd_load()
 	bool quick = false;
 	int i;
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc >= 2 && argc <= 6) {
 		for (i = 2; i < argc; i++)
 			restart |= argv[i][0] == 'r' || argv[i][0] == 'R';
@@ -1437,7 +1437,7 @@ void game_base_proc_t::cmd_new()
 {
 	int difficulty = 1;
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc > 2) {
 		error("usage: new [difficulty = 1]");
 		return;
@@ -1457,7 +1457,7 @@ void game_base_proc_t::cmd_new()
 void game_base_proc_t::cmd_record()
 {
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc != 2) {
 		error("usage: record demoname");
 		return;
@@ -1474,7 +1474,7 @@ void game_base_proc_t::cmd_play()
 	bool no_screen = false;
 	bool wait = false;
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc > 2)
 		no_screen = v_atoi(argv[2]) != 0;
 	if (argc > 3)
@@ -1491,7 +1491,7 @@ void game_base_proc_t::cmd_play()
 void game_base_proc_t::cmd_exit()
 {
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	int a = 0;
 	if (argc >= 1 && argc <= 2) {
 		if (argc == 2)
@@ -1507,7 +1507,7 @@ void game_base_proc_t::cmd_give()
 	entity_t *player;
 	if (world && (spawn_search("s=%d?t=%d?Y=%d", world->sid, 2, 0x100), player = spawn_search_get(), spawn_search_stop(), player)) {
 		int argc = cmd_argc();
-		const char **argv = cmd_argv();
+		char **argv = cmd_argv();
 		if (argc > 2)
 			((actor_player_e *)player)->vf_148(argv[1], argv[2]);
 		else if (argc > 1)
@@ -1566,7 +1566,7 @@ void game_base_proc_t::cmd_escape()
 
 void game_base_proc_t::cmd_skip()
 {
-	if (mode == 7 && !field_568 && world) {
+	if (mode == 7 && !demo_file && world) {
 		if (skipable_script)
 			skipable_script->send_skip();
 		skipable_script = 0;
@@ -1593,7 +1593,7 @@ void game_base_proc_t::cmd_save(bool ask)
 	actor_camera_e *camera = game_module->sub_e70e0(world);	// not used, but the call is in the original
 	game_state_t *state = game_module->state;
 	bool possible = true;
-	if (mode != 7 || field_568 || !player)
+	if (mode != 7 || demo_file || !player)
 		possible = false;
 	if (settings && !settings->recordable)
 		possible = false;
@@ -1623,12 +1623,12 @@ void game_base_proc_t::cmd_quickload()
 	bool possible = true;
 	bool sure = false;
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc > 1)
 		sure = v_atoi(argv[1]) != 0;
 	if (!player || player->field_ec0)
 		possible = false;
-	if ((mode == 9 || mode == 7) && !field_568 && possible) {
+	if ((mode == 9 || mode == 7) && !demo_file && possible) {
 		if (sure) {
 			game_state_t *state = game_module->state;
 			if (state->unk_2a778) {
@@ -1654,7 +1654,7 @@ void game_base_proc_t::cmd_restart()
 	game_state_t *state = game_module->state;
 	bool sure = false;
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc > 1)
 		sure = v_atoi(argv[1]) != 0;
 	int part;
@@ -1682,7 +1682,7 @@ void game_base_proc_t::cmd_restart()
 void game_base_proc_t::cmd_screenshot()
 {
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	shot_name.set("");
 	shot_width = -1;
 	shot_height = -1;
@@ -1714,7 +1714,7 @@ void game_base_proc_t::cmd_nuke_crash()
 void game_base_proc_t::cmd_camera()
 {
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc >= 2) {
 		actor_camera_e *camera = 0;
 		object_e *target = 0;
@@ -1781,7 +1781,7 @@ void game_base_proc_t::hide_panel()
 void game_base_proc_t::cmd_letterbox()
 {
 	int argc = cmd_argc();
-	const char **argv = cmd_argv();
+	char **argv = cmd_argv();
 	if (argc >= 2) {
 		if (v_atoi(argv[1]) > 0)
 			game_module->sub_e7d00();
@@ -1828,7 +1828,7 @@ void game_base_proc_t::precache(entity_proc_t *map)
 		}
 	}
 	list.remove_all();
-	def_pool_t *defs = game_module->sub_e6d10(0);
+	def_pool_t *defs = game_module->sub_e6d10(DEF_PLAYER);
 	if (defs) {
 		for (i = 0; i < 10; i++) {
 			def_obj_t *def = defs->find("weap", i);
@@ -1872,7 +1872,7 @@ void game_base_proc_t::precache(entity_proc_t *map)
 
 void game_base_proc_t::show_view(bool always)
 {
-	if (!field_568) {
+	if (!demo_file) {
 		cmd_execute("ui h menu_main:screen");
 		cmd_execute("ui h menu_nuke:back");
 		if (restore_view || always) {
@@ -2115,7 +2115,7 @@ void game_base_proc_t::start_game(int mode, int a2, bool screen, bool wait, cons
 	requests.append(request);
 	restart_game = false;
 	memset(kept_maps, 0, sizeof(kept_maps));
-	if (world && !field_568) {
+	if (world && !demo_file) {
 		sub_e0ae0(8);
 		set_mode_after(11);
 	}
@@ -2164,7 +2164,7 @@ void game_base_proc_t::vf_9()
 			case 2:
 				play(request->unk_c, request->name.get_text());
 				new_mode = 6;
-				if (!field_568)
+				if (!demo_file)
 					unk_570.set("");
 				break;
 			case 3:

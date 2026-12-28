@@ -20,10 +20,10 @@
 #include "p3/p3_memory.h"
 #include "game/gen/decal_wrap_e.h"
 struct snd_element_t;  // for the headers of the game
-snd_element_t *snd_new(const char *, int, entity_proc_t *);
+snd_element_t *snd_new(const char *, unsigned int, entity_proc_t *);
 void snd_delete(snd_element_t *);
-class skmod_model_t;
-class skmod_anim_t;
+struct skmod_anim_t;
+typedef unsigned int skmod_control_t;
 #include "game/gen/actor_debris_e.h"
 #include "decal_file.h"
 #include "port.h"

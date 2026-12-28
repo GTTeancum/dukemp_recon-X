@@ -14,7 +14,6 @@ class area_teleport_e;
 class boss_porkchopper_e;
 class monkey_bar_e;
 class input_history_t;
-class skmod_anim_t;
 struct phys_constraint_t;
 extern const char *classname_actor_player;
 
@@ -60,23 +59,23 @@ public:
 	int field_c24;	// 0xc24: pain animation state, requested
 	int field_c28;	// 0xc28: current
 	int field_c2c;	// 0xc2c: previous
-	skmod_anim_t *field_c30[12];	// 0xc30
-	skmod_anim_t *field_c60[12];	// 0xc60
+	skmod_control_t field_c30[12];	// 0xc30
+	skmod_control_t field_c60[12];	// 0xc60
 	float field_c90;	// 0xc90
-	skmod_anim_t *field_c94[12];	// 0xc94
+	skmod_control_t field_c94[12];	// 0xc94
 	const char *field_cc4[12];	// 0xcc4: names of the animations c94
-	skmod_anim_t *field_cf4[12];	// 0xcf4
-	skmod_anim_t *field_d24[12];	// 0xd24
+	skmod_control_t field_cf4[12];	// 0xcf4
+	skmod_control_t field_d24[12];	// 0xd24
 	const char *field_d54[12];	// 0xd54: names of the animations d24, name of the list ours
 	float field_d84;	// 0xd84
 	float field_d88;	// 0xd88
 	bool field_d8c;	// 0xd8c
 	bool field_d8d;	// 0xd8d
 	bool field_d8e;	// 0xd8e
-	skmod_anim_t *field_d90[12];	// 0xd90
+	skmod_control_t field_d90[12];	// 0xd90
 	player_request_t field_dc0[3];	// 0xdc0
-	void *field_de4;	// 0xde4: pose
-	skmod_anim_t *field_de8;	// 0xde8: animation of the pose
+	skmod_pose_t field_de4;	// 0xde4: pose
+	skmod_control_t field_de8;	// 0xde8: animation of the pose
 	float field_dec;	// 0xdec: bend of the spine
 	actor_weap_base_e *field_df0;	// 0xdf0: weapon in the hand
 	actor_weap_base_e *field_df4;	// 0xdf4: weapon that comes next

@@ -4,7 +4,7 @@
 #include "p3/if_snd.h"
 #include "p3/if_snd2.h"
 
-extern "C" { snd_element_t * (*snd_new)(const char *, int, entity_proc_t *); }
+extern "C" { snd_element_t * (*snd_new)(const char *, unsigned int, entity_proc_t *); }
 extern "C" { void (*snd_new_i)(); }
 extern "C" { void (*snd_precache)(const char *, unsigned int, c_item_t **); }
 extern "C" { void (*snd_delete)(snd_element_t *); }
@@ -42,7 +42,7 @@ extern "C" { void (*snd_eval_devicestring)(); }
 extern "C" { void (*snd_restart)(); }
 extern "C" { void (*snd_apply)(); }
 extern "C" { void (*snd_set_current_tag)(entity_proc_t *); }
-extern "C" { void (*snd_enable_tag)(entity_proc_t *, int); }
+extern "C" { void (*snd_enable_tag)(entity_proc_t *, bool); }
 extern "C" { void (*snd_disable_tag)(int); }
 extern "C" { void (*snd_set_tag)(snd_element_t *, int); }
 extern "C" { int (*snd_get_tag)(snd_element_t *); }
@@ -54,7 +54,7 @@ extern "C" { float (*snd_get_stream_length_sec)(snd_element_t *); }
 
 void snd_if_init(void *handle)
 {
-	snd_new = (snd_element_t * (*)(const char *, int, entity_proc_t *))GetProcAddress((HMODULE)handle, "snd_new");
+	snd_new = (snd_element_t * (*)(const char *, unsigned int, entity_proc_t *))GetProcAddress((HMODULE)handle, "snd_new");
 	snd_new_i = (void (*)())GetProcAddress((HMODULE)handle, "snd_new_i");
 	snd_precache = (void (*)(const char *, unsigned int, c_item_t **))GetProcAddress((HMODULE)handle, "snd_precache");
 	snd_delete = (void (*)(snd_element_t *))GetProcAddress((HMODULE)handle, "snd_delete");
@@ -93,7 +93,7 @@ void snd_if_init(void *handle)
 	snd_apply = (void (*)())GetProcAddress((HMODULE)handle, "snd_apply");
 	snd_priofactor = (void (*)())GetProcAddress((HMODULE)handle, "snd_priofactor");
 	snd_set_current_tag = (void (*)(entity_proc_t *))GetProcAddress((HMODULE)handle, "snd_set_current_tag");
-	snd_enable_tag = (void (*)(entity_proc_t *, int))GetProcAddress((HMODULE)handle, "snd_enable_tag");
+	snd_enable_tag = (void (*)(entity_proc_t *, bool))GetProcAddress((HMODULE)handle, "snd_enable_tag");
 	snd_disable_tag = (void (*)(int))GetProcAddress((HMODULE)handle, "snd_disable_tag");
 	snd_set_tag = (void (*)(snd_element_t *, int))GetProcAddress((HMODULE)handle, "snd_set_tag");
 	snd_get_tag = (int (*)(snd_element_t *))GetProcAddress((HMODULE)handle, "snd_get_tag");

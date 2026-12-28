@@ -26,6 +26,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/gen/boss_queenroach_e.h"
+#include "game/give_types.h"
 
 const char *classname_boss_queenroach = "boss_queenroach";
 
@@ -596,7 +597,7 @@ void boss_queenroach_e::fight_on_train(double elapsed)
 				if (last_track) {
 					if (snd_playing(step_sound))
 						snd_stop(step_sound);
-					game_module->sub_e7060(server)->sub_792f0(1, 0, 100, true, false);
+					game_module->sub_e7060(server)->sub_792f0(GIVE_HEALTH, 0, 100, true, false);
 					dead.send(sid, uid, 1);
 					finished = true;
 				} else {

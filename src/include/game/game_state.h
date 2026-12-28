@@ -17,7 +17,7 @@ enum {
 // Numbers of the float members of player_stats_t from nukes on. Constants and not enumerators: the table of their
 // properties is filled in at run time (0xea040).
 const int RESULT_NUKES = 0;
-const int RESULT_1 = 1;
+const int RESULT_SECRETS = 1;
 const int RESULT_KILLS = 2;
 const int RESULT_3 = 3;
 const int RESULT_TIME = 4;

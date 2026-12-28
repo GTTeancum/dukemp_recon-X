@@ -7,6 +7,7 @@
 #include <stddef.h>
 #pragma hdrstop
 #include "game/gen/ego_e.h"
+#include "game/give_types.h"
 #include <windows.h>
 
 const char *classname_ego = "ego";
@@ -44,11 +45,11 @@ int ego_e::pick_up(actor_player_e *player)
 	if (player->field_111c) {
 		switch (health_type) {
 		case 0:
-			player->sub_792f0(1, 0, 10, true, true);
+			player->sub_792f0(GIVE_HEALTH, 0, 10, true, true);
 			given = 1;
 			break;
 		case 1:
-			player->sub_792f0(1, 0, 100, true, true);
+			player->sub_792f0(GIVE_HEALTH, 0, 100, true, true);
 			given = 1;
 			break;
 		}

@@ -139,7 +139,7 @@ void *lightmap_load(c_item_t *item)
 			return 0;
 		item->mem_offset += (unsigned long)base;
 		mem = (char *)item->mem_data;
-		if (item->parent->first_child != item && !(item->group.prev->flags & CIF_MEM_VALID)) {
+		if (item->parent->first_child != item && !(item->group.prev->flags & CI_MEM)) {
 			item->group.prev->group.next = item->group.next;
 			if (item->group.prev->group.next)
 				item->group.next->group.prev = item->group.prev;
@@ -260,7 +260,7 @@ void *lightmap_load(c_item_t *item)
 			child->ci_ops = &lightmap_child_ops;
 			child->size = first->y_size * first->x_size * 4;
 			child->mem_offset = (char *)first - data;
-			child->flags |= CIF_MEM_FIXED;
+			child->flags |= CI_NOMLRU;
 			child->im_data = 0;
 			child->user_p = (void *)layers;
 			ci_add_child(item, child);
@@ -270,7 +270,7 @@ void *lightmap_load(c_item_t *item)
 				mm_memcpy(mesh->colors, first->surface, mesh->vertex_count * 4);
 		}
 		mm_free_mem(source);
-		item->flags |= CIF_MEM_VALID | CIF_MEM_READY;
+		item->flags |= CI_MEM | CI_DESTROY;
 		ci_mlru_add(item);
 	}
 	return mem;	// 0 after the first load, the caller reads mem_data
@@ -293,7 +293,7 @@ void lightmap_move(c_item_t *item, void *mem)
 		bio.align(4);
 	}
 	item->mem_data = mem;
-	for (c_item_t *child = item->first_child; child && (child->flags & CIF_MEM_VALID); child = child->group.next)
+	for (c_item_t *child = item->first_child; child && (child->flags & CI_MEM); child = child->group.next)
 		child->mem_offset += offset;
 	V_ASSERT(item->mem_data == mem);  // condition ours
 }
@@ -303,11 +303,11 @@ void lightmap_destroy(c_item_t *item)
 	while (item->first_child) {
 		c_item_t *child = item->first_child;
 		ci_remove_child(child);
-		child->flags &= ~CIF_MEM_FIXED;
+		child->flags &= ~CI_NOMLRU;
 	}
 	if (item->parent) {
 		ci_remove_child(item);
-		item->flags &= ~CIF_MEM_FIXED;
+		item->flags &= ~CI_NOMLRU;
 	}
 	process_unlock();
 }
@@ -381,7 +381,7 @@ void *mesh_table_load(c_item_t *item)
 		mesh->shader = textures->entries[(int)mesh->shader].item;
 		ci_inc_refs(mesh->shader);
 	}
-	item->flags |= CIF_MEM_VALID | CIF_MEM_READY;
+	item->flags |= CI_MEM | CI_DESTROY;
 	ci_unfix(texture_item);
 	ci_dec_refs(texture_item);
 	ci_mlru_add(item);
@@ -410,9 +410,9 @@ void *texture_table_load(c_item_t *item)
 	if (!vfs_fstat(file, &st)) {
 		table = (texture_table_t *)ci_alloc_mem(item, st.st_size);
 		if (vfs_read(file, table, st.st_size) == st.st_size) {
-			item->flags |= CIF_MEM_VALID;
+			item->flags |= CI_MEM;
 			ci_mlru_add(item);
-			item->flags |= CIF_MEM_READY;
+			item->flags |= CI_DESTROY;
 		} else {
 			ci_free_mem(item);
 			table = 0;
@@ -518,7 +518,7 @@ void *visible_tree_load(c_item_t *item)
 		sector->tree = read_sector_node(&in, &out);
 	}
 	tree->root = read_visible_node(&in, &out);
-	item->flags |= CIF_MEM_VALID | CIF_MEM_READY;
+	item->flags |= CI_MEM | CI_DESTROY;
 	ci_mlru_add(item);
 	mm_free_mem(source);
 	return tree;
@@ -639,7 +639,7 @@ void *box_tree_load(c_item_t *item)
 	void *mem = ci_alloc_mem(item, size);
 	out.open(mem, size);
 	read_box_node(&in, &out);
-	item->flags |= CIF_MEM_VALID;
+	item->flags |= CI_MEM;
 	ci_mlru_add(item);
 	mm_free_mem(source);
 	return mem;

@@ -34,6 +34,7 @@ inside data (vtable slots, record members) need the same proof as targets in cod
   nothing, two entries cannot cite the same original bytes, and each needs a matching function with its own block at a cited address.
 - What bytes cannot decide is flagged, not hidden: `self` (a variable or helper known only under our name, proven by consistent use or bound by hand with the evidence cited), `folded` (the linker merged identical functions under several names).
 - `tools/attacks.py` (46 attacks, part of the gate) and `tools/negctl.py` must be repelled on every run. They come from an independent review that broke the first version of the comparator in 24 ways.
+- `tools/ifcheck.py` (part of the gate) compares every declaration of a function between modules with its definition, by the names Visual C++ gives their types. Reasons for exceptions: `config/interfaces.json`.
 
 Files: units in `config/units*.json`, names in `config/symbols*.json` (one suffix per writer so that parallel lanes never share a file), accepted set in `config/accepted.json`
 (only `verify.py --accept` writes it, only the integrator runs it).

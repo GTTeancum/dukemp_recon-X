@@ -236,7 +236,7 @@ void boss_mechnukem_head_e::init()
 		}
 	}
 	if (def) {
-		anim_data = (skmod_anim_data_t **)mem_sys_alloc(6 * sizeof(skmod_anim_data_t *));
+		anim_data = (skmod_anim_t **)mem_sys_alloc(6 * sizeof(skmod_anim_t *));
 		for (i = 0; i < 6; i++)
 			anim_data[i] = skmod_load_animation(anim_files[i]);
 	}

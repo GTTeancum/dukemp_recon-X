@@ -5,7 +5,7 @@
 
 class ui_model_e : public ui_view_e {	// size 0x2a4
 public:
-	skmod_model_t *field_1e4;	// 0x1e4
+	c_item_t *field_1e4;	// 0x1e4
 	char model[64];	// 0x1e8
 	char shader[64];	// 0x228
 	vec3_t parent_position;	// 0x268

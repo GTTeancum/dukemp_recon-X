@@ -22,7 +22,7 @@ void *ld_def_load(c_item_t *item)
 	pool->read_from(file);
 	vfs_close(file);
 	item->mem_data = pool;
-	item->flags |= 8;
+	item->flags |= CI_MEM;
 	ci_mlru_add(item);
 	return pool;
 }
@@ -33,7 +33,7 @@ void ld_def_free(c_item_t *item)
 	item->mem_data = 0;
 	if (item->flags & 1)
 		ci_mlru_remove(item);
-	item->flags &= ~8;
+	item->flags &= ~CI_MEM;
 }
 
 void ld_def_init()

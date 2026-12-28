@@ -666,12 +666,12 @@ bool class_129cd8::sub_25520()
 	coll.deny_ptr(this);
 	vec3_t hit;
 	phys_ray_collide(server, from, to, &hit, &stop, &coll);
-	const colldesc_t *desc = 0;
+	colldesc_t *desc = 0;
 	entity_t *entity = 0;
 	const vdatalist_t *list = phys_collide_history(server);
 	const vdatalist_t::node_t *pos = list->get_first();
 	if (pos) {
-		desc = (const colldesc_t *)vdatalist_t::get_data(pos);
+		desc = (colldesc_t *)vdatalist_t::get_data(pos);
 		if (desc)
 			entity = desc->entity;
 	}
@@ -683,7 +683,7 @@ bool class_129cd8::sub_25520()
 		if (hit_count < 3) {
 			hits[hit_count].desc = desc;
 			hits[hit_count].entity = entity;
-			hits[hit_count].dist = dist;
+			hits[hit_count].distance = dist;
 			if (hit_count == 0) {
 				limit = dist;
 			} else if (dist < limit) {
@@ -694,19 +694,19 @@ bool class_129cd8::sub_25520()
 		} else if (dist < limit) {
 			hits[last].desc = desc;
 			hits[last].entity = entity;
-			hits[last].dist = dist;
+			hits[last].distance = dist;
 			limit = dist;
 		}
 		pos = list->get_next(pos);
 		if (!pos)
 			break;
-		desc = (const colldesc_t *)vdatalist_t::get_data(pos);
+		desc = (colldesc_t *)vdatalist_t::get_data(pos);
 		if (!desc)
 			break;
 		entity = desc->entity;
 	}
 	if (hit_count >= 2)
-		qsort(hits, hit_count, sizeof(pigoid_hit_t), compare_hits);
+		qsort(hits, hit_count, sizeof(bullet_hit_t), compare_hits);
 	if (hit_count >= 1 && (hits[0].entity->type & 2) && (hits[0].entity->type_user & 0x20))
 		return false;
 	return true;
@@ -762,7 +762,7 @@ void class_129cd8::vf_215(float now)
 		p->gravity = true;
 		p->additive = 0;
 		p->alpha = 1.0f;
-		p->collision = 4;
+		p->collision = PSYS_COLLIDE_SPLASH;
 		p->ground_state = 1;
 		p->is_trail = 0;
 		p->fade = 1.0f / p->life;

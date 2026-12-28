@@ -69,7 +69,7 @@ void help_area_e::system()
 {
 	actor_player_e *player = game_module->sub_e7060(0);
 	entity_t::system();
-	if (showing && pause_game && !game_module->game->field_568) {
+	if (showing && pause_game && !game_module->game->demo_file) {
 		bool pressed = false;
 		if (player)
 			player->field_ebf = true;
@@ -99,7 +99,7 @@ void help_area_e::handler()
 		} else {
 			if (time == 0.0f)
 				game_module->game->sub_e52a0(message, -1.0f, pause_game);
-			if (pause_game && !game_module->game->field_568)
+			if (pause_game && !game_module->game->demo_file)
 				game_module->game->sub_e4a20(true);
 			else
 				time += (float)server->loc_tdelta;

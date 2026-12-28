@@ -147,7 +147,7 @@ void actor_teleffect_e::destroy()
 		srv_kill(server, light);
 }
 
-void actor_teleffect_e::sub_748a0(skmod_model_t *new_model, bool backwards)
+void actor_teleffect_e::sub_748a0(c_item_t *new_model, bool backwards)
 {
 	update_transforms();
 	sub_76130((c_item_t *)new_model);
@@ -302,9 +302,9 @@ void actor_teleffect_e::sub_75240()
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	if (model) {
-		part_count = __min(64, skmod_get_part_count((skmod_model_t *)model));
+		part_count = __min(64, skmod_get_part_count((c_item_t *)model));
 		for (int i = 0; i < part_count; i++) {
-			part_mesh_size[i] = skmod_copy_mesh((skmod_model_t *)model, i, 0, 0);
+			part_mesh_size[i] = skmod_copy_mesh((c_item_t *)model, i, 0, 0);
 			if (part_mesh_size[i] > 0) {
 				if (part_mesh[i])
 					mem_sys_free(part_mesh[i]);
@@ -325,7 +325,7 @@ void actor_teleffect_e::sub_75370(bool measure)
 			mins.set(99999.0f, 99999.0f, 99999.0f);
 		}
 		for (int i = 0; i < part_count; i++) {
-			skmod_copy_mesh((skmod_model_t *)model, i, part_mesh[i], part_mesh_size[i]);
+			skmod_copy_mesh((c_item_t *)model, i, part_mesh[i], part_mesh_size[i]);
 			vec3_t *vertices = part_mesh[i];
 			vec3_t *normals = vertices + mem->vertex_counts[i];
 			for (int j = 0; j < mem->vertex_counts[i]; j++) {
@@ -479,11 +479,11 @@ void actor_teleffect_e::sub_75e00()
 	} else
 		alpha = (unsigned char)((reverse ? part : 1.0f - part) * 255.0f);
 	if (alpha < 255)
-		skmod_set_model_bucket((skmod_model_t *)model, 2);
+		skmod_set_model_bucket((c_item_t *)model, 2);
 	else
-		skmod_set_model_bucket((skmod_model_t *)model, 0);
+		skmod_set_model_bucket((c_item_t *)model, 0);
 	for (int i = 0; i < part_count; i++)
-		skmod_set_color((skmod_model_t *)model, i, (alpha << 24) | 0xffffff);
+		skmod_set_color((c_item_t *)model, i, (alpha << 24) | 0xffffff);
 	if (model && mem)
 		ci_unfix(model);
 }

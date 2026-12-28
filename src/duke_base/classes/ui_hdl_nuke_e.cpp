@@ -132,7 +132,7 @@ void ui_hdl_nuke_e::handler()
 	} else if (state == 5) {
 	} else if (state == 6) {
 		started = false;
-		if (!game_module->game->field_568 && game_module->game->mode == 6 && cvar_get("g_demo") && atoi(cvar_get("g_demo")->value) > -1) {
+		if (!game_module->game->demo_file && game_module->game->mode == 6 && cvar_get("g_demo") && atoi(cvar_get("g_demo")->value) > -1) {
 			state = 7;
 			if (close_sound) {
 				snd_play(close_sound);

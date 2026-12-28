@@ -7,8 +7,8 @@ extern "C" { void (*bind_add_cmd)(const char *, const char *, bool, bool); }
 extern "C" { void (*bind_add_imp)(const char *, const char *, int, bool); }
 extern "C" { bind_t * (*bind_get)(const char *); }
 extern "C" { bool (*bind_del)(bind_t *); }
-extern "C" { void (*bind_del_impulsealias)(const char *, int); }
-extern "C" { void (*bind_del_impulsealias_rng)(const char *, int, int, int); }
+extern "C" { bool (*bind_del_impulsealias)(const char *, int); }
+extern "C" { bool (*bind_del_impulsealias_rng)(const char *, int, int, int); }
 extern "C" { bool (*bind_del_command)(const char *); }
 extern "C" { void (*bind_execute)(bind_t *); }
 
@@ -18,8 +18,8 @@ void bind_if_init(void *handle)
 	bind_add_imp = (void (*)(const char *, const char *, int, bool))GetProcAddress((HMODULE)handle, "bind_add_imp");
 	bind_get = (bind_t * (*)(const char *))GetProcAddress((HMODULE)handle, "bind_get");
 	bind_del = (bool (*)(bind_t *))GetProcAddress((HMODULE)handle, "bind_del");
-	bind_del_impulsealias = (void (*)(const char *, int))GetProcAddress((HMODULE)handle, "bind_del_impulsealias");
-	bind_del_impulsealias_rng = (void (*)(const char *, int, int, int))GetProcAddress((HMODULE)handle, "bind_del_impulsealias_rng");
+	bind_del_impulsealias = (bool (*)(const char *, int))GetProcAddress((HMODULE)handle, "bind_del_impulsealias");
+	bind_del_impulsealias_rng = (bool (*)(const char *, int, int, int))GetProcAddress((HMODULE)handle, "bind_del_impulsealias_rng");
 	bind_del_command = (bool (*)(const char *))GetProcAddress((HMODULE)handle, "bind_del_command");
 	bind_execute = (void (*)(bind_t *))GetProcAddress((HMODULE)handle, "bind_execute");
 }

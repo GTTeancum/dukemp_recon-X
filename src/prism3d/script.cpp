@@ -5,14 +5,10 @@
 #include "prism3d/cmd.h"
 #include "prism3d/sys.h"
 #include "p3/p3_memory.h"
+#include "p3/p3_evalue.h"
 #include "p3/if_mm.h"
 #include "p3/if_ci.h"
 #include "plugins/p3_inl.h"
-
-class pin_t {
-public:
-	P3_API void connect(const char *);
-};
 
 struct ent_class_t {  // size 0x98
 	entity_t *(*spawn)(const char *name, void *user);
@@ -140,13 +136,13 @@ P3_EXPORT entity_t *ent_script_spawn(const char *script, bool destroy)
 	const char *text = (const char *)ci_get_mem_fix(item);
 
 	if (!text) {
-		item->flags |= CIF_MEM_READY;
+		item->flags |= CI_DESTROY;
 		ci_dec_refs(item);
 		return 0;
 	}
 	entity_t *e = spawn_text(text, item->size);
 	if (destroy)
-		item->flags |= CIF_MEM_READY;
+		item->flags |= CI_DESTROY;
 	ci_unfix(item);
 	ci_dec_refs(item);
 	return e;
@@ -284,7 +280,7 @@ entity_t *ent_spawn(const char *name)
 void ent_kill(entity_t *e)
 {
 	e->pre_destructor();
-	((void (*)(entity_t *))e->kill_fn)(e);
+	e->kill_fn(e);
 }
 
 P3_EXPORT ent_class_t *script_get_list()

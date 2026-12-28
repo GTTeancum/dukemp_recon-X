@@ -6,6 +6,7 @@
 #include "game/gen/actor_player_e.h"
 #pragma hdrstop
 #include "game/gen/nuke_e.h"
+#include "game/give_types.h"
 
 const char *classname_nuke = "nuke";
 
@@ -49,7 +50,7 @@ void nuke_e::destroy()
 int nuke_e::pick_up(actor_player_e *player)
 {
 	if (fade_start == 0.0f) {
-		player->sub_792f0(6, 0, 1, true, true);
+		player->sub_792f0(GIVE_NUKE, 0, 1, true, true);
 	}
 	return class_132820::pick_up(player);
 }

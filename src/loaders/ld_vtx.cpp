@@ -68,7 +68,7 @@ void *ld_vtx_load(c_item_t *item)
 		hbmp_convert(image->surface, data, type, header.type, header.width, header.height, full_mips, mips);
 		mm_free_mem(data);
 	}
-	item->flags |= CIF_MEM_VALID;
+	item->flags |= CI_MEM;
 	ci_mlru_add(item);
 	return image;
 }

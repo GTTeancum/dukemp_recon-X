@@ -84,7 +84,7 @@ void explo_effect1_e::init()
 	layers[EFFECT_LAYER_TENDRIL].shader = mm_precache(def->get_value("tendril_shader", -1));
 	layers[EFFECT_LAYER_RING].shader = mm_precache(def->get_value("ring_shader", -1));
 	layers[EFFECT_LAYER_SPARK].shader = mm_precache(def->get_value("spark_shader", -1));
-	object_e *view = wm_get_object ? (object_e *)wm_get_object(0) : 0;
+	object_e *view = (object_e *)(wm_get_object ? wm_get_object(0) : 0);
 	if (view) {
 		// The layers lie behind each other as seen by the player.
 		vec3_t d = get_world_pos();

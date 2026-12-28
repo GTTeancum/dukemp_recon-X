@@ -261,13 +261,13 @@ public:
     entity_t *entity;  // 0x0, the other side
     vec4_t plane;  // 0x4
     vec3_t local_pos;  // 0x14, relative to the object that is told
-    vec3_t field_20;  // 0x20
+    vec3_t direction;  // 0x20
     unsigned short material_idx;  // 0x2c, index for material_get_data
     void *field_30;  // 0x30, what clip_vector and ray_collide return
     bool field_34;  // 0x34
-    vec3_t field_38;  // 0x38
-    vec3_t field_44;  // 0x44
-    float field_50;  // 0x50, speed of the object that moves (prism3d 0x10990)
+    vec3_t trace_from;  // 0x38
+    vec3_t trace_to;  // 0x44
+    float speed;  // 0x50, speed of the object that moves (prism3d 0x10990)
     bool field_54;  // 0x54, cleared by collision_history_t::add
     float time;  // 0x58, the history is sorted by it
     P3_API colldesc_t();

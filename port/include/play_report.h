@@ -221,7 +221,7 @@ static void play_say_game()
 	port_say("entering\t%d", g->field_534);
 	port_say("asleep\t%d", (int)g->maps_asleep);
 	port_say("requests\t%d", g->requests.get_count());
-	port_say("demo\t%d", g->field_568 != 0);
+	port_say("demo\t%d", g->demo_file != 0);
 	port_say("skip\t%d", g->skipable_script != 0);
 	port_say("credits\t%.1f", g->field_5b4);
 	port_say("fade\t%.2f", game_module->sub_e71b0());

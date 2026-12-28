@@ -2,6 +2,7 @@
 #ifndef GAME_CLASS_129CD8_H
 #define GAME_CLASS_129CD8_H
 #include "game/gen/class_12bbc0.h"
+#include "game/gen/actor_proj_bullet_e.h"	// bullet_hit_t
 #include "game/particle_system.h"
 
 class boss_porkchopper_e;
@@ -60,17 +61,11 @@ public:
 	}
 };
 
-struct pigoid_hit_t {	// size 0xc
-	entity_t *entity;	// 0x0
-	const colldesc_t *desc;	// 0x4
-	float dist;	// 0x8, squared
-};
-
 class class_129cd8 : public class_12bbc0 {	// size 0x135c
 public:
 	boss_porkchopper_e *chopper;	// 0xee0, the helicopter this one rides on
 	bool seat_moved;	// 0xee4
-	pigoid_hit_t hits[3];	// 0xee8, what is in the line of fire
+	bullet_hit_t hits[3];	// 0xee8, what is in the line of fire
 	int hit_count;	// 0xf0c
 	particle_system_t pee;	// 0xf10
 	float gravity_scale;	// 0x11d8

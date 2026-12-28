@@ -70,7 +70,7 @@ struct psys_particle_t : public sprite_t {	// size 0x94
 	float trail_delay;	// 0x5c
 	vec3_t trail_position;	// 0x60
 	int is_trail;	// 0x6c
-	int collision;	// 0x70, psys_collision_t
+	psys_collision_t collision;	// 0x70
 	int trail;	// 0x74, 1 or 2
 	float ground;	// 0x78, height of the ground below
 	int ground_state;	// 0x7c, 1: not known yet, 2: none below
@@ -121,7 +121,7 @@ struct psys_mesh_t {	// size 0x20
 	float max_size;	// 0x8
 	int min_count;	// 0xc
 	int max_count;	// 0x10
-	skmod_model_t *item;	// 0x14
+	c_item_t *item;	// 0x14
 	psys_mesh_part_t *parts;	// 0x18
 	int decal_type;	// 0x1c, see psys_debris_t
 };
@@ -143,7 +143,7 @@ struct psys_debris_t {	// size 0x78
 	int fade_state;	// 0x4c, 1: waits for fade_delay, 2: fades
 	float fade_delay;	// 0x50
 	c_item_t *model;	// 0x54
-	int collision;	// 0x58, 1: stop, 2: bounce, 3: rest, 4: splash
+	psys_collision_t collision;	// 0x58
 	int decal_count;	// 0x5c
 	int decal_type;	// 0x60, 1..3: decal_1, decal_2 or decal_3 of the system
 	bool stopped;	// 0x64

@@ -4,8 +4,7 @@
 #include "game/gen/class_137000.h"
 #include "game/game_types.h"
 
-class skmod_anim_data_t;
-class skmod_anim_t;
+struct skmod_anim_t;	// loaded animation (skmod.cpp)
 class actor_player_e;
 
 extern const char *classname_actor_forcefield;
@@ -36,9 +35,9 @@ public:
 class actor_forcefield_e : public class_137000 {	// size 0xf08
 public:
 	bool active;	// 0xa64
-	skmod_model_t *model;	// 0xa68
-	skmod_anim_data_t *anims[4];	// 0xa6c: open, idle, disband, crouch
-	skmod_anim_t *anim;	// 0xa7c
+	c_item_t *model;	// 0xa68
+	skmod_anim_t *anims[4];	// 0xa6c: open, idle, disband, crouch
+	skmod_control_t anim;	// 0xa7c
 	int anim_state;	// 0xa80: 0 none, 1 opens, 2 idle, 3 disbands
 	snd_element_t *loop_sound;	// 0xa84
 	snd_element_t *hit_sounds[3];	// 0xa88
@@ -46,7 +45,7 @@ public:
 	sprite_t trails[3][8];	// 0xaa0
 	c_item_t *trail_shader;	// 0xec0
 	float trail_delay[3];	// 0xec4
-	skmod_anim_t *crouch_anim;	// 0xed0
+	skmod_control_t crouch_anim;	// 0xed0
 	ff_mesh_t hit_mesh;	// 0xed4
 	c_item_t *hit_shader;	// 0xef0
 	vptrlist_t hits;	// 0xef4: ff_hit_t

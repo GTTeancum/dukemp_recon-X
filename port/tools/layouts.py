@@ -11,8 +11,6 @@ import survey
 KNOWN = {
  'entity_proc_t': 'the class itself (prism3d), and it with members of server_t (duke_base, p3shared): VIEWS',
  'model_inst_t': 'pmd.dll and skmod.dll each have a class of this name',
- 'world_mesh_t': 'three views of mesh_t (map_resources.cpp), each as long as its unit needs; the game holds pointers to them: VIEWS',
- 'pin_t': 'script.cpp declares it empty, uses only its functions',
 }
 FRONT = {'snd_element_t': (120, 'the end belongs to the device: p3shared leaves it out, port/platform/sound.cpp has its own members there')}
 G, U = 'src/duke_base/game_process.cpp', 'src/prism3d/ui_mgr.cpp'
@@ -26,9 +24,7 @@ VIEWS = [  # the same place seen through two classes: (unit, class, member), (un
  (('src/prism3d/input.cpp', 'trigger_t', 'axis'), ('src/duke_base/game_module.cpp', 'trigger_t', 'axis')), (('src/prism3d/input.cpp', 'trigger_t', 'button'), ('src/duke_base/game_module.cpp', 'trigger_t', 'buttons')),
  (('src/prism3d/input.cpp', 'trigger_t', 'has_force'), ('src/duke_base/game_module.cpp', 'trigger_t', 'has_force')),
  (('src/client/client.cpp', 'cview_t', 'visible'), ('src/prism3d/wm.cpp', 'gwindow_t', 'state')),
- *[((G.replace('game_process', 'map_resources'), 'mesh_t', a), (u, k, b)) for a, u, k, b in (('center', 'src/duke_base/classes/class_12d858.cpp', 'world_mesh_t', 'center'), ('vertices', 'src/duke_base/classes/stairs_e.cpp', 'world_mesh_t', 'vertices'),
-   ('vertex_count', 'src/duke_base/classes/stairs_e.cpp', 'world_mesh_t', 'vertex_count'), ('plane', 'src/duke_base/classes/actor_proj_homing_grenade_e.cpp', 'world_mesh_t', 'plane'), ('radius', 'src/duke_base/classes/actor_proj_homing_grenade_e.cpp', 'world_mesh_t', 'radius'),
-   ('vertices', 'src/duke_base/electric_effect.cpp', 'effect_mesh_t', 'vertices'), ('vertex_count', 'src/duke_base/electric_effect.cpp', 'effect_mesh_t', 'vertex_count'))],
+ *[((G.replace('game_process', 'map_resources'), 'mesh_t', a), (u, k, b)) for a, u, k, b in (('vertices', 'src/duke_base/electric_effect.cpp', 'effect_mesh_t', 'vertices'), ('vertex_count', 'src/duke_base/electric_effect.cpp', 'effect_mesh_t', 'vertex_count'))],
  *[((*SK, a), (u, k, b)) for u, k, x in (('src/duke_base/particle_system.cpp', 'model_inst_t', 'part_count=part_count v_counts=vertex_counts i_counts=index_counts tcoords=texcoords shaders=shaders'),
    ('src/duke_base/model_effect.cpp', 'effect_skin_t', 'part_count=part_count v_counts=vertex_counts i_counts=index_counts'), ('src/duke_base/classes/actor_teleffect_e.cpp', 'skmod_model_mem_t', 'v_counts=vertex_counts i_counts=index_counts tcoords=coords'))
    for a, b in (p.split('=') for p in x.split())],

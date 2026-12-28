@@ -28,7 +28,7 @@ static const char save_magic[3] = "MZ";
 // Pairs of property and RESULT_...
 static const char *result_names[] = {
 	"nukecount", (const char *)RESULT_NUKES,
-	"secretcount", (const char *)RESULT_1,
+	"secretcount", (const char *)RESULT_SECRETS,
 	"killcount", (const char *)RESULT_KILLS,
 	0
 };

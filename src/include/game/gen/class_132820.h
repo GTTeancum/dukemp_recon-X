@@ -27,7 +27,7 @@ public:
 	unsigned int stays : 1;	// it is not removed after it was picked up
 	float fade_start;	// 0xcb8
 	float pick_up_time;	// 0xcbc
-	skmod_anim_data_t *model_animation;	// 0xcc0
+	skmod_anim_t *model_animation;	// 0xcc0
 	c_item_t *respawn_shader;	// 0xcc4
 	int respawn_state;	// 0xcc8: 1 the motes come together, 2 they fade
 	respawn_mote_t *motes;	// 0xccc

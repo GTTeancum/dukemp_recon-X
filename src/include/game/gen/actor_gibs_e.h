@@ -72,7 +72,7 @@ public:
 	void sub_6b5c0(const char *type_name);
 	void random_position(vec3_t *position);	// 0x6b610
 	void place_puddle();	// 0x6b740
-	skmod_model_t *load_model(const char *skin, const char *path);	// 0x3e3e0
+	c_item_t *load_model(const char *skin, const char *path);	// 0x3e3e0
 	virtual evalue_def_t *get_evalue_root() { return &evd_puss; }
 	static evalue_def_t evd_start_active, evd_puss;
 	static evalue_def_t *last_evalue_def() { return &evd_puss; }

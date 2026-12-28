@@ -86,7 +86,7 @@ void class_132820::init()
 		if (model_inst && desc->animation[0] && animated) {
 			model_animation = skmod_load_animation(desc->animation);
 			if (model_animation) {
-				skmod_anim_t *anim = skmod_add_animation(model_inst, model_animation);
+				skmod_control_t anim = skmod_add_animation(model_inst, model_animation);
 				if (anim) {
 					skmod_set_anim_parm(model_inst, anim, 3, loop_forever);
 					skmod_release_anim(model_inst, anim);

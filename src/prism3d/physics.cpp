@@ -80,7 +80,7 @@ P3_EXPORT colldesc_t *phys_ray_test(server_t *w, const vec3_t &from, const vec3_
 	return rc;
 }
 
-P3_EXPORT int phys_ray_visible(server_t *w, const vec3_t &from, const vec3_t &to, tmatcher_t *stop)
+P3_EXPORT bool phys_ray_visible(server_t *w, const vec3_t &from, const vec3_t &to, tmatcher_t *stop)
 {
 	bool blocked = false;
 
@@ -464,12 +464,12 @@ bool physics_t::trace_bound(const vec3_t &from, const vec3_t &to, const vec3_t &
 						*end = hit;
 						nearest.local_pos = hit;
 						nearest.plane = plane;
-						nearest.field_20 = dir;
+						nearest.direction = dir;
 						nearest.field_30 = mat;
 						nearest.entity = object;
 						nearest.material_idx = clist->material_idx;
-						nearest.field_38 = from;
-						nearest.field_44 = to;
+						nearest.trace_from = from;
+						nearest.trace_to = to;
 						rc = true;
 						best = d;
 					}
@@ -485,14 +485,14 @@ bool physics_t::trace_bound(const vec3_t &from, const vec3_t &to, const vec3_t &
 					}
 					desc.local_pos = hit;
 					desc.plane = plane;
-					desc.field_20 = dir;
-					desc.field_20.normalize();
+					desc.direction = dir;
+					desc.direction.normalize();
 					desc.entity = object;
 					desc.field_30 = mat;
 					desc.time = vec3_dist(hit, from);
 					desc.material_idx = clist->material_idx;
-					desc.field_38 = from;
-					desc.field_44 = to;
+					desc.trace_from = from;
+					desc.trace_to = to;
 					history->add(&desc, false);
 				}
 			}
@@ -500,7 +500,7 @@ bool physics_t::trace_bound(const vec3_t &from, const vec3_t &to, const vec3_t &
 	}
 	if (rc) {
 		nearest.time = sqrt_rgh(best);
-		vec3_normalize(&nearest.field_20);
+		vec3_normalize(&nearest.direction);
 		history->add(&nearest, true);
 	}
 	trace_cycles[current == 0] += tmr_get_cycles() - start;
@@ -535,33 +535,33 @@ bool physics_t::trace_ray(const vec3_t &from, const vec3_t &to, vec3_t *end)
 					*end = hit;
 					nearest.local_pos = hit;
 					nearest.plane = plane;
-					nearest.field_20 = dir;
+					nearest.direction = dir;
 					nearest.field_30 = mat;
 					nearest.entity = object;
 					nearest.material_idx = material_idx;
-					nearest.field_38 = from;
-					nearest.field_44 = to;
+					nearest.trace_from = from;
+					nearest.trace_to = to;
 					rc = true;
 					best = d;
 				}
 			} else {
 				desc.local_pos = hit;
 				desc.plane = plane;
-				desc.field_20 = dir;
-				desc.field_20.normalize();
+				desc.direction = dir;
+				desc.direction.normalize();
 				desc.entity = object;
 				desc.field_30 = mat;
 				desc.time = vec3_dist(hit, from);
 				desc.material_idx = material_idx;
-				desc.field_38 = from;
-				desc.field_44 = to;
+				desc.trace_from = from;
+				desc.trace_to = to;
 				history->add(&desc, false);
 			}
 		}
 	}
 	if (rc) {
 		nearest.time = sqrt_rgh(best);
-		vec3_normalize(&nearest.field_20);
+		vec3_normalize(&nearest.direction);
 		history->add(&nearest, true);
 	}
 	ray_cycles += tmr_get_cycles() - start;
@@ -792,7 +792,7 @@ static inline void reverse_contact(colldesc_t *r, colldesc_t *d, object_e *objec
 {
 	memcpy(r, d, sizeof(*r));
 	r->material_idx = 0;
-	r->field_20.mul(-1.0f);
+	r->direction.mul(-1.0f);
 	r->entity = object;
 	r->field_34 = false;
 }
@@ -803,7 +803,7 @@ static inline void touch_contacts(collision_history_t *h, object_e *object, floa
 	colldesc_t desc;
 	for (vdatalist_t::node_t *n = h->list.get_first(); n; n = h->list.get_next(n)) {
 		colldesc_t *d = (colldesc_t *)vdatalist_t::get_data(n);
-		d->field_50 = speed;
+		d->speed = speed;
 		d->field_34 = true;
 		reverse_contact(&desc, d, object);
 		if (!told->find_ptr_try(d->entity, 0)) {
@@ -947,11 +947,11 @@ void physics_t::simulate(object_e *object, bool pushed, bool step, vec3_t *delta
 				touch_contacts(seen, object, velocity.length(), &told);
 				if (!hit && slide && slide->plane && slide->other) {
 					colldesc_t desc2, desc1;
-					desc1.field_20.subm(to, from);
+					desc1.direction.subm(to, from);
 					desc1.field_30 = 0;
-					desc1.field_44 = to;
+					desc1.trace_to = to;
 					desc1.time = 0.0f;
-					desc1.field_50 = 0.0f;
+					desc1.speed = 0.0f;
 					desc1.local_pos = from;
 					desc1.field_34 = true;
 					reverse_contact(&desc2, &desc1, object);

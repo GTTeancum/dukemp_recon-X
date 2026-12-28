@@ -70,7 +70,7 @@ static void touch_situation(game_base_proc_t *game)
 	s.state = -1;
 	s.skip = s.jetpack = false;
 	s.weapons = 0;
-	if (game->mode != 7 || !game->world || game->field_568) {  // no game, or a demo: the menu can still be opened
+	if (game->mode != 7 || !game->world || game->demo_file) {  // no game, or a demo: the menu can still be opened
 		s.offer = PO_MENU;
 		return;
 	}

@@ -40,6 +40,7 @@
 #include "game/game_process.h"
 #include "game/game_state.h"
 #include "p3/if_material.h"
+#include "game/give_types.h"
 
 const char *classname_actor_player = "actor_player";
 
@@ -517,7 +518,7 @@ void actor_player_e::sub_77550()
 
 void actor_player_e::sub_77560()
 {
-	def_pool_t *pool = game_module->sub_e6d10(0);
+	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
 	if (pool) {
 		def_obj_t *def = pool->find("player_info", -1);
 		if (def)
@@ -751,7 +752,7 @@ void actor_player_e::sub_77e60(int event, int channel)
 
 void actor_player_e::sub_77fb0(const char *path, float delay, bool a3, bool a4)
 {
-	def_pool_t *pool = game_module->sub_e6d10(0);
+	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
 	const char *file = 0;
 	if (delay > 0.0f && !field_10f9) {
 		field_10f0 = path;
@@ -1063,7 +1064,7 @@ void actor_player_e::vf_143(int type, float damage, const vec3_t &direction, ent
 		return;
 	}
 	if (level == 0) {
-		sub_792f0(1, 0, (int)-damage, true, false);
+		sub_792f0(GIVE_HEALTH, 0, (int)-damage, true, false);
 		sub_77e60(3, 0);
 		if (field_b7c != 2) {
 			float rest = field_111c->health - damage;
@@ -1164,15 +1165,15 @@ void actor_player_e::sub_79530(int amount, bool show)
 	if (field_111c->health >= 400 && field_111c->field_74 <= 0.0f) {
 		if (show)
 			sub_7b9a0("400 @@p_super_ego_high@@", 0xccffcc, -1.0f);
-		sub_792f0(4, 0, 1, show, true);
-		sub_792f0(2, 0, 1000, show, true);
-		sub_792f0(2, 1, 1000, show, true);
-		sub_792f0(2, 2, 1000, show, true);
+		sub_792f0(GIVE_BERSERK, 0, 1, show, true);
+		sub_792f0(GIVE_AMMO, 0, 1000, show, true);
+		sub_792f0(GIVE_AMMO, 1, 1000, show, true);
+		sub_792f0(GIVE_AMMO, 2, 1000, show, true);
 		field_111c->field_74 += 1.0f;
 	} else if (field_111c->health >= 250 && field_111c->field_70 <= 0.0f) {
 		if (show)
 			sub_7b9a0("250 @@p_ego_high@@", 0x88ff88, -1.0f);
-		sub_792f0(4, 0, 1, show, true);
+		sub_792f0(GIVE_BERSERK, 0, 1, show, true);
 		field_111c->field_70 += 1.0f;
 	}
 }
@@ -1211,7 +1212,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[0])
 			text = "@@w_golden_eagle@@";
 		field_111c->have_weapon[0] = true;
-		sub_792f0(2, 0, ammo_pack[0], show, false);
+		sub_792f0(GIVE_AMMO, 0, ammo_pack[0], show, false);
 		if (show && change)
 			cmd_execute("weap 0");
 		break;
@@ -1219,7 +1220,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[2])
 			text = "@@w_shotgun@@";
 		field_111c->have_weapon[2] = true;
-		sub_792f0(2, 0, ammo_pack[0], show, false);
+		sub_792f0(GIVE_AMMO, 0, ammo_pack[0], show, false);
 		if (show && change)
 			cmd_execute("weap 2");
 		break;
@@ -1227,7 +1228,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[3])
 			text = "@@w_arifle@@";
 		field_111c->have_weapon[3] = true;
-		sub_792f0(2, 0, ammo_pack[0], show, false);
+		sub_792f0(GIVE_AMMO, 0, ammo_pack[0], show, false);
 		if (show && change)
 			cmd_execute("weap 3");
 		break;
@@ -1235,7 +1236,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[4])
 			text = "@@w_gray@@";
 		field_111c->have_weapon[4] = true;
-		sub_792f0(2, 2, ammo_pack[2], show, false);
+		sub_792f0(GIVE_AMMO, 2, ammo_pack[2], show, false);
 		if (show && change)
 			cmd_execute("weap 4");
 		break;
@@ -1243,7 +1244,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[5])
 			text = "@@w_rlauncher@@";
 		field_111c->have_weapon[5] = true;
-		sub_792f0(2, 1, 1, show, false);
+		sub_792f0(GIVE_AMMO, 1, 1, show, false);
 		if (show && change)
 			cmd_execute("weap 5");
 		break;
@@ -1251,7 +1252,7 @@ void actor_player_e::sub_797b0(int sub, bool show)
 		if (!field_111c->have_weapon[6])
 			text = "@@w_pcannon@@";
 		field_111c->have_weapon[6] = true;
-		sub_792f0(2, 2, ammo_pack[2], show, false);
+		sub_792f0(GIVE_AMMO, 2, ammo_pack[2], show, false);
 		if (show && change)
 			cmd_execute("weap 6");
 		break;
@@ -1302,7 +1303,7 @@ void actor_player_e::sub_79b90(int amount, bool show)
 {
 	char text[64];
 	float left;
-	def_pool_t *pool = game_module->sub_e6d10(5);
+	def_pool_t *pool = game_module->sub_e6d10(DEF_EPISODES);
 	game_module->sub_e7020(server);
 	int part = 0;
 	int episode = game_module->sub_e9240(server, &part, 0);
@@ -1313,7 +1314,7 @@ void actor_player_e::sub_79b90(int amount, bool show)
 			int count = def->get_int("nukecount", part);
 			if (count > 0 && field_111c->nukes - field_111c->counted_nukes >= count) {
 				field_111c->counted_nukes += count;
-				sub_792f0(10, 0, 0, true, true);
+				sub_792f0(GIVE_POWERUP, 0, 0, true, true);
 				goto done;
 			}
 		}
@@ -1471,7 +1472,7 @@ void actor_player_e::sub_7a300(bool a1)
 	if (field_ebc || game_module->game->paused)
 		return;
 	field_ebc = true;
-	if (game_module->game->field_568)
+	if (game_module->game->demo_file)
 		game_module->game->sub_e35c0();
 	if (field_df0) {
 		detach_actor(field_df0);
@@ -1524,7 +1525,7 @@ void actor_player_e::vf_144(int weapon)
 		net_send_u8(2, true);
 		net_send_u32(weapon, true);
 	}
-	def_pool_t *pool = game_module->sub_e6d10(0);
+	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
 	if (!pool)
 		return;
 	def_obj_t *def = pool->find("weap", weapon);
@@ -1912,7 +1913,7 @@ int actor_player_e::sub_7bbe0(entity_t *monst, int kind)
 	const char *prefix;
 	int score = 0;
 	float delay = 0.8f;
-	def_pool_t *pool = game_module->sub_e6d10(0);
+	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
 	def_obj_t *def = pool ? pool->find("player_voices", -1) : 0;
 	switch (kind) {
 	case 0:
@@ -2534,33 +2535,33 @@ void actor_player_e::vf_148(const char *what, const char *count)
 		field_111c->secrets += amount;
 		message("%d secrets given. (cheater!)", amount);
 	} else if (!strcmp(what, "ammo")) {
-		sub_792f0(2, 0, 500, false, false);
-		sub_792f0(2, 1, 500, false, false);
-		sub_792f0(2, 2, 500, false, false);
+		sub_792f0(GIVE_AMMO, 0, 500, false, false);
+		sub_792f0(GIVE_AMMO, 1, 500, false, false);
+		sub_792f0(GIVE_AMMO, 2, 500, false, false);
 		message("all ammo provided. (cheater!)");
 	} else if (!strcmp(what, "forcefield")) {
-		sub_792f0(8, 0, 0, false, false);
+		sub_792f0(GIVE_FORCEFIELD, 0, 0, false, false);
 		message("forcefield provided. (cheater!)");
 	} else if (!strcmp(what, "health")) {
 		if (amount < 1)
 			amount = 100;
-		sub_792f0(1, 0, amount, false, false);
+		sub_792f0(GIVE_HEALTH, 0, amount, false, false);
 		message("%d health provided. (cheater!)", amount);
 	} else if (!strcmp(what, "berserk")) {
-		sub_792f0(4, 0, 0, false, false);
+		sub_792f0(GIVE_BERSERK, 0, 0, false, false);
 		message("berserk provided. (cheater!)");
 	} else if (!strcmp(what, "jetpack")) {
-		sub_792f0(9, 0, 0, false, false);
+		sub_792f0(GIVE_JETPACK, 0, 0, false, false);
 		message("jetpack provided. (cheater!)");
 	} else if (!strcmp(what, "keys")) {
 		for (int i = 0; i < 3; i++)
-			sub_792f0(7, i, 1, false, false);
+			sub_792f0(GIVE_KEY, i, 1, false, false);
 		message("all keys provided. (cheater!)");
 	} else if (!strcmp(what, "weap")) {
 		if (amount >= 0 && amount < 10) {
 			if (amount == 7 && game_module->state->field_1c4 <= 0.0f)
 				return;
-			sub_792f0(3, amount, 1, false, false);
+			sub_792f0(GIVE_WEAPON, amount, 1, false, false);
 			message("weapon %d provided. (cheater!)", amount);
 		} else {
 			for (int i = 0; i < 10; i++) {
@@ -2572,15 +2573,15 @@ void actor_player_e::vf_148(const char *what, const char *count)
 	} else if (!strcmp(what, "nuke")) {
 		if (amount <= 0)
 			amount = 10;
-		sub_792f0(6, 0, amount, false, false);
+		sub_792f0(GIVE_NUKE, 0, amount, false, false);
 		message("%d nuke(s) provided. (cheater!)", amount);
 	} else if (!strcmp(what, "bomb")) {
 		if (amount <= 0)
 			amount = 1;
-		sub_792f0(5, 0, amount, false, false);
+		sub_792f0(GIVE_BOMB, 0, amount, false, false);
 		message("%d diffused bomb(s) provided. (cheater!)", amount);
 	} else if (!strcmp(what, "power")) {
-		sub_792f0(10, 0, 0, false, false);
+		sub_792f0(GIVE_POWERUP, 0, 0, false, false);
 		message("power up provided. (cheater!)");
 	}
 }

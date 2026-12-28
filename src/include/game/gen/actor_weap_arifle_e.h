@@ -54,7 +54,7 @@ public:
 	int field_d5c;	// 0xd5c
 	int idle_kind;	// 0xd60: 0, 1, 2 or -1
 	double flare_end;	// 0xd68
-	skmod_model_t *flare;	// 0xd70
+	c_item_t *flare;	// 0xd70
 	int attack_variant()
 	{
 		int variant = attack_anim;

@@ -25,7 +25,7 @@ void *ld_plain_load(c_item_t *item)
 			item->group.prev = 0;
 			item->parent->first_child = item;
 		}
-		item->flags |= 8;
+		item->flags |= CI_MEM;
 	} else {
 		void *file = vfs_open(item->name, 0, 0666);
 		if (!file) {
@@ -36,7 +36,7 @@ void *ld_plain_load(c_item_t *item)
 		if (!vfs_fstat(file, &status)) {
 			data = ci_alloc_mem(item, status.st_size);
 			if (vfs_read(file, data, status.st_size) == status.st_size) {
-				item->flags |= 8;
+				item->flags |= CI_MEM;
 				ci_mlru_add(item);
 			} else {
 				error("<plain_loader> failed to read %s: %s", item->name, v_strerror(v_errno()));

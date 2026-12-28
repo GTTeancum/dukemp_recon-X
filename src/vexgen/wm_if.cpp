@@ -10,7 +10,7 @@ extern "C" { void (*wm_hide)(int); }
 extern "C" { void (*wm_object)(int, object_e *); }
 extern "C" { entity_t * (*wm_get_object)(int); }
 extern "C" { void (*wm_alt_object)(int, object_e *); }
-extern "C" { void (*wm_input)(int, entity_t *); }
+extern "C" { void (*wm_input)(int, object_e *); }
 extern "C" { entity_t * (*wm_get_input)(int); }
 extern "C" { void (*wm_profile)(int, int); }
 extern "C" { void (*wm_close_inst)(int, object_e *); }
@@ -25,7 +25,7 @@ void wm_if_init(void *handle)
 	wm_object = (void (*)(int, object_e *))GetProcAddress((HMODULE)handle, "wm_object");
 	wm_get_object = (entity_t * (*)(int))GetProcAddress((HMODULE)handle, "wm_get_object");
 	wm_alt_object = (void (*)(int, object_e *))GetProcAddress((HMODULE)handle, "wm_alt_object");
-	wm_input = (void (*)(int, entity_t *))GetProcAddress((HMODULE)handle, "wm_input");
+	wm_input = (void (*)(int, object_e *))GetProcAddress((HMODULE)handle, "wm_input");
 	wm_get_input = (entity_t * (*)(int))GetProcAddress((HMODULE)handle, "wm_get_input");
 	wm_profile = (void (*)(int, int))GetProcAddress((HMODULE)handle, "wm_profile");
 	wm_close_inst = (void (*)(int, object_e *))GetProcAddress((HMODULE)handle, "wm_close_inst");

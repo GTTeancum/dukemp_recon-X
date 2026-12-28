@@ -21,9 +21,9 @@ void *texture_table_load(c_item_t *item)
 				memcpy(table->entries[i].name, data + sizeof(int) + i * file_entry, sizeof(table->entries[i].name));
 				table->entries[i].item = 0;
 			}
-			item->flags |= CIF_MEM_VALID;
+			item->flags |= CI_MEM;
 			ci_mlru_add(item);
-			item->flags |= CIF_MEM_READY;
+			item->flags |= CI_DESTROY;
 		}
 		mm_free_mem(data);
 	}

@@ -7,7 +7,7 @@
 class def_obj_t;
 
 struct anim_desc_t {	// size 0xa8; members named after the keys of the .def file
-	skmod_anim_data_t *anim;	// 0x0
+	skmod_anim_t *anim;	// 0x0
 	float priority;	// 0x4
 	float speed;	// 0x8
 	float weight;	// 0xc, parameter 4 of the animation

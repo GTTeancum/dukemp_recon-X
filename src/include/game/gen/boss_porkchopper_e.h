@@ -144,8 +144,8 @@ public:
 	float vulcan_angle;	// 0x155c
 	float vulcan_angle_wanted;	// 0x1560
 	float vulcan_rotate_speed;	// 0x1564
-	void *vulcan_pose;	// 0x1568
-	skmod_anim_t *vulcan_pose_anim;	// 0x156c
+	skmod_pose_t vulcan_pose;	// 0x1568
+	skmod_control_t vulcan_pose_anim;	// 0x156c
 	bool vulcan_vulnerable;	// 0x1570
 	float vulcan_aim_time;	// 0x1574
 	float vulcan_freeze_time;	// 0x1578
@@ -171,7 +171,7 @@ public:
 	particle_jetwash_e *jetwash;	// 0x1738
 	lens_flare_e *spotlight_flare;	// 0x173c
 	free_light_e *spotlight;	// 0x1740
-	skmod_model_t *flare_model;	// 0x1744
+	c_item_t *flare_model;	// 0x1744
 	actor_debris_e *shells;	// 0x1748
 	actor_debris_e *sparks;	// 0x174c
 	free_light_e *muzzle_light;	// 0x1750
@@ -184,11 +184,11 @@ public:
 	int field_1774;	// 0x1774
 	vptrlist_t drops;	// 0x1778, of boss_drop_t
 	int drop_number;	// 0x178c
-	skmod_model_t *villain;	// 0x1790
-	skmod_anim_data_t *villain_taunt_data;	// 0x1794
-	skmod_anim_data_t *villain_laser_data;	// 0x1798
-	skmod_anim_data_t *villain_idle_data;	// 0x179c
-	skmod_anim_t *villain_anim;	// 0x17a0
+	c_item_t *villain;	// 0x1790
+	skmod_anim_t *villain_taunt_data;	// 0x1794
+	skmod_anim_t *villain_laser_data;	// 0x1798
+	skmod_anim_t *villain_idle_data;	// 0x179c
+	skmod_control_t villain_anim;	// 0x17a0
 	int villain_state;	// 0x17a4
 	bool villain_taunting;	// 0x17a8
 	bool villain_taunted;	// 0x17a9

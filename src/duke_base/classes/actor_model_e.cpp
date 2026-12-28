@@ -166,7 +166,7 @@ void actor_model_e::load_attachments()
 void actor_model_e::attach_model(const char *parent_bone, const char *child_bone, const char *path, const char *skin)
 {
 	if (model_inst && path && path[0]) {
-		skmod_model_t *part = skmod_alloc(path, 0, 0);
+		c_item_t *part = skmod_alloc(path, 0, 0);
 		if (part) {
 			int i;
 			for (i = 0; i < skmod_get_part_count(part); i++) {
@@ -177,8 +177,8 @@ void actor_model_e::attach_model(const char *parent_bone, const char *child_bone
 					skmod_set_part_visible(part, i, false);
 				}
 			}
-			skmod_model_t **list = (skmod_model_t **)mem_sys_alloc((attachment_count + 1) * sizeof(skmod_model_t *));
-			memcpy(list, attachments, attachment_count * sizeof(skmod_model_t *));
+			c_item_t **list = (c_item_t **)mem_sys_alloc((attachment_count + 1) * sizeof(c_item_t *));
+			memcpy(list, attachments, attachment_count * sizeof(c_item_t *));
 			mem_sys_free(attachments);
 			attachments = list;
 			attachments[attachment_count] = part;

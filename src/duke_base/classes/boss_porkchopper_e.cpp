@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "game/gen/boss_porkchopper_e.h"
+#include "game/give_types.h"
 
 const char *classname_boss_porkchopper = "boss_porkchopper";
 
@@ -1332,7 +1333,7 @@ void boss_porkchopper_e::leave(double)
 {
 	if (health <= 0.0f) {
 		if (vulnerable) {
-			game_module->sub_e7060(server)->sub_792f0(1, 0, 100, true, false);
+			game_module->sub_e7060(server)->sub_792f0(GIVE_HEALTH, 0, 100, true, false);
 			game_module->sub_e7f10(0, 0, 0);
 			dead.send(sid, uid, 1);
 			vulnerable = false;

@@ -6,7 +6,7 @@
 typedef bool uchar_or_bool;  // CodeView of VC6 does not separate bool from unsigned char
 #endif
 
-P3_IF(snd_element_t *, snd_new, (const char *, int, entity_proc_t *));
+P3_IF(snd_element_t *, snd_new, (const char *, unsigned int, entity_proc_t *));
 P3_IF_UNPROVEN(snd_new_i);  // at least 3 argument words (callee)
 P3_IF(void, snd_precache, (const char *, unsigned int, c_item_t **));
 P3_IF(void, snd_delete, (snd_element_t *));
@@ -40,7 +40,7 @@ P3_IF_UNPROVEN(snd_cd_playing);  // nothing known  // dead: requested by the glu
 P3_IF(void, snd_restart, ());
 P3_IF(void, snd_apply, ());
 P3_IF(void, snd_set_current_tag, (entity_proc_t *));
-P3_IF(void, snd_enable_tag, (entity_proc_t *, int));
+P3_IF(void, snd_enable_tag, (entity_proc_t *, bool));
 P3_IF(void, snd_disable_tag, (int));
 P3_IF(void, snd_set_tag, (snd_element_t *, int));
 P3_IF(int, snd_get_tag, (snd_element_t *));
