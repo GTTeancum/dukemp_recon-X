@@ -303,8 +303,8 @@ void render_device_t::flush_end()
 		submit();
 }
 
-// The textures for the state of a mesh: are all loaded, have some changed, or are some new or no longer in memory?
-enum loaded_t { ALL_LOADED, CHANGED, TO_READ };
+// The textures for the state of a mesh: does OpenGL have all, is one new or changed, or is it not even in memory?
+enum loaded_t { ALL_LOADED, TO_LOAD, TO_READ };
 static loaded_t are_loaded(const cshader_t *cshader, const shader_t *shader, const r_proto_t *proto)
 {
 	loaded_t all = ALL_LOADED;
@@ -320,10 +320,11 @@ static loaded_t are_loaded(const cshader_t *cshader, const shader_t *shader, con
 					item = shader->pass_table[code.arg[0].i].layers[code.arg[1].i].get_resource(proto->time);
 				else if ((code.opcode & 0xffff) == OP_LIGHTMAP)
 					item = proto->lmap_item;
-				if (item && (!item->hw_data || !(item->flags & (CI_HW | CI_MEM)) && !item->im_data))
-					return TO_READ;
-				if (item && !(item->flags & CI_HW))
-					all = CHANGED;
+				if (item && (!(item->flags & CI_HW) || !item->hw_data)) {
+					if (!(item->flags & CI_MEM) && !item->im_data)
+						return TO_READ;
+					all = TO_LOAD;
+				}
 			}
 		}
 	}
