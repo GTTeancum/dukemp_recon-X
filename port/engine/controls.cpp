@@ -643,7 +643,10 @@ void port_list_move(int lines) { list.steps += lines; }
 void port_controls_frame()
 {
 	static int pads = -1, chosen = -1;
-	int now = port_pads_count(), joystick = v_atoi(cvar_get("i_joystick1") ? cvar_get("i_joystick1")->get_string() : "1");
+	static cvar_t *wanted;
+	if (!wanted)
+		wanted = cvar_get("i_joystick1");  // looks through all of them
+	int now = port_pads_count(), joystick = v_atoi(wanted ? wanted->get_string() : "1");
 
 	frames++;
 	if (pads < 0)

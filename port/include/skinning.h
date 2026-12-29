@@ -8,6 +8,7 @@ struct mesh_pose {
 	mesh_binding const *Binding;
 	matrix_transform *Bones;                     // behind them the points and the normals
 	bool Made, Wanted;
+	uint32 Used;                                 // by which batch of what is drawn (platform/render_batch.h)
 };
 enum { POSES = 128, MOST_BONES = 64 };               // a crowded frame has about 60 poses, the largest model of the game 41 bones
 static mesh_pose Poses[POSES];
@@ -91,6 +92,17 @@ static vector3 const *Renew(mesh_pose &Pose)
 	return Made;
 }
 
+// Another thread may still draw what lies there.
+static bool IsLent(mesh_pose const &Pose) { return Pose.Bones && (int32)(Pose.Used - port_batch_drawn) > 0; }
+
+static bool IsAsBefore(mesh_pose const &Pose, uint32 BoneCount)
+{
+	for (uint32 Bone = 0; Bone < BoneCount; ++Bone)
+		if (memcmp(&Pose.Bones[Bone], &Pose.Binding->Skeleton->GetBone(Pose.Binding->BoneIndices[Bone])->CurrentMatrix, sizeof(matrix_transform)))
+			return false;
+	return Pose.Made;
+}
+
 // Points and normals of the mesh for the bones as they are now
 void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Points, bool PointsWanted, array<mesh_point> &Normals, bool NormalsWanted, bool Normalized)
 {
@@ -100,13 +112,22 @@ void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Poin
 	PosePoints = PoseNormals = 0;
 	while (Fast && Pose != Poses + POSES && !(Pose->Mesh == &Mesh && Pose->Binding == &Binding))
 		++Pose;
+	if (Fast && Pose != Poses + POSES && IsLent(*Pose) && !IsAsBefore(*Pose, BoneCount)) {
+		Pose->Mesh = 0;  // it moves on in another place
+		Pose = Poses + POSES;
+	}
 	if (Fast && Pose == Poses + POSES) {
 		if (Mesh.WeightedCount)
 			for (uint32 Each = 0; Each < BoneCount; ++Each)
 				if (Mesh.Bones[Each].Weights.GetCount())  // weights of both kinds
 					Fast = false;
 		if (Fast) {
+			for (uint32 Tried = 0; Tried < POSES && IsLent(Poses[NextPose % POSES]); ++Tried)
+				++NextPose;
 			Pose = &Poses[NextPose++ % POSES];
+			Fast = !IsLent(*Pose);
+		}
+		if (Fast) {
 			free(Pose->Bones);
 			Pose->Bones = (matrix_transform *)malloc(BoneCount * sizeof(matrix_transform) + Count * 2 * sizeof(vector3));
 			Pose->Mesh = Pose->Bones ? &Mesh : 0;
@@ -115,11 +136,13 @@ void DeformOnce(mesh &Mesh, mesh_binding const &Binding, array<mesh_point> &Poin
 			Fast = Pose->Bones != 0;
 		}
 	}
+	port_points_stay = Fast;
 	if (!Fast) {
 		Mesh.Deform(Binding, Points, PointsWanted, Normals, NormalsWanted, Normalized);
 		return;
 	}
 	Pose->Wanted = true;
+	Pose->Used = port_batch_number;
 	PosePoints = Renew(*Pose);
 	PoseNormals = PosePoints + Count;
 }

@@ -67,9 +67,12 @@ int part(int of, int count)
 // Of the thread that calls, once; a second one with the name takes the place of the first
 void port_speed_thread(const char *name)
 {
-	int count = SDL_GetAtomicInt(&thread_count), k = 0;
-	while (k < count && SDL_strcmp(threads[k].name, name))
-		k++;
+	int count = SDL_min(SDL_GetAtomicInt(&thread_count), (int)THREADS), k = 0;
+	for (; k < count; k++) {
+		const char *other = (const char *)SDL_GetAtomicPointer((void **)&threads[k].name);  // 0: one that starts at the same moment
+		if (other && !SDL_strcmp(other, name))
+			break;
+	}
 	if (k == count && (k = SDL_AddAtomicInt(&thread_count, 1)) >= THREADS)
 		return;
 	thread_t *t = &threads[k];
@@ -79,7 +82,7 @@ void port_speed_thread(const char *name)
 	pthread_getcpuclockid(pthread_self(), &t->clock);
 #endif
 	t->before = 0;
-	t->name = name;
+	SDL_SetAtomicPointer((void **)&t->name, (void *)name);
 }
 
 // After each frame. True every ten seconds: then `text' has three lines for the log, which must have no percent sign: the engine's message() would take it for a format.

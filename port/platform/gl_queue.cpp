@@ -47,6 +47,7 @@ draw_t *open;                    // the last entry, if it is a draw that others 
 SDL_Thread *thread;
 SDL_Semaphore *filled, *empty, *done, *shown;
 bool ours;                       // the thread has the context
+SDL_ThreadID engine;
 bool taken;                      // and could take it
 SDL_Window *window;
 SDL_GLContext context;
@@ -115,8 +116,11 @@ void sleep_until(SDL_Semaphore *s, const char *what, port_trace_kind_t kind)
 	SDL_WaitSemaphore(s);
 	if (kind == PT_WAIT) {
 		Uint64 waited = SDL_GetTicksNS() - start;
-		port_gl_waited += waited;
-		port_sums[PORT_FOR_GL] += (unsigned int)(waited / 1000);
+		if (SDL_GetCurrentThreadID() == engine) {
+			port_gl_waited += waited;
+			port_sums[PORT_FOR_GL] += (unsigned int)(waited / 1000);
+		} else
+			port_sums[PORT_BLOCKS] += (unsigned int)(waited / 1000);
 	}
 }
 
@@ -209,6 +213,7 @@ struct show_t {
 int unseen;             // pictures that the engine has not waited for
 Uint64 began, need;     // the picture of the engine; nanoseconds that both threads need for one
 SDL_AtomicInt drawn;    // nanoseconds of the thread for the last one
+Uint64 aside;           // port_work_time() at the last one
 
 void play_show(char *p)
 {
@@ -549,6 +554,7 @@ bool port_threads(int cores)
 
 bool port_gl_queue(port_gl_t *gl, bool es)
 {
+	engine = SDL_GetCurrentThreadID();
 	const char *wanted = SDL_getenv("DUKEMP_THREAD"), *join = SDL_getenv("DUKEMP_JOIN");
 	bool on = wanted ? *wanted != '0' : port_threads(2);
 	port_programs(gl);
@@ -611,6 +617,12 @@ bool port_gl_queue(port_gl_t *gl, bool es)
 }
 
 bool port_gl_threaded() { return thread != 0; }
+
+bool port_gl_hold()
+{
+	take();
+	return thread != 0;
+}
 
 void port_gl_program(GLuint number, port_gl_kind_t kind, const char *vertex, const char *fragment)
 {
@@ -710,10 +722,8 @@ void port_gl_do(void (*f)(int), int value)
 	finish();
 }
 
-// The engine may be one picture ahead, no more: what the player does would be seen later and later. If there is time for the work of both threads one after the other,
-// it is not even that: it waits until its own picture is shown, and the next one starts with what the player does then. `period' is the time for one picture in
-// nanoseconds, 0: as fast as it goes.
-void port_gl_show(void (*f)(int), int value, unsigned long long period)
+// The end of a picture; whoever has the renderer calls it.
+void port_gl_show(void (*f)(int), int value)
 {
 	if (!thread) {
 		if (queued)
@@ -722,11 +732,22 @@ void port_gl_show(void (*f)(int), int value, unsigned long long period)
 		return;
 	}
 	take();
-	Uint64 now = SDL_GetTicksNS(), own = now - began - port_gl_waited;  // what the engine has worked
 	show_t *s = (show_t *)enter(play_show, sizeof(show_t));
 	s->f = f;
 	s->value = value;
 	hand_over();
+}
+
+// The engine may be one picture ahead, no more: what the player does would be seen later and later. If there is time for the work of both threads one after the other,
+// it is not even that: it waits until its own picture is shown, and the next one starts with what the player does then. `period' is the time for one picture in
+// nanoseconds, 0: as fast as it goes. What the thread for models and drawing (aside.cpp) works counts as well.
+void port_gl_shown(unsigned long long period)
+{
+	if (!thread)
+		return;
+	Uint64 now = SDL_GetTicksNS(), own = now - began - port_gl_waited, all = port_work_time();  // what the engine has worked
+	own += all - aside;
+	aside = all;
 	unseen++;
 	need = SDL_max(own + (Uint32)SDL_GetAtomicInt(&drawn), need - need / 256);  // the most of the last seconds counts
 	need = SDL_min(need, (Uint64)period * 2);

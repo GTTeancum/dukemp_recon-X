@@ -41,16 +41,21 @@ def waits(p): return p[3] in ('wait', 'idle')
 def quantile(v, p): v = sorted(v); return v[min(len(v) - 1, int(len(v) * p))]
 
 
-def critical(engine, gl, start, end):
-    """From the end back: the work that ran last; where a thread waited, the way goes on in the other one"""
-    path = collections.Counter(); t = end; here, there = engine, gl
+# Whom a wait is for; the first of them that works then
+WAITS_FOR = {'models': ['models', 'opengl'], 'picture before': ['opengl', 'models'], 'all blocks full': ['opengl'], 'no job': ['engine'], 'no block': ['models', 'engine']}
+
+
+def critical(tracks, start, end):
+    """From the end back: the work that ran last; where a thread waited, the way goes on in the one that it waited for"""
+    path = collections.Counter(); t = end; here = tracks['engine']
     while t > start:
         p = here.before(t)
         if not p: break
-        if waits(p) and there:
-            q = there.before(t)
-            if q and not waits(q): here, there = there, here; continue
-            begin = max(p[0], q[0] if q else start); path['nobody works: ' + p[2]] += t - begin; t = begin
+        if waits(p):
+            others = [(tracks[k], tracks[k].before(t)) for k in WAITS_FOR.get(p[2], ['engine', 'models', 'opengl']) if k in tracks and tracks[k] is not here]
+            busy = next((o for o, q in others if q and not waits(q)), None)
+            if busy: here = busy; continue
+            begin = max([p[0], start] + [q[0] for _, q in others if q]); path['nobody works: ' + p[2]] += t - begin; t = begin
             continue
         begin = max(p[0], start); path[f'{here.name}: {p[2]}'] += t - begin; t = begin
     return path
@@ -69,18 +74,12 @@ def report(file, first, last, short):
     cpu = {k: sum(t.work.values()) / n for k, t in tracks.items()}
     print(f'{Path(file).name}: {n} frames, {1000 * n / wall:.1f} fps; median {quantile(length, .5):.2f}, 95% {quantile(length, .95):.2f}, 99% {quantile(length, .99):.2f}, longest {max(length):.1f}; processor '
           + ', '.join(f'{k} {v:.2f}' for k, v in cpu.items()) + f'; on average {sum(cpu.values()) * n / wall:.2f} cores')
-    kinds = {}
-    if gl:  # at the same time
-        both = nobody = only_e = only_g = 0.0; cuts = sorted({c for t in (engine, gl) for p in t.pieces for c in p[:2] if start <= c <= end} | {start, end}); i = j = 0
-        for a, b in zip(cuts, cuts[1:]):
-            p, q = engine.before(b), gl.before(b); x, y = not waits(p) and p[3] != 'show', q is not None and not waits(q) and q[3] != 'show'
-            if x and y: both += b - a
-            elif x: only_e += b - a
-            elif y: only_g += b - a
-            else: nobody += b - a
-        kinds = {'both work': both, 'only the engine': only_e, 'only OpenGL': only_g, 'neither': nobody}
-        print('  at the same time: ' + ', '.join(f'{k} {v / n:.2f} ({100 * v / wall:.0f}%)' for k, v in kinds.items()))
-    path = critical(engine, gl, start, end)
+    pictures = [t for k in ('engine', 'models', 'opengl') if (t := tracks.get(k))]  # what makes a picture; the sound has its own time
+    if len(pictures) > 1:
+        cuts = sorted({c for t in pictures for p in t.pieces for c in p[:2] if start <= c <= end} | {start, end}); kinds = collections.Counter()
+        for a, b in zip(cuts, cuts[1:]): kinds[' + '.join(t.name for t in pictures if (p := t.before(b)) and not waits(p) and p[3] != 'show') or 'nobody'] += b - a
+        print('  at the same time: ' + ', '.join(f'{k} {v / n:.2f} ({100 * v / wall:.0f}%)' for k, v in kinds.most_common()))
+    path = critical(tracks, start, end)
     print('  a frame hangs on: ' + ', '.join(f'{k} {v / n:.2f}' for k, v in path.most_common(5 if short else 12)))
     lost = {}
     for k, t in tracks.items():
@@ -88,12 +87,23 @@ def report(file, first, last, short):
         r = [v for ts, v in numbers[by[k], 'ready'] if start <= ts < end]
         lost[k] = f'{k}: waits {waiting / n:.2f}' + (f', ready without a core {(r[-1] - r[0]) / 1000 / n:.2f}' if len(r) > 1 else '')
     print('  ' + '; '.join(lost.values()))
+    asked = sorted(numbers[by['engine'], 'jobs'])
+    if asked:  # the n-th job that is given is the n-th that is done
+        jobs = []
+        for s in sorted(spans[by['models']], key=lambda s: (s[0], -s[1])):
+            if s[2] != 'no job' and (not jobs or s[0] >= jobs[-1][1]): jobs.append(s)
+        wait = []; line = 0
+        for k, ((ts, _), s) in enumerate(zip(asked, jobs)):
+            if start <= ts < end:
+                if k and jobs[k - 1][1] > ts: line += 1
+                else: wait.append(1000 * (s[0] - ts))
+        if wait: print(f'  jobs for the other thread: {(len(wait) + line) / n:.1f} a frame; {100 * line / (len(wait) + line):.0f}% find it at work and wait in line, the others begin after {quantile(wait, .5):.0f} microseconds, 95% {quantile(wait, .95):.0f}')
     if gl:
-        sent = [ts for ts, _ in numbers[by['engine'], 'blocks']]; draws = [s for s in sorted(spans[by['opengl']]) if s[2] == 'draw']; begun = [s[0] for s in draws]; a = []; b = []
+        blocks = sorted(numbers[by['engine'], 'blocks'] + (numbers[by['models'], 'blocks'] if 'models' in by else [])); sent = [ts for ts, _ in blocks]; draws = [s for s in sorted(spans[by['opengl']]) if s[2] == 'draw']; begun = [s[0] for s in draws]; a = []; b = []
         for f in frames[:-1]:
             i = bisect.bisect_left(sent, f[0])
             if i < len(sent) and sent[i] < f[1]: a.append(sent[i] - f[0]); k = bisect.bisect_left(begun, sent[i] - 0.05); b += [begun[k] - f[0]] if k < len(begun) else []
-        fill = collections.Counter(v for ts, v in numbers[by['engine'], 'blocks'] if start <= ts < end); total = sum(fill.values()) or 1
+        fill = collections.Counter(v for ts, v in blocks if start <= ts < end); total = sum(fill.values()) or 1
         inside = [s for s in draws if start <= s[0] < end]
         if a: print(f'  first block handed over after {quantile(a, .5):.2f}, begun after {quantile(b, .5):.2f}; {len(inside) / n:.1f} blocks a frame of {sum(s[6] for s in inside) / max(len(inside), 1):.0f} vertices; waiting in the queue: '
               + ', '.join(f'{k}: {100 * v / total:.0f}%' for k, v in sorted(fill.items())))

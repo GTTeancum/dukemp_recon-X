@@ -148,9 +148,7 @@ The pictures of the demos and of the start of all 63 levels differ from those be
 **What was not done, and why**
 
 - *A third thread for models and light inside the drawing* was there for a day (70a38cf). Every reader of a vertex had to know what was not finished yet. The thread for models that is there now (see "Threads") has the whole of Granny for a while instead, and nobody has to know.
-- *The drawing on another core* than the game. [`docs/engine.md`](../../docs/engine.md) shows where the engine could be cut (`rend_flush_pools`) and the ten kinds of data that the second half reads while the first would already change them. Estimates from the parts measured on the Pi, for `demo003` and `demo002`:
-  helpers for skinning and lamps inside the drawing save at most 0.9 and 0.7 of 4.2 million instructions, less what the handing over costs; the full cut leaves the engine's thread some 2.5 and 3.2, but needs copies of all ten, and a picture is shown one later.
-  Even that is not 60 frames in a second on a Vita, and cheap handhelds with four cores at 1.3 GHz or more should not need it. It becomes sensible with a renderer in the port that gets finished draws instead of asking the engine's packets back.
+- *One entry for all meshes of a level with the same shader*, with everything about a mesh that never changes in one table (2026-12-29). It worked, to the last bit, for 250 lines and a state of each light map in a second place. On the Pi at 1500 MHz it saved the engine's thread 1.8% of its cycles in `demo002` and 7% in `demo003`, and 1 and 7% of what it fetches from memory. At a lower clock memory is nearer, so the share falls. With clocks of 300 and 150 MHz (emulated) the mean frame was 2 to 3% shorter; the slowest twentieth was the same in `demo002` and up to 3% shorter in `demo003`. Not worth it.
 - *Skinning and lamps in the vertex shader*, with the models in the memory of the graphics chip. In a frame of `demo003` models are 46 draws with 5,291 vertices, 35 skinnings with 125 bones, 15,800 times a lamp on a vertex.
   The most it could take off the engine's thread is some 0.5 of 3.75 million instructions. Against it: tried on the Pi, one draw for each model costs the thread of OpenGL 0.12 million more and room for bones in all programs 0.35;
   ES 2.0 promises only 128 vectors for them and one model has 41 bones; each program is needed with and without; passes over the same model must have the same depth to the last bit; special lamps and rare shaders need the vertices on the processor anyway.
@@ -265,15 +263,64 @@ Not covered: what waits for the end of a sound (`punch_flash_e`) follows the clo
 |---|---|---|---|
 | Engine | the game, all objects and caches of the engine, which draws are made and in which order | events, answers at the start and when the size changes | waits for a sound, a shader or a texture |
 | OpenGL (`gl_queue.cpp`, `gl_programs.cpp`) | the context, the programs with the places of their uniforms, all calls of the driver, the swap | a queue of 6 blocks of 128 KB with copies of vertices, pictures and texts of shaders; the engine chooses the names of textures and the numbers of programs | reads anything of the engine |
-| Models (`aside.cpp`) | all of Granny, but only from `GrannyAdvanceTime` until the engine calls any function of Granny again | one piece of work at a time: move all models and work out the meshes that the last frame drew (`SkinAhead`) | is asked for anything else |
+| Models and drawing (`aside.cpp`) | the renderer (`render.cpp`, `render_batch.h`) while a batch is drawn; all of Granny from `GrannyAdvanceTime` until the engine calls any function of Granny again | batches of what is to be drawn, and after them the models: move all and work out the meshes that the last frame drew (`SkinAhead`). One after the other, in the order given | asks the engine for anything |
 | Sounds (`sdl_sound.cpp`) | the list of sounds, voices, decoders, their memory | orders | touches files |
 | Mixer (thread of SDL) | nothing; mixes what is decoded | pieces of decoded sound, under a lock that is held for a moment | decodes |
 
 There is no pool of jobs, and no core is chosen for a thread; the system does that better (tried on the Pi). On the Vita, where a program has to choose, OpenGL has core 1, the others 0 and 2.
 The thread of OpenGL is on where it was measured to help (see above); without it the engine plays the same queue.
 
+**The drawing is lent, too** (`platform/render_batch.h`, 2026-12-29). `rend_flush_pools` no longer draws. The engine goes through the buckets as before, in the same order, and writes down for each mesh what the drawing will ask: where its points are, the matrix, the time, copies of the few lamps that reach it.
+Whatever needs the engine's caches happens then: textures are loaded, light maps mixed, models fetched. The other thread takes the batch and does the arithmetic: lamps on vertices, moving textures, the state, the vertices for OpenGL, at last the end of the picture. Meanwhile the engine runs the next turn of the game.
+The rules are few:
+
+- A batch only says *where* the points are. That is enough, because before the engine chooses what is seen of the next picture, everything of the last one is drawn (`port_drawn` at the start of `server_t::draw`). What the game moves in between is copied: water (its streams are marked as changing), models when there are more poses than places.
+- Effects and text lie in a buffer of twice the size, where each flush goes on behind the last.
+- Whoever takes the renderer for something else (a texture that goes, a picture of the screen, memory of the cache that moves, a platform that fades) calls `port_drawn` first. The sky and other scenes within a scene are drawn by the engine at once.
+- Without the other thread the same batch is drawn at once at the same place, and `DUKEMP_PLAIN=1` is still the way of the original.
+
+The tests compare all four demos with `DUKEMP_PLAIN=1`: states and pictures are the same to the last bit. **That is not enough for a change here.** The first version passed them, and still read packets that the engine had already used for something else: on the PC the other thread was always quick enough.
+A build with `-fsanitize=thread` on the Pi (clang here, `libtsan` of Debian there) found it in seconds. It knows nothing of the atomics of SDL, so it complains about `sdl_sound.cpp` and `texture_names`, which are right.
+
+**What it changed.** Pi 5, 32 bits, a stand-in for the graphics chip with the code of vitaGL, sound on, two fights (`demo002`, `demo003`); before, now. Counters of the processor at 1500 MHz, three cores, for one frame:
+
+| | `demo002` | `demo003` |
+|---|---|---|
+| Million cycles: engine | 3.18, now 2.64 | 2.87, now 2.16 |
+| models | 0.40, now 1.05 | 0.45, now 1.33 |
+| all threads | 4.47, now 4.55 (+1.8%) | 4.90, now 5.09 (+4%) |
+| Thousand lines from memory, all threads | 45.3, now 46.0 | 62.4, now 64.9 |
+| Times a thread goes to sleep | 8.4, now 6.1 | 11.6, now 9.6 |
+| Times one is pushed from its core | 0.04, now 0.8 | 0.1, now 1.7 |
+
+A clock of 300 MHz, emulated (every thread is held up after its work), as fast as it goes, part of the time of a frame:
+
+| | `demo002` | `demo003` |
+|---|---|---|
+| Two of the three threads or all work at once | 25%, now 45% | 18%, now 28% |
+| All three | 0%, now 9% | 0%, now 6% |
+| Only the engine | 74%, now 53% | 45%, now 24% |
+| Median frame, ms | 11.9, now 9.8 | 8.9, now 6.8 |
+
+A job is given three times a frame. A third to half of them find the thread at work and wait in line; the others begin after 13 microseconds (median). In `demo002` the engine waits for others 0.14 ms of a frame, before as now; in `demo003` 7.7 ms, before 5.4, most likely behind the long calls below.
+
+**The delay did not get better, a little worse.** From the start of a frame, when the keys are read, until its picture is given to the screen, ms, median and 95%:
+
+| | `demo002` | `demo003` |
+|---|---|---|
+| 60 a second at 1500 MHz | 2.3, 2.9; now 2.3, 2.9 | 1.7, 3.9; now 1.8, 4.6 |
+| 60 a second at 400 MHz | 8.7, 10.8; now 9.0, 12.0 | 6.5, 14.0; now 6.7, 20.0 |
+| 30 a second at 200 MHz | 17.7, 22.8; now 18.2, 24.2 | 13.2, 29.9; now 13.7, 50.7 |
+| As fast as it goes at 300 MHz | 11.9, 15.2; now 12.9, 17.7 | 8.6, 19.4; now 9.5, 40.8 |
+
+The long ones of `demo003` are single calls of OpenGL that take up to 130 ms at 1500 MHz, before as now. The engine used to stand still behind one with a full queue; now it has already begun the next frame when the call comes, so two pictures are late instead of one. Without those frames the 95% are 11.9, now 13.4, at 60 a second.
+Letting the engine wait when the other thread finds the queue full changed nothing: at the time it decides, the call has not come yet.
+
+Slowest clock at which 95 of 100 frames of `demo002` are short enough, three cores: for 60 a second about 340 MHz, now 275; for 30 about 175, now 140. That is a core of the Pi, not one of the Vita. A fourth core gives nothing. With two cores the mean frame is 15% (`demo002`) and 10% (`demo003`) shorter with the other thread, and 2 to 5% longer than before without it, so it is started from two cores on.
+On the tablet the number of frames is the same as before, also at a quarter of the size of the picture: there the engine is not what holds it back (its work went from 10.0 to 8.7 ms and from 11.1 to 10.2).
+
 **The models are lent, not shared.** After `GrannyAdvanceTime` the engine goes on with the interface and the game and does not touch Granny for a while; that is when the other thread has it. The first call of any of Granny's functions waits until the work is done, so everybody sees finished bones, and nothing is copied or locked: two semaphores for a frame.
-On with Android, the Vita and Linux on ARM where there are three cores; `DUKEMP_ASIDE=0`, or no thread to be had, and the engine does the same work itself at the same place. The pictures are the same to the last bit.
+On with Android, the Vita and Linux on ARM where there are two cores or more; `DUKEMP_ASIDE=0`, or no thread to be had, and the engine does the same work itself at the same place. The pictures are the same to the last bit.
 
 | as fast as it goes | engine, ms of a frame | models | engine waits for it | frames in a second | 95%, 99% of the frames |
 |---|---|---|---|---|---|
@@ -303,7 +350,6 @@ Waiting for the own picture would cost a tenth of the frames; more pictures or m
 - *Buffers to draw into* are made at the start and when the window changes; those calls wait, and may.
 - *What OpenGL already has set* (`apply_state`) is known without asking the driver, and draws can be joined only where it is known.
 - *Lamps on models.* They ask for lamps that the game moves, so they stay with the engine.
-- *The whole second half of drawing.* On paper, from the timelines of the tablet, a frame of `demo003` would go from 11.0 ms to 9.4 with two threads and 7.4 with three, but the slowest twentieth from 14.7 to 16.9 with two; it needs copies of the ten kinds of data in [`docs/engine.md`](../../docs/engine.md). At 60 Hz nothing would be gained on the devices we have.
 
 **Timelines.** `DUKEMP_TRACE=FILE` writes one for all threads, which `ui.perfetto.dev` opens and `python -I port/tools/trace.py FILE` sums up: how even the frames are, the work of the processor and the waits of each thread (for a full queue, an empty one, the driver, the screen, a core), how much of the work happens at the same time,
 the delay from an event to the picture. It reads the clock of the computer, not that of the game. Without the variable each place costs one comparison.

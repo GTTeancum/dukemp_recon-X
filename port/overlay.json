@@ -2090,7 +2090,7 @@
    ]
   },
   {
-   "why": "port/platform/render.cpp draws the meshes of a level in a shorter way (draw_level), and gives this one the rest",
+   "why": "port/platform/render.cpp writes down what is drawn, for another thread (render_batch.h), and gives this one the rest",
    "port_only": true,
    "edits": [
     [
@@ -4287,6 +4287,120 @@
      "src/duke_base/classes/boss_porkchopper_e.cpp",
      "strlen(anim_def->get_value(\"special\", -1)) > 64",
      "strlen(anim_def->get_value(\"special\", -1)) > 63"
+    ]
+   ]
+  },
+  {
+   "why": "what is drawn is worked out by another thread while the engine goes on (platform/render_batch.h): it asks the batch, not the engine, for the camera and the fog",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/r_ops.cpp",
+     "mult_matrix_matrix_no(&m, *r->modelview, *rend_camera_matrix());",
+     "mult_matrix_matrix_no(&m, *r->modelview, *port_camera());"
+    ],
+    [
+     "src/p3shared/r_ops.h",
+     "enum {\n\tOPS_DIFFUSE = 1,",
+     "#include \"p3/if_rend.h\"\ninline const matrix_t *port_camera() { return port_drawing.camera ? port_drawing.camera : rend_camera_matrix(); }\nint port_find_lamps(const r_proto_t *proto, const rpacket_t *packet, const matrix_t *modelview, bool moving_only, light_e **found, int most);\n\nenum {\n\tOPS_DIFFUSE = 1,"
+    ],
+    [
+     "src/p3shared/r_device.cpp",
+     "\t\t\t\trend_get_fog_area(&mode, &density, &color);\n",
+     "\t\t\t\tif (port_drawing.fog) {\n\t\t\t\t\tmode = (fog_mode_t)port_drawing.fog->mode;\n\t\t\t\t\tdensity = port_drawing.fog->density;\n\t\t\t\t\tcolor = port_drawing.fog->color;\n\t\t\t\t} else\n\t\t\t\t\trend_get_fog_area(&mode, &density, &color);\n"
+    ]
+   ]
+  },
+  {
+   "why": "a lamp that shines on a mesh has just been asked where it is, by rend_get_light_set, so its place is known; platform/render_batch.h has a copy of it shine, which can ask nobody",
+   "port_only": true,
+   "edits": [
+    [
+     "src/p3shared/light_e.cpp",
+     "vec3_t pos(get_world_pos());",
+     "vec3_t pos(mass.w_position);"
+    ],
+    [
+     "src/duke_base/classes/free_light_e.cpp",
+     "\tvec3_t pos = get_world_pos();\n\tmult_point_matrixf(&pos, &pos, &matrix",
+     "\tvec3_t pos = mass.w_position;\n\tmult_point_matrixf(&pos, &pos, &matrix"
+    ],
+    [
+     "src/duke_base/classes/spot_light_e.cpp",
+     "\t\tupdate_transforms();\n\t\tmult_vector_matrixf(&direction, &direction, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));\n\t\tvec3_t pos = get_world_pos();\n\t\tmult_point_matrixf(&pos, &pos, &matrix",
+     "\t\tmult_vector_matrixf(&direction, &direction, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));\n\t\tvec3_t pos = mass.w_position;\n\t\tmult_point_matrixf(&pos, &pos, &matrix"
+    ],
+    [
+     "src/duke_base/classes/warn_light_e.cpp",
+     "\t\tpos = get_world_pos();\n\t\tmult_point_matrixf(&pos, &pos, &matrix",
+     "\t\tpos = mass.w_position;\n\t\tmult_point_matrixf(&pos, &pos, &matrix"
+    ]
+   ]
+  },
+  {
+   "why": "before memory of the cache is given back or moved, everything that was given away to be drawn is drawn (platform/render_batch.h)",
+   "port_only": true,
+   "every": [
+    [
+     "src/prism3d",
+     "child->ci_ops->free(child);",
+     "(port_drawn(), child->ci_ops->free(child));"
+    ],
+    [
+     "src/prism3d",
+     "item->ci_ops->free(item);",
+     "(port_drawn(), item->ci_ops->free(item));"
+    ],
+    [
+     "src/prism3d",
+     "\t\tci_ops->free(this);",
+     "\t\t(port_drawn(), ci_ops->free(this));"
+    ]
+   ],
+   "edits": [
+    [
+     "src/prism3d/memory.cpp",
+     "void memory_manager::defragment(unsigned int size)\n{\n",
+     "void memory_manager::defragment(unsigned int size)\n{\n\tport_drawn();\n"
+    ]
+   ]
+  },
+  {
+   "why": "where the engine chooses what is seen of a world: until then everything before is drawn, so nothing that is made in between has to be copied (platform/render_batch.h)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/server.cpp",
+     "\t\trend_set_time(loc_time);\n\t\tfor (node = roots",
+     "\t\tif (port_batches.scene)\n\t\t\tport_batches.scene(true);\n\t\trend_set_time(loc_time);\n\t\tfor (node = roots"
+    ],
+    [
+     "src/prism3d/server.cpp",
+     "\t\tworld->vis_draw(*eye);\n",
+     "\t\tworld->vis_draw(*eye);\n\t\tif (port_batches.scene)\n\t\t\tport_batches.scene(false);\n"
+    ]
+   ]
+  },
+  {
+   "why": "each look for the ground asks every object of the level twice whether it matters, with the same list of rules: once is enough",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/physics.cpp",
+     "\t\tif (coll_matcher->validate(object) && (!current || !object->mass.coll_imatcher.validate(current)))\n\t\t\tcoll = true;\n\t\tif (stop_matcher->validate(object) && (!current || !object->mass.stop_imatcher.validate(current)))\n\t\t\tstop = true;\n",
+     "\t\tbool wanted = coll_matcher->validate(object);\n\t\tif (wanted && (!current || !object->mass.coll_imatcher.validate(current)))\n\t\t\tcoll = true;\n\t\tif ((stop_matcher == coll_matcher ? wanted : stop_matcher->validate(object)) && (!current || !object->mass.stop_imatcher.validate(current)))\n\t\t\tstop = true;\n",
+     2
+    ]
+   ]
+  },
+  {
+   "why": "a platform that breaks changes the colours of its meshes, which another thread may still draw (platform/render_batch.h)",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/platform_entity_e.cpp",
+     "void platform_entity_e::set_alpha(unsigned char alpha)\n{\n",
+     "void platform_entity_e::set_alpha(unsigned char alpha)\n{\n\tport_drawn();\n"
     ]
    ]
   }

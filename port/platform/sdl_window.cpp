@@ -157,6 +157,7 @@ static bool SDLCALL hidden(void *, SDL_Event *s)
 {
 	static Uint64 since;
 	if (s->type == SDL_EVENT_DID_ENTER_BACKGROUND) {
+		port_drawn();
 		port_gl_release();  // SDL keeps the context of this thread for later
 		since = SDL_GetTicksNS();
 		if (port_on_hide)
@@ -478,7 +479,7 @@ static void swap(int)
 static void set_interval(int interval) { swap_interval = SDL_GL_SetSwapInterval(interval) ? interval : -1; }
 #endif
 
-void port_gl_swap(bool sync, float max_rate)
+void port_gl_swap(bool sync, float max_rate, void (*give)(void (*show)(int), int value))
 {
 	static bool synced;
 	static Uint64 due;
@@ -498,6 +499,8 @@ void port_gl_swap(bool sync, float max_rate)
 #else
 	if (interval != asked_interval) {
 		asked_interval = interval;
+		if (give)
+			port_drawn();
 		port_gl_do(set_interval, interval);
 		synced = swap_interval == interval && interval;
 	}
@@ -507,7 +510,11 @@ void port_gl_swap(bool sync, float max_rate)
 	// The limit, for a driver that does not wait although it was asked to, a window that nobody sees, or no waiting at all. With waiting it is a little
 	// above the rate of the screen, so it never holds back frames that keep step. DUKEMP_STEP: not faster than the clock, for the sake of the sounds.
 	static const bool fast = port_talking() && fixed_step() || SDL_getenv("DUKEMP_FAST");  // tests and measurements: as fast as the computer can
-	port_gl_show(swap, synced, fast && !synced ? 0 : (Uint64)(1e9 / rate));
+	if (give)
+		give(swap, synced);
+	else
+		port_gl_show(swap, synced);
+	port_gl_shown(fast && !synced ? 0 : (Uint64)(1e9 / rate));
 	frames++;
 	if (fast)
 		return;

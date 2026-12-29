@@ -23,6 +23,8 @@
 #include "p3/if_cmd.h"
 #include "p3/if_cdl.h"
 #include "game/map_resources.h"
+#include "game/gen/spot_light_e.h"
+#include "game/gen/warn_light_e.h"
 #include "p3shared/r_ops.h"
 #include "gl_api.h"
 #include "port.h"
@@ -99,6 +101,7 @@ struct texture_t {  // what c_item_t::hw_data of a picture points to
 	place_t *place;
 	bool still;                 // without the light of moving lamps
 	unsigned int changed;       // when, in frames
+	unsigned int used;          // by which batch, see render_batch.h
 	switched_t *switched;       // of a light map, see same_light; 0: not known yet
 	int switched_count;
 	bool lit;                   // a lamp of the game shone on it the last time
@@ -165,6 +168,13 @@ struct target_t {  // a picture to draw into
 	int width, height;
 };
 
+struct batch_t;
+struct view_t;
+struct run_t;
+struct level_run_t;
+struct packets_run_t;
+struct show_step_t;
+
 class render_proc_t : public dlguard_proc_t {
 public:
 	render_proc_t(void *handle) : dlguard_proc_t(handle) {}
@@ -199,8 +209,16 @@ public:
 	virtual void render_bucket(r_bucket_t *const bucket);
 	virtual void hw_load(c_item_t *item);
 	virtual void hw_free(c_item_t *item);
+	virtual void hw_shd_free(c_item_t *item);
+	virtual void set_projection(projection_mode_t mode);
 	virtual void begin_frame() {}
 	virtual void end_frame() {}
+	// render_batch.h
+	void own();
+	bool left();
+	void scene(bool begins);
+	void flush_begin();
+	void flush_end();
 protected:
 	virtual void hw_flush();
 private:
@@ -264,13 +282,51 @@ private:
 	void make_control(int k, const port_control_t &c, float line);
 	bool prepare(unsigned int has);
 	void draw(GLuint mode, int v_count, const unsigned short *index, int i_count);
-	bool draw_level(r_bucket_t *bucket);
 	bool take_light_map(unsigned int unit, c_item_t *item);
 	bool same_light(const mesh_t *mesh);
 	void update_light();
 	void draw_mesh(const mesh_t *mesh, const level_pass_t &pass);
 	void present();
-	void draw_controls(target_t *t);
+	void draw_controls(target_t *t, const port_control_t *controls, int height);
+	void next_picture();
+	void open_batches();
+	void take_place(const rect_t *rect);
+	void wipe(unsigned long mask, unsigned long color);
+	void tell(const char *format, ...);
+
+	// render_batch.h: the engine's side
+	enum { BATCHES = 3 };
+	batch_t *batches, *open;        // open: the one that is written, or 0
+	unsigned int made;              // so many until now, with the open one
+	int scenes;
+	projection_mode_t asked_projection;  // for lines, PM_NONE: that of the last mesh
+	batch_t *batch();
+	void submit();
+	void join();
+	void log_told();
+	void own_as_before();
+	bool is_used(const c_item_t *light_map);
+	void use(c_item_t *light_map);
+	void load_for(r_proto_t *proto, cshader_t *cshader, shader_t *shader);
+	light_e *still(light_e *lamp);
+	port_lamps_t *choose_lamps(const cshader_t *cshader, const r_proto_t *proto, const rpacket_t *packet, const matrix_t *matrix);
+	const vec3_t *keep(const vec3_t *points, int count);
+	bool record_level(r_bucket_t *bucket, shader_t *shader, cshader_t *cshader);
+	bool record_packets(r_bucket_t *bucket, shader_t *shader, cshader_t *cshader);
+	bool show_later();
+	static void give_show(void (*show)(int), int value);
+	void put_show(void (*show)(int), int value);
+	// the renderer's
+	view_t *view_now;
+	bool view_changed;
+	char told[1024];                // for the log, which is the engine's
+	int told_size;
+	static void play_batch(void *b);
+	void play(batch_t *b);
+	void begin_play(run_t *run);
+	void play_level(level_run_t *run);
+	void play_packets(packets_run_t *run);
+	void play_show(show_step_t *s);
 };
 
 static render_proc_t *guard;
@@ -278,7 +334,9 @@ static render_device_t *device;
 
 void render_proc_t::dll_finish()
 {
+	memset(&port_batches, 0, sizeof(port_batches));
 	if (device) {
+		device->own();
 		hw_device_remove(device);
 		delete device;
 		device = 0;
@@ -302,6 +360,7 @@ render_device_t::render_device_t()
 	memset(control_pictures, 0, sizeof(control_pictures));
 	memset(pages, 0, sizeof(pages));
 	frames = 0;
+	open_batches();
 	straight = depth_copied = false;
 	target = &frame;
 	program = 0;
@@ -472,7 +531,7 @@ program_t *render_device_t::get_program(unsigned int key)
 #undef V
 #undef F
 
-	message("<gl> program %x", key);
+	tell("<gl> program %x", key);
 	build(i + 1, v, f);
 	programs[i].key = key;
 	return &programs[i];
@@ -664,6 +723,7 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 	int count = 0;
 	const char *anisotropic = "_texture_filter_anisotropic";
 
+	own();
 	r_device_t::mode_init(windowed, keep_window);
 	r_renderer_t *renderer = current_renderer;
 	r_mode_t *mode = renderer->current_mode;
@@ -780,6 +840,7 @@ bool render_device_t::mode_init(bool windowed, bool keep_window)
 void render_device_t::close_gl()
 {
 
+	own();
 	close_target(&world);
 	close_target(&frame);
 	for (unsigned int k = 0; k < sizeof(programs) / sizeof(programs[0]); k++)
@@ -808,6 +869,7 @@ void render_device_t::close_gl()
 // The original closes the context first; the textures of the engine need it, so they go before (r_device_t).
 void render_device_t::mode_shutdown()
 {
+	own();
 	r_device_t::mode_shutdown();
 	if (state != HS_shutdown) {
 		if (current_renderer && current_renderer->current_mode) {
@@ -865,14 +927,11 @@ void render_device_t::make_control(int k, const port_control_t &c, float line)
 }
 
 // Into the finished picture: t, or the window
-void render_device_t::draw_controls(target_t *t)
+void render_device_t::draw_controls(target_t *t, const port_control_t *controls, int h)
 {
-	int w, h;
-
-	port_window_size(&w, &h);
 	for (int k = 0; k < PORT_CONTROLS; k++)
-		if (port_controls[k].alpha > 0.0f && port_controls[k].shade <= 0.0f)
-			make_control(k, port_controls[k], 0.004f * h / port_controls[k].r);
+		if (controls[k].alpha > 0.0f && controls[k].shade <= 0.0f)
+			make_control(k, controls[k], 0.004f * h / controls[k].r);
 	gl.BindFramebuffer(GL_FRAMEBUFFER, t ? t->id : 0);
 	cover(stamp_program);
 	gl.Enable(GL_BLEND);
@@ -880,7 +939,7 @@ void render_device_t::draw_controls(target_t *t)
 	bound[0] = 0;
 	gl.ActiveTexture(GL_TEXTURE0);
 	for (int k = 0; k < PORT_CONTROLS; k++) {
-		const port_control_t &c = port_controls[k];
+		const port_control_t &c = controls[k];
 		if (c.alpha <= 0.0f)
 			continue;
 		int size = v_max((int)(2.0f * c.r), 1);
@@ -896,10 +955,10 @@ void render_device_t::present()
 	int w, h;
 
 	finish_world();
+	port_window_size(&w, &h);
 	if (port_on_swap) {
-		if (port_controls_in_shot && port_controls_shown) {
-			draw_controls(&frame);
-		}
+		if (port_controls_in_shot && port_controls_shown)
+			draw_controls(&frame, port_controls, h);
 		if (GLuint wrong = gl.GetError()) {
 			if (!(bad_states & 8))
 				error("<gl> error %x", wrong);
@@ -908,41 +967,57 @@ void render_device_t::present()
 		port_on_swap();
 	}
 	if (!straight) {
-		port_window_size(&w, &h);
 		gl.BindFramebuffer(GL_FRAMEBUFFER, 0);
 		gl.Viewport(0, 0, w, h);
 		show(&frame, gamma());
 	}
 	if (port_controls_shown && !(straight && port_on_swap && port_controls_in_shot))
-		draw_controls(0);
-	port_widescreen = (float)v_atof(r_widescreen.get_value()) / 100.0f;
+		draw_controls(0, port_controls, h);
 	port_gl_swap(gl_sync.get_value()[0] != '0', v_atof(r_maxfps.get_value()));
-
-	settle();
-	gl.Enable(GL_DEPTH_TEST);
+	next_picture();
 	if (scale != v_atoi(r_scale.get_value()) || straight != can_be_straight(frame.width, frame.height))
 		open_frame(frame.width, frame.height);
+}
+
+void render_device_t::next_picture()
+{
+	settle();
+	gl.Enable(GL_DEPTH_TEST);
 	draw_into(world.id ? &world : &frame);
 }
 
 void render_device_t::swap_buffers()
 {
-	if (frame.width)
-		present();
+	bool later = false;
+
+	if (frame.width) {
+		port_widescreen = (float)v_atof(r_widescreen.get_value()) / 100.0f;
+		later = show_later();
+		if (!later) {
+			own_as_before();
+			present();
+		}
+	}
 	if (const char *problem = port_gl_problem())
 		error("<gl> %s", problem);
 	char speed[3][256];
 	if (port_speed(speed))
 		for (const char *line : speed)
 			message("<port> %s", line);
-	r_device_t::swap_buffers();
+	if (!later)
+		r_device_t::swap_buffers();
 }
 
 void render_device_t::clear(unsigned long mask, unsigned long color)
 {
+	own();
+	wipe(mask, color);
+}
+
+void render_device_t::wipe(unsigned long mask, unsigned long color)
+{
 	GLuint flags = 0;
 
-	r_device_t::clear(mask, color);
 	if (mask & 1) {
 		flags = GL_COLOR_BUFFER_BIT;
 		default_clear_color = color;
@@ -1002,7 +1077,7 @@ void render_device_t::modelview_set(const matrix_t *matrix)
 	matrix_t m;
 
 	if (projection_mode == PM_FRUSTUM) {
-		mult_matrix_matrix_no(&m, *matrix, *rend_camera_matrix());
+		mult_matrix_matrix_no(&m, *matrix, *port_camera());
 		mult_matrix_matrix_lo(&m, m, *(const matrix_t *)flip_z);
 	} else
 		mult_matrix_matrix_lo(&m, *matrix, *(const matrix_t *)flip_z);
@@ -1011,18 +1086,13 @@ void render_device_t::modelview_set(const matrix_t *matrix)
 
 void render_device_t::modelview_identity() { memcpy(modelview, flip_z, sizeof(modelview)); }
 
-void render_device_t::viewport(rect_t *rect)
+void render_device_t::take_place(const rect_t *rect)
 {
-	r_device_t::viewport(rect);
 	view[0] = (int)rect->l;
 	view[1] = (int)rect->b;
 	view[2] = (int)(rect->r - rect->l);
 	view[3] = (int)(rect->t - rect->b);
-	const r_mode_t *mode = current_renderer->current_mode;
-	if (frame.width != mode->x_res || frame.height != mode->y_res)  // the window has changed
-		open_frame(mode->x_res, mode->y_res);
-	else
-		draw_into(target);
+	draw_into(target);
 }
 
 void render_device_t::get_image(void *image, rect_t *rect)
@@ -1032,6 +1102,7 @@ void render_device_t::get_image(void *image, rect_t *rect)
 	unsigned char *rgba = (unsigned char *)malloc(w * h * 4);  // OpenGL ES reads only RGBA
 	unsigned char *d = (unsigned char *)image;
 
+	own();
 	finish_world();
 	gl.ReadPixels((GLint)rect->l, (GLint)rect->b, w, h, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
 	for (int k = 0; k < w * h; k++, d += 3)
@@ -1291,6 +1362,7 @@ void render_device_t::close_page(page_t *p)
 void render_device_t::hw_load(c_item_t *item)
 {
 	port_trace_t trace("give a texture");
+	join();
 	unsigned int unit = reg.current.s_state.unit;
 	r_state_t::t_state_s *t = &reg.current.t_state[unit];
 	texture_t *texture = (texture_t *)item->hw_data;
@@ -1395,8 +1467,15 @@ void render_device_t::load_texture(texture_t *texture, unsigned int unit, hbmp_t
 	gl.TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter_modes[mag - FLT_NEAREST]);
 }
 
+void render_device_t::hw_shd_free(c_item_t *item)
+{
+	own();
+	r_device_t::hw_shd_free(item);
+}
+
 void render_device_t::hw_free(c_item_t *item)
 {
+	own();
 	texture_t *texture = (texture_t *)item->hw_data;
 
 	for (unsigned int k = 0; k < UNITS; k++) {
@@ -1440,21 +1519,21 @@ void render_device_t::update_state(r_state_t *state, unsigned int mask)
 			if (t->obj.handle != current->obj.handle || !t->obj.handle) {
 				current->obj = t->obj;
 				reg.current.s_state.unit = unit;  // hw_load looks at this unit
-				t->obj.handle = ci_get_hw(t->obj.map[0]);
+				t->obj.handle = port_drawing.camera ? t->obj.map[0]->hw_data : ci_get_hw(t->obj.map[0]);
 				current->obj.handle = t->obj.handle;
 			}
 			p_st mode = current->texenv.mode;
 			current->texenv = t->texenv;
 			if (t->texenv.mode != EN_REPLACE && t->texenv.mode != EN_MODULATE && t->texenv.mode != EN_ADD) {
 				if (!(bad_states & 1))
-					error("<gl> texture environment %d", t->texenv.mode);
+					tell("<gl> texture environment %d", t->texenv.mode);
 				bad_states |= 1;
 				current->texenv.mode = mode;  // the original leaves OpenGL as it was
 			}
 			memcpy(current->texgen, t->texgen, sizeof(current->texgen));
 			if ((t->texgen[0].enabled && t->texgen[0].mode != P_SPHERE_MAP) || t->texgen[2].enabled || t->texgen[3].enabled) {
 				if (!(bad_states & 2))
-					error("<gl> texture coordinates %d", t->texgen[0].mode);
+					tell("<gl> texture coordinates %d", t->texgen[0].mode);
 				bad_states |= 2;
 			}
 			current->matrix.identity = t->matrix.identity;
@@ -1473,7 +1552,7 @@ void render_device_t::apply_state()
 	program_t *p = find_program();
 	if (!p) {
 		if (!(bad_states & 4))
-			error("<gl> too many programs");
+			tell("<gl> too many programs");
 		bad_states |= 4;
 		return;
 	}
@@ -1650,6 +1729,28 @@ static bool level_pass(const cspass_t &p, level_pass_t *to)
 	return true;
 }
 
+// For the log. While a batch is played that is not ours to write to, so the engine does it later (join).
+void render_device_t::tell(const char *format, ...)
+{
+	char text[256];
+	va_list args;
+
+	va_start(args, format);
+	v_vsnprintf(text, sizeof(text), format, args);
+	va_end(args);
+	if (!port_drawing.camera) {
+		message("%s", text);
+		return;
+	}
+	int size = (int)strlen(text);
+	if (told_size + size + 2 > (int)sizeof(told))
+		return;
+	if (told_size)
+		told[told_size++] = '\n';
+	strcpy(told + told_size, text);
+	told_size += size;
+}
+
 // The next mesh has another light map and nothing else is new; false: more has to be done for it. Most lie in one texture, see page_t.
 bool render_device_t::take_light_map(unsigned int unit, c_item_t *item)
 {
@@ -1658,9 +1759,8 @@ bool render_device_t::take_light_map(unsigned int unit, c_item_t *item)
 
 	if (now == next)
 		return now != 0;
-	if (!next || !now || !(item->flags & 4) || next->alpha != now->alpha)
+	if (!next || !now || next->alpha != now->alpha)
 		return false;
-	ci_get_hw(item);
 	t.obj.map[0] = item;
 	t.obj.handle = (void *)next;
 	if (bound[unit] != next->name())
@@ -1736,103 +1836,20 @@ void render_device_t::draw_mesh(const mesh_t *mesh, const level_pass_t &pass)
 	stats.tc += mesh->index_count / 3;
 }
 
-bool render_device_t::draw_level(r_bucket_t *bucket)
+#include "render_batch.h"
+
+void render_device_t::open_batches()
 {
-	enum { PASSES = 4 };
-	level_pass_t passes[PASSES];
-	cshader_t *cshader = (cshader_t *)ci_get_hw(bucket->shader_item);
-	unsigned int count = cshader->pass_count, i;
-	vptrlist_t *queue = &bucket->queue;
-	vptrlist_t::node_t *node;
-
-	if (!count || count > PASSES || draw_wireframe || !device_valid)
-		return false;
-	for (i = 0; i < count; i++)
-		if (!level_pass(cshader->pass[i], &passes[i]))
-			return false;
-	static const r_packet_driver_t *of_levels;  // map_packet_driver of duke_base
-	for (node = queue->get_first(); node; node = queue->get_next(node)) {
-		r_proto_t *proto = (r_proto_t *)vptrlist_t::get_ptr(node);
-		const rpacket_t *packet = proto->packet[0];
-		if (packet->driver != of_levels) {
-			if (strcmp(packet->driver->name, "map_e"))
-				return false;
-			of_levels = packet->driver;
-		}
-		if (proto->get_next() || proto->packet_count != 1 || proto->type != G_TRIANGLE_LIST || proto->count || proto->flags)
-			return false;
-		for (i = 0; i < count; i++) {
-			if (passes[i].light_map >= 0 && !proto->lmap_item || (passes[i].has >> A_COLOR & 1) && !packet->desc->tbl[3].count)
-				return false;
-			for (int k = 0; k < passes[i].layers; k++)
-				if (passes[i].coords[k] >= packet->desc->tbl[4].count)
-					return false;
-		}
-	}
-
-	stats.bc++;
-	reg.bucket = bucket;
-	reg.modelview = &bucket->matrix;
-	reg.i_modelview = &bucket->inverse;
-	reg.shader = (shader_t *)ci_get_mem_fix(bucket->shader_item);
-	reg.cshader = cshader;
-	verify_transform();
-	c_item_t *level = 0;
-	mesh_table_t *table = 0;
-	float time = 0.0f;  // of a texture with several pictures
-	bool ready = false;  // the state is that of the mesh before
-	for (node = queue->get_first(); node; node = queue->get_next(node)) {
-		r_proto_t *proto = (r_proto_t *)vptrlist_t::get_ptr(node);
-		rpacket_t *packet = proto->packet[0];
-		if (packet->get_item() != level) {
-			if (level)
-				ci_unfix(level);
-			level = packet->get_item();
-			table = (mesh_table_t *)ci_get_mem_fix(level);
-		}
-		const mesh_t *mesh = table->meshes[(size_t)packet->user[0]];
-		reg.proto = proto;
-		reg.vpacket = reg.ipacket = packet;
-		if (!ready || proto->time != time) {
-			for (i = 0; i < count; i++)
-				decode_state(i);
-			time = proto->time;
-			ready = false;
-		}
-		if (mesh->vertex_count) {
-			stats.mc++;
-			if (!same_light(mesh))
-				update_light();
-			for (i = 0; i < count; i++) {
-				const level_pass_t &pass = passes[i];
-				if (pass.light_map >= 0) {
-					r_state_t::t_state_s &t = reg.state[i].t_state[pass.light_map];
-					t.obj.map[0] = proto->lmap_item;
-					t.obj.handle = proto->lmap_item->hw_data;
-				}
-				if (!ready || count > 1 || pass.light_map >= 0 && !take_light_map(pass.light_map, proto->lmap_item)) {
-					update_state(&reg.state[i], 9);
-					ready = prepare(pass.has);
-				}
-				if (ready)
-					draw_mesh(mesh, pass);
-			}
-		}
-		rend_free_proto(proto);
-	}
-	if (level)
-		ci_unfix(level);
-	queue->remove_all();
-	ci_unfix(bucket->shader_item);
-	return true;
-}
-
-void render_device_t::render_bucket(r_bucket_t *const bucket)
-{
-	if (port_on_bucket)
-		port_on_bucket(bucket);
-	if (port_plain || !draw_level(bucket))
-		r_device_t::render_bucket(bucket);
+	batches = (batch_t *)calloc(BATCHES, sizeof(batch_t));
+	open = 0;
+	made = 0;
+	scenes = 0;
+	asked_projection = PM_NONE;
+	view_now = (view_t *)calloc(1, sizeof(view_t));
+	view_changed = false;
+	told_size = 0;
+	port_batch_number = 1;
+	port_batch_drawn = 0;
 }
 
 void render_device_t::hw_flush()
@@ -1857,7 +1874,7 @@ void render_device_t::hw_flush()
 		mode = GL_TRIANGLE_FAN;
 		break;
 	default:
-		error("<gl> wrong geometry type");
+		tell("<gl> wrong geometry type");
 		return;
 	}
 	if (reg.current.r_state.polygon.mode != P_LINE) {
@@ -1879,6 +1896,18 @@ void render_device_t::hw_flush()
 	free(lines);
 }
 
+// The engine asks for it before it draws lines. A mesh that is not drawn yet brings its own.
+void render_device_t::set_projection(projection_mode_t mode)
+{
+	if (left())
+		asked_projection = mode;
+	else {
+		join();
+		own_as_before();
+		r_device_t::set_projection(mode);
+	}
+}
+
 void render_device_t::line(unsigned long color, const vec3_t &a, const vec3_t &b)
 {
 	vec3_t points[2] = { a, b };
@@ -1889,6 +1918,10 @@ void render_device_t::line_strip(unsigned long color, const vec3_t *points, int 
 {
 	r_state_t state;
 
+	own_as_before();
+	if (asked_projection != PM_NONE)
+		r_device_t::set_projection(asked_projection);
+	asked_projection = PM_NONE;
 	memset(&state.s_state, 0, sizeof(state.s_state));
 	reset_state(&state);
 	modelview_set(rend_get_matrix());
@@ -1949,6 +1982,17 @@ void render_device_t::recache_v(unsigned int pass)
 	}
 }
 
+static void own() { device->own(); }
+static bool left() { return device->left(); }
+static void scene(bool begins) { device->scene(begins); }
+static void flush(bool begins)
+{
+	if (begins)
+		device->flush_begin();
+	else
+		device->flush_end();
+}
+
 extern "C" dlguard_proc_t *DLL_register(dlguard_proc_t *host, void *handle)
 {
 	HINSTANCE dll = (HINSTANCE)host->dll_handle;
@@ -1965,6 +2009,10 @@ extern "C" dlguard_proc_t *DLL_register(dlguard_proc_t *host, void *handle)
 	process_add(guard, -1, 0, 0);
 	device = new render_device_t;
 	hw_device_insert(device);
+	port_batches.own = own;
+	port_batches.left = left;
+	port_batches.scene = scene;
+	port_batches.flush = flush;
 	return guard;
 }
 

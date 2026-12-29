@@ -12,13 +12,17 @@ struct light_places_t {
 void port_pass_begin()
 {
 	static int passes;
+	if (port_batches.flush)
+		port_batches.flush(true);
 	port_pass = ++passes;
 	if (port_trace_on)
-		port_trace_begin("render", PT_WORK, 0);
+		port_trace_begin("record", PT_WORK, 0);
 }
 void port_pass_end()
 {
 	port_pass = 0;
+	if (port_batches.flush)
+		port_batches.flush(false);
 	if (port_trace_on)
 		port_trace_end();
 }

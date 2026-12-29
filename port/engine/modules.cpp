@@ -33,7 +33,14 @@ void *GetProcAddress(HINSTANCE__ *module, const char *name)
 }
 
 const float (*port_frustum)[4];  // set by the engine, read by the game
-void (*port_aside)(void (*work)());  // aside.cpp; the checks of single modules have no threads
+port_batches_t port_batches;
+port_drawing_t port_drawing;
+unsigned int port_batch_number, port_batch_drawn;
+bool port_points_stay;
+unsigned int (*port_work)(void (*f)(void *), void *arg, const char *name);  // aside.cpp; the checks of single modules have no threads
+bool (*port_work_over)(unsigned int job);
+void (*port_work_wait)(unsigned int job);
+void (*port_aside)(void (*work)());
 void (*port_aside_wait)();
 bool port_aside_busy;
 

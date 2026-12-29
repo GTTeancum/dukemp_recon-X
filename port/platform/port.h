@@ -65,13 +65,47 @@ extern bool (*port_mind)(class entity_t *e, unsigned int *v);                   
 extern void (*port_reach)(const vec3_t &pos, float *right, float *left);                            // tests: how far a shot flies to the sides; set by include/play_report.h
 bool port_gl_open();
 void port_gl_close();
-void port_gl_swap(bool sync, float max_rate);                                 // sync: waits for the screen; max_rate: frames in a second, 0: as the screen
+void port_gl_swap(bool sync, float max_rate, void (*give)(void (*show)(int), int value) = 0);  // give: has port_gl_show called later
+                                                                             // sync: waits for the screen; max_rate: frames in a second, 0: as the screen
 extern void (*port_on_swap)();                                                // tests: called when a picture is complete
 class r_bucket_t;
 extern void (*port_on_bucket)(const r_bucket_t *bucket);                      // tests: called for all that is drawn, in its order
 void *port_gl_proc(const char *name);
 void port_pass_begin();                                                       // the engine draws, and nothing of the game moves until port_pass_end (functions/rend_fog.cpp)
 void port_pass_end();
+// render_batch.h: what the engine has given away to be drawn
+struct port_batches_t {                                                       // all 0 without the renderer
+	void (*own)();                                                            // waits until all of it is drawn
+	bool (*left)();                                                           // is there something that is not drawn yet?
+	void (*scene)(bool begins);                                               // the engine chooses what is seen of a world
+	void (*flush)(bool begins);
+};
+extern port_batches_t port_batches;
+inline void port_drawn() { if (port_batches.own) port_batches.own(); }
+extern unsigned int port_batch_number, port_batch_drawn;                      // of the one that takes what is drawn now, and of the last that is drawn
+extern bool port_points_stay;                                                 // the points of the last model are where they stay (include/skinning.h)
+class matrix_t;
+class light_e;
+class sinst_t;
+class r_proto_t;
+class rpacket_t;
+struct port_fog_t {
+	int mode;
+	float density;
+	unsigned long color;
+};
+struct port_lamps_t {                                                         // copies of the lamps for one instruction of a shader
+	port_lamps_t *next;
+	const sinst_t *inst;
+	int count;
+	light_e **lamp;
+};
+struct port_drawing_t {                                                       // while a batch is drawn; camera 0: the way of the original, which asks the engine
+	const matrix_t *camera;
+	const port_fog_t *fog;
+	const port_lamps_t *lamps;
+};
+extern port_drawing_t port_drawing;
 // store.cpp: what the engine writes to files
 void port_store_begin();                                                      // from now on it may be collected
 bool port_store_end();                                                        // false: something since then could not be written
@@ -79,7 +113,9 @@ void port_store_flush();                                                      //
 long port_store_write(int fd, const void *data, unsigned int size);
 // gl_queue.cpp: the calls of OpenGL are made later, on some devices by a thread of their own
 void port_gl_do(void (*f)(int), int value);                                  // calls f where the context is, and waits
-void port_gl_show(void (*f)(int), int value, unsigned long long period);     // the same for the end of a picture, does not wait for it if time is short
+void port_gl_show(void (*f)(int), int value);                                // the same for the end of a picture, does not wait
+void port_gl_shown(unsigned long long period);                               // the engine: waits for it, if there is time
+bool port_gl_hold();                                                         // the engine: another thread may use OpenGL from now on, in its place
 extern unsigned long long port_gl_waited;                                    // nanoseconds of the engine's thread since the last one that were not work
 void port_gl_release();                                                      // the context is again that of the caller, until the next call of OpenGL
 void port_gl_stop();
@@ -145,7 +181,7 @@ struct port_trace_t {                                                          /
 };
 
 // speed.cpp: how fast the game is, for the log. Each sum has one thread that adds to it; the last four are microseconds.
-enum port_sum_t { PORT_DRAWS, PORT_CORNERS, PORT_TEXTURES, PORT_DRAWN, PORT_SHOWN, PORT_FOR_GL, PORT_FOR_MODELS, PORT_SUMS };
+enum port_sum_t { PORT_DRAWS, PORT_CORNERS, PORT_TEXTURES, PORT_DRAWN, PORT_SHOWN, PORT_FOR_GL, PORT_FOR_MODELS, PORT_BLOCKS, PORT_SUMS };  // BLOCKS: the wait of the other thread for OpenGL
 extern unsigned int port_sums[PORT_SUMS];
 void port_speed_thread(const char *name);
 bool port_speed(char (*text)[256]);
@@ -153,7 +189,11 @@ bool port_speed(char (*text)[256]);
 // Work beside the engine's thread (aside.cpp)
 bool port_threads(int cores);                                                 // this device has so many, and the engine alone is too slow for it (gl_queue.cpp)
 void port_aside_start();
-extern void (*port_aside)(void (*work)());                                    // 0: there is no thread for it
+extern unsigned int (*port_work)(void (*f)(void *), void *arg, const char *name);  // 0: there is no thread for it. Gives the job a number; one after the other
+extern bool (*port_work_over)(unsigned int job);
+extern void (*port_work_wait)(unsigned int job);
+unsigned long long port_work_time();                                          // nanoseconds until now
+extern void (*port_aside)(void (*work)());                                    // the same for Granny: from here to port_aside_wait it belongs to the other thread
 extern void (*port_aside_wait)();                                             // for the end of the work, if port_aside_busy
 extern bool port_aside_busy;                                                  // only the engine's thread reads and writes it
 
