@@ -32,7 +32,6 @@ RUNS = {
 # Places that the original has as well and that can do no harm: (kind, file, why)
 KNOWN = [('reference binding to null pointer', 'array.h', 'the address of the first element of an empty array; nobody reads it'),
          ('out of bounds', 'rend_viewport.cpp', 'the pointer in front of the stack; the next line pushes'),
-         ('heap-buffer-overflow', 'game_track_e.cpp', 'adjust_offset reads step_count[-1] after the last segment and does not use it'),
          ("valid value for type 'bool'", 'wave_effector_e.cpp', 'whether a mesh is seen, before the first picture says so: at worst its waves are calculated once for nothing')]
 
 
@@ -43,7 +42,7 @@ def short(text):
 
 
 def one(a, name, script, args, timeout=600, env={}):
-    r = run.Run(a, 'san_' + name, args, {'script.txt': script}, {'DUKEMP_SCRIPT': 'script.txt', **OPTIONS, **env}, timeout); return name, r
+    r = run.Run(a, 'san_' + name, args, {'script.txt': script}, {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_THREAD': '1', 'DUKEMP_ASIDE': '2', **OPTIONS, **env}, timeout); return name, r
 
 
 def reports(text):
@@ -68,10 +67,13 @@ def main():
     for n in a.names or list(RUNS):
         if n == 'levels': jobs += [(l, MENU + f'5000 map {l}\n14000 give health 1000\n14100 give all\n' + re.sub(r'^(\d+)', lambda m: str(int(m[1]) + 4000), WALK, flags=re.M) + '36000 quit\n', []) for l in level_names(a) if a.only in l]
         else: jobs.append((n, *RUNS[n]))
+    if not jobs: sys.exit('nothing to do')
+    if not re.search(rb'__(asan|msan|ubsan)_', a.exe.read_bytes()): sys.exit(f'{a.exe} was not built with a sanitizer')
     found = {}; ok = True
     with ThreadPoolExecutor(a.jobs) as ex:
         for name, r in ex.map(lambda j: one(a, *j[:3], env=j[3] if len(j) > 3 else {}), jobs):
-            text = (r.dir / 'stderr.txt').read_text(encoding='latin1'); l = [x for x in reports(text) if not any(k in x[0] and f in x[1] for k, f, _ in KNOWN)]; print(f'{name}: exit code {r.code} after {r.time:.0f} s, {len(l)} reports, errors {collections.Counter(r.errors).most_common(3)}', flush=True); ok &= r.code == 0 and not l
+            text = (r.dir / 'stderr.txt').read_text(encoding='latin1'); every = list(reports(text)); l = [x for x in every if not any(k in x[0] and f in x[1] for k, f, _ in KNOWN)]; print(f'{name}: exit code {r.code} after {r.time:.0f} s, {len(l)} reports and {len(every) - len(l)} known ones, errors {collections.Counter(r.errors).most_common(3)}', flush=True); ended = re.search(r'<port> \d+: quit', r.log) is not None; ok &= r.code == 0 and ended and not l
+            if not ended: print(f'{name}: the script did NOT come to its end')
             for kind, place, head, calls in l: x = found.setdefault((kind, place), [0, set(), head, calls]); x[0] += 1; x[1].add(name)
     for (kind, place), (n, runs, head, calls) in sorted(found.items(), key=lambda x: -x[1][0]):
         print(f'\n{n} x {kind}  {place}  ({len(runs)} runs: {" ".join(sorted(runs)[:4])})\n   {head[-200:]}'); print(*(f'      {i} {c}' for i, c in calls[:a.calls]), sep='\n')

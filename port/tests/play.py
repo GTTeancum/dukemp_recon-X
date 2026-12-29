@@ -775,11 +775,12 @@ def save_level(a, here):
         if 'cannot quick-save' in g.log()[-2000:]: return [f'cannot be saved here: {g.player()}']
         take(items[cut:][:6]); smash(things[3:6]); between = changed(before, state(g))
         if g.game()['checkpoint'] != at: return [f'a newer checkpoint: {g.game()["checkpoint"]}']  # F9 goes there, as it should
+        loads = g.log().count('server_load(')
         for i in range(3):
             g.say('quickload'); g.step(8)
             if g.game()['mode'] == '9': g.press('enter', 1); break
             g.seconds(3)
-        if not g.until(lambda: g.in_level(here), 30, 0.02): raise Dead(f'{here}: not loaded: {g.game()}')
+        if not g.until(lambda: g.in_level(here), 30, 0.02) or g.log().count('server_load(') == loads: raise Dead(f'{here}: not loaded: {g.game()}')
         return [d for d in changed(before, state(g)) if not any(d.startswith(f'{c} {n}: at ') for c, n in moving)], len(between), len(before[0])
 
 
@@ -1036,6 +1037,7 @@ CHECKS = {}
 def check(f): CHECKS[f.__name__[6:]] = f; return f
 def level_names(a): return [m for m in worlds(a) if not re.search('sky|stats|intro|e08p03_a03', m)]
 def side_by_side(f, l, n=4):
+    if not l: raise Dead('nothing to do')
     def one(x):
         try: return f(x)
         except Dead as d: return d
@@ -1077,10 +1079,11 @@ def check_things(a):
 @check
 def check_keep(a):
     """Every level: something is done, F5, more is done, F9, everything is as it was"""
-    out = []
+    out = []; done = 0
     for m, r in side_by_side(lambda m: save_level(a, m), level_names(a)):
+        done += not isinstance(r, Dead) and len(r) == 3 and r[1] > 0
         fine = not isinstance(r, Dead) and (r[0] == [] or str(r[0]).startswith(('cannot be saved here', 'a newer checkpoint'))); out.append((fine, f'{m}: {str(r)[:300]}'))
-    return out
+    return out + [(done > 0.8 * len(out), f'saved, changed and loaded in {done} of {len(out)} levels')]
 
 
 @check

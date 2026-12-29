@@ -75,13 +75,13 @@ void play_draw(char *p)
 {
 	const draw_t &d = *(draw_t *)p;
 	const block_t *b = playing;
-	const char *arrays = buffers ? 0 : b->arrays;
-	const unsigned short *index = (buffers ? 0 : b->index) + d.i;
+	const size_t arrays = buffers ? 0 : (size_t)b->arrays;  // with buffers OpenGL takes a place in them for a pointer
+	const void *index = (void *)((buffers ? 0 : (size_t)b->index) + d.i * sizeof(*b->index));
 
 	for (int k = 0; k < PORT_ARRAYS; k++)
 		if (d.has >> k & 1) {
 			bool color = port_array_size[k] == 4;
-			real.VertexAttribPointer(k, color ? 4 : port_array_size[k] / 4, color ? GL_UNSIGNED_BYTE : GL_FLOAT, color, 0, arrays + b->v_room * array_place[k] + d.v * port_array_size[k]);
+			real.VertexAttribPointer(k, color ? 4 : port_array_size[k] / 4, color ? GL_UNSIGNED_BYTE : GL_FLOAT, color, 0, (void *)(arrays + b->v_room * array_place[k] + d.v * port_array_size[k]));
 		}
 	port_sums[PORT_DRAWS]++;
 	port_sums[PORT_CORNERS] += d.i_count ? d.i_count : d.v_count;
@@ -236,7 +236,7 @@ void play_show(char *p)
 	since = SDL_GetTicksNS();
 	port_sums[PORT_SHOWN] += (unsigned int)((since - now) / 1000);
 	ready = 0;
-	late = late << 1 | (took > most / 10 * 9 || (Sint64)(since - last_shown) > most / 2 * 3);  // the second: whatever else may be slow, as the graphics chip
+	late = late << 1 | (most && (took > most / 10 * 9 || (Sint64)(since - last_shown) > most / 2 * 3));  // the second: whatever else may be slow, as the graphics chip
 	last_shown = since;
 	SDL_SetAtomicInt(&ahead, (late & late - 1) != 0);  // two or more; a single one is no reason
 	SDL_SignalSemaphore(shown);
@@ -247,6 +247,10 @@ void take_job(int on)
 	taken = !context || SDL_GL_MakeCurrent(window, on ? context : 0);
 	if (!taken)
 		SDL_Log("GL thread: %s", SDL_GetError());
+	if (on) {  // the time without a renderer, in the background for example, is not that of a picture
+		last_shown = SDL_GetTicksNS();
+		late = 0;
+	}
 }
 
 void take()
@@ -539,8 +543,10 @@ bool start_thread()
 	shown = SDL_CreateSemaphore(0);
 	unseen = 0;
 	making = showing = 0;
-	started[0] = SDL_GetTicksNS();
-	late = 0;
+	started[0] = last_shown = SDL_GetTicksNS();
+	drawing = ready = stalled = late = 0;
+	SDL_SetAtomicInt(&ahead, 0);
+	SDL_SetAtomicInt(&time_for_one, 0);
 	if (!filled || !empty || !done || !shown || !make_blocks(BLOCKS))
 		return false;
 	SDL_PropertiesID p = SDL_CreateProperties();

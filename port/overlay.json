@@ -4338,7 +4338,7 @@
    ]
   },
   {
-   "why": "before memory of the cache is given back or moved, everything that was given away to be drawn is drawn (platform/render_batch.h)",
+   "why": "before memory of the cache, or of a figure that is no longer there, is given back or moved, everything that was given away to be drawn is drawn (platform/render_batch.h)",
    "port_only": true,
    "every": [
     [
@@ -4362,6 +4362,11 @@
      "src/prism3d/memory.cpp",
      "void memory_manager::defragment(unsigned int size)\n{\n",
      "void memory_manager::defragment(unsigned int size)\n{\n\tport_drawn();\n"
+    ],
+    [
+     "src/skmod/skmod.cpp",
+     "SKMOD_API void skmod_free(c_item_t *item)\n{\n\tif (!item)\n\t\treturn;\n",
+     "SKMOD_API void skmod_free(c_item_t *item)\n{\n\tif (!item)\n\t\treturn;\n\tport_drawn();\n"
     ]
    ]
   },
@@ -4401,6 +4406,17 @@
      "src/duke_base/classes/platform_entity_e.cpp",
      "void platform_entity_e::set_alpha(unsigned char alpha)\n{\n",
      "void platform_entity_e::set_alpha(unsigned char alpha)\n{\n\tport_drawn();\n"
+    ]
+   ]
+  },
+  {
+   "why": "the way back along a track reads the number of steps in front of the table when the first segment is done; the value is not used",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/game_track_e.cpp",
+     "\t\t\t\t\ts = route_point_count;\n\t\t\t\ts--;\n\t\t\t\tt = step_count[s] - 1;",
+     "\t\t\t\t\ts = route_point_count;\n\t\t\t\ts--;\n\t\t\t\tt = s >= 0 ? step_count[s] - 1 : -1;"
     ]
    ]
   }

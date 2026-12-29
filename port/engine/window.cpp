@@ -66,6 +66,7 @@ static void resize(int width, int height)
 
 	if (!m || width < 16 || height < 16 || (m->x_res == width && m->y_res == height))
 		return;
+	port_drawn();  // the last picture is still for the old one
 	m->x_res = width;
 	m->y_res = height;
 	port_view_size(width, height);

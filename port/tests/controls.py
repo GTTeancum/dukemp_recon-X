@@ -220,11 +220,13 @@ def sizes(a):
     bad = []; count = 0
     def one(size):
         with Controls(a, 'size_' + size, {**TOUCH, **PAD}, window=size) as g:
+            pages = []
             for n in range(3):
-                for v in g.views().values():
+                texts = {i: v for i, v in g.views().items() if v['text']}; pages.append(sorted(words(v) for v in texts.values()))
+                for v in texts.values():
                     if v['text']: g.want(all(-0.001 <= c <= 1.001 for c in v['at']), f'{size}: {v["id"]} {words(v)} at {v["at"]}')
                 g.shot(f'page{n}'); g.pad(RB)
-            g.quit(); return g
+            g.want(min(map(len, pages)) > 5 and pages[0] != pages[1] != pages[2] != pages[0], f'{size}: three pages: {pages}'); g.quit(); return g
     with ThreadPoolExecutor(3) as ex:
         for g in ex.map(one, ('640x480', '480x320', '2400x1080', '1024x1366')): bad += g.bad; count += g.count
     return bad, count

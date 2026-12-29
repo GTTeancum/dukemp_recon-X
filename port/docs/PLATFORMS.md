@@ -20,7 +20,7 @@ As of 2026-12-27. "Runs" means that the automatic checks passed on that system o
 ## Which OpenGL
 
 The system no longer decides. `platform/sdl_window.cpp` asks the driver for OpenGL 3.3 core (not on Android), then OpenGL ES 3.0, then ES 2.0, and takes the first that it gives; `render.cpp` is one renderer for all three.
-`DUKEMP_GL=core`, `es3` or `es2` allows only that one, on every system; with `es2` the renderer keeps to ES 2.0 even if the driver gives a newer context. `prism3d.log` says `drawing with OpenGL ...`.
+`DUKEMP_GL=core`, `es3` or `es2` allows only that one, except on the Vita, which has only vitaGL, and `core` on Android; with `es2` the renderer keeps to ES 2.0 even if the driver gives a newer context. `prism3d.log` says `drawing with OpenGL ...`.
 
 The original asked for less: `src/gl` needs OpenGL 1.1. Two textures at once, clamping to the edge, compressed textures, mip levels from the driver and the other extensions are used where they are there (`extensions_init`), and `Readme.txt` of the game asks for
 a card with 8 MB, a Pentium II of 350 MHz and 64 MB of memory. So nothing in the game needs more than ES 2.0. The port asks for more than 1.1 only because it has shaders for the fixed functions, which core profiles and ES since 2.0 do not have.
@@ -80,10 +80,11 @@ Memory and speed below that tablet are unknown.
 
 on the device itself, or with `-DDUKEMP_CPU=aarch64 -DDUKEMP_SYSROOT=<system>` on a PC. The 626 units compile for `aarch64-linux-gnu`; that test borrowed the headers of an x86-64 system. Mesa on the Pi has OpenGL 3.1 and ES 3.1:
 llvmpipe told to say 3.1 makes the port take ES 3.0 by itself, and with 2.1 and ES 2.0 it takes ES 2.0.
-The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. OpenGL ES has its thread there as on Android (ARCHITECTURE.md, "A second thread").
+The workflow builds it natively in Debian 11 (glibc 2.31), with SDL3 made there too, as an archive and as an AppImage. OpenGL has its thread there as on Android (ARCHITECTURE.md, "A second thread").
 
 Played on a Raspberry Pi 5 with Debian 12, in text mode (SDL's `kmsdrm`), 2026-12-27: V3D 7.1 with ES 3.1 of Mesa 23.2, the demos to their end; sound is heard over HDMI (ALSA); speeds in ARCHITECTURE.md. Without a desktop 0.2.1 has three faults, all repaired in 0.2.2: it ends with a crash (textures were deleted after the driver was gone), it goes to 640x480 whatever the screen is, and the arrow of the system stays in the corner. Not tried there: a desktop, a gamepad, a Pi 4.
 "Out of range" or only 1024x768 come from the screen, not from the game: `video=` in `/boot/firmware/cmdline.txt` can force a mode that the screen does not know, and a screen whose description does not arrive (`EDID ... checksum is invalid` in the log of the kernel) offers no other modes.
+In text mode the game takes the mode that the screen prefers. If that has fewer than 49 pictures a second (some prefer 3840x2160 at 30), it takes the largest of the same shape with 60 (`find_mode`): on such a screen 2560x1440, and 56 pictures a second instead of 27 with loading included.
 
 ## Steam Deck
 

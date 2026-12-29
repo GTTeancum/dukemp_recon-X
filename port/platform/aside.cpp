@@ -18,6 +18,8 @@ unsigned int given, over;  // jobs until now; over: that the engine knows of
 unsigned int granny;       // its job
 void (*granny_work)();
 
+bool late;  // DUKEMP_ASIDE=2, for tests: this thread begins each job so late that the engine has gone on, and what it gives back too early is gone
+
 int SDLCALL run(void *)
 {
 	port_trace_thread("models");
@@ -30,6 +32,8 @@ int SDLCALL run(void *)
 		const job_t &j = jobs[k % MOST];
 		{
 			port_trace_t trace(j.name);
+			if (late)
+				SDL_Delay(5);
 			j.f(j.arg);
 		}
 		SDL_SignalSemaphore(end);
@@ -89,6 +93,7 @@ void port_aside_start()
 	const char *wanted = SDL_getenv("DUKEMP_ASIDE");
 	if (port_work || (wanted ? *wanted == '0' : !port_threads(2)) || !(begin = SDL_CreateSemaphore(0)) || !(end = SDL_CreateSemaphore(0)))
 		return;
+	late = wanted && *wanted == '2';
 	SDL_PropertiesID p = SDL_CreateProperties();
 	SDL_SetPointerProperty(p, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)run);
 	SDL_SetStringProperty(p, SDL_PROP_THREAD_CREATE_NAME_STRING, "models");

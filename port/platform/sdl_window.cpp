@@ -22,7 +22,7 @@ static SDL_FingerID fingers[PORT_FINGERS];  // which finger of SDL has which num
 static SDL_GLContext context;
 static float last_x, last_y;
 static int view_width = 640, view_height = 480;
-static float refresh = 60.0f;
+static SDL_AtomicInt refresh_rate;  // thousandths of a picture in a second; Android tells it on a thread of its own
 static int asked_interval = -1;            // for the context; -1: not yet
 static int swap_interval;                  // what it has
 static bool placed;                        // the window has the size that the engine wants; before that its size is nothing to follow
@@ -140,16 +140,18 @@ int port_next_rate(int rate)
 	return 0;
 }
 
+static void set_refresh(float rate) { SDL_SetAtomicInt(&refresh_rate, rate >= 20.0f ? (int)(rate * 1000.0f + 0.5f) : 60000); }
+
 static void read_refresh_rate()
 {
 #ifndef __ANDROID__
 	const SDL_DisplayMode *m = window ? SDL_GetCurrentDisplayMode(SDL_GetDisplayForWindow(window)) : 0;
-	refresh = m && m->refresh_rate >= 20.0f ? m->refresh_rate : 60.0f;
+	set_refresh(m ? m->refresh_rate : 0.0f);
 #endif
 }
 
 #ifdef __ANDROID__
-void port_screen_changed(float rate) { refresh = rate >= 20.0f ? rate : 60.0f; }  // android.cpp; SDL learns of a new rate only together with a new size
+void port_screen_changed(float rate) { set_refresh(rate); }  // android.cpp; SDL learns of a new rate only together with a new size
 #endif
 
 // SDL stops the thread of the engine while an Android app is in the background, and tells it here before and after.
@@ -380,6 +382,31 @@ void port_window_close()
 	window = 0;
 }
 
+#if !defined(__ANDROID__) && !defined(__vita__)
+// Without a desktop: the mode that the screen prefers. Some prefer 3840x2160 at 30 Hz over a cable that brings no more; then the largest of the same shape with 60
+// pictures a second, and of its rates the lowest.
+static const SDL_DisplayMode *find_mode()
+{
+	SDL_DisplayID display = SDL_GetDisplayForWindow(window);
+	const SDL_DisplayMode *wanted = SDL_GetDesktopDisplayMode(display);
+	static SDL_DisplayMode found;
+	if (wanted && wanted->refresh_rate > 0.0f && wanted->refresh_rate < 49.0f) {
+		int count = 0;
+		SDL_DisplayMode **all = SDL_GetFullscreenDisplayModes(display, &count);
+		SDL_zero(found);
+		for (int i = 0; i < count; i++) {  // the largest first
+			const SDL_DisplayMode &m = *all[i];
+			if (m.refresh_rate >= 59.0f && m.w * wanted->h == m.h * wanted->w && (!found.w || m.w == found.w && m.refresh_rate < found.refresh_rate))
+				found = m;
+		}
+		SDL_free(all);
+		if (found.w)
+			return &found;
+	}
+	return wanted;
+}
+#endif
+
 void port_window_mode(int width, int height, bool fullscreen)
 {
 	if (!window)
@@ -396,7 +423,7 @@ void port_window_mode(int width, int height, bool fullscreen)
 	fullscreen = fullscreen && !hide && !size;
 	// Without a desktop (a Raspberry Pi in text mode, handhelds) SDL takes the mode that is next to the size of the window, 640x480, unless it is told one
 	if (fullscreen && !SDL_strcmp(SDL_GetCurrentVideoDriver(), "kmsdrm"))
-		SDL_SetWindowFullscreenMode(window, SDL_GetDesktopDisplayMode(SDL_GetDisplayForWindow(window)));
+		SDL_SetWindowFullscreenMode(window, find_mode());
 #endif
 	SDL_SetWindowFullscreen(window, fullscreen);
 	if (!fullscreen) {
@@ -483,8 +510,11 @@ void port_gl_swap(bool sync, float max_rate, void (*give)(void (*show)(int), int
 {
 	static bool synced;
 	static Uint64 due;
+	const int thousandths = SDL_GetAtomicInt(&refresh_rate);
+	const float refresh = thousandths ? thousandths / 1000.0f : 60.0f;
 	if (max_rate <= 0.0f || max_rate > refresh * 0.98f && sync)
 		max_rate = refresh;
+	max_rate = SDL_max(max_rate, 1.0f);
 	// Every second picture of a screen of 120 for a limit of 60, and so on; if it does not divide the screen, the limit holds back and the screen still never
 	// shows parts of two frames. Tests must not depend on the screen.
 	float each = SDL_max(SDL_roundf(refresh / max_rate), 1.0f);
@@ -522,7 +552,7 @@ void port_gl_swap(bool sync, float max_rate, void (*give)(void (*show)(int), int
 	}
 	Uint64 now = SDL_GetTicksNS(), step = fixed_step();
 	Uint64 least = step ? step * 1000 : (Uint64)(1e9 / (synced && rate <= max_rate * 1.02f ? rate * 1.01 : max_rate));
-	due = SDL_max(due + least, now - least);
+	due = SDL_max(due + least, now > least ? now - least : 0);
 	if (due > now) {
 		port_trace_t trace("limit", PT_SHOW);
 		SDL_DelayPrecise(due - now);

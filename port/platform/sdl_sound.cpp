@@ -525,6 +525,31 @@ static void order(order_kind_t kind, port_sound_t *s, port_voice_t *v, int numbe
 		SDL_SignalSemaphore(wake);
 }
 
+// What port_sound_open has begun, also if that was not all
+static void let_go()
+{
+	SDL_DestroyAudioStream(output);
+	take();
+	output = 0;
+	while (voices)
+		drop(voices);
+	while (sounds)
+		drop(sounds);
+	if (wake)  // SDL for Windows does not bear a 0
+		SDL_DestroySemaphore(wake);
+	wake = 0;
+	SDL_QuitSubSystem(SDL_INIT_AUDIO);
+}
+
+// The last error of SDL, which letting go may replace
+static const char *failed()
+{
+	static char why[200];
+	SDL_strlcpy(why, SDL_GetError(), sizeof(why));
+	let_go();
+	return why;
+}
+
 void port_sound_close()
 {
 	if (!output)
@@ -533,16 +558,7 @@ void port_sound_close()
 	SDL_SignalSemaphore(wake);
 	SDL_WaitThread(thread, 0);
 	thread = 0;
-	SDL_DestroyAudioStream(output);
-	take();
-	output = 0;
-	while (voices)
-		drop(voices);
-	while (sounds)
-		drop(sounds);
-	SDL_DestroySemaphore(wake);
-	wake = 0;
-	SDL_QuitSubSystem(SDL_INIT_AUDIO);
+	let_go();
 }
 
 const char *port_sound_open(int rate)
@@ -552,18 +568,15 @@ const char *port_sound_open(int rate)
 		output_rate = rate;
 		SDL_SetAtomicInt(&stop, 0);
 		if (!(wake = SDL_CreateSemaphore(0)) || !SDL_InitSubSystem(SDL_INIT_AUDIO) || !(output = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, mix, 0)))
-			return SDL_GetError();
+			return failed();
 		SDL_PropertiesID p = SDL_CreateProperties();
 		SDL_SetPointerProperty(p, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER, (void *)work);
 		SDL_SetStringProperty(p, SDL_PROP_THREAD_CREATE_NAME_STRING, "sound");
 		SDL_SetNumberProperty(p, SDL_PROP_THREAD_CREATE_STACKSIZE_NUMBER, 1 << 18);  // the decoder has its tables there; the Vita gives only 64 KB
 		thread = SDL_CreateThreadWithProperties(p);
 		SDL_DestroyProperties(p);
-		if (!thread) {
-			SDL_DestroyAudioStream(output);
-			output = 0;
-			return SDL_GetError();
-		}
+		if (!thread)
+			return failed();
 		SDL_ResumeAudioStreamDevice(output);
 	}
 	return 0;

@@ -303,9 +303,12 @@ void render_device_t::flush_end()
 		submit();
 }
 
-// The textures for the state of a mesh; false: some are not loaded, or have changed
-static bool are_loaded(const cshader_t *cshader, const shader_t *shader, const r_proto_t *proto)
+// The textures for the state of a mesh: are all loaded, have some changed, or are some new or no longer in memory?
+enum loaded_t { ALL_LOADED, CHANGED, TO_READ };
+static loaded_t are_loaded(const cshader_t *cshader, const shader_t *shader, const r_proto_t *proto)
 {
+	loaded_t all = ALL_LOADED;
+
 	for (unsigned int i = 0; i < cshader->pass_count; i++) {
 		const cspass_t &pass = cshader->pass[i];
 		for (unsigned int k = 0; k < pass.layer_count; k++) {
@@ -317,18 +320,24 @@ static bool are_loaded(const cshader_t *cshader, const shader_t *shader, const r
 					item = shader->pass_table[code.arg[0].i].layers[code.arg[1].i].get_resource(proto->time);
 				else if ((code.opcode & 0xffff) == OP_LIGHTMAP)
 					item = proto->lmap_item;
-				if (item && (!(item->flags & 4) || !item->hw_data))
-					return false;
+				if (item && (!item->hw_data || !(item->flags & (CI_HW | CI_MEM)) && !item->im_data))
+					return TO_READ;
+				if (item && !(item->flags & CI_HW))
+					all = CHANGED;
 			}
 		}
 	}
-	return true;
+	return all;
 }
 
-// The way of the original: hw_load wants to know the state that a texture is for.
+// The way of the original: hw_load wants to know the state that a texture is for. To make room for what is read the cache may throw something out, and has everything
+// drawn before (port_drawn). That would change `reg' in the middle of this, so it is done first.
 void render_device_t::load_for(r_proto_t *proto, cshader_t *cshader, shader_t *shader)
 {
-	join();
+	if (are_loaded(cshader, shader, proto) == TO_READ)
+		own();
+	else
+		join();
 	reg.proto = proto;
 	reg.cshader = cshader;
 	reg.shader = shader;
@@ -474,13 +483,21 @@ bool render_device_t::record_level(r_bucket_t *bucket, shader_t *shader, cshader
 			reg.proto = proto;
 			reg.vpacket = reg.ipacket = packet;
 			if (!same_light(mesh)) {
-				if (is_used(light_map))
-					own();
+				if (is_used(light_map)) {
+					own();  // and what was drawn has left its own values in `reg'
+					reg.bucket = bucket;
+					reg.modelview = &bucket->matrix;
+					reg.i_modelview = &bucket->inverse;
+					reg.shader = shader;
+					reg.cshader = cshader;
+					reg.proto = proto;
+					reg.vpacket = reg.ipacket = packet;
+				}
 				update_light();
 				ready = false;
 			}
 			if (!ready || ready_time != proto->time || light_map && (!(light_map->flags & 4) || !light_map->hw_data)) {
-				if (!are_loaded(cshader, shader, proto))
+				if (are_loaded(cshader, shader, proto) != ALL_LOADED)
 					load_for(proto, cshader, shader);
 				ready = true;
 				ready_time = proto->time;
@@ -562,7 +579,7 @@ bool render_device_t::record_packets(r_bucket_t *bucket, shader_t *shader, cshad
 					if (!(proto->lmap_item->flags & 4))
 						load_for(proto, cshader, shader);
 				}
-				if (decode && !are_loaded(cshader, shader, first))
+				if (decode && are_loaded(cshader, shader, first) != ALL_LOADED)
 					load_for(first, cshader, shader);
 				streams_t s;
 				memset((void *)&s, 0, sizeof(s));

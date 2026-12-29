@@ -98,7 +98,7 @@ With `r_scale` 50 a frame had taken 38 ms, so the scale seemed to do nothing: th
 **One queue for all calls of OpenGL** (`platform/gl_queue.cpp`), on every system. The calls are written down with the vertices they need. It does two things that have nothing to do with each other, each with a switch of its own:
 
 - *Joining* (`DUKEMP_JOIN=0` turns it off): draws that follow each other with no other call between them have the same state and are made as one.
-- *A second thread* (`DUKEMP_THREAD`): it plays the queue, at most one picture later. On with OpenGL ES on Android, the Vita and Linux on ARM; without it the same queue is played by the engine.
+- *A second thread* (`DUKEMP_THREAD`): it plays the queue, at most one picture later. On by itself on Android and Linux on ARM with two cores or more and on the Vita, whatever OpenGL there is; if it cannot be started, or without it, the same queue is played by the engine.
 
 `render.cpp` knows of it in few places; calls that answer something wait. SDL takes the context of the thread that asks for events when an app goes to the background, so it is given back before (`port_gl_release`).
 
@@ -194,7 +194,7 @@ The engine's thread in `demo003`: choosing and sorting what is seen 22%, carryin
 
 What is left is spread out: drawing about 60%, the game itself 20 to 25%, animation 5%; few functions have more than 3% of their own.
 
-To measure: `DUKEMP_STEP` without the limit of `port_gl_swap`, else waiting for the screen rounds every time up to 17, 33 or 50 ms; `simpleperf` of the NDK with a debuggable app for the functions.
+To measure: `DUKEMP_STEP` with `DUKEMP_FAST=1` (without the limit of `port_gl_swap`), else waiting for the screen rounds every time up to 17, 33 or 50 ms; `simpleperf` of the NDK with a debuggable app for the functions.
 
 ## Memory, SIMD and compilers
 
@@ -238,7 +238,7 @@ Together 24 and 21% of the cycles. 64-bit: 3.64 and 4.02 before, 2.84 and 3.20 n
 The first two take 8% of the engine's cycles in `demo002` and 2% in `demo003`, and 18 and 5% of its reads from memory. A table with the last 4,096 answers for rays and boxes saved more instructions and no time in `demo002`: it was one more thing to read from memory.
 
 `DUKEMP_CHECK=1` goes the way of the original as well wherever a short way of this kind was taken, and compares: differences are on stderr at once, sums every 1,000 and at the end. `run.py answers` does it with the demos. With the campaign, all 63 levels and the tests of play, 7.2 million answers were compared and none differs; two faults put in on purpose were found.
-A new short way for the engine's work calls `port_compared`. The renderer's are compared by pictures (`run.py threads`, `mods`).
+A new short way for the engine's work calls `port_compared`. The renderer's are compared by pictures (`run.py threads`, `mods`): five of each demo, and the places and velocities of everything in each of its frames.
 
 **What did not pay, and is not there**
 
@@ -292,7 +292,7 @@ The rules are few:
 
 - A batch only says *where* the points are. That is enough, because before the engine chooses what is seen of the next picture, everything of the last one is drawn (`port_drawn` at the start of `server_t::draw`). What the game moves in between is copied: water (its streams are marked as changing), models when there are more poses than places.
 - Effects and text lie in a buffer of twice the size, where each flush goes on behind the last.
-- Whoever takes the renderer for something else (a texture that goes, a picture of the screen, memory of the cache that moves, a platform that fades) calls `port_drawn` first. The sky and other scenes within a scene are drawn by the engine at once.
+- Whoever takes the renderer for something else (a texture that goes, a picture of the screen, memory of the cache that moves, a platform that fades) or gives back what a batch may point to (`skmod_free`, a figure that is taken away) calls `port_drawn` first. `DUKEMP_ASIDE=2` finds a place where that is missing: the thread begins each job 5 ms late, and `tests/sanitize.py` reports what is already gone. The sky and other scenes within a scene are drawn by the engine at once.
 - Without the other thread the same batch is drawn at once at the same place, and `DUKEMP_PLAIN=1` is still the way of the original.
 
 The tests compare all four demos with `DUKEMP_PLAIN=1`: states and pictures are the same to the last bit. **That is not enough for a change here.** The first version passed them, and still read packets that the engine had already used for something else: on the PC the other thread was always quick enough.
@@ -332,7 +332,8 @@ A job is given three times a frame. A third to half of them find the thread at w
 
 It comes from the new rule for beginning a frame ("Order of the pictures" below). Its price: at 400 MHz 0.5% of the pictures of `demo003` come one late, before 0.1 to 0.2%, at 300 MHz 1.0% (before 0.6), and 0.3% in `demo002` (before none). At 1500 MHz there are none.
 
-**The long calls of OpenGL were a fault of the measuring.** In every 16th frame `settle` moves light maps that have been quiet for a second to their common page. The stand-in for a Vita copied that whole page, 4 MB, for each of them, up to 130 ms at 1500 MHz. The program for the Vita writes them in place (`vita_idle_part`), which the program on the Pi had not called.
+**The long calls of OpenGL were a fault of the measuring.** In every 16th frame `settle` moves light maps that have been quiet for a second to their common page. The stand-in for a Vita copied that whole page, 4 MB, for each of them, up to 130 ms at 1500 MHz. The program for the Vita writes them in place (`vita_idle_part`), which the program on the Pi had not called. On the tablet such a frame takes the thread of OpenGL some 3 ms longer. At the pace of its screen that makes no picture late: the slowest 2% of the pictures are not at the places of that rhythm, and moving never, or every 64 frames, gave no better times.
+**The longest frame of `demo003`** (at 47.1 s, 49 ms at an emulated 300 MHz, 10 ms at 1500 MHz, the same in all versions) is a grenade of a ratoid that bursts: an explosion, ten pieces of debris and three fragments, each made from its script with a model, a jet and a lamp. The original does the same in one frame.
 With it the slowest 1% of `demo003` at 300 MHz went from 137 to 21 ms. On real graphics chips: the longest block of draws takes 4.6 ms on the Pi's own at 1500 MHz; on the tablet such a frame takes about 3 ms more. There it was tried never to move a light map (median 16.7 ms and not 14.8), to move every 64 frames, and only 16 or more at once (no gain): it stays as it was.
 
 Slowest clock at which 95 of 100 frames are short enough for 60 a second, three cores, from the figures at 300 MHz: `demo002` 340 MHz, now 250; `demo003` 340, now 300. That is a core of the Pi, not one of the Vita. A fourth core gives nothing. With two cores the mean frame is 15% (`demo002`) and 10% (`demo003`) shorter with the other thread, and 2 to 5% longer than before without it, so it is started from two cores on.
@@ -350,7 +351,7 @@ On with Android, the Vita and Linux on ARM where there are two cores or more; `D
 
 More than nine tenths of the work happen while the engine works too. Few more frames come of it here, because the graphics chip holds back both devices; it is meant for a Vita, whose cores are slow.
 
-**Order of the pictures.** The engine reads the keys and begins a frame when its last picture has been shown (`port_gl_shown`). So what the player presses is seen with the next picture. Only when two or more of the last 64 pictures were late does it begin while one still waits: then no picture is lost, and the keys are seen one later.
+**Order of the pictures.** The engine reads the keys and begins a frame when its last picture has been shown (`port_gl_shown`). So what the player presses is seen with the next picture. Only when two or more of the last 64 pictures were late does it begin while one still waits: then no picture is lost, and the keys are seen one later. Without any pace, neither a screen nor a limit, it always does. The count begins again when the renderer does and when an app comes back from the background.
 Late is a picture whose work, from the beginning of its frame to its last draw, takes more than 0.9 of the time between two pictures, or that came more than one and a half such times after the one before. An earlier rule added up the work of the threads, although they work at the same time, and forgot a slow picture only after many quick ones; so it stayed ahead for nearly all of a demo that needed half the time.
 
 **What moved, 2026-12-27**, each because a timeline showed somebody waiting:
@@ -371,7 +372,7 @@ Late is a picture whose work, from the beginning of its frame to its last draw, 
 - *Lamps on models.* They ask for lamps that the game moves, so they stay with the engine.
 
 **Timelines.** `DUKEMP_TRACE=FILE` writes one for all threads, which `ui.perfetto.dev` opens and `python -I port/tools/trace.py FILE` sums up: how even the frames are, the work of the processor and the waits of each thread (for a full queue, an empty one, the driver, the screen, a core), how much of the work happens at the same time,
-the delay from an event to the picture. It reads the clock of the computer, not that of the game. Without the variable each place costs one comparison.
+the delay from the beginning of a frame, where the events are read, to its picture. The work of the processor is known on Linux, Android and macOS only. It reads the clock of the computer, not that of the game. Without the variable each place costs one comparison.
 
 **Figures, 2026-12-27.** Milliseconds; frames are median, 95%, 99%; the processor's work is for one frame, engine + OpenGL. "As fast as it goes" is without the screen's rate and with 1/30 s of the game in each frame.
 
@@ -443,7 +444,7 @@ To put the displays into the corners, the groups 301 to 310 of `ui/scripts/scr_h
 **Time.** The engine has no fixed tick: everything uses the length of the frame, so nothing has to be interpolated. The clock has microseconds instead of whole milliseconds, which at 120 frames made steps of
 8 and 9 ms. `port_frame_us` gives the frames even lengths while they keep step with the screen. What still depends on the rate: a jump is 2.5 % higher at 240 than at 30 to 120; it is so in the original.
 `gl_sync` is on by default. `r_maxfps` (0: the rate of the screen) limits the frames; the limit also holds when a driver does not wait or nobody sees the window. With `gl_sync` a limit that divides the rate of the screen (60 of 120)
-waits for every second picture or so; another one lets the clock hold back, and a frame is still shown whole.
+waits for every second picture or so; another one lets the clock hold back, and a frame is still shown whole. On Android and the Vita the clock does it for every limit.
 On Android `GameActivity` asks for the highest rate at the present size, because SDL does not, and passes on the rate that the system then gives.
 
 ## Sound

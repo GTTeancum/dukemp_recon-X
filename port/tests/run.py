@@ -66,6 +66,14 @@ def start(a):
             ({'sys/loaders', 'sys/skmod', 'duke/sys/duke_base', 'sys/client'} <= linked, f'{len(linked)} modules asked for'), (r.log.count('<cor> class ') > 100, f'{r.log.count("<cor> class ")} classes registered'), (bool(r.log) and not left, f'no error but {len(r.errors)} expected ones' if not left else str(left[:5]))]
 
 
+BROKEN_SHADER = re.compile(r'(shader of )?program \d+: ')     # as port/platform/gl_programs.cpp writes it
+
+
+def finished(r):
+    """The program did everything of its script, up to the word quit"""
+    return r.code == 0 and re.search(r'<port> \d+: quit', r.log) is not None
+
+
 def play(a, name, script, timeout=60, env={}): return Run(a, name, [], {'script.txt': script}, {'DUKEMP_SCRIPT': 'script.txt', **env}, timeout)
 
 
@@ -164,7 +172,7 @@ def screen(a):
     r = play(a, 'screen', '2500 shot logos.ppm\n12000 shot menu.ppm\n12500 quit\n'); shown = []
     for n in ('logos', 'menu'): w, h, colours, lit, mean = r.pictures.get(n, (0,) * 5); shown.append(((w, h) == (640, 480) and colours > 300 and 0.05 < lit < 0.6, f'{n}: {w}x{h}, {colours} colours, {lit:.0%} not black'))
     asked = [l for l in r.log.splitlines() if 'msgbox' in l and 'ui s' in l]
-    return [(r.code == 0, f'exit code {r.code}'), *shown, ('ui_hdl_intro' in r.log and 'ui_hdl_mainmenu ui/' in r.log and not asked, 'logos and menu without a question before them'), (bool(r.log) and 'shader:' not in r.log and 'program:' not in r.log, 'all shaders built')]
+    return [(r.code == 0, f'exit code {r.code}'), *shown, ('ui_hdl_intro' in r.log and 'ui_hdl_mainmenu ui/' in r.log and not asked, 'logos and menu without a question before them'), ('<gl> picture ' in r.log and not BROKEN_SHADER.search(r.log), 'all shaders built')]
 
 
 @check
@@ -215,12 +223,12 @@ def demos(a):
 @check
 def answers(a):
     """DUKEMP_CHECK=1: wherever the port takes a short way to an answer of the engine, the way of the original is gone as well. In the four demos both must say the same each time"""
-    names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); total = {}; out = []
+    names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); total = {}; out = [] if names else [(False, 'no demos')]
     with ThreadPoolExecutor(4) as ex: runs = list(ex.map(lambda n: play(a, 'answers_' + n, f'{MENU}4000 play {n}\n30500 quit\n', 100, {'DUKEMP_CHECK': '1', 'DUKEMP_STEP': '33333'}), names))
     for n, r in zip(names, runs):
         last = {what: (int(count), int(other)) for what, count, other in re.findall(r'(?m)^check: (.+): (\d+) compared, (\d+) different', (r.dir / 'stderr.txt').read_text())}
         for what, c in last.items(): t = total.setdefault(what, [0, 0]); t[0] += c[0]; t[1] += c[1]
-        out.append((r.code == 0, f'{n}: exit code {r.code}'))
+        out.append((finished(r) and 'restored from provided file' in r.log[r.log.rfind(f'demo/{n}.dem'):] and len(last) > 0, f'{n}: exit code {r.code}, compared: {last}'))
     return out + [(total.get(w, [0, 1])[0] > 100 and not total[w][1], f'{w}: %d compared, %d different' % tuple(total.get(w, [0, 0]))) for w in ('debris that lies', 'part of a light map')]
 
 
@@ -228,14 +236,15 @@ def both_ways(a, name, files={}):
     """The demos played as the original draws (no thread, no joined draws, none of the short ways of the port) and with all of these: the same pictures and the same places and velocities of everything, to the last bit"""
     names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); times = range(10, 31, 5); jobs = [(n, t) for n in names for t in '01']
     script = '1000 uset s_music_enabled 0\n1000 uset s_sfx_enabled 0\n' + MENU + '4000 play {}\n4500 state state.txt\n' + ''.join(f'{t}000 shot s{t}.ppm\n' for t in times) + '30500 quit\n'
-    env = lambda t: {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': t, 'DUKEMP_JOIN': t, 'DUKEMP_ASIDE': t, 'DUKEMP_PLAIN': '10'[int(t)]}
+    env = lambda t: {'DUKEMP_SCRIPT': 'script.txt', 'DUKEMP_GL': 'es3', 'DUKEMP_STEP': '33333', 'DUKEMP_THREAD': t, 'DUKEMP_JOIN': t, 'DUKEMP_ASIDE': t, 'DUKEMP_PLAIN': '10'[int(t)], 'DUKEMP_SPEED': '1'}
     with ThreadPoolExecutor(4) as ex: runs = dict(zip(jobs, ex.map(lambda j: Run(a, f'{name}_{j[0]}_{j[1]}', [], {**files, 'script.txt': script.format(j[0])}, env(j[1]), 100), jobs)))
     out = []
     for n in names:
         one, two = ([(r.dir / f's{t}.ppm').read_bytes() if (r.dir / f's{t}.ppm').exists() else None for t in times] for r in (runs[n, '0'], runs[n, '1'])); same = sum(x is not None and x == y for x, y in zip(one, two))
-        played = all(re.findall(r"playing demo from 'demo/(\w+)", runs[n, t].log)[-1:] == [n] for t in '01')
+        played = all(re.findall(r"playing demo from 'demo/(\w+)", runs[n, t].log)[-1:] == [n] and 'restored from provided file' in runs[n, t].log for t in '01')
+        work = [set(re.findall(r'(models|opengl) \d', ' '.join(re.findall(r'ms of work in a frame: (.*)', runs[n, t].log)))) for t in '01']; played &= work == [set(), {'models', 'opengl'}]     # the threads that there were
         one, two = ((runs[n, t].dir / 'state.txt').read_text().split('frame ') for t in '01'); first = next((x.split()[0] for x, y in zip(one, two) if x != y), None if len(one) == len(two) else 'the end')
-        out.append((played and same == len(times) and len(one) > 700 and not first and runs[n, '1'].code == 0, f'{n}: {same} of {len(times)} pictures the same, {len(one)} frames, another state from: {first}, the right demo played: {played}'))
+        out.append((played and same == len(times) and len(one) > 700 and not first and all(finished(runs[n, t]) for t in '01'), f'{n}: {same} of {len(times)} pictures the same, {len(one)} frames, another state from: {first}, the right demo played by one thread and by three: {played}'))
         # What spawner_entity_e throws out flies up, as the original does it (750 units a second at first); from a variable that nobody had set it once fell to the ground
         if n == 'demo002': out.append((re.search(r'(?m)^107 ego \S+ \S+ \S+ \S+ 43a5', one[0] + ''.join(one[1:])) is not None, 'demo002: the ego is thrown up'))
     return out or [(False, 'no demos')], runs
@@ -388,7 +397,7 @@ def first_level(a): return [level(a, 'e01p01_a01')]
 @check
 def levels(a):
     """All levels, six at a time; about two minutes; only by name"""
-    with ThreadPoolExecutor(6) as ex: return list(ex.map(lambda n: level(a, n), level_names(a)))
+    with ThreadPoolExecutor(6) as ex: return list(ex.map(lambda n: level(a, n), level_names(a))) or [(False, 'no levels')]
 
 
 @check

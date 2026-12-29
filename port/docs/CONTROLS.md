@@ -56,4 +56,4 @@ A longer list in another window: call `port_input->list_here(top, bottom, line)`
 
 ## Tests
 
-`tests/controls.py`: keyboard and mouse, gamepad alone, fingers alone, changing between them, an old `config.cfg`, and the pages in four shapes of the screen. Also `tests/run.py input touch pad`, `tests/play.py menus saves`. They ignore a real gamepad (`DUKEMP_TEST_PAD=0`).
+`tests/controls.py`: keyboard and mouse, gamepad alone, fingers alone, changing between them, an old `config.cfg`, and the pages in four shapes of the screen. Also `tests/run.py input touch pad`, `tests/play.py menus saves`. They ignore a real gamepad (`DUKEMP_TEST_PAD=0`) or pretend one (`1`).

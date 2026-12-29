@@ -5,7 +5,7 @@ length of a frame hangs on.
   python -I port/tools/trace.py FILE... [--game 7,48.5] [--short]
 
 --game: only frames between these seconds of the clock of the game. Times are milliseconds for one frame unless something else is said."""
-import argparse, bisect, collections, json
+import argparse, bisect, collections, json, sys
 from pathlib import Path
 
 
@@ -68,7 +68,7 @@ def report(file, first, last, short):
         elif e['ph'] == 'X': spans[e['tid']].append([e['ts'] / 1e3, (e['ts'] + e['dur']) / 1e3, e['name'], e['cat'], e['tdur'] / 1e3, 0.0, e['args']['n']])
         elif e['ph'] == 'C': numbers[e['tid'], e['name']].append((e['ts'] / 1e3, e['args']['n']))
     by = {n: k for k, n in names.items()}; frames = [s for s in spans[by['engine']] if s[2] == 'frame' and first * 1000 <= s[6] < last * 1000]
-    if len(frames) < 10: print(f'{file}: {len(frames)} frames'); return
+    if len(frames) < 10: sys.exit(f'{file}: only {len(frames)} frames in this part of the game')
     start, end = frames[0][0], frames[-1][0]; n = len(frames) - 1; length = [b[0] - a[0] for a, b in zip(frames, frames[1:])]; wall = end - start
     tracks = {names[k]: Track(names[k], s, start, end) for k, s in spans.items()}; engine = tracks['engine']; gl = tracks.get('opengl')
     cpu = {k: sum(t.work.values()) / n for k, t in tracks.items()}
