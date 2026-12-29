@@ -1,4 +1,4 @@
-// ui_window: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_window: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_WINDOW_E_H
 #define GAME_UI_WINDOW_E_H
 #include "game/gen/ui_group_e.h"
@@ -9,15 +9,15 @@ class ui_handler_e;
 class ui_window_e : public ui_group_e {	// size 0x23c
 public:
 	char wclass[32];	// 0x1e8
-	int field_208;	// 0x208
+	int window_flags;	// 0x208
 	bool field_20c;	// 0x20c
-	bool field_20d;	// 0x20d
+	bool panels_hidden;	// 0x20d
 	ui_view_e *selected_view;	// 0x210
 	ui_view_e *key_view;	// 0x214
 	ui_view_e *mouse_view;	// 0x218
 	ui_handler_e *handler_entity;	// 0x21c
-	float field_220;	// 0x220
-	float field_224;	// 0x224
+	float window_offset_x;	// 0x220
+	float window_offset_y;	// 0x224
 	vptrlist_t tabs;	// 0x228: views with a tab number, in their order
 	ui_window_e();
 	virtual evalue_def_t *get_evalue_root();
@@ -25,14 +25,14 @@ public:
 	virtual void sig_system();
 	virtual void init();
 	virtual void post_init();
-	virtual void vf_70();
-	virtual void vf_73(float dx, float dy, bool a3);
-	virtual bool vf_77(bool on);
-	virtual void vf_78(ui_event_t *event);
-	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);
-	virtual ui_view_e *vf_81(ui_view_e *view);
-	virtual ui_view_e *vf_82(ui_view_e *view);
-	virtual void vf_88(float x, float y);	// slot 88
+	virtual void draw_view();
+	virtual void offset_view(float dx, float dy, bool a3);
+	virtual bool set_visible(bool on);
+	virtual void handle_ui_event(ui_event_t *event);
+	virtual bool dispatch_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual ui_view_e *find_next_tab_view(ui_view_e *view);
+	virtual ui_view_e *find_prev_tab_view(ui_view_e *view);
+	virtual void set_window_offset(float x, float y);	// slot 88
 	virtual void set_selected_view(ui_view_e *view);	// slot 89
 	virtual void set_key_view(ui_view_e *view);	// slot 90
 	virtual void set_mouse_view(ui_view_e *view);	// slot 91

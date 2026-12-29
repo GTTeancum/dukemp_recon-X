@@ -1,4 +1,4 @@
-// ui_button_group: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_button_group: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_BUTTON_GROUP_E_H
 #define GAME_UI_BUTTON_GROUP_E_H
 #include "p3/p3_pml.h"
@@ -18,9 +18,9 @@ public:
 	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
-	virtual void vf_70();
-	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);
-	virtual void vf_83(int flags);
+	virtual void draw_view();
+	virtual bool dispatch_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual void on_view_changed(int flags);
 	static evalue_def_t evd_text;
 	static evalue_def_t *last_evalue_def() { return &evd_text; }
 };

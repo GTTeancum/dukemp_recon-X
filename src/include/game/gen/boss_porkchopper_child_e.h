@@ -1,4 +1,4 @@
-// boss_porkchopper_child: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// boss_porkchopper_child: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BOSS_PORKCHOPPER_CHILD_E_H
 #define GAME_BOSS_PORKCHOPPER_CHILD_E_H
 #include "game/gen/actor_mover_e.h"
@@ -21,8 +21,8 @@ public:
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
 	virtual const vec3_t &get_world_pos();
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual const char *get_damage_effect_script(float *) { return "scripts/particles/damage_sparks.sc"; }
 	void spawn_bolt(int bone, float radius, float duration);	// 0x12470
 	void explode(int bone);	// 0x12540
 };

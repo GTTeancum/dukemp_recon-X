@@ -5,7 +5,7 @@ uint32 section_0303::Get0() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_0;
+		Result = Data->width;
 	}
 	return Result;
 }
@@ -14,7 +14,7 @@ uint32 section_0303::Get8() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_8;
+		Result = Data->encoding;
 	}
 	return Result;
 }
@@ -27,7 +27,7 @@ uint32 section_0303::Get4() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_4;
+		Result = Data->height;
 	}
 	return Result;
 }

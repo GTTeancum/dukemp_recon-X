@@ -19,16 +19,16 @@ const char *classname_actor_teleffect = "actor_teleffect";
 // Memory of a model instance, as far as this file needs it
 #include "plugins/granny.h"
 struct skmod_model_mem_t {
-	int unk_0;	// members: skmod_inst_t in src/skmod/skmod.cpp
-	void *unk_4;
-	granny_sequence_t unk_8;
-	granny_state_t unk_10;
-	granny_rendering_t unk_dc;
+	int current;	// members: skmod_inst_t in src/skmod/skmod.cpp
+	void *model;
+	granny_sequence_t sequence;
+	granny_state_t state;
+	granny_rendering_t rendering;
 	bool unk_e4;
-	int unk_e8;
-	vec3_t unk_ec;
-	float unk_f8;
-	void *unk_fc;
+	int control;
+	vec3_t center;
+	float radius;
+	void *item;
 	int unk_100[5];
 	int *vertex_counts;	// 0x114, of the parts
 	int *index_counts;	// 0x118
@@ -88,7 +88,7 @@ void actor_teleffect_e::init()
 	sprite_shader = mm_precache("shaders/particles/teleffect.shd");
 	model_shader = mm_precache("shaders/effects/te_model_mesh.shd");
 	ring_shader = mm_precache("shaders/effects/te_round_mesh.shd");
-	entity_t *entity = game_module->sub_e9120(server, classname_flashlight, 0);
+	entity_t *entity = game_module->spawn_unsaved_entity(server, classname_flashlight, 0);
 	if (entity) {
 		possess(entity);
 		light = (flashlight_e *)entity;
@@ -104,7 +104,7 @@ void actor_teleffect_e::init()
 
 void actor_teleffect_e::destroy()
 {
-	class_137000::destroy();
+	actor_base_e::destroy();
 	if (sprite_shader)
 		ci_dec_refs(sprite_shader);
 	sprite_shader = 0;
@@ -141,23 +141,23 @@ void actor_teleffect_e::destroy()
 	if (sound_in)
 		snd_delete(sound_in);
 	sound_in = 0;
-	sub_76130(0);
+	set_effect_model(0);
 	memset(&ring, 0, sizeof(ring));
 	if (light)
 		srv_kill(server, light);
 }
 
-void actor_teleffect_e::sub_748a0(c_item_t *new_model, bool backwards)
+void actor_teleffect_e::start_effect(c_item_t *new_model, bool backwards)
 {
 	update_transforms();
-	sub_76130((c_item_t *)new_model);
+	set_effect_model((c_item_t *)new_model);
 	double now = server->loc_time;
 	start_time = now;
 	reverse = backwards;
-	sub_75240();
-	sub_75370(true);
-	sub_74ff0();
-	sub_75660();
+	alloc_part_meshes();
+	copy_part_meshes(true);
+	init_ring();
+	init_sprites();
 	if (sound_out && !backwards) {
 		snd_position(sound_out, get_world_pos());
 		snd_distances(sound_out, 1000.0f, 10000.0f);
@@ -168,13 +168,13 @@ void actor_teleffect_e::sub_748a0(c_item_t *new_model, bool backwards)
 		snd_play(sound_in);
 	}
 	set_transforms_dirty();
-	sub_75f80();
-	sub_74bb0();
-	sub_75b50();
-	sub_75e00();
+	update_sprites();
+	update_ring();
+	deform_model_overlay();
+	fade_model();
 }
 
-bool actor_teleffect_e::sub_749b0()
+bool actor_teleffect_e::is_effect_finished()
 {
 	if (start_time == 0.0)
 		return false;
@@ -186,18 +186,18 @@ bool actor_teleffect_e::sub_749b0()
 void actor_teleffect_e::c_handler()
 {
 	float t = 0.0f;
-	class_137000::c_handler();
+	actor_base_e::c_handler();
 	if (start_time > 0.0 && model) {
 		t = (float)(server->loc_time - start_time);
-		sub_75f80();
-		sub_74bb0();
-		sub_75370(false);
-		sub_75b50();
-		sub_75e00();
+		update_sprites();
+		update_ring();
+		copy_part_meshes(false);
+		deform_model_overlay();
+		fade_model();
 		t = reverse ? 1.0f - t / effect_time : t / effect_time;
 	}
-	if (sub_749b0())
-		sub_76130(0);
+	if (is_effect_finished())
+		set_effect_model(0);
 	if (light && t > 0.0f) {
 		light->mass.scale = (int)(65536.0f * 0.92f * t + 65536.0f * (t * (0.08f * t_sin_r((float)server->loc_time * 35.0f))));
 	}
@@ -212,9 +212,9 @@ void actor_teleffect_e::draw(const vec3_t &camera)
 	if (start_time > 0.0 && model) {
 		update_transforms();
 		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-		sub_74f50();
-		sub_74d90();
-		sub_74df0();
+		draw_sprites();
+		draw_ring();
+		draw_model_overlay();
 		rend_pop();
 	}
 }
@@ -222,7 +222,7 @@ void actor_teleffect_e::draw(const vec3_t &camera)
 // Largest horizontal extent of the bounds. The expression is written out at both uses in the original (a macro or typed twice); name ours.
 #define BOUNDS_RADIUS() __max((float)fabs(mins[2]), (float)__max(fabs(maxs[2]), (float)__max(fabs(mins[0]), (float)fabs(maxs[0]))))
 
-void actor_teleffect_e::sub_74bb0()
+void actor_teleffect_e::update_ring()
 {
 	double d = server->loc_time - start_time;
 	float t = (float)((d - circle_in) / circle_period);
@@ -240,13 +240,13 @@ void actor_teleffect_e::sub_74bb0()
 	}
 }
 
-void actor_teleffect_e::sub_74d90()
+void actor_teleffect_e::draw_ring()
 {
 	if (ring_shader)
 		rend_cache_render(0x8007, 0, 0, 0.0f, G_TRIANGLE_LIST, ring_shader, ring.vertex_count, ring.index_count, &ring.vertices, &ring.colors, &ring.coords, &ring.normals, 0, ring.indices, 0, 0.0f, 0xffffffff);
 }
 
-void actor_teleffect_e::sub_74df0()
+void actor_teleffect_e::draw_model_overlay()
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	if (model_shader && model) {
@@ -262,7 +262,7 @@ void actor_teleffect_e::sub_74df0()
 	}
 }
 
-void actor_teleffect_e::sub_74f50()
+void actor_teleffect_e::draw_sprites()
 {
 	if (model) {
 		vec3_t pos(0.0f, 0.0f, 0.0f);
@@ -271,7 +271,7 @@ void actor_teleffect_e::sub_74f50()
 	}
 }
 
-void actor_teleffect_e::sub_74ff0()
+void actor_teleffect_e::init_ring()
 {
 	int i;
 	if (!ring.vertices) {
@@ -298,7 +298,7 @@ void actor_teleffect_e::sub_74ff0()
 	}
 }
 
-void actor_teleffect_e::sub_75240()
+void actor_teleffect_e::alloc_part_meshes()
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	if (model) {
@@ -316,7 +316,7 @@ void actor_teleffect_e::sub_75240()
 	}
 }
 
-void actor_teleffect_e::sub_75370(bool measure)
+void actor_teleffect_e::copy_part_meshes(bool measure)
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	if (model) {
@@ -358,10 +358,10 @@ void actor_teleffect_e::sub_75370(bool measure)
 	}
 }
 
-void actor_teleffect_e::sub_75660()
+void actor_teleffect_e::init_sprites()
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
-	float step = (1.0f / game_module->sub_e7f40()) * sprite_step;
+	float step = (1.0f / game_module->get_effects_scale()) * sprite_step;
 	if (mem) {
 		int total = 0;
 		int vertex = 0;
@@ -427,7 +427,7 @@ void actor_teleffect_e::sub_75660()
 		ci_unfix(model);
 }
 
-void actor_teleffect_e::sub_75b50()
+void actor_teleffect_e::deform_model_overlay()
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	double now = server->loc_time;
@@ -459,7 +459,7 @@ void actor_teleffect_e::sub_75b50()
 		ci_unfix(model);
 }
 
-void actor_teleffect_e::sub_75e00()
+void actor_teleffect_e::fade_model()
 {
 	skmod_model_mem_t *mem = model ? (skmod_model_mem_t *)ci_get_mem_fix(model) : 0;
 	double now = server->loc_time;
@@ -489,7 +489,7 @@ void actor_teleffect_e::sub_75e00()
 }
 
 // Rising and falling sprites of the effect: colour from the time, movement by their speed.
-void actor_teleffect_e::sub_75f80()
+void actor_teleffect_e::update_sprites()
 {
 	int i;
 	unsigned char alpha;
@@ -520,7 +520,7 @@ void actor_teleffect_e::sub_75f80()
 	}
 }
 
-void actor_teleffect_e::sub_76130(c_item_t *new_model)
+void actor_teleffect_e::set_effect_model(c_item_t *new_model)
 {
 	if (model) {
 		ci_unlock(model);

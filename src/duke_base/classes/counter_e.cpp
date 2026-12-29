@@ -24,17 +24,17 @@ counter_e::counter_e()
 	regp(&start, "start");
 	regp(&stop, "stop");
 	regp(&reset, "reset");
-	field_298 = 0;
-	field_29c = 1;
-	field_2a0 = 0;
+	count_value = 0;
+	restart_pending = 1;
+	count_elapsed = 0;
 	count_from = 0;
 	count_to = 0;
 	frequency = def_frequency;
-	field_2a8 = 1;
+	is_counting_forward = 1;
 	repeat = false;
 	bounce = false;
 	start_active = false;
-	field_2a4 = 0;
+	is_counting = 0;
 }
 
 counter_e::~counter_e()
@@ -69,104 +69,104 @@ void counter_e::handler()
 		return;
 	if (start.changed) {
 		if (start.value)
-			field_2a4 = 1;
+			is_counting = 1;
 		start.reset();
 	}
 	if (stop.changed) {
 		if (stop.value)
-			field_2a4 = 0;
+			is_counting = 0;
 		stop.reset();
 	}
 	if (reset.changed) {
 		if (reset.value) {
-			field_29c = 1;
-			field_2a8 = 1;
+			restart_pending = 1;
+			is_counting_forward = 1;
 		}
 		reset.reset();
 	}
-	if (!field_2a4)
+	if (!is_counting)
 		return;
-	field_2a0 += (float)server->loc_tdelta;
+	count_elapsed += (float)server->loc_tdelta;
 	float step = 1.0f / frequency;
-	if (field_2a0 >= step) {
+	if (count_elapsed >= step) {
 		int n = 0;
-		while (field_2a0 >= step) {
-			field_2a0 -= step;
+		while (count_elapsed >= step) {
+			count_elapsed -= step;
 			n++;
 		}
-		if (field_29c == 1) {
-			field_29c = 0;
-			field_298 = count_from;
-			output.send(sid, uid, field_298);
+		if (restart_pending == 1) {
+			restart_pending = 0;
+			count_value = count_from;
+			output.send(sid, uid, count_value);
 			return;
-		} else if (field_2a8) {
+		} else if (is_counting_forward) {
 			if (count_to > count_from) {
-				field_298 += n;
-				if (field_298 > count_to) {
+				count_value += n;
+				if (count_value > count_to) {
 					if (repeat) {
 						if (bounce) {
-							field_298 = count_to * 2 - field_298;
-							field_2a8 = 0;
+							count_value = count_to * 2 - count_value;
+							is_counting_forward = 0;
 						} else
-							field_29c = 1;
+							restart_pending = 1;
 					} else {
-						field_298 = count_to;
-						field_2a4 = 0;
-						field_2a8 = 1;
-						field_29c = 1;
+						count_value = count_to;
+						is_counting = 0;
+						is_counting_forward = 1;
+						restart_pending = 1;
 					}
 				}
 			} else {
-				field_298 -= n;
-				if (field_298 < count_to) {
+				count_value -= n;
+				if (count_value < count_to) {
 					if (repeat) {
 						if (bounce) {
-							field_298 = count_to * 2 - field_298;
-							field_2a8 = 0;
+							count_value = count_to * 2 - count_value;
+							is_counting_forward = 0;
 						} else
-							field_29c = 1;
+							restart_pending = 1;
 					} else {
-						field_298 = count_to;
-						field_2a4 = 0;
-						field_2a8 = 1;
-						field_29c = 1;
+						count_value = count_to;
+						is_counting = 0;
+						is_counting_forward = 1;
+						restart_pending = 1;
 					}
 				}
 			}
 		} else if (count_to > count_from) {
-			field_298 -= n;
-			if (field_298 < count_from) {
+			count_value -= n;
+			if (count_value < count_from) {
 				if (repeat) {
 					if (bounce) {
-						field_298 = count_from * 2 - field_298;
-						field_2a8 = 1;
+						count_value = count_from * 2 - count_value;
+						is_counting_forward = 1;
 					} else
-						field_29c = 1;
+						restart_pending = 1;
 				} else {
-					field_298 = count_to;
-					field_2a4 = 0;
-					field_2a8 = 1;
-					field_29c = 1;
+					count_value = count_to;
+					is_counting = 0;
+					is_counting_forward = 1;
+					restart_pending = 1;
 				}
 			}
 		} else {
-			field_298 += n;
-			if (field_298 > count_from) {
+			count_value += n;
+			if (count_value > count_from) {
 				if (repeat) {
 					if (bounce) {
-						field_298 = count_from * 2 - field_298;
-						field_2a8 = 1;
+						count_value = count_from * 2 - count_value;
+						is_counting_forward = 1;
 					} else
-						field_29c = 1;
+						restart_pending = 1;
 				} else {
-					field_298 = count_to;
-					field_2a4 = 0;
-					field_2a8 = 1;
-					field_29c = 1;
+					count_value = count_to;
+					is_counting = 0;
+					is_counting_forward = 1;
+					restart_pending = 1;
 				}
 			}
 		}
-		output.send(sid, uid, field_298);
+		output.send(sid, uid, count_value);
 	}
 }
 
@@ -179,11 +179,11 @@ void counter_e::store_user_state(void *file)
 	value = reset.value;
 	vfs_write(file, &value, 1);
 	vfs_write(file, &output.value, 4);
-	vfs_write(file, &field_298, 4);
-	vfs_write(file, &field_29c, 4);
-	vfs_write(file, &field_2a0, 4);
-	vfs_write(file, &field_2a4, 4);
-	vfs_write(file, &field_2a8, 4);
+	vfs_write(file, &count_value, 4);
+	vfs_write(file, &restart_pending, 4);
+	vfs_write(file, &count_elapsed, 4);
+	vfs_write(file, &is_counting, 4);
+	vfs_write(file, &is_counting_forward, 4);
 }
 
 void counter_e::restore_user_state(void *file)
@@ -196,9 +196,9 @@ void counter_e::restore_user_state(void *file)
 	vfs_read(file, &value, 1);
 	reset.value = value;
 	vfs_read(file, &output.value, 4);
-	vfs_read(file, &field_298, 4);
-	vfs_read(file, &field_29c, 4);
-	vfs_read(file, &field_2a0, 4);
-	vfs_read(file, &field_2a4, 4);
-	vfs_read(file, &field_2a8, 4);
+	vfs_read(file, &count_value, 4);
+	vfs_read(file, &restart_pending, 4);
+	vfs_read(file, &count_elapsed, 4);
+	vfs_read(file, &is_counting, 4);
+	vfs_read(file, &is_counting_forward, 4);
 }

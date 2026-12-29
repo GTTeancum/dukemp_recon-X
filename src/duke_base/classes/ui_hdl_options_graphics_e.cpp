@@ -87,9 +87,9 @@ ui_hdl_options_graphics_e::~ui_hdl_options_graphics_e()
 	mem_sys_free(modes);
 }
 
-void ui_hdl_options_graphics_e::vf_70()
+void ui_hdl_options_graphics_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 	read_settings();
 }
 
@@ -99,7 +99,7 @@ void ui_hdl_options_graphics_e::update_device()
 
 	if (device && renderer) {
 		update_renderer();
-		ui_button_e *button = (ui_button_e *)window->vf_74(4);
+		ui_button_e *button = (ui_button_e *)window->find_view_by_id(4);
 		if (button) {
 			strcpy(name, device->name);
 			strupr(name);
@@ -108,7 +108,7 @@ void ui_hdl_options_graphics_e::update_device()
 			sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5 TYPE=1>%s</FONT>", name);
 			button->s2_pml = str;
 			button->d_pml = str;
-			button->vf_83(1);
+			button->on_view_changed(1);
 		}
 	}
 }
@@ -137,7 +137,7 @@ void ui_hdl_options_graphics_e::update_renderer()
 		}
 		fullscreen = v_atoi(cvar_get("r_fullscreen")->get_value());
 		update_fullscreen();
-		ui_button_e *button = (ui_button_e *)window->vf_74(6);
+		ui_button_e *button = (ui_button_e *)window->find_view_by_id(6);
 		if (button) {
 			strcpy(name, renderer->name);
 			strupr(name);
@@ -146,7 +146,7 @@ void ui_hdl_options_graphics_e::update_renderer()
 			sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5 TYPE=1>%s</FONT>", name);
 			button->s2_pml = str;
 			button->d_pml = str;
-			button->vf_83(1);
+			button->on_view_changed(1);
 		}
 	}
 }
@@ -155,7 +155,7 @@ void ui_hdl_options_graphics_e::update_fullscreen()
 {
 	char normal[256], selected[256];
 
-	ui_button_e *button = (ui_button_e *)window->vf_74(7);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(7);
 	if (button) {
 		button->set_active(true);
 		if (!renderer->can_render_windowed) {
@@ -172,7 +172,7 @@ void ui_hdl_options_graphics_e::update_fullscreen()
 		button->s_pml = normal;
 		button->s2_pml = selected;
 		button->d_pml = selected;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
 }
 
@@ -183,14 +183,14 @@ void ui_hdl_options_graphics_e::update_mode()
 	if (renderer) {
 		r_mode_t *mode = rend_mode_get(renderer, settings.mode);
 		if (mode) {
-			ui_button_e *button = (ui_button_e *)window->vf_74(9);
+			ui_button_e *button = (ui_button_e *)window->find_view_by_id(9);
 			if (button) {
 				sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5>%dx%dx%d</FONT>", mode->x_res, mode->y_res, mode->color_bits);
 				button->s_pml = str;
 				sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5 TYPE=1>%dx%dx%d</FONT>", mode->x_res, mode->y_res, mode->color_bits);
 				button->s2_pml = str;
 				button->d_pml = str;
-				button->vf_83(1);
+				button->on_view_changed(1);
 			}
 		}
 	}
@@ -200,7 +200,7 @@ void ui_hdl_options_graphics_e::update_tex_quality()
 {
 	char str[256];
 
-	ui_button_e *button = (ui_button_e *)window->vf_74(11);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(11);
 	if (button) {
 		switch (settings.tex_quality) {
 		case 2:
@@ -227,7 +227,7 @@ void ui_hdl_options_graphics_e::update_tex_quality()
 		}
 		button->s2_pml = str;
 		button->d_pml = str;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
 }
 
@@ -235,7 +235,7 @@ void ui_hdl_options_graphics_e::update_tex_filter()
 {
 	char str[256];
 
-	ui_button_e *button = (ui_button_e *)window->vf_74(15);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(15);
 	if (button) {
 		if (settings.tex_filter != 5) {
 			sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5>%s</FONT>", "@@i_bilinear@@");
@@ -250,7 +250,7 @@ void ui_hdl_options_graphics_e::update_tex_filter()
 			button->s2_pml = str;
 			button->d_pml = str;
 		}
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
 }
 
@@ -258,7 +258,7 @@ void ui_hdl_options_graphics_e::update_preset()
 {
 	char str[1024];
 	int i = 0;
-	def_pool_t *pool = game_module->sub_e6d10(DEF_GFX_DEFAULTS);
+	def_pool_t *pool = game_module->get_def_pool(DEF_GFX_DEFAULTS);
 	const char *name = "@@i_custom@@";
 	def_obj_t *setting = pool->find("setting", i);
 
@@ -271,14 +271,14 @@ void ui_hdl_options_graphics_e::update_preset()
 		setting = pool->find("setting", i);
 	}
 	if (name) {
-		ui_button_e *button = (ui_button_e *)window->vf_74(101);
+		ui_button_e *button = (ui_button_e *)window->find_view_by_id(101);
 		if (button) {
 			sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5>%s</FONT>", name);
 			button->s_pml = str;
 			sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5 TYPE=1>%s</FONT>", name);
 			button->s2_pml = str;
 			button->d_pml = str;
-			button->vf_83(1);
+			button->on_view_changed(1);
 		}
 	}
 }
@@ -286,8 +286,8 @@ void ui_hdl_options_graphics_e::update_preset()
 void ui_hdl_options_graphics_e::next_preset()
 {
 	int i = 0;
-	def_pool_t *pool = game_module->sub_e6d10(DEF_GFX_DEFAULTS);
-	ui_button_e *button = (ui_button_e *)window->vf_74(101);
+	def_pool_t *pool = game_module->get_def_pool(DEF_GFX_DEFAULTS);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(101);
 
 	if (button) {
 		settings.read(renderer, pool->find("setting", i));
@@ -311,19 +311,19 @@ void ui_hdl_options_graphics_e::next_preset()
 
 void ui_hdl_options_graphics_e::update_settings()
 {
-	ui_slider_e *slider = (ui_slider_e *)window->vf_74(13);
+	ui_slider_e *slider = (ui_slider_e *)window->find_view_by_id(13);
 	if (slider) {
-		slider->vf_86(2);
-		slider->vf_85(0);
-		slider->vf_84(settings.tex_detail);
-		slider->vf_83(1);
+		slider->set_max(2);
+		slider->set_min(0);
+		slider->set_slider_value(settings.tex_detail);
+		slider->on_view_changed(1);
 	}
-	slider = (ui_slider_e *)window->vf_74(19);
+	slider = (ui_slider_e *)window->find_view_by_id(19);
 	if (slider) {
-		slider->vf_86(2);
-		slider->vf_85(0);
-		slider->vf_84(settings.effects);
-		slider->vf_83(1);
+		slider->set_max(2);
+		slider->set_min(0);
+		slider->set_slider_value(settings.effects);
+		slider->on_view_changed(1);
 	}
 	update_tex_quality();
 	update_tex_filter();
@@ -336,20 +336,20 @@ void ui_hdl_options_graphics_e::read_settings()
 	find_device();
 	find_renderer();
 	update_device();
-	ui_slider_e *slider = (ui_slider_e *)window->vf_74(17);
+	ui_slider_e *slider = (ui_slider_e *)window->find_view_by_id(17);
 	if (slider) {
 		gamma = (float)atof(cvar_get("r_gamma")->get_value());
 		int position = (int)(17.0f - (gamma - 0.3f) * 10.0f);
-		slider->vf_86(17);
-		slider->vf_85(1);
-		slider->vf_84(position);
+		slider->set_max(17);
+		slider->set_min(1);
+		slider->set_slider_value(position);
 		slider->set_active(v_atoi(cvar_get("r_fullscreen")->get_value()) != 0);
 		if (slider->is_enabled()) {
 			slider->background = "<IMG SRC=ui/shd_options/slider_back.shd XSCALE=STRETCH YSCALE=STRETCH>";
 		} else {
 			slider->background = "<COLOR VALUE=FFA0A0A0><IMG SRC=ui/shd_options/slider_back.shd XSCALE=STRETCH YSCALE=STRETCH>";
 		}
-		slider->vf_83(1);
+		slider->on_view_changed(1);
 	}
 	settings.tex_quality = atoi(cvar_get("r_tex_quality")->get_value()) / 16;
 	settings.tex_detail = 2 - atoi(cvar_get("r_tex_detail")->get_value());
@@ -402,9 +402,9 @@ bool ui_hdl_options_graphics_e::accept()
 	if (strcmp(cvar->get_value(), str)) {
 		cvar->set(str);
 	}
-	slider = (ui_slider_e *)window->vf_74(13);
+	slider = (ui_slider_e *)window->find_view_by_id(13);
 	if (slider) {
-		settings.tex_detail = 2 - slider->vf_87();
+		settings.tex_detail = 2 - slider->get_slider_value();
 	}
 	sprintf(str, "%d", settings.tex_detail);
 	cvar = cvar_get("r_tex_detail");
@@ -416,9 +416,9 @@ bool ui_hdl_options_graphics_e::accept()
 	if (strcmp(cvar->get_value(), str)) {
 		cvar->set(str);
 	}
-	slider = (ui_slider_e *)window->vf_74(19);
+	slider = (ui_slider_e *)window->find_view_by_id(19);
 	if (slider) {
-		sprintf(str, "%d", slider->vf_87());
+		sprintf(str, "%d", slider->get_slider_value());
 		cvar = cvar_get("g_effects");
 		cvar->set(str);
 	}
@@ -437,14 +437,14 @@ bool ui_hdl_options_graphics_e::restore_gamma()
 	return true;
 }
 
-bool ui_hdl_options_graphics_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_options_graphics_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if ((message == 10 || message == 51 || message == 55) && id == 17) {
-		ui_slider_e *slider = (ui_slider_e *)window->vf_74(17);
+		ui_slider_e *slider = (ui_slider_e *)window->find_view_by_id(17);
 		if (slider) {
 			char str[64];
-			float position = slider->vf_87() * 0.1f;
+			float position = slider->get_slider_value() * 0.1f;
 			sprintf(str, "%f", 2.0f - position);
 			cvar_t *cvar = cvar_get("r_gamma");
 			cvar->set(str);

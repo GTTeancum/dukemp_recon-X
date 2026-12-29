@@ -11,14 +11,14 @@
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
 
-void ui_hdl_security_cam_e::vf_69()
+void ui_hdl_security_cam_e::on_window_detach()
 {
-	ui_handler_default_e::vf_69();
+	ui_handler_default_e::on_window_detach();
 }
 
-void ui_hdl_security_cam_e::vf_68()
+void ui_hdl_security_cam_e::on_window_attach()
 {
-	ui_handler_default_e::vf_68();
+	ui_handler_default_e::on_window_attach();
 }
 
 ui_hdl_security_cam_e::ui_hdl_security_cam_e()
@@ -30,9 +30,9 @@ ui_hdl_security_cam_e::~ui_hdl_security_cam_e()
 {
 }
 
-void ui_hdl_security_cam_e::vf_70()
+void ui_hdl_security_cam_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 	memset(buttons, 0, sizeof(buttons));
 }
 
@@ -43,19 +43,19 @@ void ui_hdl_security_cam_e::handler()
 			return;
 		}
 		for (int i = 0; i < 16; i++) {
-			if (buttons[i] && !game_module->sub_e9180(i)) {
+			if (buttons[i] && !game_module->get_joystick_button(i)) {
 				cmd_execute("ui h :securitycam");
 				break;
 			}
-			buttons[i] = game_module->sub_e9180(i);
+			buttons[i] = game_module->get_joystick_button(i);
 		}
 	}
 	ui_handler_default_e::handler();
 }
 
-bool ui_hdl_security_cam_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_hdl_security_cam_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_65(view, message, data, extra);
+	ui_handler_default_e::handle_view_message(view, message, data, extra);
 	if (window && window->is_visible() && view == window && (message == 11 || message == 51)) {
 		cmd_execute("ui h :securitycam");
 	}

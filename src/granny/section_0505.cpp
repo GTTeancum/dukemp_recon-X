@@ -9,7 +9,7 @@ uint32 section_0506::GetParent() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_0;
+		Result = Data->parent_index;
 	}
 	return Result;
 }

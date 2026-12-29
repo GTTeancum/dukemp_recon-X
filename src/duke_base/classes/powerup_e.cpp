@@ -1,0 +1,387 @@
+// Names: see the header.
+#include "game/weapon_states.h"
+#include "game/menu_command.h"
+#include "game/loop_forever.h"
+#include "p3/if_ci.h"
+#include <float.h>
+#include "game/gen/game_module_t.h"
+#include "game/gen/actor_player_e.h"
+#include "game/gen/actor_weapon_e.h"
+#include "p3/p3_collide.h"
+#include "p3/if_rend.h"
+#include "p3/p3_system.h"
+
+#include "game/pack_color.h"
+#pragma hdrstop
+#include "game/gen/powerup_e.h"
+
+static pickup_desc_t pickup_descs[32];	// models and skins of all kinds seen so far
+
+powerup_e::powerup_e()
+{
+	type_user |= 0x1000;
+	sprintf(name, "powerup");
+	if (!pickup_descs[0].check)
+		memset(pickup_descs, 0, sizeof(pickup_descs));
+	mass.stop_matcher.reset_rules(false);
+	mass.stop_matcher.accept_superset(0x100, 0, true);
+	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
+	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
+	mass.stop_matcher.deny_superset(2, 0x20, false);
+	mass.coll_matcher.reset_rules(false);
+	mass.coll_matcher.accept_superset(0x100, 0, true);
+	mass.coll_matcher.accept_superset(2, 0x100, true);
+	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
+	mass.coll_matcher.deny_superset(0x100, 0x20000, false);
+	mass.coll_matcher.deny_superset(2, 0x20, false);
+	mass.stop_imatcher.accept_superset(0x100, 0, true);
+	set_dimensions(vec3_t(16.0f, 16.0f, 16.0f));
+	mass.rotation_velocity = vec3_t(0.0f, 150.0f, 0.0f);
+	fade_stretch = 0;
+	fade_glow = 0;
+	fade_alpha = 0;
+	animated = 0;
+	mass.steady = true;
+	stays = 0;
+	fade_start = 0.0f;
+	glow_shader = 0;
+	respawn_shader = 0;
+	respawn_fade_sound = 0;
+	respawn_sound = 0;
+	active_pin.assign((pin_assign_t)2);
+	active_pin.set_type((pin_type_t)0);
+	regp(&active_pin, "is_active");
+	picked_up_pin.assign((pin_assign_t)2);
+	picked_up_pin.set_type((pin_type_t)0);
+	regp(&picked_up_pin, "picked_up");
+	respawned_pin.assign((pin_assign_t)2);
+	respawned_pin.set_type((pin_type_t)0);
+	regp(&respawned_pin, "respawned");
+	motes = (respawn_mote_t *)mem_sys_alloc(NUM_RESPAWN_MOTES * sizeof(respawn_mote_t));
+	mote_sprites = (sprite_t *)mem_sys_alloc(NUM_RESPAWN_MOTES * sizeof(sprite_t));
+	for (int i = 0; i < NUM_RESPAWN_MOTES; i++)
+		motes[i].sprite = &mote_sprites[i];
+	respawn_state = 0;
+	pick_up_time = 0.0f;
+	model_animation = 0;
+	s_role = NET_authority;
+	c_role = NET_simulated;
+	track_enabled = false;
+	kill_countdown = -1;
+}
+
+powerup_e::~powerup_e()
+{
+	mem_sys_free(motes);
+	mem_sys_free(mote_sprites);
+}
+
+
+void powerup_e::init()
+{
+	pickup_desc_t *desc = get_desc();
+	actor_game_fielder_e::init();
+	if (desc) {
+		set_model_skin(desc->model, desc->skin);
+		if (model_inst && desc->animation[0] && animated) {
+			model_animation = skmod_load_animation(desc->animation);
+			if (model_animation) {
+				skmod_control_t anim = skmod_add_animation(model_inst, model_animation);
+				if (anim) {
+					skmod_set_anim_parm(model_inst, anim, 3, loop_forever);
+					skmod_release_anim(model_inst, anim);
+				}
+			}
+		}
+	}
+	picked_up_pin.send(sid, uid, 0);
+	respawn_shader = mm_precache("shaders/particles/pwrup_respawn.shd");
+	respawn_fade_sound = snd_new("sounds/e01/powerups/respawn_fade.ogg", 1, server);
+	respawn_sound = snd_new("sounds/e01/powerups/respawn.ogg", 1, server);
+	if (model_inst)
+		appear();
+	else
+		disappear();
+}
+
+void powerup_e::destroy()
+{
+	get_desc();
+	actor_game_fielder_e::destroy();
+	if (glow_shader) {
+		ci_dec_refs(glow_shader);
+	}
+	if (respawn_shader) {
+		ci_dec_refs(respawn_shader);
+	}
+	if (respawn_fade_sound) {
+		snd_delete(respawn_fade_sound);
+	}
+	if (respawn_sound) {
+		snd_delete(respawn_sound);
+	}
+	if (model_animation) {
+		skmod_unload_animation(model_animation);
+	}
+}
+
+pickup_desc_t *powerup_e::get_desc()
+{
+	pickup_desc_t *desc = pickup_descs;
+	const char *model = get_model_name();
+	unsigned char check = game_module->get_name_check(model);
+	while (desc->model[0]) {
+		if (desc->check == check && strcmp(desc->name, model) == 0)
+			return desc;
+		desc++;
+	}
+	v_strncpy(desc->name, model, sizeof(desc->name));
+	desc->check = check;
+	set_desc(desc);
+	return desc;
+}
+
+void powerup_e::set_desc(pickup_desc_t *desc)
+{
+	const char *model = get_model_name();
+	sprintf(desc->model, "models/e01/powerups/%s.grn", model);
+	sprintf(desc->animation, "models/e01/powerups/%s_anim.grn", model);
+	sprintf(desc->skin, "models/e01/powerups/%s.shd", model);
+}
+
+void powerup_e::c_handler()
+{
+	run_respawn();
+	if (mass.physics && !gravity_disabled && mass.position_velocity[1] < 0.0f) {
+		tmatcher_t matcher;
+		vec3_t from;
+		vec3_t to;
+		from = mass.r_position;
+		float dy = (float)server->loc_tdelta * mass.position_velocity[1];
+		dy -= mass.dimensions[1];
+		dy -= 16.0f;
+		to = from + vec3_t(0.0f, dy, 0.0f);
+		matcher.reset_rules(false);
+		matcher.accept_superset(0x100, 0, true);
+		matcher.deny_superset(0x100, 0x10000, false);
+		matcher.deny_superset(0x100, 0x20000, false);
+		colldesc_t *hit = phys_ray_test(server, from, to, &matcher, &matcher);
+		if (hit) {
+			mass.r_position[1] = hit->local_pos[1] + mass.dimensions[1] + 16.0f;
+			set_transforms_dirty();
+			mass.position_velocity = vec3_t(0.0f, 0.0f, 0.0f);
+			gravity_disabled = true;
+			mass.steady = true;
+		}
+	}
+	if (fade_start > 0.0f) {
+		double t = (float)server->loc_time - fade_start;
+		if (t >= 0.5) {
+			disappear();
+		} else if (t < 0.2) {
+			double f = t * 5.0;
+			unsigned char c = (unsigned char)(f * 255.0);
+			glow.color = PACK_COLOR(c, c, c, 0xffffffff);
+		} else {
+			double f = (t - 0.2) * (1.0 / 0.3);
+			unsigned char c = (unsigned char)(255.0 - f * 255.0);
+			glow.color = PACK_COLOR(c, c, c, 0xffffffff);
+			if (fade_stretch)
+				model_scale[1] = f * 0.8 + 1.0;
+			if (fade_alpha)
+				set_alpha(c);
+			glow_scale = 1.0 - f * 0.8;
+		}
+	}
+	if (kill_countdown > -1 && kill_countdown-- <= 0 && !replicated)
+		srv_kill(server, this);
+}
+
+void powerup_e::touch(colldesc_t *desc)
+{
+	if ((desc->entity->type & 2) && (desc->entity->type_user & 0x100))
+		pick_up((actor_player_e *)desc->entity);
+}
+
+int powerup_e::pick_up(actor_player_e *player)
+{
+	pickup_desc_t *desc = get_desc();	// not used, but the call is in the original
+	pick_up_time = server->loc_time;
+	mass.physics = 0;
+	if (!picked_up_pin.value)
+		picked_up_pin.send(sid, uid, 1);
+	if (!fade_stretch && !fade_glow && !fade_alpha) {
+		disappear();
+		return 1;
+	}
+	if (fade_start == 0.0f)
+		fade_start = server->loc_time;
+	return 0;
+}
+
+void powerup_e::appear()
+{
+	pick_up_time = 0.0f;
+	mass.physics = 1;
+	mass.coll_matcher.accept_superset(2, 0x100, true);
+	draw_enabled = true;
+	active_pin.send(sid, uid, 1);
+	picked_up_pin.send(sid, uid, 0);
+	fade_start = 0.0f;
+	glow_scale = 1.0f;
+	glow.pos = vec3_t(0.0f, 0.0f, 0.0f);
+	glow.rotation = 0.0f;
+	glow.color = 0xff000000;
+	glow.size = 0.5f;
+	glow.uv0 = vec2_t(0.0f, 0.0f);
+	glow.uv1 = vec2_t(1.0f, 1.0f);
+}
+
+void powerup_e::disappear()
+{
+	fade_start = 0.0f;
+	mass.physics = 0;
+	mass.coll_matcher.reset_rules(false);
+	draw_enabled = false;
+	active_pin.send(sid, uid, 0);
+	if (!stays) {
+		kill_countdown = 1;
+	}
+}
+
+int powerup_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t, const vec3_t &)
+{
+	int n = 0;
+	int nv = 0;
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &n, points, &nv, get_edit_color());
+	return n;
+}
+
+void powerup_e::store_user_state(void *file)
+{
+	int version = 1;
+	actor_game_fielder_e::store_user_state(file);
+	vfs_write(file, &version, sizeof(version));
+	vfs_write(file, &mass.physics, sizeof(mass.physics));
+	float elapsed = pick_up_time;
+	if (elapsed > 0.0f)
+		elapsed = (float)server->loc_time - pick_up_time;
+	vfs_write(file, &elapsed, sizeof(elapsed));
+}
+
+void powerup_e::restore_user_state(void *file)
+{
+	int version;
+	actor_game_fielder_e::restore_user_state(file);
+	vfs_read(file, &version, sizeof(version));
+	vfs_read(file, &mass.physics, sizeof(mass.physics));
+	vfs_read(file, &pick_up_time, sizeof(pick_up_time));
+	if (pick_up_time > 0.0f)
+		pick_up_time = (float)server->loc_time - pick_up_time;
+	if (!mass.physics)
+		disappear();
+}
+
+void powerup_e::start_respawn()
+{
+	for (int i = 0; i < NUM_RESPAWN_MOTES; i++) {
+		if (i < NUM_RESPAWN_MOTES * 0.5f)
+			motes[i].sprite->pos = vec3_t(0.0f, (float)(rand() % 20 + 30), (float)(rand() % 20));
+		else
+			motes[i].sprite->pos = vec3_t(0.0f, -(float)(rand() % 20 + 30), (float)(rand() % 20));
+		motes[i].sprite->pos.rotate_yaw_rad(DEG2RAD((float)(rand() % 360)));
+		motes[i].sprite->rotation = (float)(rand() % 360);
+		motes[i].sprite->size = (rand() % 5) * 0.01f + 0.03f;
+		motes[i].sprite->color = 0;
+		motes[i].fade = 1.0f;
+		motes[i].sprite->uv0 = vec2_t(0.0f, 0.0f);
+		motes[i].sprite->uv1 = vec2_t(1.0f, 1.0f);
+	}
+	respawn_state = 1;
+	if (respawn_fade_sound) {
+		snd_position(respawn_fade_sound, get_world_pos());
+		snd_play(respawn_fade_sound);
+	}
+	respawned_pin.send(sid, uid, 1);
+}
+
+void powerup_e::run_respawn()
+{
+	float dt = get_tdelta();
+	bool done = true;
+	int i;
+	switch (respawn_state) {
+	case 1:
+		for (i = 0; i < NUM_RESPAWN_MOTES; i++) {
+			vec3_t pos;
+			pos = motes[i].sprite->pos;
+			if (i < NUM_RESPAWN_MOTES * 0.5f) {
+				pos[1] -= dt * 30.0f;
+				pos.rotate_yaw(dt * -400.0f);
+			} else {
+				pos[1] += dt * 30.0f;
+				pos.rotate_yaw(dt * 400.0f);
+			}
+			motes[i].fade = V_MAX(0.0f, motes[i].fade - dt);
+			unsigned char c = (unsigned char)((1.0f - motes[i].fade) * 255.0f);
+			if (c < 255)
+				done = false;
+			motes[i].sprite->pos = pos;
+			motes[i].sprite->color = PACK_COLOR(c, c, c, c);
+		}
+		if (done) {
+			for (i = 0; i < NUM_RESPAWN_MOTES; i++)
+				motes[i].fade = 1.0f;
+			respawn_state = 2;
+			if (respawn_sound) {
+				snd_position(respawn_sound, get_world_pos());
+				snd_play(respawn_sound);
+			}
+		}
+		break;
+	case 2:
+		for (i = 0; i < NUM_RESPAWN_MOTES; i++) {
+			unsigned char c = (unsigned char)(motes[i].fade * 255.0f);
+			motes[i].fade = V_MAX(0.0f, motes[i].fade - dt * 0.75f);
+			motes[i].sprite->color = PACK_COLOR(c, c, c, c);
+			if (c > 0)
+				done = false;
+		}
+		if (done)
+			respawn_state = 0;
+		break;
+	}
+}
+
+void powerup_e::draw(const vec3_t &camera)
+{
+	vec3_t origin(0.0f, 0.0f, 0.0f);
+	actor_game_fielder_e::draw(camera);
+	update_transforms();
+	rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
+	if (fade_glow && fade_start > 0.0f && glow_shader)
+		rend_sprite(glow_shader, origin, 255.0f, 1, &glow, 1.0f, glow_scale, false, -1.0f);
+	if (respawn_state > 0 && respawn_shader)
+		rend_sprite(respawn_shader, origin, 255.0f, NUM_RESPAWN_MOTES, mote_sprites, 1.0f, 1.0f, false, -1.0f);
+	rend_pop();
+}
+
+void powerup_e::set_alpha(unsigned char alpha)
+{
+	if (model_inst) {
+		unsigned long color = (alpha << 24) | 0xffffff;
+		int n = skmod_get_part_count(model_inst);
+		for (int i = 0; i < n; i++)
+			skmod_set_color(model_inst, i, color);
+	}
+}
+
+void powerup_e::precache_weapon(const char *script)
+{
+	entity_t *entity = game_module->spawn_unsaved_script(server, script, "powerup-precache");
+	if (entity) {
+		if ((entity->type & 2) && (entity->type_user & 0x800))
+			((actor_weapon_e *)entity)->precache_weapon_assets();
+		srv_kill(server, entity);
+	}
+}

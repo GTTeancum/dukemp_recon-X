@@ -1,4 +1,4 @@
-// timer_script: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// timer_script: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_TIMER_SCRIPT_E_H
 #define GAME_TIMER_SCRIPT_E_H
 #include "game/game.h"
@@ -20,7 +20,7 @@ public:
 	bool on;	// 0x1cc, name ours
 	timer_script_e();
 	virtual ~timer_script_e();
-	void sub_b72b0();	// reads the script
+	void parse_delays();	// 0xb72b0: reads the script
 	virtual evalue_def_t *get_evalue_root() { return &evd_run_once; }
 	virtual const char *get_classname() { return classname_timer_script; }
 	virtual const char *get_default_name() { return classname_timer_script; }

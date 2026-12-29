@@ -78,14 +78,14 @@ void ui_view_e::init()
 	update_screen();
 }
 
-void ui_view_e::vf_71()
+void ui_view_e::clear_area_override()
 {
 	area_set = false;
 	update_screen();
 }
 
 // Outline of the view; only for windows with field_20c.
-void ui_view_e::vf_70()
+void ui_view_e::draw_view()
 {
 	if (window && window->field_20c) {
 		unsigned long color = type_user & 0x100 ? 0xff505000 : 0xff505050;
@@ -194,10 +194,10 @@ void ui_view_e::handler()
 		area_flags &= ~4;
 	}
 	if (changed)
-		vf_83(changed);
+		on_view_changed(changed);
 }
 
-bool ui_view_e::vf_72(const char *command)
+bool ui_view_e::run_view_command(const char *command)
 {
 	arg_t args;
 	if (!command)
@@ -216,7 +216,7 @@ bool ui_view_e::vf_72(const char *command)
 		return true;
 	}
 	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "show")) {
-		vf_77(v_atoi(args.argv[2]) != 0);
+		set_visible(v_atoi(args.argv[2]) != 0);
 		return true;
 	}
 	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "select")) {
@@ -226,10 +226,10 @@ bool ui_view_e::vf_72(const char *command)
 	return false;
 }
 
-bool ui_view_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
+bool ui_view_e::dispatch_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (owner)
-		return ((ui_view_e *)owner)->vf_80(view, message, data, extra);
+		return ((ui_view_e *)owner)->dispatch_view_message(view, message, data, extra);
 	return false;
 }
 
@@ -254,7 +254,7 @@ void ui_view_e::update_screen()
 	screen_area.t = screen_area.b - from_y((float)fabs(area.b - area.t));
 }
 
-void ui_view_e::vf_83(int what)
+void ui_view_e::on_view_changed(int what)
 {
 	bool update = false;
 	if ((what & 0x10) && !(what & 0xe)) {
@@ -285,24 +285,24 @@ void ui_view_e::vf_83(int what)
 		update_screen();
 }
 
-ui_view_e *ui_view_e::vf_75(const char *view_name)
+ui_view_e *ui_view_e::find_view_by_name(const char *view_name)
 {
 	return !strcmp(name, view_name) ? this : 0;
 }
 
-ui_view_e *ui_view_e::vf_74(int view_id)
+ui_view_e *ui_view_e::find_view_by_id(int view_id)
 {
 	return view_id == get_id() ? this : 0;
 }
 
-void ui_view_e::vf_79(ui_event_t *event)
+void ui_view_e::handle_tab_navigation(ui_event_t *event)
 {
 	if (window) {
 		ui_view_e *view;
 		if (ui_get_ctrlcallback()(event) & 0x40)
-			view = vf_81(this);
+			view = find_next_tab_view(this);
 		else if (ui_get_ctrlcallback()(event) & 0x80)
-			view = vf_82(this);
+			view = find_prev_tab_view(this);
 		else
 			return;
 		if (view)
@@ -311,12 +311,12 @@ void ui_view_e::vf_79(ui_event_t *event)
 	}
 }
 
-void ui_view_e::vf_78(ui_event_t *event)
+void ui_view_e::handle_ui_event(ui_event_t *event)
 {
 	if (event->type == UIE_NONE)
 		return;
 	if (is_selected())
-		vf_79(event);
+		handle_tab_navigation(event);
 	switch (event->type) {
 	case UIE_POINTER: {
 		float x = event->pointer.x;
@@ -329,21 +329,21 @@ void ui_view_e::vf_78(ui_event_t *event)
 			mouse_y = event->pointer.y;
 			mouse_buttons = event->pointer.button;
 			if (mouse_entered)
-				vf_80(this, 0x38, 0, 0);
+				dispatch_view_message(this, 0x38, 0, 0);
 			if (moved)
-				vf_80(this, 0x37, &mouse_x, &mouse_y);
+				dispatch_view_message(this, 0x37, &mouse_x, &mouse_y);
 			if (mouse_buttons) {
 				if (event->pointer.down)
-					vf_80(this, 0x32, &mouse_buttons, 0);
+					dispatch_view_message(this, 0x32, &mouse_buttons, 0);
 				else
-					vf_80(this, 0x33, &mouse_buttons, 0);
+					dispatch_view_message(this, 0x33, &mouse_buttons, 0);
 			}
 		} else {
 			mouse_left = mouse_inside;
 			mouse_inside = false;
 			mouse_buttons = 0;
 			if (mouse_left)
-				vf_80(this, 0x35, 0, 0);
+				dispatch_view_message(this, 0x35, 0, 0);
 		}
 		if (mouse_inside && !is_selected())
 			set_input(true);
@@ -352,16 +352,16 @@ void ui_view_e::vf_78(ui_event_t *event)
 		break;
 	}
 	case UIE_KEY:
-		if (vf_80(this, event->key.down ? 10 : 11, &event->key.code, &event->key.flags))
+		if (dispatch_view_message(this, event->key.down ? 10 : 11, &event->key.code, &event->key.flags))
 			event->type = UIE_NONE;
 		break;
 	case UIE_JOY:
 		if (event->joy.buttons) {
-			if (vf_80(this, event->joy.down ? 0x1e : 0x1f, &event->joy.buttons, 0))
+			if (dispatch_view_message(this, event->joy.down ? 0x1e : 0x1f, &event->joy.buttons, 0))
 				event->type = UIE_NONE;
 		} else {
 			int held = ((event->joy.dir[3] << 1 | event->joy.dir[2]) << 1 | event->joy.dir[1]) << 1 | event->joy.dir[0];
-			if (held && vf_80(this, 0x20, &held, 0))
+			if (held && dispatch_view_message(this, 0x20, &held, 0))
 				event->type = UIE_NONE;
 		}
 		break;
@@ -377,7 +377,7 @@ bool ui_view_e::set_active(bool on)
 	return old;
 }
 
-bool ui_view_e::vf_77(bool on)
+bool ui_view_e::set_visible(bool on)
 {
 	bool old = visible;
 	visible = on;
@@ -404,19 +404,19 @@ bool ui_view_e::set_input(bool on)
 			else if (!(select_mode & 8))
 				window->set_key_view(0);
 		}
-		vf_80(this, !selected, 0, 0);
+		dispatch_view_message(this, !selected, 0, 0);
 	}
 	return old;
 }
 
 // Moves the view by a distance on the screen.
-void ui_view_e::vf_73(float x, float y, bool only_area)
+void ui_view_e::offset_view(float x, float y, bool only_area)
 {
 	if (!only_area)
 		coords.offset(csystem_width(x), csystem_height(y));
 	area.offset(csystem_width(x), csystem_height(y));
 	update_screen();
-	vf_83(3);
+	on_view_changed(3);
 }
 
 float ui_view_e::csystem_width(float width)
@@ -439,7 +439,7 @@ float ui_view_e::from_y(float height)
 	return height * -2.0f / (csystem.b - csystem.t);
 }
 
-void ui_view_e::vf_76()
+void ui_view_e::reset_pointer_state()
 {
 	mouse_entered = false;
 	mouse_left = false;
@@ -449,16 +449,16 @@ void ui_view_e::vf_76()
 	mouse_buttons = 0;
 }
 
-ui_view_e *ui_view_e::vf_81(ui_view_e *view)
+ui_view_e *ui_view_e::find_next_tab_view(ui_view_e *view)
 {
 	if (owner)
-		return ((ui_view_e *)owner)->vf_81(view);
+		return ((ui_view_e *)owner)->find_next_tab_view(view);
 	return 0;
 }
 
-ui_view_e *ui_view_e::vf_82(ui_view_e *view)
+ui_view_e *ui_view_e::find_prev_tab_view(ui_view_e *view)
 {
 	if (owner)
-		return ((ui_view_e *)owner)->vf_82(view);
+		return ((ui_view_e *)owner)->find_prev_tab_view(view);
 	return 0;
 }

@@ -3,6 +3,6 @@
 
 material_t::material_t()
 {
-	unk_0 = 0;
-	unk_4 = 0;
+	surface_friction = 0;
+	surface_priority = 0;
 }

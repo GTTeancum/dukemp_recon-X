@@ -12,7 +12,7 @@ const char *classname_area_waypoint = "area_waypoint";
 
 static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 
-evalue_def_t area_waypoint_e::evd_rotation = { class_1379c8::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(area_waypoint_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t area_waypoint_e::evd_rotation = { area_active_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(area_waypoint_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 
 area_waypoint_e::area_waypoint_e()
 {
@@ -21,7 +21,7 @@ area_waypoint_e::area_waypoint_e()
 	tripped.set_type(PT_logical);
 	tripped.value = 0;
 	regp(&tripped, "tripped");
-	class_138a88::vf_112();
+	area_player_e::load_player_dimensions();
 }
 
 area_waypoint_e::~area_waypoint_e()
@@ -45,25 +45,25 @@ int area_waypoint_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, ed
 	commands[command_count].color = 0xff80ff80;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
 	return command_count;
 }
 
-void area_waypoint_e::vf_111(actor_player_e *player)
+void area_waypoint_e::handle_actor(actor_player_e *player)
 {
-	if (!tripped.value && area_active.value && vf_110(player)) {
+	if (!tripped.value && area_active.value && overlaps_entity(player)) {
 		if (!(player->type_user & 0x100) || player->on_ground) {
-			vf_113(player, this, true);
+			set_checkpoint(player, this, true);
 			tripped.send(sid, uid, 1);
 		}
 	}
 }
 
-void area_waypoint_e::vf_113(actor_player_e *player, area_waypoint_e *destination, bool save)
+void area_waypoint_e::set_checkpoint(actor_player_e *player, area_waypoint_e *destination, bool save)
 {
-	if ((player->type & 2) && (player->type_user & 0x100) && !player->sub_7e050()) {
-		player->vf_145(destination->server->name, destination->name);
+	if ((player->type & 2) && (player->type_user & 0x100) && !player->is_dead()) {
+		player->set_checkpoint(destination->server->name, destination->name);
 		if (save)
-			game_module->game->sub_e1a00(0, 0);
+			game_module->game->save_map_state(0, 0);
 	}
 }

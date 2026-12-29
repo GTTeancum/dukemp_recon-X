@@ -38,10 +38,10 @@ roach_pod_e::roach_pod_e()
 	health = 25.0f;
 	spawner_uid = -1;
 	spawner = 0;
-	vf_98(vec3_t(15.0f, 23.5f, 15.0f));
-	field_c38 = 0.0f;
+	set_dimensions(vec3_t(15.0f, 23.5f, 15.0f));
+	pod_age = 0.0f;
 	hatched_anim = 0;
-	field_c58 = -1;
+	remove_frames = -1;
 	s_role = NET_authority;
 	c_role = NET_simulated;
 }
@@ -76,7 +76,7 @@ void roach_pod_e::destroy()
 	actor_model_e::destroy();
 }
 
-void roach_pod_e::sub_72570()
+void roach_pod_e::bind_roach_spawner()
 {
 	spawn_search("s=%d?u=%d", sid, spawner_uid);
 	spawner_entity_e *entity = (spawner_entity_e *)spawn_search_get();
@@ -112,20 +112,20 @@ void roach_pod_e::c_handler()
 {
 	actor_model_e::c_handler();
 	if (!spawner)
-		sub_72570();
-	field_c38 += (float)server->loc_tdelta;
-	if (field_c38 > 5.0f && model_inst && is_hatched && hatched_anim) {
+		bind_roach_spawner();
+	pod_age += (float)server->loc_tdelta;
+	if (pod_age > 5.0f && model_inst && is_hatched && hatched_anim) {
 		skmod_remove_anim(model_inst, hatched_anim);
 		hatched_anim = 0;
 	}
-	if (field_c58 > -1) {
-		if (field_c58 == 0)
+	if (remove_frames > -1) {
+		if (remove_frames == 0)
 			srv_kill(server, this);
-		field_c58--;
+		remove_frames--;
 	}
 }
 
-void roach_pod_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void roach_pod_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (type == 3 || type == 4)
 		return;
@@ -138,9 +138,9 @@ void roach_pod_e::vf_102(int type, float damage, const vec3_t &direction, object
 	}
 }
 
-void roach_pod_e::sub_727e0()
+void roach_pod_e::open_pod()
 {
-	sub_72950(get_world_pos() + vec3_t(0.0f, mass.dimensions[1] + 5.0f, 0.0f), false);
+	spawn_shell_chunks(get_world_pos() + vec3_t(0.0f, mass.dimensions[1] + 5.0f, 0.0f), false);
 	if (model_inst && hatch_data) {
 		skmod_control_t anim = skmod_add_animation(model_inst, hatch_data);
 		if (anim)
@@ -152,22 +152,22 @@ void roach_pod_e::sub_727e0()
 	is_hatched = true;
 }
 
-void roach_pod_e::sub_728b0()
+void roach_pod_e::break_pod()
 {
 	mass.physics = 0;
-	sub_72950(get_world_pos(), true);
+	spawn_shell_chunks(get_world_pos(), true);
 	if (!replicated)
-		field_c58 = 1;
+		remove_frames = 1;
 	gibbed.send(sid, uid, 1);
-	if (!is_hatched && game_module->sub_e7060(0))
-		game_module->sub_e7060(0)->sub_792f0(GIVE_HEALTH, 0, 1, 1, 0);
+	if (!is_hatched && game_module->get_local_player(0))
+		game_module->get_local_player(0)->send_give_event(GIVE_HEALTH, 0, 1, 1, 0);
 }
 
-void roach_pod_e::sub_72950(vec3_t position, bool large)
+void roach_pod_e::spawn_shell_chunks(vec3_t position, bool large)
 {
-	actor_gibs_e *gibs = (actor_gibs_e *)game_module->sub_e9120(server, classname_actor_gibs, 0);
+	actor_gibs_e *gibs = (actor_gibs_e *)game_module->spawn_unsaved_entity(server, classname_actor_gibs, 0);
 	if (gibs) {
-		gibs->sub_6b5c0("chunks");
+		gibs->set_gib_type("chunks");
 		gibs->puss = true;
 		gibs->spread = true;
 		gibs->force_multiplier = 1.0f;
@@ -218,14 +218,14 @@ void roach_pod_e::restore_user_state(void *file)
 	}
 }
 
-void roach_pod_e::vf_106(unsigned char message)
+void roach_pod_e::handle_net_message(unsigned char message)
 {
 	switch (message) {
 	case 1:
-		sub_728b0();
+		break_pod();
 		return;
 	case 2:
-		sub_727e0();
+		open_pod();
 		return;
 	default:
 		return;
@@ -248,6 +248,6 @@ int roach_pod_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_d
 	commands[command_count].color = 0xff008080;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff008080);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff008080);
 	return command_count;
 }

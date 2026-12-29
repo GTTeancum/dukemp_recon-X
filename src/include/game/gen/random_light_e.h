@@ -1,4 +1,4 @@
-// random_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// random_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_RANDOM_LIGHT_E_H
 #define GAME_RANDOM_LIGHT_E_H
 #include "game/game.h"
@@ -12,8 +12,8 @@ public:
 	float off_delay_min;	// 0xa90
 	float off_delay_max;	// 0xa94
 	bool start_on;	// 0xa98
-	float field_a9c;	// 0xa9c
-	bool field_aa0;	// 0xaa0
+	float toggle_countdown;	// 0xa9c
+	bool on_phase;	// 0xaa0
 	pin_t activate;	// 0xaa4
 	random_light_e();
 	virtual ~random_light_e();

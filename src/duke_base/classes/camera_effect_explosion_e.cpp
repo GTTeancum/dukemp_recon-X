@@ -42,7 +42,7 @@ void camera_effect_explosion_e::handler()
 			finished = true;
 			state = 2;
 			elapsed = 0.0f;
-			vf_65();
+			stop_shake();
 			if (!replicated)
 				srv_kill(server, this);
 		}
@@ -69,7 +69,7 @@ void camera_effect_explosion_e::handler()
 		float x = direction[0] * strength;
 		x *= fade;
 		x *= 5000.0f;
-		game_module->sub_e89a0(x, z, 0.05f);
+		game_module->apply_joystick_force(x, z, 0.05f);
 		next_push = now + 0.05f;
 	}
 	shake_rotation[1] = shake * fade;
@@ -79,9 +79,9 @@ void camera_effect_explosion_e::handler()
 		shake_rotation[0] = shake_rotation[1] * -0.5f;
 }
 
-void camera_effect_explosion_e::vf_64()
+void camera_effect_explosion_e::start_shake()
 {
-	class_1402d0::vf_64();
+	camera_shake_e::start_shake();
 	started = true;
 	elapsed = 0.0f;
 	state = 0;

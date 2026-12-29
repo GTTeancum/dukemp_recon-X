@@ -14,9 +14,9 @@ area_funk_e::~area_funk_e()
 {
 }
 
-void area_funk_e::vf_111(actor_player_e *player)
+void area_funk_e::handle_actor(actor_player_e *player)
 {
-	if (area_active.value && vf_110(player) && (player->type & 2) && (player->type_user & 0x100)) {
-		player->field_10fa = true;
+	if (area_active.value && overlaps_entity(player) && (player->type & 2) && (player->type_user & 0x100)) {
+		player->in_funk_area = true;
 	}
 }

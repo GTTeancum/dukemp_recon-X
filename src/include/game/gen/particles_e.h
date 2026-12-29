@@ -1,4 +1,4 @@
-// particles: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// particles: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PARTICLES_E_H
 #define GAME_PARTICLES_E_H
 #include "game/particles_class.h"
@@ -57,7 +57,7 @@ public:
 	virtual void system();
 	virtual void init();
 	virtual void draw(const vec3_t &);
-	virtual void vf_95(vec3_t pos, float dt);	// slot 95
+	virtual void update_particles(vec3_t pos, float dt);	// slot 95
 	void parse_graph(float **graph, int *count, const char *text);	// 0xf7c70
 	float graph_value(float base, float time, float span, const float *graph, int count);	// 0xf85c0
 	float random(float min, float max);	// 0xf8650

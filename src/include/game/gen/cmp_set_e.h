@@ -1,4 +1,4 @@
-// cmp_set: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// cmp_set: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_CMP_SET_E_H
 #define GAME_CMP_SET_E_H
 #include "game/game.h"
@@ -23,7 +23,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void destroy();
-	bool sub_abf40();
+	bool check_set_membership();	// 0xabf40
 	static evalue_def_t evd_compare_type, evd_values, evd_pass_through, evd_signal_type;
 	static evalue_def_t *last_evalue_def() { return &evd_signal_type; }
 };

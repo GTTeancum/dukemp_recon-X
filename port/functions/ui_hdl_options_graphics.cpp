@@ -1,19 +1,19 @@
 // unit: src/duke_base/classes/ui_hdl_options_graphics_e.cpp
 // replaces: void ui_hdl_options_graphics_e::update_device()
 // Port: entries for what the port can choose, in the places of those that would do nothing here. WIDESCREEN VIEW for DRIVER, VSYNC for RENDERER,
-// RENDER SCALE for RESOLUTION, FRAME LIMIT for TEXTURE QUALITY. The words are in game_module_t::sub_e8070, the rest in port/overlay.json.
+// RENDER SCALE for RESOLUTION, FRAME LIMIT for TEXTURE QUALITY. The words are in game_module_t::expand_localized_text, the rest in port/overlay.json.
 static void set_entry(ui_window_e *window, int id, const char *value)
 {
 	char str[256];
 
-	ui_button_e *button = (ui_button_e *)window->vf_74(id);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(id);
 	if (button) {
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5>%s</FONT>", value);
 		button->s_pml = str;
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5 TYPE=1>%s</FONT>", value);
 		button->s2_pml = str;
 		button->d_pml = str;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
 }
 
@@ -23,9 +23,9 @@ enum { WIDE_SLIDER = 4, WIDE_TEXT = 24, WIDE_STEP = 5 };
 
 static ui_slider_e *widescreen_slider(ui_window_e *window)
 {
-	ui_view_e *there = window->vf_74(WIDE_SLIDER);
-	ui_slider_e *like = (ui_slider_e *)window->vf_74(17);
-	if (window->vf_74(WIDE_TEXT))
+	ui_view_e *there = window->find_view_by_id(WIDE_SLIDER);
+	ui_slider_e *like = (ui_slider_e *)window->find_view_by_id(17);
+	if (window->find_view_by_id(WIDE_TEXT))
 		return (ui_slider_e *)there;
 	if (!there || !like)
 		return 0;
@@ -42,26 +42,26 @@ static ui_slider_e *widescreen_slider(ui_window_e *window)
 	slider->d_pml = like->d_pml.get_text();
 	slider->p_pml = like->p_pml.get_text();
 	slider->tab = there->tab;
-	slider->vf_86(100 / WIDE_STEP);
-	slider->vf_85(0);
+	slider->set_max(100 / WIDE_STEP);
+	slider->set_min(0);
 	there->set_id(WIDE_TEXT);
 	there->tab = -1;
 	there->coords.l = slider->coords.r + 10.0f;
 	there->set_active(false);
-	there->vf_83(0x29);
+	there->on_view_changed(0x29);
 	slider->set_id(WIDE_SLIDER);
 	((ui_group_e *)there->owner)->insert(slider, 0);
-	slider->vf_83(9);
+	slider->on_view_changed(9);
 #ifdef __ANDROID__
 	// The app always covers the screen, and the system never tears a picture: no VSYNC, no FULLSCREEN. What stands above them moves down
-	float top = there->coords.t, up = window->vf_74(6)->coords.t, end = window->vf_74(7)->coords.b;
+	float top = there->coords.t, up = window->find_view_by_id(6)->coords.t, end = window->find_view_by_id(7)->coords.b;
 	for (ui_view_e *view = window->get_first_child(); view; view = (ui_view_e *)view->next_in_context) {
 		if (view->coords.t >= up && view->coords.b <= end) {
 			view->set_id(-1);
-			view->vf_77(false);
+			view->set_visible(false);
 		} else if (view == slider || view->coords.t == top) {
 			view->coords.offset(0.0f, 2.0f * (up - top));
-			view->vf_83(9);
+			view->on_view_changed(9);
 		}
 	}
 #endif
@@ -74,7 +74,7 @@ void ui_hdl_options_graphics_e::update_widescreen()
 
 	ui_slider_e *slider = widescreen_slider(window);
 	if (slider) {
-		slider->vf_84(widescreen / WIDE_STEP);
+		slider->set_slider_value(widescreen / WIDE_STEP);
 		sprintf(str, "%d", widescreen);
 		set_entry(window, WIDE_TEXT, str);
 	}
@@ -86,17 +86,17 @@ void ui_hdl_options_graphics_e::try_widescreen()
 	char str[16];
 
 	ui_slider_e *slider = widescreen_slider(window);
-	if (slider && widescreen != slider->vf_87() * WIDE_STEP) {
-		widescreen = slider->vf_87() * WIDE_STEP;
+	if (slider && widescreen != slider->get_slider_value() * WIDE_STEP) {
+		widescreen = slider->get_slider_value() * WIDE_STEP;
 		port_widescreen_try = widescreen / 100.0f;
 		sprintf(str, "%d", widescreen);
 		set_entry(window, WIDE_TEXT, str);
 	}
 }
 
-void ui_hdl_options_graphics_e::vf_71()
+void ui_hdl_options_graphics_e::on_window_hide()
 {
-	ui_handler_default_e::vf_71();
+	ui_handler_default_e::on_window_hide();
 	port_widescreen_try = -1.0f;
 }
 

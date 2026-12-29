@@ -1,7 +1,7 @@
-// actor_teleffect: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_teleffect: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_TELEFFECT_E_H
 #define GAME_ACTOR_TELEFFECT_E_H
-#include "game/gen/class_137000.h"
+#include "game/gen/actor_base_e.h"
 
 extern const char *classname_actor_teleffect;
 extern const char *classname_flashlight;
@@ -20,7 +20,7 @@ struct teleffect_ring_t {	// size 0x1c: strip of triangles around the model
 	vec3_t *normals;	// 0x18
 };
 
-class actor_teleffect_e : public class_137000 {	// size 0xdd8
+class actor_teleffect_e : public actor_base_e {	// size 0xdd8
 public:
 	c_item_t *model;	// 0xa64
 	c_item_t *sprite_shader;	// 0xa68
@@ -50,20 +50,20 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	void sub_748a0(c_item_t *new_model, bool backwards);
-	bool sub_749b0();
-	void sub_74bb0();
-	void sub_74d90();
-	void sub_74df0();
-	void sub_74f50();
-	void sub_74ff0();
-	void sub_75240();
-	void sub_75370(bool measure);
-	void sub_75660();
-	void sub_75b50();
-	void sub_75e00();
-	void sub_75f80();
-	void sub_76130(c_item_t *new_model);
+	void start_effect(c_item_t *new_model, bool backwards);	// 0x748a0
+	bool is_effect_finished();	// 0x749b0
+	void update_ring();	// 0x74bb0
+	void draw_ring();	// 0x74d90
+	void draw_model_overlay();	// 0x74df0
+	void draw_sprites();	// 0x74f50
+	void init_ring();	// 0x74ff0
+	void alloc_part_meshes();	// 0x75240
+	void copy_part_meshes(bool measure);	// 0x75370
+	void init_sprites();	// 0x75660
+	void deform_model_overlay();	// 0x75b50
+	void fade_model();	// 0x75e00
+	void update_sprites();	// 0x75f80
+	void set_effect_model(c_item_t *new_model);	// 0x76130
 };
 
 #endif

@@ -72,8 +72,8 @@ void particle_damage_e::destroy()
 		free_particle(p);
 	}
 	if (sound_element) {
-		if (game_module->sub_e6cf0(0))
-			game_module->sub_e6cf0(0)->sounds->remove(sound.get_text());
+		if (game_module->get_ai_server(0))
+			game_module->get_ai_server(0)->sounds->remove(sound.get_text());
 		snd_delete(sound_element);
 		sound_element = 0;
 	}
@@ -86,11 +86,11 @@ void particle_damage_e::handler()
 	particle_e::handler();
 	if (max > min)
 		count += rand() % (max - min);
-	count = (int)(game_module->sub_e7f40() * count);
+	count = (int)(game_module->get_effects_scale() * count);
 	if (!count)
 		count = 1;
 	vec3_t gravity, v;
-	game_module->sub_e7e00(this, &gravity);
+	game_module->get_gravity_force(this, &gravity);
 	unsigned long rgb = PACK_COLOR((unsigned char)(color[0] * 255.0f), (unsigned char)(color[1] * 255.0f), (unsigned char)(color[2] * 255.0f), 0);
 	if (!used) {
 		if (item) {
@@ -113,25 +113,25 @@ void particle_damage_e::handler()
 				}
 			}
 		}
-		if (sound.get_length() > 0 && game_module->sub_e6cf0(0) && game_module->sub_e6cf0(0)->sounds->expired(sound.get_text(), get_time())) {
+		if (sound.get_length() > 0 && game_module->get_ai_server(0) && game_module->get_ai_server(0)->sounds->expired(sound.get_text(), get_time())) {
 			sound_element = snd_new(sound.get_text(), 1, server);
 			snd_position(sound_element, get_world_pos());
 			snd_play(sound_element);
-			game_module->sub_e6cf0(0)->sounds->add(sound.get_text(), get_time());
+			game_module->get_ai_server(0)->sounds->add(sound.get_text(), get_time());
 		}
 		if (smoke) {
-			actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+			actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 			if (debris) {
 				if (!memcmp("actor_debris", debris->get_classname(), sizeof("actor_debris"))) {
-					debris->sub_655b0("smoke");
-					debris->sub_65780("amount_min", 2.0f);
-					debris->sub_65780("amount_max", 5.0f);
-					debris->sub_65780("scale_min", 1.5f);
-					debris->sub_65780("scale_max", 2.0f);
-					debris->sub_65780("flare_deg", 30.0f);
-					debris->sub_65780("color_r", color[0]);
-					debris->sub_65780("color_g", color[1]);
-					debris->sub_65780("color_b", color[2]);
+					debris->set_debris_type("smoke");
+					debris->set_debris_value("amount_min", 2.0f);
+					debris->set_debris_value("amount_max", 5.0f);
+					debris->set_debris_value("scale_min", 1.5f);
+					debris->set_debris_value("scale_max", 2.0f);
+					debris->set_debris_value("flare_deg", 30.0f);
+					debris->set_debris_value("color_r", color[0]);
+					debris->set_debris_value("color_g", color[1]);
+					debris->set_debris_value("color_b", color[2]);
 					vec3_t &pos = debris->mass.r_position;
 					ypr_2_cartes(&pos, mass.c_rotation);
 					pos += get_world_pos();
@@ -177,7 +177,7 @@ void particle_damage_e::spray()
 		float size = random_percent(75, 150);
 		params.height = params.width = size;
 		params.rotation = (float)(rand() % 360);
-		game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+		game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 		matcher.reset_rules(false);
 		matcher.deny_superset(0x100, 0x10000, false);
 		matcher.deny_superset(0x100, 0x20000, false);

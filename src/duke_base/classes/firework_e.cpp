@@ -21,29 +21,29 @@ firework_e::~firework_e()
 
 void firework_e::init()
 {
-	class_137378::init();
-	vf_98(vec3_t(20.0f, 20.0f, 20.0f));
+	actor_game_fielder_e::init();
+	set_dimensions(vec3_t(20.0f, 20.0f, 20.0f));
 }
 
 void firework_e::touch(colldesc_t *desc)
 {
 	if ((desc->entity->type & 2) && (desc->entity->type_user & 0x100))
-		((class_137000 *)desc->entity)->vf_102(0, 10.0f, vec3_t(0.0f, 0.0f, 0.0f), 0, 0);
-	sub_68c80();
+		((actor_base_e *)desc->entity)->take_damage(0, 10.0f, vec3_t(0.0f, 0.0f, 0.0f), 0, 0);
+	burst();
 }
 
-void firework_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void firework_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	sub_68c80();
+	burst();
 }
 
-void firework_e::sub_68c80()
+void firework_e::burst()
 {
-	entity_t *entity = game_module->sub_e9120(server, classname_actor_explo, 0);
+	entity_t *entity = game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (entity) {
 		if (!strcmp("actor_explo", entity->get_classname())) {
 			actor_explo_e *explo = (actor_explo_e *)entity;
-			explo->vf_132("Sprite Explo1");
+			explo->set_explosion_type("Sprite Explo1");
 			explo->mass.r_position = mass.r_position;
 		}
 		entity->init();

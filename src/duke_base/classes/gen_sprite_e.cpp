@@ -28,22 +28,22 @@ gen_sprite_e::gen_sprite_e()
 	y_size = 128;
 	x_tile = def_x_tile;
 	y_tile = def_y_tile;
-	field_a68 = 0;
+	sprite_shader = 0;
 	mass.physics = 0;
 	sprite_type = 1;
 }
 
 void gen_sprite_e::destroy()
 {
-	if (field_a68) {
-		ci_dec_refs(field_a68);
+	if (sprite_shader) {
+		ci_dec_refs(sprite_shader);
 	}
 }
 
 void gen_sprite_e::init()
 {
 	object_e::init();
-	field_a68 = mm_precache(shader);
+	sprite_shader = mm_precache(shader);
 
 	uvs[2].set(0.0f, 0.0f);
 	uvs[3].set(x_tile, 0.0f);
@@ -135,10 +135,10 @@ void gen_sprite_e::draw(const vec3_t &)
 	vec3_t *points = corners;
 	unsigned long *point_colors = colors;
 	vec2_t *point_uvs = uvs;
-	rend_cache_render(0x45, 1, sprite_type == 3, 0.0f, G_TRIANGLE_FAN, field_a68, 4, 0, &points, &point_colors, &point_uvs, 0, 0, 0, &mass.r_position, radius, 0);
+	rend_cache_render(0x45, 1, sprite_type == 3, 0.0f, G_TRIANGLE_FAN, sprite_shader, 4, 0, &points, &point_colors, &point_uvs, 0, 0, 0, &mass.r_position, radius, 0);
 	if (sprite_type == 4) {
 		points = corners2;
-		rend_cache_render(0x45, 1, 0, 0.0f, G_TRIANGLE_FAN, field_a68, 4, 0, &points, &point_colors, &point_uvs, 0, 0, 0, &mass.r_position, radius, 0);
+		rend_cache_render(0x45, 1, 0, 0.0f, G_TRIANGLE_FAN, sprite_shader, 4, 0, &points, &point_colors, &point_uvs, 0, 0, 0, &mass.r_position, radius, 0);
 	}
 }
 

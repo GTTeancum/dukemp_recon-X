@@ -22,7 +22,7 @@ static int def_axis = 1;
 static float def_wave_phase = 0.0f;
 static const bool def_outside_lit = true;
 
-evalue_def_t wave_effector_e::evd_wave_amplitude = { class_145ea0::last_evalue_def(), "wave_amplitude", 0, &def_wave_amplitude, ET_REAL, 0x2, 4, 2, offsetof(wave_effector_e, wave_amplitude), -1, offsetof(wave_effector_e, wave_count), 0, ME_REAL, 0 };
+evalue_def_t wave_effector_e::evd_wave_amplitude = { map_object_e::last_evalue_def(), "wave_amplitude", 0, &def_wave_amplitude, ET_REAL, 0x2, 4, 2, offsetof(wave_effector_e, wave_amplitude), -1, offsetof(wave_effector_e, wave_count), 0, ME_REAL, 0 };
 evalue_def_t wave_effector_e::evd_wave_frequency = { &wave_effector_e::evd_wave_amplitude, "wave_frequency", 0, &def_wave_frequency, ET_REAL, 0x2, 4, 2, offsetof(wave_effector_e, wave_frequency), -1, offsetof(wave_effector_e, wave_frequency_count), 0, ME_REAL, 0 };
 evalue_def_t wave_effector_e::evd_wave_length = { &wave_effector_e::evd_wave_frequency, "wave_length", 0, &def_wave_length, ET_REAL, 0x2, 4, 2, offsetof(wave_effector_e, wave_length), -1, offsetof(wave_effector_e, wave_length_count), 0, ME_REAL, 0 };
 evalue_def_t wave_effector_e::evd_wave_phase = { &wave_effector_e::evd_wave_length, "wave_phase", 0, &def_wave_phase, ET_REAL, 0x2, 4, 2, offsetof(wave_effector_e, wave_phase), -1, offsetof(wave_effector_e, wave_phase_count), 0, ME_REAL, 0 };
@@ -110,7 +110,7 @@ void wave_effector_e::destroy()
 
 void wave_effector_e::handler()
 {
-	class_145ea0::handler();
+	map_object_e::handler();
 	if (mesh_item) {
 		mesh_table_t *table = (mesh_table_t *)mesh_item->get_mem_fix();
 		if (table) {

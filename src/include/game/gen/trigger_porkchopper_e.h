@@ -1,4 +1,4 @@
-// trigger_porkchopper: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// trigger_porkchopper: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_TRIGGER_PORKCHOPPER_E_H
 #define GAME_TRIGGER_PORKCHOPPER_E_H
 #include "game/game.h"
@@ -17,7 +17,7 @@ public:
 	virtual const char *get_default_name() { return classname_trigger_porkchopper; }
 	virtual void handler();
 	virtual void init();
-	void sub_18a40();
+	void trigger_boss();	// 0x18a40
 	static evalue_def_t evd_trigger_type, evd_track_name;
 	static evalue_def_t *last_evalue_def() { return &evd_track_name; }
 };

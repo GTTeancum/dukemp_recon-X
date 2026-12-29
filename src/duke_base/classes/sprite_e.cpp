@@ -20,7 +20,7 @@ sprite_e::sprite_e()
 	shader[0] = 0;
 	x_scale = def_x_scale;
 	y_scale = def_y_scale;
-	field_a5c = 0;
+	sprite_shader = 0;
 	mass.physics = 0;
 }
 
@@ -36,15 +36,15 @@ const char *sprite_e::get_classname()
 
 void sprite_e::destroy()
 {
-	if (field_a5c) {
-		ci_dec_refs(field_a5c);
+	if (sprite_shader) {
+		ci_dec_refs(sprite_shader);
 	}
 }
 
 void sprite_e::init()
 {
 	object_e::init();
-	field_a5c = mm_precache(shader);
+	sprite_shader = mm_precache(shader);
 }
 
 void sprite_e::draw(const vec3_t &)
@@ -59,5 +59,5 @@ void sprite_e::draw(const vec3_t &)
 	sprite.uv1[0] = 1.0f;
 	sprite.uv1[1] = 1.0f;
 	vec3_t origin(0.0f, 0.0f, 0.0f);
-	rend_sprite(field_a5c, origin, 64.0f, 1, &sprite, x_scale, y_scale, 0, -1.0f);
+	rend_sprite(sprite_shader, origin, 64.0f, 1, &sprite, x_scale, y_scale, 0, -1.0f);
 }

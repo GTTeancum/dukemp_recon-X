@@ -15,8 +15,8 @@
 void player_state_10_t::enter(actor_player_e *p, int previous)
 {
 	p->gravity_disabled = true;
-	p->sub_77800(true);
-	p->sub_77e60(13, 1);
+	p->clear_movement(true);
+	p->play_event_sound(13, 1);
 	moving = false;
 	phase = 0.0f;
 	start = p->get_world_pos();
@@ -24,18 +24,18 @@ void player_state_10_t::enter(actor_player_e *p, int previous)
 	delta.set(0.0f, 0.0f, 0.0f);
 	move_time = 0.0f;
 	fire_time = 0.0f;
-	if (p->field_bd0) {
-		bar_pos = p->field_bd0->get_world_pos();
-		p->field_bd0->field_a48 = p->server->loc_time;
+	if (p->monkey_bar) {
+		bar_pos = p->monkey_bar->get_world_pos();
+		p->monkey_bar->last_used_time = p->server->loc_time;
 	}
 }
 
 void player_state_10_t::leave(actor_player_e *p, int next)
 {
 	for (int i = 0; i < 12; i++) {
-		if (p->field_c94[i])
-			skmod_remove_anim(p->model_inst, p->field_c94[i]);
-		p->field_c94[i] = 0;
+		if (p->transition_anims[i])
+			skmod_remove_anim(p->model_inst, p->transition_anims[i]);
+		p->transition_anims[i] = 0;
 	}
 }
 
@@ -43,8 +43,8 @@ void player_state_10_t::store(actor_player_e *p, void *file)
 {
 	int version = 1;
 	int bar;
-	if (p->field_bd0)
-		bar = p->field_bd0->uid;
+	if (p->monkey_bar)
+		bar = p->monkey_bar->uid;
 	else
 		bar = -1;
 	vfs_write(file, &version, sizeof(version));
@@ -58,16 +58,16 @@ void player_state_10_t::restore(actor_player_e *p, void *file)
 	vfs_read(file, &version, sizeof(version));
 	vfs_read(file, &bar, sizeof(bar));
 	spawn_search("s=%d?u=%d?t=%d?g=%d", p->sid, bar, 0x200000, 1);
-	p->field_bd0 = (monkey_bar_e *)spawn_search_get();
+	p->monkey_bar = (monkey_bar_e *)spawn_search_get();
 	spawn_search_stop();
 }
 
 void player_state_10_t::think(actor_player_e *p)
 {
 	p->set_height_scale(1.0f);
-	vf_16(p);
-	if (p->field_bd0)
-		p->field_bd0->field_a48 = p->server->loc_time;
+	update_controls(p);
+	if (p->monkey_bar)
+		p->monkey_bar->last_used_time = p->server->loc_time;
 }
 
 void player_state_10_t::physics(actor_player_e *p)
@@ -77,59 +77,59 @@ void player_state_10_t::physics(actor_player_e *p)
 	float height = p->mass.dimensions[1] * 1.35f;
 	float old_y = pos[1];
 	pos += delta;
-	if (p->field_bd0) {
+	if (p->monkey_bar) {
 		vec3_t line[2], dirs[2], dir;
-		p->field_bd0->vf_94(&line[0], &line[1]);
-		p->field_bd0->vf_95(&dirs[0], &dirs[1]);
+		p->monkey_bar->get_bar_ends(&line[0], &line[1]);
+		p->monkey_bar->get_bar_tangents(&dirs[0], &dirs[1]);
 		pos[1] += height;
 		get_line_point_squaredist(line[0], line[1], pos, &pos);
 		if (point_on_line_xz(line[0], line[1], pos) == 2) {
 			smooth_curve(line[0], dirs[0], line[1], dirs[1], (pos - line[0]).length() / (line[0] - line[1]).length(), &pos, &dir);
 			delta[1] += pos[1] - height - old_y;
 		} else {
-			p->sub_775d0(3);
+			p->set_state(3);
 			delta.reset();
 		}
-		if (p->field_bd0) {
-			moved = p->field_bd0->get_world_pos() - bar_pos;
+		if (p->monkey_bar) {
+			moved = p->monkey_bar->get_world_pos() - bar_pos;
 			delta += moved;
 			start += moved;
 			start[1] = 0.0f;
-			bar_pos = p->field_bd0->get_world_pos();
+			bar_pos = p->monkey_bar->get_world_pos();
 		}
 	}
 	p->set_delta(delta);
 	delta.set(0.0f, 0.0f, 0.0f);
 }
 
-void player_state_10_t::vf_16(actor_player_e *p)
+void player_state_10_t::update_controls(actor_player_e *p)
 {
-	unsigned int input = p->field_e00;
-	unsigned int old_input = p->field_e04;
+	unsigned int input = p->input_bits;
+	unsigned int old_input = p->old_input_bits;
 	float swing_length[9] = { 0.0f, 2.57f, 2.57f, 0.0f, 33.68f, 36.91f, 36.91f, 33.68f, 78.15f };
 	float swing_time[9] = { 0.0f, 0.067f, 0.133f, 0.2f, 0.8f, 0.867f, 0.934f, 1.0f, 1.583333f };
 	bool swing = false;
 	bool raised = false;
-	p->sub_77610(12);
-	p->sub_77620(1);
+	p->request_main_anim(12);
+	p->request_additive_anim(1);
 	if ((float)p->server->loc_time - time > 0.5 && !(input & PI_LOOK) && !(input & PI_DOWN) && (input & PI_UP))
-		p->sub_77610(14);
-	if (p->field_c10 == 14) {
-		if (sub_89160(p->model_inst, p->field_c94) == 0.0f)
+		p->request_main_anim(14);
+	if (p->main_anim_state == 14) {
+		if (get_anim_time_left(p->model_inst, p->transition_anims) == 0.0f)
 			p->set_height_scale(-0.5f);
 		if ((input & PI_LOOK) || !(input & PI_UP))
 			p->set_height_scale(1.0f);
 	}
 	if (p->get_height_scale() < 1.0f) {
-		p->sub_77610(14);
+		p->request_main_anim(14);
 		raised = true;
 	}
-	p->field_e34.reset();
+	p->wanted_move_velocity.reset();
 	vec3_t view;
 	vec3_t dir;
 	vec3_t step;
-	dir = sub_87fd0(p, false, &view);
-	if ((input & (PI_LEFT | PI_RIGHT)) && !raised && p->field_b20 && !(p->field_df0->status & 4)) {
+	dir = get_side_move_dir(p, false, &view);
+	if ((input & (PI_LEFT | PI_RIGHT)) && !raised && p->current_track && !(p->held_weapon->status & 4)) {
 		if ((float)p->server->loc_time - fire_time > 0.5f) {
 			move_time = p->server->loc_time;
 			swing = true;
@@ -140,14 +140,14 @@ void player_state_10_t::vf_16(actor_player_e *p)
 				start = p->get_world_pos();
 				start[1] = 0.0f;
 			}
-			p->sub_77610(13);
+			p->request_main_anim(13);
 			if (phase > swing_time[8]) {
 				phase -= swing_time[8];
-				step = vec3_t(0.0f, 0.0f, sub_85160(swing_time[8], swing_length, swing_time, 8));
+				step = vec3_t(0.0f, 0.0f, interpolate_segment(swing_time[8], swing_length, swing_time, 8));
 				step.rotate_yaw(p->mass.c_rotation[1]);
 				V3_INC(start, step);
 			}
-			step = vec3_t(0.0f, 0.0f, sub_85160(phase, swing_length, swing_time, sub_85190(phase, swing_length, swing_time, 9)));
+			step = vec3_t(0.0f, 0.0f, interpolate_segment(phase, swing_length, swing_time, find_sample_segment(phase, swing_length, swing_time, 9)));
 			step.rotatem_yaw(step, p->mass.c_rotation[1]);
 			step += start;
 			vec3_t pos(p->get_world_pos()[0], 0.0f, p->get_world_pos()[2]);
@@ -162,29 +162,29 @@ void player_state_10_t::vf_16(actor_player_e *p)
 		cartes_2_ypr(&p->mass.c_rotation, p->mass.c_rotation);
 	}
 	if (!(input & PI_LOOK) && (input & PI_DOWN) && !(input & PI_UP))
-		p->sub_775d0(3);
+		p->set_state(3);
 	if (input & PI_JUMP) {
-		p->sub_775d0(3);
-		sub_88210(p);
+		p->set_state(3);
+		try_jump(p);
 	}
-	if (p->field_df0) {
-		p->field_df0->command &= ~WPF_FIRE;
+	if (p->held_weapon) {
+		p->held_weapon->command &= ~WPF_FIRE;
 		bool fire = (input & PI_FIRE) != 0;
-		if (p->field_df0->weapon == 1)
+		if (p->held_weapon->weapon == 1)
 			fire |= (input & PI_FIRE2) != 0;
-		if (fire && !p->field_df4 && p->field_c10 == 12 && (float)p->server->loc_time - move_time > 0.5f) {
-			p->field_df0->command |= WPF_FIRE;
+		if (fire && !p->pending_weapon && p->main_anim_state == 12 && (float)p->server->loc_time - move_time > 0.5f) {
+			p->held_weapon->command |= WPF_FIRE;
 			fire_time = p->server->loc_time;
 		}
 	}
 }
 
-float player_state_10_t::sub_85160(float t, const float *y, const float *x, int i)
+float player_state_10_t::interpolate_segment(float t, const float *y, const float *x, int i)
 {
 	return (t - x[i]) / (x[i + 1] - x[i]) * (y[i + 1] - y[i]) + y[i];
 }
 
-int player_state_10_t::sub_85190(float t, const float *y, const float *x, int count)
+int player_state_10_t::find_sample_segment(float t, const float *y, const float *x, int count)
 {
 	int k = -1;
 	for (int i = 0; i < count - 1 && k == -1; i++) {

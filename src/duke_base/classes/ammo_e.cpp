@@ -21,7 +21,7 @@ evalue_def_t ammo_e::evd_ammo_type = { actor_model_e::last_evalue_def(), "ammo_t
 ammo_e::ammo_e()
 {
 	ammo_type = def_ammo_type;
-	vf_98(vec3_t(24.0f, 24.0f, 24.0f));
+	set_dimensions(vec3_t(24.0f, 24.0f, 24.0f));
 	full_sound = 0;
 	full_told = false;
 }
@@ -34,7 +34,7 @@ void ammo_e::init()
 {
 	int i, n;
 
-	class_132820::init();
+	powerup_e::init();
 	switch (ammo_type) {
 	case 5:
 		if (model_inst) {
@@ -69,7 +69,7 @@ void ammo_e::init()
 
 void ammo_e::destroy()
 {
-	class_132820::destroy();
+	powerup_e::destroy();
 	if (full_sound) {
 		snd_delete(full_sound);
 		full_sound = 0;
@@ -98,7 +98,7 @@ const char *ammo_e::get_model_name()
 
 int ammo_e::pick_up(actor_player_e *player)
 {
-	player_stats_t *stats = player->field_111c;
+	player_stats_t *stats = player->live_stats;
 	if (stats) {
 		int max_bullets = (int)stats->max_ammo[0];
 		int max_c5 = (int)stats->max_ammo[1];
@@ -151,9 +151,9 @@ int ammo_e::pick_up(actor_player_e *player)
 			break;
 		}
 		if (!full) {
-			player->sub_792f0(GIVE_AMMO, type, amount, true, true);
+			player->send_give_event(GIVE_AMMO, type, amount, true, true);
 			disappear();
-			if (class_132820::pick_up(player))
+			if (powerup_e::pick_up(player))
 				return 1;
 		} else if (!full_told) {
 			if (full_sound)
@@ -166,9 +166,9 @@ int ammo_e::pick_up(actor_player_e *player)
 
 void ammo_e::c_handler()
 {
-	class_132820::c_handler();
+	powerup_e::c_handler();
 	if (full_told) {
-		actor_player_e *player = game_module->sub_e7060(server);
+		actor_player_e *player = game_module->get_local_player(server);
 		if (player) {
 			float dist = get_world_pos().dist_squared(player->get_world_pos());
 			if (dist > (player->mass.bsphere.radius + mass.bsphere.radius) * (player->mass.bsphere.radius + mass.bsphere.radius))
@@ -182,7 +182,7 @@ void ammo_e::c_handler()
 void ammo_e::precache()
 {
 	int weapon = -1;
-	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
+	def_pool_t *pool = game_module->get_def_pool(DEF_PLAYER);
 	if (pool) {
 		switch (ammo_type) {
 		case 2:

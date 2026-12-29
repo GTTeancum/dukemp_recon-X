@@ -25,7 +25,7 @@ ui_menuitem_e::ui_menuitem_e()
 	d_pml_flags = 0;
 	text_flags = 0;
 	commands_count = 0;
-	field_23c = false;
+	has_pml_bounds = false;
 	for (int i = 0; i < 3; i++) {
 		cached[i] = false;
 	}
@@ -47,10 +47,10 @@ ui_menuitem_e::~ui_menuitem_e()
 {
 }
 
-void ui_menuitem_e::vf_70()
+void ui_menuitem_e::draw_view()
 {
-	ui_view_e::vf_70();
-	if (!(window && window->field_20c) && !field_23c && !area_set) {
+	ui_view_e::draw_view();
+	if (!(window && window->field_20c) && !has_pml_bounds && !area_set) {
 		ui_set_pml_ref(this);
 		pml_set_bounds(&screen_coords);
 		char line[1024];
@@ -68,7 +68,7 @@ void ui_menuitem_e::vf_70()
 		area.r = csystem_width((float)screen_area.width()) + area.l;
 		area.b = csystem_height(screen_area.b - screen_coords.b) + coords.b;
 		area.t = csystem_height((float)screen_area.height()) + area.b;
-		field_23c = true;
+		has_pml_bounds = true;
 	}
 	if (!is_visible()) {
 		return;
@@ -117,23 +117,23 @@ void ui_menuitem_e::handler()
 		n_pml_flags &= ~4;
 		s_pml_flags &= ~4;
 		d_pml_flags &= ~4;
-		vf_83(0x10);
+		on_view_changed(0x10);
 	}
 }
 
-void ui_menuitem_e::vf_78(ui_event_t *event)
+void ui_menuitem_e::handle_ui_event(ui_event_t *event)
 {
-	ui_view_e::vf_78(event);
+	ui_view_e::handle_ui_event(event);
 	if (window && window->field_20c) {
 		return;
 	}
 	if (is_selected() && (ui_get_ctrlcallback()(event) & 1)) {
-		vf_85();
+		press_item();
 		event->type = UIE_NONE;
 	}
 }
 
-void ui_menuitem_e::vf_84(int index, const char *command)
+void ui_menuitem_e::set_item_command(int index, const char *command)
 {
 	if (index < 0) {
 		for (int i = 0; i < 16; i++) {
@@ -144,42 +144,42 @@ void ui_menuitem_e::vf_84(int index, const char *command)
 	}
 }
 
-bool ui_menuitem_e::vf_72(const char *command)
+bool ui_menuitem_e::run_view_command(const char *command)
 {
-	bool handled = ui_view_e::vf_72(command);
+	bool handled = ui_view_e::run_view_command(command);
 	if (handled) {
 		return handled;
 	}
 	arg_t args;
 	args.separate(command, ' ', -1, true, false);
 	if ((args.argc == 3 || args.argc == 4) && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_cmd")) {
-		vf_84(v_atoi(args.argv[2]), args.argv[3]);
+		set_item_command(v_atoi(args.argv[2]), args.argv[3]);
 		return true;
 	}
 	if (args.argc == 2 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "press")) {
-		vf_85();
+		press_item();
 		return true;
 	}
 	return false;
 }
 
-void ui_menuitem_e::vf_85()
+void ui_menuitem_e::press_item()
 {
-	vf_80(this, 5, 0, 0);
+	dispatch_view_message(this, 5, 0, 0);
 	for (int i = 0; !window->field_20c && i < 16 && commands[i].get_text()[0]; i++) {
-		vf_72(commands[i].get_text());
+		run_view_command(commands[i].get_text());
 	}
 }
 
-void ui_menuitem_e::vf_83(int flags)
+void ui_menuitem_e::on_view_changed(int flags)
 {
 	if (flags & 0x1d) {
-		field_23c = false;
+		has_pml_bounds = false;
 	}
 	if (flags & 0x11) {
 		for (int i = 0; i < 3; i++) {
 			cached[i] = false;
 		}
 	}
-	ui_view_e::vf_83(flags);
+	ui_view_e::on_view_changed(flags);
 }

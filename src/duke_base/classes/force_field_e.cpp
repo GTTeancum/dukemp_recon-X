@@ -2,7 +2,7 @@
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/gen/force_field_e.h"
-#include "game/gen/class_137000.h"
+#include "game/gen/actor_base_e.h"
 #include "pmd/engine_inline.h"
 #include "game/game_types.h"
 #include "p3/p3_collide.h"
@@ -46,7 +46,7 @@ static const char *enum_key_type[] = { "Key Blue", (const char *)0, "Key Yellow"
 static vec3_t def_rotation_value(0.0f, 0.0f, 0.0f);
 static int def_key_type = 0;
 
-evalue_def_t force_field_e::evd_rotation = { class_145ea0::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(force_field_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t force_field_e::evd_rotation = { map_object_e::last_evalue_def(), "rotation", 0, &def_rotation_value, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(force_field_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t force_field_e::evd_key_type = { &force_field_e::evd_rotation, "key_type", 0, &def_key_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(force_field_e, key_type), -1, -1, 0, ME_INT, (void *)enum_key_type };
 evalue_def_t force_field_e::evd_start_active = { &force_field_e::evd_key_type, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t force_field_e::evd_visible = { &force_field_e::evd_start_active, "visible", 0, &def_visible, ET_BOOL, 0x0, 1, -1, offsetof(force_field_e, visible_), -1, -1, 0, ME_BOOL, 0 };
@@ -57,9 +57,9 @@ force_field_e::force_field_e()
 {
 	type |= 0x200000;
 	type_user |= 0x200;
-	field_b08.assign(PA_input);
-	field_b08.set_type(PT_logical);
-	regp(&field_b08, "active");
+	active.assign(PA_input);
+	active.set_type(PT_logical);
+	regp(&active, "active");
 	key_type = def_key_type;
 	visible_ = def_visible;
 	start_active = def_start_active;
@@ -68,11 +68,11 @@ force_field_e::force_field_e()
 	memset(vertices, 0, sizeof(vertices));
 	memset(texcoords, 0, sizeof(texcoords));
 	memset(colors, 0, sizeof(colors));
-	field_c94 = 0;
-	field_c98 = 0;
-	field_c9c = 0;
+	projection_shader = 0;
+	flare_shader = 0;
+	generator_model = 0;
 	emitter_part = 0;
-	field_cbc = 0;
+	keycard_part = 0;
 	mass.dimensions.set(17.0f, 23.5f, 17.0f);
 }
 
@@ -165,103 +165,103 @@ void force_field_e::init()
 	colors[7] = 0;
 	colors[9] = 0;
 	colors[10] = 0;
-	field_b08.receive(sid, uid, start_active);
+	active.receive(sid, uid, start_active);
 	switch (key_type) {
 	case 0:
-		field_c94 = mm_precache("shaders/effects/forceeffect_b.shd");
+		projection_shader = mm_precache("shaders/effects/forceeffect_b.shd");
 		break;
 	case 1:
-		field_c94 = mm_precache("shaders/effects/forceeffect_y.shd");
+		projection_shader = mm_precache("shaders/effects/forceeffect_y.shd");
 		break;
 	case 2:
-		field_c94 = mm_precache("shaders/effects/forceeffect_r.shd");
+		projection_shader = mm_precache("shaders/effects/forceeffect_r.shd");
 		break;
 	}
-	field_c98 = mm_precache("shaders/effects/forceeffect_flare.shd");
-	sub_bd0c0();
+	flare_shader = mm_precache("shaders/effects/forceeffect_flare.shd");
+	load_generator();
 }
 
 void force_field_e::destroy()
 {
 	map_e::destroy();
-	if (field_c94) {
-		ci_dec_refs(field_c94);
+	if (projection_shader) {
+		ci_dec_refs(projection_shader);
 	}
-	if (field_c98) {
-		ci_dec_refs(field_c98);
+	if (flare_shader) {
+		ci_dec_refs(flare_shader);
 	}
-	sub_bd290();
+	free_generator();
 }
 
 void force_field_e::edit_destroy()
 {
 	entity_base_t::edit_destroy();
-	sub_bd290();
+	free_generator();
 }
 
-void force_field_e::sub_bd0c0()
+void force_field_e::load_generator()
 {
-	sub_bd290();
+	free_generator();
 	if (generator) {
-		field_c9c = skmod_alloc("models/e01/misc/shield_gen.grn", 0, 0);
-		if (field_c9c) {
-			for (int i = 0; i < skmod_get_part_count(field_c9c); i++)
-				skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen.shd", i);
-			skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen_glopp_fx.shd", skmod_get_part_index(field_c9c, "shield_gen_glopp_fx"));
-			skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen_glass.shd", skmod_get_part_index(field_c9c, "shield_gen_glass"));
-			field_cbc = skmod_get_part_index(field_c9c, "shield_gen_keycard");
+		generator_model = skmod_alloc("models/e01/misc/shield_gen.grn", 0, 0);
+		if (generator_model) {
+			for (int i = 0; i < skmod_get_part_count(generator_model); i++)
+				skmod_set_shader_by_name(generator_model, "models/e01/misc/shield_gen.shd", i);
+			skmod_set_shader_by_name(generator_model, "models/e01/misc/shield_gen_glopp_fx.shd", skmod_get_part_index(generator_model, "shield_gen_glopp_fx"));
+			skmod_set_shader_by_name(generator_model, "models/e01/misc/shield_gen_glass.shd", skmod_get_part_index(generator_model, "shield_gen_glass"));
+			keycard_part = skmod_get_part_index(generator_model, "shield_gen_keycard");
 			if (key_type == 0)
-				skmod_set_shader_by_name(field_c9c, "models/e01/powerups/key_blue.shd", field_cbc);
+				skmod_set_shader_by_name(generator_model, "models/e01/powerups/key_blue.shd", keycard_part);
 			else if (key_type == 1)
-				skmod_set_shader_by_name(field_c9c, "models/e01/powerups/key_yellow.shd", field_cbc);
+				skmod_set_shader_by_name(generator_model, "models/e01/powerups/key_yellow.shd", keycard_part);
 			else if (key_type == 2)
-				skmod_set_shader_by_name(field_c9c, "models/e01/powerups/key_red.shd", field_cbc);
-			skmod_set_part_visible(field_c9c, field_cbc, false);
-			emitter_part = skmod_get_part_index(field_c9c, "shield_gen_emitter");
-			skmod_set_shader_by_name(field_c9c, "models/e01/misc/shield_gen_emitter.shd", emitter_part);
+				skmod_set_shader_by_name(generator_model, "models/e01/powerups/key_red.shd", keycard_part);
+			skmod_set_part_visible(generator_model, keycard_part, false);
+			emitter_part = skmod_get_part_index(generator_model, "shield_gen_emitter");
+			skmod_set_shader_by_name(generator_model, "models/e01/misc/shield_gen_emitter.shd", emitter_part);
 			if (key_type == 0)
-				skmod_set_color(field_c9c, emitter_part, 0xffff0000);
+				skmod_set_color(generator_model, emitter_part, 0xffff0000);
 			else if (key_type == 1)
-				skmod_set_color(field_c9c, emitter_part, 0xff00ffff);
+				skmod_set_color(generator_model, emitter_part, 0xff00ffff);
 			else if (key_type == 2)
-				skmod_set_color(field_c9c, emitter_part, 0xff0000ff);
+				skmod_set_color(generator_model, emitter_part, 0xff0000ff);
 		}
 	}
 }
 
-void force_field_e::sub_bd290()
+void force_field_e::free_generator()
 {
-	if (field_c9c) {
-		skmod_free(field_c9c);
+	if (generator_model) {
+		skmod_free(generator_model);
 	}
 }
 
-void force_field_e::sub_bd2b0()
+void force_field_e::disable_field()
 {
 	mass.physics = 0;
-	if (field_c9c) {
-		skmod_set_part_visible(field_c9c, field_cbc, true);
+	if (generator_model) {
+		skmod_set_part_visible(generator_model, keycard_part, true);
 	}
 }
 
-void force_field_e::sub_bd2e0()
+void force_field_e::enable_field()
 {
 	mass.physics = 1;
-	if (field_c9c) {
-		skmod_set_part_visible(field_c9c, field_cbc, false);
+	if (generator_model) {
+		skmod_set_part_visible(generator_model, keycard_part, false);
 	}
 }
 
 void force_field_e::c_handler()
 {
 	entity_t::c_handler();
-	if (field_b08.changed) {
-		if (field_b08.value) {
-			sub_bd2e0();
+	if (active.changed) {
+		if (active.value) {
+			enable_field();
 		} else {
-			sub_bd2b0();
+			disable_field();
 		}
-		field_b08.reset();
+		active.reset();
 	}
 }
 
@@ -284,13 +284,13 @@ void force_field_e::touch(colldesc_t *desc)
 		vec3_t push(desc->plane[0], desc->plane[1], desc->plane[2]);
 		push.normalize();
 		push *= 1000.0f;
-		((class_137000 *)desc->entity)->vf_102(7, 10.0f, push, this, this);
+		((actor_base_e *)desc->entity)->take_damage(7, 10.0f, push, this, this);
 	}
 }
 
 void force_field_e::draw(const vec3_t &camera)
 {
-	if (visible_ && field_b08.value && mesh_item) {
+	if (visible_ && active.value && mesh_item) {
 		map_e::draw(camera);
 		if (projection) {
 			update_transforms();
@@ -298,9 +298,9 @@ void force_field_e::draw(const vec3_t &camera)
 			vec2_t *texcoord_list = texcoords;
 			unsigned long *color_list = colors;
 			rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
-			rend_cache_render(0x45, 0, 0, 0.0f, G_TRIANGLE_LIST, field_c94, 12, 0, &vertex_list, &color_list, &texcoord_list, 0, 0, 0, &center, 0.0f, 0);
+			rend_cache_render(0x45, 0, 0, 0.0f, G_TRIANGLE_LIST, projection_shader, 12, 0, &vertex_list, &color_list, &texcoord_list, 0, 0, 0, &center, 0.0f, 0);
 			rend_pop();
-			if (field_c98) {
+			if (flare_shader) {
 				vec3_t position;
 				rend_get_camera(&position);
 				vec3_normalize(&position, position - get_world_pos());
@@ -317,18 +317,18 @@ void force_field_e::draw(const vec3_t &camera)
 					sprite.color = 0xff0000ff;
 				sprite.uv0.set(0.0f, 0.0f);
 				sprite.uv1.set(1.0f, 1.0f);
-				rend_sprite(field_c98, get_world_pos(), 255.0f, 1, &sprite, 1.0f, 1.0f, 0, -1.0f);
+				rend_sprite(flare_shader, get_world_pos(), 255.0f, 1, &sprite, 1.0f, 1.0f, 0, -1.0f);
 			}
 		}
 	}
-	if (generator && field_c9c) {
+	if (generator && generator_model) {
 		axial_t axial;
 		axial.unify();
 		axial.translate(mass.r_position);
 		axial.rotate(mass.c_rotation);
 		axial.translate(def_generator_offset_value);
 		rend_push_mult(&axial.matrix, &axial.inverse);
-		skmod_draw(field_c9c);
+		skmod_draw(generator_model);
 		rend_pop();
 	}
 }
@@ -338,7 +338,7 @@ void force_field_e::store_user_state(void *file)
 	int version = 1;
 	entity_t::store_user_state(file);
 	vfs_write(file, &version, 4);
-	vfs_write(file, &field_b08.value, 4);
+	vfs_write(file, &active.value, 4);
 }
 
 void force_field_e::restore_user_state(void *file)
@@ -346,8 +346,8 @@ void force_field_e::restore_user_state(void *file)
 	entity_t::restore_user_state(file);
 	int version;
 	vfs_read(file, &version, 4);
-	vfs_read(file, &field_b08.value, 4);
-	field_b08.changed = 1;
+	vfs_read(file, &active.value, 4);
+	active.changed = 1;
 }
 
 void force_field_e::damage(object_e *source, float amount)
@@ -356,8 +356,8 @@ void force_field_e::damage(object_e *source, float amount)
 
 void force_field_e::edit_draw_3d(edit_draw_state_t state, const vec3_t &position, const vec3_t &camera)
 {
-	if (generator && !field_c9c)
-		sub_bd0c0();
+	if (generator && !generator_model)
+		load_generator();
 	mass.r_position = position;
 	set_transforms_dirty();
 	update_transforms();
@@ -384,7 +384,7 @@ int force_field_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit
 		commands[command_count].color = 0xff00a000;
 		point_count += 2;
 		command_count++;
-		game_module->sub_e71f0(this, def_generator_offset_value, commands, &command_count, points, &point_count, 0xff00a000);
+		game_module->append_bounds_outline(this, def_generator_offset_value, commands, &command_count, points, &point_count, 0xff00a000);
 	}
 	return command_count;
 }

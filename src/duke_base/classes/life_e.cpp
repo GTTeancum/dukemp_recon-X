@@ -13,7 +13,7 @@ const char *classname_life = "life";
 life_e::life_e()
 {
 	gravity_disabled = true;
-	vf_98(vec3_t(24.0f, 24.0f, 24.0f));
+	set_dimensions(vec3_t(24.0f, 24.0f, 24.0f));
 }
 
 life_e::~life_e()
@@ -22,13 +22,13 @@ life_e::~life_e()
 
 int life_e::pick_up(actor_player_e *player)
 {
-	player->sub_792f0(GIVE_BERSERK, 0, 0, true, true);
-	return class_132820::pick_up(player);
+	player->send_give_event(GIVE_BERSERK, 0, 0, true, true);
+	return powerup_e::pick_up(player);
 }
 
 void life_e::init()
 {
-	class_132820::init();
+	powerup_e::init();
 	if (model_inst) {
 		int count = skmod_get_part_count(model_inst);
 		for (int i = 0; i < count; i++) {

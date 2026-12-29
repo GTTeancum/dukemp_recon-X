@@ -64,10 +64,10 @@ void player_stats_t::init(int skill, int, int)
 
 void player_stats_t::restart(int skill)
 {
-	field_14a = true;
+	refresh_hud = true;
 	health = (short)max_health;
-	field_14c = 0;
-	field_154 = 0;
+	boss_bar_max = 0;
+	boss_bar_value = 0;
 	for (int i = 0; i < AMMO_COUNT; i++) {
 		bool found = false;
 		for (int j = 0; j < 8; j++) {
@@ -126,8 +126,8 @@ void player_stats_t::clear_results(int)
 	bombs = 0.0f;
 	time = 0.0f;
 	counted_nukes = 0.0f;
-	field_70 = 0.0f;
-	field_74 = 0.0f;
+	high_ego_bonus_claimed = 0.0f;
+	super_ego_bonus_claimed = 0.0f;
 	memset(keys, 0, sizeof(keys));
 }
 
@@ -135,8 +135,8 @@ game_state_t &game_state_t::operator=(const game_state_t &s)
 {
 	memcpy(this, &s, offsetof(game_state_t, results));
 	stats = s.stats;
-	field_22278 = s.field_22278;
-	field_22530 = s.field_22530;
+	checkpoint_stats = s.checkpoint_stats;
+	reload_stats = s.reload_stats;
 	for (int i = 0; i < SKILL_COUNT; i++)
 		for (int j = 0; j < EPISODE_COUNT; j++)
 			for (int k = 0; k < PART_COUNT; k++)
@@ -149,26 +149,26 @@ void game_state_t::reset(int skill)
 {
 	name[0] = '\0';
 	difficulty = skill;
-	field_2a770 = false;
+	can_save_progress = false;
 	memset(&field_1b8, 0, 256);
-	memset(unk_24, 0, sizeof(unk_24));
+	memset(cheats_used, 0, sizeof(cheats_used));
 	memset(finished, 0, sizeof(finished));
 	checkpoint_map[0] = '\0';
 	checkpoint_name[0] = '\0';
 	checkpoint_track = -1;
 	memset(kill_counts, 0, sizeof(kill_counts));
-	memset(field_2a6f0, 0, sizeof(field_2a6f0));
-	memset(kill_times, 0, sizeof(field_2a6f0));	// more than the array
+	memset(weapon_spawned_once, 0, sizeof(weapon_spawned_once));
+	memset(kill_times, 0, sizeof(weapon_spawned_once));	// more than the array
 	stats.init(skill, 0, 0);
-	field_22278.init(skill, 0, 0);
-	field_22530.init(skill, 0, 0);
+	checkpoint_stats.init(skill, 0, 0);
+	reload_stats.init(skill, 0, 0);
 	for (int i = 0; i < SKILL_COUNT; i++)
 		for (int j = 0; j < EPISODE_COUNT; j++)
 			for (int k = 0; k < PART_COUNT; k++)
 				results[i][j][k].init(i, 0, 0);
 	sprintf(picture, "%s/game_cur.bmp", map_dir);
-	field_2a774 = -1;
-	unk_2a778 = false;
+	respawn_state = -1;
+	has_quicksave = false;
 }
 
 bool game_state_t::save(int what)
@@ -222,17 +222,17 @@ bool game_state_t::write(void *file, int what)
 	memcpy(&copy, this, sizeof(copy));
 	vfs_write(file, &save_version, sizeof(save_version));
 	scramble(&copy, 0x2b8);
-	scramble(&copy.field_22278, 0x148);
+	scramble(&copy.checkpoint_stats, 0x148);
 	scramble(&copy.stats, 0x148);
-	scramble(&copy.field_22530, 0x148);
+	scramble(&copy.reload_stats, 0x148);
 	for (i = 0; i < SKILL_COUNT; i++)
 		for (j = 0; j < EPISODE_COUNT; j++)
 			for (k = 0; k < PART_COUNT; k++)
 				scramble(&copy.results[i][j][k], 0x148);
 	vfs_write(file, &copy, 0x2b8);
-	vfs_write(file, &copy.field_22278, 0x148);
+	vfs_write(file, &copy.checkpoint_stats, 0x148);
 	vfs_write(file, &copy.stats, 0x148);
-	vfs_write(file, &copy.field_22530, 0x148);
+	vfs_write(file, &copy.reload_stats, 0x148);
 	for (i = 0; i < SKILL_COUNT; i++)
 		for (j = 0; j < EPISODE_COUNT; j++)
 			for (k = 0; k < PART_COUNT; k++)
@@ -262,7 +262,7 @@ bool game_state_t::write(void *file, int what)
 		vfs_seek(file, SAVE_POS_SLOT1, 0);
 	} else if (what & SAVE_SLOT2) {
 		vfs_seek(file, SAVE_POS_SLOT2, 0);
-		unk_2a778 = true;
+		has_quicksave = true;
 	}
 	if (what & (SAVE_SLOT1 | SAVE_SLOT2)) {
 		vfs_write(file, save_magic, sizeof(save_magic));
@@ -271,7 +271,7 @@ bool game_state_t::write(void *file, int what)
 		vfs_write(file, checkpoint_name, sizeof(checkpoint_name));
 		vfs_write(file, &checkpoint_track, sizeof(checkpoint_track));
 		vfs_write(file, &difficulty, sizeof(difficulty));
-		vfs_write(file, &copy.field_22278, 0x148);
+		vfs_write(file, &copy.checkpoint_stats, 0x148);
 
 		game_base_proc_t *game = game_module->game;
 		size = game->maps.get_count();
@@ -314,7 +314,7 @@ bool game_state_t::write(void *file, int what)
 	}
 	if (what) {
 		vfs_seek(file, SAVE_POS_FLAG, 0);
-		vfs_write(file, &unk_2a778, sizeof(unk_2a778));
+		vfs_write(file, &has_quicksave, sizeof(has_quicksave));
 	}
 	return true;
 }
@@ -330,17 +330,17 @@ bool game_state_t::read(void *file, int what)
 
 	vfs_read(file, &version, sizeof(version));
 	vfs_read(file, this, 0x2b8);
-	vfs_read(file, &field_22278, 0x148);
+	vfs_read(file, &checkpoint_stats, 0x148);
 	vfs_read(file, &stats, 0x148);
-	vfs_read(file, &field_22530, 0x148);
+	vfs_read(file, &reload_stats, 0x148);
 	for (i = 0; i < SKILL_COUNT; i++)
 		for (j = 0; j < EPISODE_COUNT; j++)
 			for (k = 0; k < PART_COUNT; k++)
 				vfs_read(file, &results[i][j][k], 0x148);
 	scramble(this, 0x2b8);
-	scramble(&field_22278, 0x148);
+	scramble(&checkpoint_stats, 0x148);
 	scramble(&stats, 0x148);
-	scramble(&field_22530, 0x148);
+	scramble(&reload_stats, 0x148);
 	for (i = 0; i < SKILL_COUNT; i++)
 		for (j = 0; j < EPISODE_COUNT; j++)
 			for (k = 0; k < PART_COUNT; k++)
@@ -363,7 +363,7 @@ bool game_state_t::read(void *file, int what)
 	}
 	if (what) {
 		vfs_seek(file, SAVE_POS_FLAG, 0);
-		vfs_read(file, &unk_2a778, sizeof(unk_2a778));
+		vfs_read(file, &has_quicksave, sizeof(has_quicksave));
 	}
 	if (what & SAVE_SLOT1)
 		vfs_seek(file, SAVE_POS_SLOT1, 0);
@@ -378,8 +378,8 @@ bool game_state_t::read(void *file, int what)
 				vfs_read(file, checkpoint_name, sizeof(checkpoint_name));
 				vfs_read(file, &checkpoint_track, sizeof(checkpoint_track));
 				vfs_read(file, &difficulty, sizeof(difficulty));
-				vfs_read(file, &field_22278, 0x148);
-				scramble(&field_22278, 0x148);
+				vfs_read(file, &checkpoint_stats, 0x148);
+				scramble(&checkpoint_stats, 0x148);
 				if (version >= 3) {
 					char *maps = game_module->game->kept_maps;
 					vfs_read(file, &count, sizeof(count));
@@ -491,7 +491,7 @@ void game_state_t::get_next_part(int *next_episode, int *next_part, int episode,
 	int i;
 	int e = episode;
 	int p = part;
-	def_pool_t *episodes = game_module->sub_e6d10(DEF_EPISODES);
+	def_pool_t *episodes = game_module->get_def_pool(DEF_EPISODES);
 
 	if (episodes) {
 		if (episode < 0) {
@@ -529,7 +529,7 @@ void game_state_t::get_current_part(int *current_episode, int *current_part, int
 {
 	int e = episode;
 	int p = part;
-	def_pool_t *episodes = game_module->sub_e6d10(DEF_EPISODES);
+	def_pool_t *episodes = game_module->get_def_pool(DEF_EPISODES);
 
 	if (episodes) {
 		int next_episode, next_part;
@@ -562,7 +562,7 @@ float game_state_t::get_total(int result, int skill, float *possible)
 		for (int j = 0; j < PART_COUNT; j++)
 			total += (&results[skill][i][j].nukes)[result];
 	if (possible) {
-		def_pool_t *episodes = game_module->sub_e6d10(DEF_EPISODES);
+		def_pool_t *episodes = game_module->get_def_pool(DEF_EPISODES);
 		if (episodes) {
 			*possible = 0.0f;
 			for (i = 0; result_names[i] && !key; i += 2) {
@@ -591,7 +591,7 @@ float game_state_t::get_total(int result, int skill, float *possible)
 bool game_state_t::is_finished(int skill)
 {
 	bool all = true;
-	def_pool_t *episodes = game_module->sub_e6d10(DEF_EPISODES);
+	def_pool_t *episodes = game_module->get_def_pool(DEF_EPISODES);
 
 	if (episodes) {
 		def_obj_t *def;
@@ -606,7 +606,7 @@ bool game_state_t::is_finished(int skill)
 bool game_state_t::is_started(int skill)
 {
 	bool any = false;
-	def_pool_t *episodes = game_module->sub_e6d10(DEF_EPISODES);
+	def_pool_t *episodes = game_module->get_def_pool(DEF_EPISODES);
 
 	if (episodes) {
 		def_obj_t *def;

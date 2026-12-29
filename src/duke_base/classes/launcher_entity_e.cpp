@@ -1,7 +1,7 @@
 // Names: see the header.
 #include "game/weapon_states.h"
 #include "game/gen/launcher_entity_e.h"
-#include "game/gen/class_137378.h"
+#include "game/gen/actor_game_fielder_e.h"
 #include <string.h>
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
@@ -62,14 +62,14 @@ void launcher_entity_e::handler()
 {
 	if (active.changed) {
 		if (active.value) {
-			sub_afa50();
+			launch_entities();
 			active.value = 0;
 		}
 		active.reset();
 	}
 }
 
-void launcher_entity_e::sub_afa50()
+void launcher_entity_e::launch_entities()
 {
 	object_e *launched = 0;
 	for (int i = 0; i < launch_list_count; i++) {
@@ -79,7 +79,7 @@ void launcher_entity_e::sub_afa50()
 			if (entity->type & 2 && entity->type_user & 4)
 				((actor_mover_e *)entity)->apply_acceleration(direction * speed);
 			if (entity->type & 2 && entity->type_user & 0x10)
-				((class_137378 *)entity)->vf_134(mass.r_position, mass.c_rotation);
+				((actor_game_fielder_e *)entity)->teleport_to(mass.r_position, mass.c_rotation);
 			launched = entity;
 		}
 		entities[i] = 0;

@@ -1,4 +1,4 @@
-// decal_wrap: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// decal_wrap: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_DECAL_WRAP_E_H
 #define GAME_DECAL_WRAP_E_H
 #include "game/game.h"
@@ -26,7 +26,7 @@ struct decal_wrap_params_t {	// size 0x30
 	float height;	// 0x10
 	float max_angle;	// 0x14
 	vec3_t up;	// 0x18
-	float field_24;	// 0x24
+	float depth_scale;	// 0x24
 	int no_decal_count;	// 0x28
 	int *no_decal_materials;	// 0x2c
 };

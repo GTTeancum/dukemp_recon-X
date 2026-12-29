@@ -14,7 +14,7 @@ public:
 	float friction;	// 0xb04
 	float friction_scale;	// 0xb08
 	vec4_t ground_plane;	// 0xb0c
-	c_item_t *sub_3e3e0(const char *shader, const char *path);	// loads a mesh of particles
+	c_item_t *load_particle_mesh(const char *shader, const char *path);	// 0x3e3e0: loads a mesh of particles
 	actor_mover_e();
 	virtual ~actor_mover_e();
 	virtual const char *get_classname() { return classname_actor_mover; }
@@ -23,9 +23,9 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_95();
-	virtual void vf_96();
-	virtual void vf_99(camera_shot_t *shot);
+	virtual void suspend_gameplay();
+	virtual void resume_gameplay();
+	virtual void get_camera_shot(camera_shot_t *shot);
 	virtual void apply_acceleration(const vec3_t &acceleration);	// slot 128
 	virtual void move_along_ground(const vec3_t &delta);	// slot 129
 	virtual void check_ground();	// slot 130

@@ -1,4 +1,4 @@
-// ui_hdl_msgbox: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_hdl_msgbox: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HDL_MSGBOX_E_H
 #define GAME_UI_HDL_MSGBOX_E_H
 #include "game/gen/ui_handler_default_e.h"
@@ -9,13 +9,13 @@ public:
 	bool accepted;	// 0x1d4, name ours
 	ui_hdl_msgbox_e();
 	virtual ~ui_hdl_msgbox_e();
-	virtual bool vf_64(int id, int message, void *data, void *extra);
-	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);
-	virtual void vf_70();
-	virtual void vf_71();
-	virtual bool vf_75();
-	void sub_a4b40();
-	void sub_a4b70();
+	virtual bool handle_view_id_message(int id, int message, void *data, void *extra);
+	virtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual void on_window_show();
+	virtual void on_window_hide();
+	virtual bool use_horizontal_tab_keys();
+	void accept_message();	// 0xa4b40
+	void decline_message();	// 0xa4b70
 };
 
 #endif

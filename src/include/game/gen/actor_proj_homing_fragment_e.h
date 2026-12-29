@@ -1,4 +1,4 @@
-// actor_proj_homing_fragment: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_homing_fragment: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_HOMING_FRAGMENT_E_H
 #define GAME_ACTOR_PROJ_HOMING_FRAGMENT_E_H
 #include "game/gen/actor_proj_prpg_e.h"
@@ -17,9 +17,9 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	void sub_42cc0(vec3_t &velocity, const vec3_t &direction, float rate, float dt);	// turns velocity
-	void sub_491c0(vec3_t &ypr);	// wraps pitch and yaw into -180..180
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	void steer_velocity(vec3_t &velocity, const vec3_t &direction, float rate, float dt);	// 0x42cc0: turns velocity
+	void wrap_yaw_pitch(vec3_t &ypr);	// 0x491c0: wraps pitch and yaw into -180..180
 };
 
 #endif

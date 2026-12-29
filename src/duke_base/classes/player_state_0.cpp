@@ -11,8 +11,8 @@
 
 void player_state_0_t::enter(actor_player_e *p, int previous)
 {
-	p->field_e04 = 0;
-	p->field_e00 = 0;
+	p->old_input_bits = 0;
+	p->input_bits = 0;
 }
 
 void player_state_0_t::leave(actor_player_e *p, int next)
@@ -21,9 +21,9 @@ void player_state_0_t::leave(actor_player_e *p, int next)
 
 void player_state_0_t::think(actor_player_e *p)
 {
-	if (p->field_e4c.length_squared() > 0.001f)
-		p->move_along_ground(p->field_e4c * p->server->loc_tdelta);
-	vf_16(p);
+	if (p->push_velocity.length_squared() > 0.001f)
+		p->move_along_ground(p->push_velocity * p->server->loc_tdelta);
+	update_controls(p);
 }
 
 void player_state_0_t::physics(actor_player_e *p)
@@ -31,8 +31,8 @@ void player_state_0_t::physics(actor_player_e *p)
 	p->apply_gravity();
 }
 
-void player_state_0_t::vf_16(actor_player_e *p)
+void player_state_0_t::update_controls(actor_player_e *p)
 {
-	if (p->field_df0)
-		p->field_df0->command &= ~WPF_FIRE;
+	if (p->held_weapon)
+		p->held_weapon->command &= ~WPF_FIRE;
 }

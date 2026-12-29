@@ -47,7 +47,7 @@ void game_track_auto_e::destroy()
 	start_point = 0;
 }
 
-bool game_track_auto_e::vf_122(class_137378 *object, float *a2, float *a3, bool *a4)
+bool game_track_auto_e::can_enter_track(actor_game_fielder_e *object, float *a2, float *a3, bool *a4)
 {
 	bool result = false;
 	actor_player_e *player = (actor_player_e *)object;
@@ -62,12 +62,12 @@ bool game_track_auto_e::vf_122(class_137378 *object, float *a2, float *a3, bool 
 		float end_dist = end.dist_squared(object->get_world_pos());
 		if (auto_type == 1 || (start_dist <= end_dist && auto_type == 2) || (end_dist <= start_dist && auto_type == 3))
 			result = true;
-		if ((object->type_user & 0x100) && object->on_ground && !(player->field_e00 & 0x200)) {
-			if ((player->field_e00 & 8) && !(player->field_e04 & 8)) {
+		if ((object->type_user & 0x100) && object->on_ground && !(player->input_bits & 0x200)) {
+			if ((player->input_bits & 8) && !(player->old_input_bits & 8)) {
 				if (a4)
 					*a4 = true;
 				result = true;
-			} else if ((player->field_e00 & 0x10) && !(player->field_e04 & 0x10) && object->field_b20 && camera) {
+			} else if ((player->input_bits & 0x10) && !(player->old_input_bits & 0x10) && object->current_track && camera) {
 				dir[0] = camera->get_world_pos() - object->get_world_pos();
 				dir[0][1] = 0.0f;
 				dir[0].normalize();
@@ -96,7 +96,7 @@ bool game_track_auto_e::vf_122(class_137378 *object, float *a2, float *a3, bool 
 void game_track_auto_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_1379c8::store_user_state(file);
+	area_active_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 	vfs_write(file, start_point, route_point_count * sizeof(vec3_t));
 }
@@ -104,12 +104,12 @@ void game_track_auto_e::store_user_state(void *file)
 void game_track_auto_e::restore_user_state(void *file)
 {
 	int version;
-	class_1379c8::restore_user_state(file);
+	area_active_e::restore_user_state(file);
 	vfs_read(file, &version, 4);
 	vfs_read(file, start_point, route_point_count * sizeof(vec3_t));
 }
 
-int game_track_auto_e::vf_112()
+int game_track_auto_e::get_track_type()
 {
 	return 2;
 }

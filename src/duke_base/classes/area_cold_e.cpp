@@ -62,9 +62,9 @@ void area_cold_e::c_handler()
 	}
 }
 
-void area_cold_e::vf_111(actor_player_e *player)
+void area_cold_e::handle_actor(actor_player_e *player)
 {
-	if (breath_delay == 0.0f && area_active.value && vf_110(player)) {
+	if (breath_delay == 0.0f && area_active.value && overlaps_entity(player)) {
 		if ((player->type & 2) && (player->type_user & 2) && player->model_enabled && player->model_inst) {
 			int bone = skmod_get_bone_index(player->model_inst, "Bip01 Head");
 			if (bone > 0) {
@@ -88,6 +88,6 @@ void area_cold_e::vf_111(actor_player_e *player)
 
 void area_cold_e::draw(const vec3_t &camera)
 {
-	class_1379c8::draw(camera);
+	area_active_e::draw(camera);
 	rend_sprite(breath_shader, vec3_t(0.0f, 0.0f, 0.0f), mass.bound_radius, 8, breath, 1.0f, 1.0f, 0, -1.0f);
 }

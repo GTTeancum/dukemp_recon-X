@@ -1,13 +1,13 @@
-// actor_weap_arifle: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_weap_arifle: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_WEAP_ARIFLE_E_H
 #define GAME_ACTOR_WEAP_ARIFLE_E_H
-#include "game/gen/class_131598.h"
+#include "game/gen/actor_weap_muzzle_light_e.h"
 
 class actor_debris_e;
 
 extern const char *classname_actor_weap_arifle;
 
-class actor_weap_arifle_e : public class_131598 {	// size 0xd78
+class actor_weap_arifle_e : public actor_weap_muzzle_light_e {	// size 0xd78
 public:
 	float spin;	// 0xbf4: seconds of spinning
 	bool spun_up;	// 0xbf8
@@ -40,15 +40,15 @@ public:
 	float cone_ang_time;	// 0xd24
 	float cone_time;	// 0xd28: left
 	int attack_anim;	// 0xd2c: variants of the animations
-	int field_d30;	// 0xd30: attack, pose.up
-	int field_d34;	// 0xd34: attack, pose.ladder and pose.ladder_left
-	int field_d38;	// 0xd38: idle, pose.ladder and pose.ladder_left
-	int field_d3c;	// 0xd3c: attack, pose.ladder
-	int field_d40;	// 0xd40: idle, pose.ladder
-	int field_d44;	// 0xd44: attack, pose.ladder and pose.ladder_back
-	int field_d48;	// 0xd48: idle, pose.ladder and pose.ladder_back
-	int field_d4c;	// 0xd4c: attack, pose.swinging
-	int field_d50;	// 0xd50: attack, pose.crouched
+	int up_attack_anim;	// 0xd30: attack, pose.up
+	int ladder_left_attack_anim;	// 0xd34: attack, pose.ladder and pose.ladder_left
+	int ladder_left_idle_anim;	// 0xd38: idle, pose.ladder and pose.ladder_left
+	int ladder_attack_anim;	// 0xd3c: attack, pose.ladder
+	int ladder_idle_anim;	// 0xd40: idle, pose.ladder
+	int ladder_back_attack_anim;	// 0xd44: attack, pose.ladder and pose.ladder_back
+	int ladder_back_idle_anim;	// 0xd48: idle, pose.ladder and pose.ladder_back
+	int swing_attack_anim;	// 0xd4c: attack, pose.swinging
+	int crouch_attack_anim;	// 0xd50: attack, pose.crouched
 	char unk_d54[4];
 	int field_d58;	// 0xd58
 	int field_d5c;	// 0xd5c
@@ -60,17 +60,17 @@ public:
 		int variant = attack_anim;
 		if (pose.ladder == true) {
 			if (pose.ladder_back == true)
-				variant = field_d44;
+				variant = ladder_back_attack_anim;
 			else if (pose.ladder_left == true)
-				variant = field_d34;
+				variant = ladder_left_attack_anim;
 			else
-				variant = field_d3c;
+				variant = ladder_attack_anim;
 		} else if (pose.swinging == true) {
-			variant = field_d4c;
+			variant = swing_attack_anim;
 		} else if (pose.up == true) {
-			variant = field_d30;
+			variant = up_attack_anim;
 		} else if (pose.crouched == true) {
-			variant = field_d50;
+			variant = crouch_attack_anim;
 		}
 		return variant;
 	}
@@ -79,25 +79,25 @@ public:
 	virtual const char *get_classname() { return classname_actor_weap_arifle; }
 	virtual const char *get_default_name() { return classname_actor_weap_arifle; }
 	virtual void c_handler();
-	void sub_56160();	// a copy in every weapon
-	void sub_550a0();	// a copy in every weapon
+	void update_unholster();	// 0x56160: a copy in every weapon
+	void update_holster();	// 0x550a0: a copy in every weapon
 	virtual void init();
 	virtual void post_init();
 	virtual void pre_destroy();
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_128();
-	virtual void vf_133(vec3_t *out, const vec3_t &offset);
-	virtual void vf_140(const char *key, def_obj_t *def);
-	virtual void vf_146(vec3_t *out, const vec3_t &offset);	// slot 146
-	void sub_52370();
-	void sub_52440();
-	void sub_52740();
-	void sub_52800();
-	void sub_52bf0(int count);
-	void sub_53300();
-	void sub_53570();
+	virtual void precache_weapon_assets();
+	virtual void transform_weapon_point(vec3_t *out, const vec3_t &offset);
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
+	virtual void transform_weapon_bone_point(vec3_t *out, const vec3_t &offset);	// slot 146
+	void update_ladder_idle();	// 0x52370
+	void update_spinup();	// 0x52440
+	void update_spindown();	// 0x52740
+	void queue_rounds();	// 0x52800
+	void fire_rounds(int count);	// 0x52bf0
+	void draw_muzzle_flare();	// 0x53300
+	void update_attack_loop();	// 0x53570
 };
 
 #endif

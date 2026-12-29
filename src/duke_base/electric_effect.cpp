@@ -13,11 +13,11 @@
 // Data of a static model, as far as it is used here
 struct effect_mesh_t {
 	int unk_0[3];	// see mesh_t in p3/p3_mesh.h
-	void *unk_c[2];
+	void *shader_and_lightmap[2];
 	int unk_14[9];
-	void *unk_38[4];
+	void *vertex_streams[4];
 	vec3_t *vertices;	// 0x48
-	void *unk_4c;
+	void *indices;
 	unsigned int vertex_count;	// 0x50
 };
 
@@ -298,7 +298,7 @@ void electric_effect_t::add_sparks(int count, vec3_t position)
 	if (!desc->sparks)
 		return;
 	vec3_t up(90.0f, 0.0f, 0.0f);
-	count = (int)(game_module->sub_e7f40() * count);
+	count = (int)(game_module->get_effects_scale() * count);
 	for (int i = 0; i < count; i++) {
 		psys_particle_t *p = particles.add_particle();
 		if (!p)

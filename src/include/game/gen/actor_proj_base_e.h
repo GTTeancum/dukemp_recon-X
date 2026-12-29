@@ -1,11 +1,11 @@
-// actor_proj_base: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_base: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_BASE_E_H
 #define GAME_ACTOR_PROJ_BASE_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 
 extern const char *classname_actor_proj_base;
 
-class actor_proj_base_e : public class_12da78 {	// size 0xdfc
+class actor_proj_base_e : public actor_projectile_e {	// size 0xdfc
 public:
 	int state;	// 0xbd4, 0 flying, 1 exploding, 2 done
 	vec3_t rotation;	// 0xbd8
@@ -21,8 +21,8 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void touch(colldesc_t *);
-	virtual void vf_131(const char *key, float value);
-	virtual void vf_136();	// slot 136
+	virtual void set_projectile_property(const char *key, float value);
+	virtual void remove();	// slot 136
 	void draw_bolt();
 	void draw_explosion();
 };

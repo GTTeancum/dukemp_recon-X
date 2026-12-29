@@ -39,7 +39,7 @@ void ui_button_group_e::handler()
 	ui_group_e::handler();
 	if (mouse_inside && !was_active) {
 		for (ui_view_e *view = (ui_view_e *)child_list; view; view = (ui_view_e *)view->next_in_context) {
-			view->vf_77(1);
+			view->set_visible(1);
 		}
 		if (window && child_list) {
 			ui_view_e *last = get_last_child();
@@ -51,18 +51,18 @@ void ui_button_group_e::handler()
 		}
 	} else if (!mouse_inside && was_active) {
 		for (ui_view_e *view = (ui_view_e *)child_list; view; view = (ui_view_e *)view->next_in_context) {
-			view->vf_77(0);
-			view->vf_76();
+			view->set_visible(0);
+			view->reset_pointer_state();
 		}
 	}
 	was_active = mouse_inside;
 	if (text_flags & 4) {
 		text_flags &= ~4;
-		vf_83(16);
+		on_view_changed(16);
 	}
 }
 
-void ui_button_group_e::vf_70()
+void ui_button_group_e::draw_view()
 {
 	if (is_visible()) {
 		if (!cached[0]) {
@@ -73,22 +73,22 @@ void ui_button_group_e::vf_70()
 			cached[0] = true;
 		}
 		if (mouse_inside) {
-			ui_group_e::vf_70();
+			ui_group_e::draw_view();
 		} else {
 			pml_buffer_flush(pml, 0, 0);
 		}
 	}
 }
 
-void ui_button_group_e::vf_83(int flags)
+void ui_button_group_e::on_view_changed(int flags)
 {
-	ui_group_e::vf_83(flags);
+	ui_group_e::on_view_changed(flags);
 	if (flags & 17) {
 		cached[0] = false;
 	}
 }
 
-bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
+bool ui_button_group_e::dispatch_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (window && view != this) {
 		if (message == 10) {
@@ -113,7 +113,7 @@ bool ui_button_group_e::vf_80(ui_view_e *view, int message, void *data, void *ex
 			}
 		}
 	}
-	return ui_group_e::vf_80(view, message, data, extra);
+	return ui_group_e::dispatch_view_message(view, message, data, extra);
 }
 
 void ui_button_group_e::init()

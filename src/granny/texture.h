@@ -11,8 +11,8 @@ public:
 	texture(string const &NewName, string const &NewFileName, string const &NewDescription, image_layout const &NewLayout, texture_data const &NewData,
 		owned_pointer<uint8> &NewPixels);                        // 0x29c40, takes the pixels over
 	~texture();                                                  // 0x29ce0
-	uint32 GetField64() const { return field_64; }
-	bool GetField68() const { return field_68; }
+	uint32 GetField64() const { return texture_cookie; }
+	bool GetField68() const { return has_texture_cookie; }
 	bool HasAlpha() const;                                       // 0x29b80
 	void Unload();                                               // 0x29b90, gives up the pixels
 
@@ -22,8 +22,8 @@ public:
 	image_layout Layout;                                         // 0x0c
 	texture_data Data;                                           // 0x44
 	owned_pointer<uint8> Pixels;                                 // 0x60
-	uint32 field_64;                                             // 0x64
-	bool field_68;                                               // 0x68
+	uint32 texture_cookie;                                             // 0x64
+	bool has_texture_cookie;                                               // 0x68
 	bool IsNull;                                                 // 0x69
 };
 

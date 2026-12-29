@@ -1,4 +1,4 @@
-// roach_pod: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// roach_pod: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ROACH_POD_E_H
 #define GAME_ROACH_POD_E_H
 #include "game/gen/actor_model_e.h"
@@ -14,7 +14,7 @@ public:
 	pin_t hatch;	// 0xb00
 	pin_t hatched;	// 0xb68
 	pin_t gibbed;	// 0xbd0
-	float field_c38;	// 0xc38
+	float pod_age;	// 0xc38
 	skmod_anim_t *hatched_data;	// 0xc3c
 	skmod_anim_t *hatch_data;	// 0xc40
 	skmod_control_t hatched_anim;	// 0xc44
@@ -22,7 +22,7 @@ public:
 	float health;	// 0xc4c
 	int spawner_uid;	// 0xc50
 	spawner_entity_e *spawner;	// 0xc54
-	int field_c58;	// 0xc58
+	int remove_frames;	// 0xc58
 	roach_pod_e();
 	virtual ~roach_pod_e();
 	virtual const char *get_classname() { return classname_roach_pod; }
@@ -34,13 +34,13 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
-	virtual void vf_106(unsigned char message);
-	void sub_72570();
-	void sub_727e0();
-	void sub_728b0();
-	void sub_72950(vec3_t position, bool large);
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual const char *get_damage_effect_script(float *) { return "scripts/particles/damage_puss.sc"; }
+	virtual void handle_net_message(unsigned char message);
+	void bind_roach_spawner();	// 0x72570
+	void open_pod();	// 0x727e0
+	void break_pod();	// 0x728b0
+	void spawn_shell_chunks(vec3_t position, bool large);	// 0x72950
 	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }

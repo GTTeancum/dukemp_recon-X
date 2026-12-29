@@ -23,8 +23,8 @@ struct impulse_t {	// size 0x54
 struct trigger_t {	// size 0x240
 	char key[16];	// 0x0: name of the key alone
 	char name[48];	// 0x10: without the device
-	void *unk_40[5];
-	bool unk_54[4];
+	void *binding_targets[5];
+	bool archive_impulse_bindings[4];
 	float axis[9];	// 0x58
 	int buttons[32];	// 0x7c, size not proven
 	char unk_fc[320];

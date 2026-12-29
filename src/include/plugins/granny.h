@@ -23,34 +23,34 @@ struct granny_state_t {  // size 0xcc
 	const float *matrix;       // 0x20
 	unsigned int is_deformed;  // 0x24
 	unsigned int mesh_cookie;  // 0x28
-	char unk_2c[0xc];
+	char point_format[0xc];
 	unsigned int vertex_count; // 0x38
 	char unk_3c[4];
 	const vec3_t *vertices;    // 0x40
-	int unk_44;                // 0x44
-	char unk_48[0x10];
+	int vertex_colors_present;                // 0x44
+	char vertex_color_layout[0x10];
 	const void *data_58;       // 0x58
-	char unk_5c[0x14];
+	char requested_color_layout[0x14];
 	const void *data_70;       // 0x70
-	char unk_74[0x14];
+	char texcoord_layout[0x14];
 	const vec3_t *tcoords;     // 0x88
-	char unk_8c[0x14];
+	char normal_layout[0x14];
 	const vec3_t *normals;     // 0xa0
-	char unk_a4[8];
+	char triangle_index_format[8];
 	unsigned int face_size;    // 0xac  indices of a face, 3
 	unsigned int face_count;   // 0xb0
 	int unk_b4;                // 0xb4
 	const unsigned short *indices; // 0xb8
-	int unk_bc;
+	int source_blend;
 	char unk_c0[0xc];
 };
 
 struct granny_texture_t {  // size 0x2c or less
-	int unk_0;
+	int context;
 	const char *name;          // 0x4
 	const char *file_name;     // 0x8
 	const char *description;   // 0xc
-	char unk_10[0x18];
+	char pixel_layout[0x18];
 	const void *pixels;        // 0x28
 };
 

@@ -1,4 +1,4 @@
-// model: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// model: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MODEL_E_H
 #define GAME_MODEL_E_H
 #include "game/gen/actor_model_e.h"
@@ -50,7 +50,7 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
 	virtual void load_model();
-	virtual void vf_128(char *skin, const char *model_name);	// slot 128
+	virtual void make_default_skin_path(char *skin, const char *model_name);	// slot 128
 	static evalue_def_t evd_model_path, evd_skin_path, evd_skin_part, evd_alt_skin_path, evd_alt_skin_part, evd_model_scale, evd_model_color, evd_rotation, evd_animation, evd_anim_looped, evd_start_animated, evd_start_visible, evd_start_hide_parts, evd_start_alt_skins, evd_collision, evd_drop, evd_max_lights, evd_vis_radius, evd_att_bone_prnt, evd_att_bone_chld, evd_att_model, evd_att_skin, evd_hide_parts, evd_attach, evd_skins, evd_alt_skins;
 	static evalue_def_t *last_evalue_def() { return &evd_alt_skins; }
 };

@@ -1,13 +1,13 @@
-// actor_proj_fm_bolt2: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_fm_bolt2: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_FM_BOLT2_E_H
 #define GAME_ACTOR_PROJ_FM_BOLT2_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/electric_finger.h"
 #include "game/particle_system.h"
 
 extern const char *classname_actor_proj_fm_bolt2;
 
-class actor_proj_fm_bolt2_e : public class_12da78 {	// size 0x12e8
+class actor_proj_fm_bolt2_e : public actor_projectile_e {	// size 0x12e8
 public:
 	bool done;	// 0xbd4, it hit something
 	c_item_t *flash_shader;	// 0xbd8

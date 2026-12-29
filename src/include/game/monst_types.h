@@ -1,4 +1,4 @@
-// Records and helper objects of the monsters (class_12b838 and its children). Layouts from the code of duke_base; all names are ours.
+// Records and helper objects of the monsters (monst_base_e and its children). Layouts from the code of duke_base; all names are ours.
 #ifndef GAME_MONST_TYPES_H
 #define GAME_MONST_TYPES_H
 #include "game/game.h"
@@ -10,7 +10,7 @@ class free_light_e;
 class actor_model_e;
 class model_effect_t;
 
-// State bits of a monster. Bit fields: `turn_clear = vf_162()` compiles to the original mask, shift and xor only in this form.
+// State bits of a monster. Bit fields: `turn_clear = can_turn()` compiles to the original mask, shift and xor only in this form.
 struct monst_flags_t {	// size 0x4
 	unsigned int bumped : 1;	// 0x1, turned round at an obstacle
 	unsigned int want_turn : 1;	// 0x2
@@ -23,7 +23,7 @@ struct monst_flags_t {	// size 0x4
 	unsigned int gibbed : 1;	// 0x100
 	unsigned int dead : 1;	// 0x200
 	unsigned int face_attacker : 1;	// 0x400
-	unsigned int explodes : 1;	// 0x800, no gibs: vf_188 instead
+	unsigned int explodes : 1;	// 0x800, no gibs: explode_on_gib instead
 	unsigned int shrunk : 1;	// 0x1000
 	unsigned int stomped : 1;	// 0x2000
 	unsigned int bit_14 : 1;	// 0x4000
@@ -38,7 +38,7 @@ struct monst_flags_t {	// size 0x4
 	unsigned int gun_light : 1;	// 0x800000
 	unsigned int boss : 1;	// 0x1000000, its health is shown
 	unsigned int dormant : 1;	// 0x2000000
-	unsigned int restored : 1;	// 0x4000000, vf_205 is due
+	unsigned int restored : 1;	// 0x4000000, finish_restore is due
 	unsigned int resend : 1;	// 0x8000000
 	unsigned int blocked : 1;	// 0x10000000
 	unsigned int alarm_others : 1;	// 0x20000000
@@ -101,7 +101,7 @@ struct monst_sounds_t {	// size 0xec
 		priority = -1;
 		next = -1;
 	}
-	~monst_sounds_t() { LIST_CHECK(); }	// not treated as empty: the destructor of class_12b838 keeps a state for it
+	~monst_sounds_t() { LIST_CHECK(); }	// not treated as empty: the destructor of monst_base_e keeps a state for it
 	void release()
 	{
 		for (int i = 0; i < MSND_COUNT; i++) {
@@ -217,12 +217,12 @@ struct monst_gun_light_t {	// size 0x28
 	char unk_18[16];
 };
 
-class class_12b838;
+class monst_base_e;
 
-struct monst_alert_t {	// size 0x14, argument of vf_190
+struct monst_alert_t {	// size 0x14, argument of receive_alert
 	int kind;	// 0x0
 	vec3_t position;	// 0x4
-	class_12b838 *monster;	// 0x10, who raised the alarm
+	monst_base_e *monster;	// 0x10, who raised the alarm
 };
 
 struct monst_event_t {	// size 0x10
@@ -252,19 +252,19 @@ public:
 	bool dark;	// 0x30
 	damage_effect_t();	// 0xcc2c0
 	virtual ~damage_effect_t();	// 0xcc310
-	static bool sub_cc360(int type);	// 0xcc360, whether bodies show this kind of damage
-	void sub_cc420(entity_t *owner, int type, float time);	// 0xcc420
+	static bool supports_damage_type(int type);	// 0xcc360, whether bodies show this kind of damage
+	void init_effect(entity_t *owner, int type, float time);	// 0xcc420
 	float get_time() const { return time; }	// existence and name inferred: the value goes through the FPU in 0x31be0
-	int sub_cc770();	// 0xcc770
-	bool sub_cc780();	// 0xcc780, active or fading out
-	void sub_cc7b0(entity_proc_t *server);	// 0xcc7b0
-	void sub_cca40(const vec3_t &camera, float frame_time);	// 0xcca40
+	int get_damage_type();	// 0xcc770
+	bool is_playing();	// 0xcc780, active or fading out
+	void update_effect(entity_proc_t *server);	// 0xcc7b0
+	void draw_effect(const vec3_t &camera, float frame_time);	// 0xcca40
 };
 void precache_damage_effect(entity_proc_t *server, int type);	// 0xcc390
 
 const int MONST_ANIM_COUNT = 66;
 extern const char *monst_anim_names[];
 
-class monst_anim_set_t;	// class_12b838.h
+class monst_anim_set_t;	// monst_base_e.h
 
 #endif

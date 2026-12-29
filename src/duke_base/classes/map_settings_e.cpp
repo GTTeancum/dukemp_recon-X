@@ -35,14 +35,14 @@ map_settings_e::map_settings_e()
 
 map_settings_e::~map_settings_e()
 {
-	game_module->sub_e6f90(this);
+	game_module->remove_map_settings(this);
 	mem_sys_free(map_info);
 }
 
 void map_settings_e::pre_init()
 {
 	entity_t::pre_init();
-	game_module->sub_e6f30(this);
+	game_module->add_map_settings(this);
 }
 
 void map_settings_e::handler()

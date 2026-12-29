@@ -26,7 +26,7 @@ actor_proj_base_e::~actor_proj_base_e()
 
 void actor_proj_base_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	if (bolt.shader) {
 		ci_dec_refs(bolt.shader);
 	}
@@ -39,7 +39,7 @@ void actor_proj_base_e::destroy()
 
 void actor_proj_base_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	expire_time = (float)get_time() + lifetime;
 	mass.coll_matcher.deny_superset(2, 0x1000, false);
 	mass.stop_matcher.deny_superset(2, 0x1000, false);
@@ -123,12 +123,12 @@ void actor_proj_base_e::init()
 
 void actor_proj_base_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	if (!state && now >= expire_time) {
-		vf_136();
+		remove();
 	}
 	if (state >= 2) {
-		vf_136();
+		remove();
 	}
 }
 
@@ -138,13 +138,13 @@ void actor_proj_base_e::touch(colldesc_t *desc)
 		return;
 	entity_t *entity = desc->entity;
 	if (entity->type & 2) {
-		if (sub_39860(entity) == true)
+		if (is_contact_ignored(entity) == true)
 			return;
-		((class_137000 *)entity)->vf_102(0, damage, mass.position_velocity, this, sub_398a0());
+		((actor_base_e *)entity)->take_damage(0, damage, mass.position_velocity, this, get_damage_attacker());
 	}
 	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
 	vec3_t normal;
-	sub_398b0(desc, &normal);
+	get_contact_normal(desc, &normal);
 	rotation = normal;
 	cartes_2_ypr(&rotation, rotation);
 	state = 1;
@@ -284,14 +284,14 @@ void actor_proj_base_e::draw_explosion()
 	rend_pop();
 }
 
-void actor_proj_base_e::vf_131(const char *key, float value)
+void actor_proj_base_e::set_projectile_property(const char *key, float value)
 {
 	if (strcmp("proj_damage", key) == 0)
 		damage = value;
 }
 
 // The linker folded this copy with actor_proj_fm_bolt_e::remove (0x3c820).
-void actor_proj_base_e::vf_136()
+void actor_proj_base_e::remove()
 {
 	if (!pending_signal && !replicated)
 		srv_kill(server, this);

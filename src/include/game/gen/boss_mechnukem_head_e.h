@@ -1,4 +1,4 @@
-// boss_mechnukem_head: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// boss_mechnukem_head: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BOSS_MECHNUKEM_HEAD_E_H
 #define GAME_BOSS_MECHNUKEM_HEAD_E_H
 #include "game/gen/actor_mover_e.h"
@@ -111,8 +111,8 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
 	virtual void touch(colldesc_t *);
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual const char *get_damage_effect_script(float *) { return "scripts/particles/damage_sparks.sc"; }
 	virtual void load_model();
 	double get_tdelta() const { return server->loc_tdelta; }	// existence and name inferred, as in mechnukem_crane_e: 0x3e20
 	void set_state(int new_state);	// 0x2cd0

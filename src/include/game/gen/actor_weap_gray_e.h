@@ -1,14 +1,14 @@
-// actor_weap_gray: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_weap_gray: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_WEAP_GRAY_E_H
 #define GAME_ACTOR_WEAP_GRAY_E_H
-#include "game/gen/class_131598.h"
+#include "game/gen/actor_weap_muzzle_light_e.h"
 
 class actor_proj_gray_e;
 class free_light_e;
 
 extern const char *classname_actor_weap_gray;
 
-class actor_weap_gray_e : public class_131598 {	// size 0xcc0
+class actor_weap_gray_e : public actor_weap_muzzle_light_e {	// size 0xcc0
 public:
 	float proj_damage;	// 0xbf4
 	int last_variant;	// 0xbf8: of the attack animation, or -1
@@ -32,31 +32,31 @@ public:
 	int crouch_attack_anim;	// 0xca0
 	int idle_kind;	// 0xca4: 0, 1, 2 or -1
 	free_light_e *beam_light;	// 0xca8: child "gray_light"
-	bool field_cac;	// 0xcac
+	bool allow_muzzle_drips;	// 0xcac
 	snd_element_t *start_sound;	// 0xcb0
 	snd_element_t *end_sound;	// 0xcb4
 	bool end_pending;	// 0xcb8: the end sound was not played yet
-	bool field_cb9;	// 0xcb9: c_handler ran since the last frame
+	bool attack_update_pending;	// 0xcb9: c_handler ran since the last frame
 	float next_shake;	// 0xcbc
 	actor_weap_gray_e();
 	virtual ~actor_weap_gray_e();
 	virtual const char *get_classname() { return classname_actor_weap_gray; }
 	virtual const char *get_default_name() { return classname_actor_weap_gray; }
 	virtual void c_handler();
-	void sub_56160();	// a copy in every weapon
-	void sub_550a0();	// a copy in every weapon
+	void update_unholster();	// 0x56160: a copy in every weapon
+	void update_holster();	// 0x550a0: a copy in every weapon
 	virtual void init();
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_133(vec3_t *out, const vec3_t &offset);
-	virtual void vf_140(const char *key, def_obj_t *def);
-	void sub_55fb0();
-	void sub_56080();
-	void sub_561e0();
-	void sub_56710();
-	void sub_56910(vec3_t *pos, vec3_t *dir);
-	void sub_56cd0();
+	virtual void transform_weapon_point(vec3_t *out, const vec3_t &offset);
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
+	void update_ladder_idle();	// 0x55fb0
+	void update_beam_release();	// 0x56080
+	void update_attack();	// 0x561e0
+	void update_beam_aim();	// 0x56710
+	void get_drip_launch(vec3_t *pos, vec3_t *dir);	// 0x56910
+	void update_muzzle_drips();	// 0x56cd0
 };
 
 #endif

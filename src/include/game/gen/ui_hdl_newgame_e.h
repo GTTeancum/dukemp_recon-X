@@ -1,4 +1,4 @@
-// ui_hdl_newgame: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_hdl_newgame: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HDL_NEWGAME_E_H
 #define GAME_UI_HDL_NEWGAME_E_H
 #include "game/gen/ui_handler_default_e.h"
@@ -9,11 +9,11 @@ public:
 	bool accepted;	// 0x1d4, name ours
 	ui_hdl_newgame_e();
 	virtual ~ui_hdl_newgame_e();
-	virtual bool vf_64(int id, int message, void *data, void *extra);
-	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);
-	virtual void vf_70();
-	virtual void vf_71();
-	void sub_a4f70();	// close
+	virtual bool handle_view_id_message(int id, int message, void *data, void *extra);
+	virtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual void on_window_show();
+	virtual void on_window_hide();
+	void cancel_new_game();	// 0xa4f70: close
 	void start_game();	// 0xa4e80
 };
 

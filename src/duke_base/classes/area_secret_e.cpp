@@ -19,26 +19,26 @@ area_secret_e::area_secret_e()
 	output.assign(PA_output);
 	output.set_type(PT_logical);
 	regp(&output, "output");
-	field_1074 = 0;
+	secret_sound = 0;
 }
 
 area_secret_e::~area_secret_e()
 {
 }
 
-void area_secret_e::vf_111(actor_player_e *player)
+void area_secret_e::handle_actor(actor_player_e *player)
 {
-	if (vf_110(player))
+	if (overlaps_entity(player))
 		output.send(sid, uid, 1);
 	else
 		output.send(sid, uid, 0);
-	help_area_e::vf_111(player);
-	if (area_active.value && vf_110(player) && (player->type & 2) && (player->type_user & 0x100)) {
+	help_area_e::handle_actor(player);
+	if (area_active.value && overlaps_entity(player) && (player->type & 2) && (player->type_user & 0x100)) {
 		area_active.send(sid, uid, 0);
-		player->field_111c->secrets += 1.0f;
-		player->sub_792f0(GIVE_HEALTH, 0, 5, true, false);
-		if (field_1074 && !game_module->game->paused)
-			snd_play(field_1074);
+		player->live_stats->secrets += 1.0f;
+		player->send_give_event(GIVE_HEALTH, 0, 5, true, false);
+		if (secret_sound && !game_module->game->paused)
+			snd_play(secret_sound);
 	}
 }
 
@@ -47,14 +47,14 @@ void area_secret_e::init()
 	help_area_e::init();
 	strcpy(message, "@@g001@@");
 	show_multiple = false;
-	field_1074 = snd_new("sounds/e01/other/secret_area.ogg", 0, server);
+	secret_sound = snd_new("sounds/e01/other/secret_area.ogg", 0, server);
 }
 
 void area_secret_e::destroy()
 {
 	help_area_e::destroy();
-	if (field_1074) {
-		snd_delete(field_1074);
+	if (secret_sound) {
+		snd_delete(secret_sound);
 	}
-	field_1074 = 0;
+	secret_sound = 0;
 }

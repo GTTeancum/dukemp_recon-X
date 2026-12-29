@@ -418,7 +418,7 @@ void seek_frame(struct bink *bink, unsigned int frame)
 	if (bink->sound_track != -1) {
 		feed_sound(bink);
 	}
-	bink->field_10 = bink->frame_number;
+	bink->saved_frame_number = bink->frame_number;
 	if (!frame) {
 		if (bink->sound_playing) {
 			bink_set_sound_on(bink, 0);
@@ -824,7 +824,7 @@ int __stdcall bink_decode_frame(struct bink *bink)
 	bink->decode_end_time = end;
 	bink->expand_time += end - now;
 	bink->decoded_frame = bink->frame_number;
-	bink->field_10 = bink->frame_number;
+	bink->saved_frame_number = bink->frame_number;
 	bink->io.busy = 0;
 	return 0;
 }

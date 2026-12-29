@@ -1,13 +1,13 @@
 // actor_weap_shotgun: layout and slots recovered by tools/classgen.py; all names of members are ours.
 #ifndef GAME_ACTOR_WEAP_SHOTGUN_E_H
 #define GAME_ACTOR_WEAP_SHOTGUN_E_H
-#include "game/gen/class_131598.h"
+#include "game/gen/actor_weap_muzzle_light_e.h"
 
 class actor_debris_e;
 
 extern const char *classname_actor_weap_shotgun;
 
-class actor_weap_shotgun_e : public class_131598 {	// size 0xd28
+class actor_weap_shotgun_e : public actor_weap_muzzle_light_e {	// size 0xd28
 public:
 	float dryfire_delay;	// 0xbf4
 	float attack_end;	// 0xbf8: time, 0 if the weapon is lowered
@@ -43,16 +43,16 @@ public:
 	virtual const char *get_classname() { return classname_actor_weap_shotgun; }
 	virtual const char *get_default_name() { return classname_actor_weap_shotgun; }
 	virtual void c_handler();
-	void sub_587f0();	// a copy in every weapon
-	void sub_550a0();	// a copy in every weapon
+	void update_unholster();	// 0x587f0: a copy in every weapon
+	void update_holster();	// 0x550a0: a copy in every weapon
 	virtual void init();
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_128();
-	virtual void vf_131(int event);
-	virtual void vf_133(vec3_t *out, const vec3_t &offset);
-	virtual void vf_140(const char *key, def_obj_t *def);
+	virtual void precache_weapon_assets();
+	virtual void on_weapon_timer(int event);
+	virtual void transform_weapon_point(vec3_t *out, const vec3_t &offset);
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
 	void run_ladder();	// 0x5b830
 	void run_attack();	// 0x5b940
 	void fire();	// 0x5bb30

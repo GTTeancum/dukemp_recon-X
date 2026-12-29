@@ -1,4 +1,4 @@
-// mover_adv: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// mover_adv: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MOVER_ADV_E_H
 #define GAME_MOVER_ADV_E_H
 #include "game/gen/mover_e.h"
@@ -37,8 +37,8 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_116();
-	virtual void vf_118(int point);
+	virtual void advance_waypoint();
+	virtual void on_waypoint_change(int point);
 	void update_sound(snd_element_t **element, int point);	// 0xbe5d0
 	virtual evalue_def_t *get_evalue_root() { return &evd_path_struct; }
 	static evalue_def_t evd_stop_sound, evd_run_sound, evd_start_sound, evd_min_dist, evd_max_dist, evd_always_collide, evd_no_grab, evd_damage, evd_damage_type, evd_when_blocked, evd_way_sound, evd_path_struct;

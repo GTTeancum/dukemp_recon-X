@@ -16,7 +16,7 @@ actor_proj_explo_e::~actor_proj_explo_e()
 
 void actor_proj_explo_e::init()
 {
-	class_12d858::init();
+	actor_proj_damage_e::init();
 	mass.coll_matcher.reset_rules(true);
 	mass.stop_matcher.reset_rules(true);
 	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
@@ -29,13 +29,13 @@ void actor_proj_explo_e::init()
 
 void actor_proj_explo_e::c_handler()
 {
-	class_12d858::c_handler();
-	vf_135(damage_radius, damage, 0);
+	actor_proj_damage_e::c_handler();
+	apply_blast_damage(damage_radius, damage, 0);
 	if (!pending_signal && !replicated)
 		srv_kill(server, this);
 }
 
-void actor_proj_explo_e::vf_131(const char *key, float value)
+void actor_proj_explo_e::set_projectile_property(const char *key, float value)
 {
 	if (strcmp("radius", key) == 0)
 		damage_radius = value;
@@ -45,7 +45,7 @@ void actor_proj_explo_e::vf_131(const char *key, float value)
 
 void actor_proj_explo_e::destroy()
 {
-	class_12d858::destroy();
+	actor_proj_damage_e::destroy();
 }
 
 const char *classname_actor_proj_explo = "actor_proj_explo";

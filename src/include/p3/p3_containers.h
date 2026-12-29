@@ -116,12 +116,12 @@ public:
     vec2_t *st;  // 0x14
     c_item_t *shader[16];  // 0x18
     glyph_t glyph[256];  // 0x58
-    int unk_2058[512];  // 0x2058
+    int kerns[512];  // 0x2058
     int quad_max;  // 0x2858
     int quad_count;  // 0x285c
     int shader_count;  // 0x2860
     c_item_t *current;  // 0x2864
-    int unk_2868;
+    int font_width;
     float height;  // 0x286c  of a line; pml_render
     char default_kern;  // 0x2870
     void alloc_buffers();

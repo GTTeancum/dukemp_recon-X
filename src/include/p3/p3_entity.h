@@ -376,8 +376,8 @@ public:
 
 class material_t {  // layout: constructor; class key unknown
 public:
-    float unk_0;  // 0x0; float: the game stores 1.0f
-    int unk_4;  // 0x4
+    float surface_friction;  // 0x0; float: the game stores 1.0f
+    int surface_priority;  // 0x4
     P3_API material_t();
 };
 

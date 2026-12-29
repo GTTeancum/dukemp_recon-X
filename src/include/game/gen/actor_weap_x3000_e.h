@@ -1,13 +1,13 @@
 // actor_weap_x3000: layout and slots recovered by tools/classgen.py; all names of members are ours.
 #ifndef GAME_ACTOR_WEAP_X3000_E_H
 #define GAME_ACTOR_WEAP_X3000_E_H
-#include "game/gen/class_131598.h"
+#include "game/gen/actor_weap_muzzle_light_e.h"
 
 class electric_effect_t;
 
 extern const char *classname_actor_weap_x3000;
 
-class actor_weap_x3000_e : public class_131598 {	// size 0xc48
+class actor_weap_x3000_e : public actor_weap_muzzle_light_e {	// size 0xc48
 public:
 	snd_element_t *fire_sound;	// 0xbf4
 	snd_element_t *idle_sound;	// 0xbf8
@@ -39,8 +39,8 @@ public:
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_128();
-	virtual void vf_140(const char *key, def_obj_t *def);
+	virtual void precache_weapon_assets();
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
 	void run_ladder();	// 0x5c820
 	void run_attack();	// 0x5c8f0
 	void fire();	// 0x5ca30

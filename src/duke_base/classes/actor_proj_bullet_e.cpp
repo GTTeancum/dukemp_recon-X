@@ -51,7 +51,7 @@ void actor_proj_bullet_e::destroy()
 
 void actor_proj_bullet_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	spawn_time = get_time();
 	expire_time = spawn_time + 3.0f;
 	mass.coll_matcher.reset_rules(true);
@@ -72,21 +72,21 @@ void actor_proj_bullet_e::init()
 
 void actor_proj_bullet_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	trace();
 	if (now >= expire_time) {
-		vf_136();
+		remove();
 	}
 }
 
-// Collects the three nearest contacts of the shot and hits them in order of distance. Names of the locals are ours.
+// Collects three contacts of the shot, meant to be the nearest (docs/original_bugs.md), and hits them in order of distance. Names of the locals are ours.
 // PROVEN by the registers: the step to the next contact stands twice in the loop (the copies are merged in the code).
 void actor_proj_bullet_e::trace()
 {
 	if (!pending)
 		return;
 	pending = false;
-	entity_base_t *player = sub_39920();
+	entity_base_t *player = find_shooter_shield();
 	if (player) {
 		mass.coll_matcher.deny_ptr(player);
 		mass.stop_matcher.deny_ptr(player);
@@ -95,7 +95,7 @@ void actor_proj_bullet_e::trace()
 	end = mass.position_velocity;
 	if (clip_to_frustum == true) {
 		end.normalize();
-		float length = game_module->sub_e8540(start, end, 5000.0f);
+		float length = game_module->clip_ray_to_view_sides(start, end, 5000.0f);
 		end *= length;
 	}
 	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
@@ -116,7 +116,7 @@ void actor_proj_bullet_e::trace()
 	}
 	hit_count = 0;
 	while (entity) {
-		if (((entity->type & 2) && (entity->type_user & 0x20) && field_bcc <= 1.0f && (entity->type_user & 0x80)) || sub_39860(entity)) {
+		if (((entity->type & 2) && (entity->type_user & 0x20) && hits_remaining <= 1.0f && (entity->type_user & 0x80)) || is_contact_ignored(entity)) {
 			node = history->get_next(node);
 			if (!node)
 				break;
@@ -161,7 +161,7 @@ void actor_proj_bullet_e::trace()
 		place_decals(start, target, desc);
 	for (int i = 0; i < hit_count; i++) {
 		hit(hits[i].entity, hits[i].desc);
-		if (field_bcc <= 0.0f)
+		if (hits_remaining <= 0.0f)
 			break;
 	}
 	if (rand() % 10 < 8) {
@@ -182,17 +182,17 @@ void actor_proj_bullet_e::hit(entity_t *entity, colldesc_t *desc)
 	if (entity && desc) {
 		if (entity->type & 2) {
 			float amount = damage;
-			if (field_bcc < 1.0f)
-				amount *= field_bcc;
+			if (hits_remaining < 1.0f)
+				amount *= hits_remaining;
 			damage_source_t source;
 			source.velocity = (end - start) * (float)get_tdelta();
 			source.inflictor = this;
-			source.attacker = sub_398a0();
+			source.attacker = get_damage_attacker();
 			source.pos = desc->local_pos;
 			source.blast = false;
-			if (!(entity->type_user & 0x20) || ((class_12b838 *)entity)->state < 20) {
+			if (!(entity->type_user & 0x20) || ((monst_base_e *)entity)->state < 20) {
 				if (amount > 0.0f) {
-					((class_137000 *)entity)->vf_101(0, amount, &source);
+					((actor_base_e *)entity)->take_damage_from_hit(0, amount, &source);
 					if (entity->get_classname() == classname_monst_roachoid3 && ((monst_roachoid3_e *)entity)->ducked) {
 						sound = snd_new("sounds/e03/monst/hit_roachoid.ogg", 1, server);
 						if (sound) {
@@ -201,9 +201,9 @@ void actor_proj_bullet_e::hit(entity_t *entity, colldesc_t *desc)
 						}
 					}
 					if (source.attacker && (source.attacker->type & 2))
-						source.attacker->vf_104(entity);
-					game_module->sub_e8be0(entity, desc->local_pos, start - end);
-					field_bcc -= 1.0f;
+						source.attacker->on_bullet_hit(entity);
+					game_module->spawn_damage_effect(entity, desc->local_pos, start - end);
+					hits_remaining -= 1.0f;
 				}
 			}
 		} else if (entity->type & 1) {
@@ -217,7 +217,7 @@ void actor_proj_bullet_e::hit(entity_t *entity, colldesc_t *desc)
 			}
 			if (hurt)
 				((object_e *)entity)->damage(this, damage);
-			field_bcc = 0.0f;
+			hits_remaining = 0.0f;
 		}
 		end = desc->local_pos;
 	}
@@ -232,7 +232,7 @@ void actor_proj_bullet_e::spawn_effects(colldesc_t *desc, vec3_t *pos)
 			game_material_t *material = (game_material_t *)data;
 			if (material) {
 				if (material->bullet_script.get_length() > 0) {
-					object_e *effect = (object_e *)game_module->sub_e90e0(server, material->bullet_script.get_text(), 0);
+					object_e *effect = (object_e *)game_module->spawn_unsaved_script(server, material->bullet_script.get_text(), 0);
 					if (effect) {
 						effect->mass.r_position = desc->local_pos;
 						effect->mass.c_rotation.set(desc->plane[0], desc->plane[1], desc->plane[2]);
@@ -244,7 +244,7 @@ void actor_proj_bullet_e::spawn_effects(colldesc_t *desc, vec3_t *pos)
 					}
 				}
 				if (material->dust_script.get_length() > 0) {
-					object_e *effect = (object_e *)game_module->sub_e90e0(server, material->dust_script.get_text(), 0);
+					object_e *effect = (object_e *)game_module->spawn_unsaved_script(server, material->dust_script.get_text(), 0);
 					if (effect) {
 						effect->mass.r_position = desc->local_pos;
 						effect->mass.c_rotation.set(desc->plane[0], desc->plane[1], desc->plane[2]);
@@ -261,7 +261,7 @@ void actor_proj_bullet_e::spawn_effects(colldesc_t *desc, vec3_t *pos)
 void actor_proj_bullet_e::draw(const vec3_t &camera)
 {
 	actor_model_e::draw(camera);
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		matrix_t m;
 		m.unify();
 		rend_push_mult(&m, &m);
@@ -315,7 +315,7 @@ void actor_proj_bullet_e::draw(const vec3_t &camera)
 	}
 }
 
-void actor_proj_bullet_e::vf_131(const char *key, float value)
+void actor_proj_bullet_e::set_projectile_property(const char *key, float value)
 {
 	if (strcmp("proj_damage", key) == 0) {
 		damage = value;
@@ -328,7 +328,7 @@ void actor_proj_bullet_e::vf_131(const char *key, float value)
 }
 
 // The linker folded this copy with actor_proj_fm_bolt_e::remove (0x3c820).
-void actor_proj_bullet_e::vf_136()
+void actor_proj_bullet_e::remove()
 {
 	if (!pending_signal && !replicated)
 		srv_kill(server, this);
@@ -343,7 +343,7 @@ void actor_proj_bullet_e::place_decals(const vec3_t &from, const vec3_t &to, col
 		if (data) {
 			game_material_t *material = (game_material_t *)data;
 			if (material) {
-				game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+				game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 				matcher.reset_rules(false);
 				matcher.deny_superset(0x100, 0x10000, false);
 				matcher.deny_superset(0x100, 0x20000, false);
@@ -379,5 +379,5 @@ void actor_proj_bullet_e::place_decals(const vec3_t &from, const vec3_t &to, col
 
 void actor_proj_bullet_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(desc);
+	actor_projectile_e::touch(desc);
 }

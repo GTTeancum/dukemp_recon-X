@@ -1,4 +1,4 @@
-// spawner_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// spawner_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_SPAWNER_ENTITY_E_H
 #define GAME_SPAWNER_ENTITY_E_H
 #include "p3/p3_containers.h"
@@ -8,7 +8,7 @@ extern const char *classname_spawner_entity;
 
 class actor_teleffect_e;
 class boss_porkchopper_e;
-class class_138490;
+class game_track_base_e;
 
 // One entity on its way; name ours.
 struct spawned_t {	// size 0x1c
@@ -34,7 +34,7 @@ public:
 	bool teleport;	// 0xa45
 	float flight_time;	// 0xa48: seconds from here to spawn_dest, name ours
 	float range;	// 0xa4c: distance to spawn_dest, name ours
-	class_138490 *track;	// 0xa50, for the objects that it spawns
+	game_track_base_e *track;	// 0xa50, for the objects that it spawns
 	pin_t active;	// 0xa54
 	object_e *spawn_parent;	// 0xabc, the boss_porkchopper that moves the spawner
 	vec3_t spawn_offset;	// 0xac0, in the space of the parent
@@ -56,12 +56,12 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void net_recv_update(bool);
-	virtual void vf_94();	// slot 94
-	void sub_b5f70();	// spawns all scripts
-	void sub_b62b0(spawned_t *info);	// puts a new entity to the start
-	void sub_b6450(spawned_t *info);	// lets it go
-	void sub_b66e0(spawned_t *info);	// it has arrived
-	void sub_b69d0(vec3_t *start, vec3_t *end);	// tangents of the curve
+	virtual void update_spawned_entities();	// slot 94
+	void spawn_from_scripts();	// 0xb5f70: spawns all scripts
+	void prepare_spawned_entity(spawned_t *info);	// 0xb62b0: puts a new entity to the start
+	void launch_spawned_entity(spawned_t *info);	// 0xb6450: lets it go
+	void finish_spawning(spawned_t *info);	// 0xb66e0: it has arrived
+	void get_flight_tangents(vec3_t *start, vec3_t *end);	// 0xb69d0: tangents of the curve
 	virtual evalue_def_t *get_evalue_root() { return &evd_monst_spawnscr; }
 	static evalue_def_t evd_spawn_dir, evd_spawn_dest, evd_spawn_type, evd_spawn_speed, evd_spawn_on_start, evd_teleport, evd_spawnscript, evd_monst_spawnscr;
 	static evalue_def_t *last_evalue_def() { return &evd_monst_spawnscr; }

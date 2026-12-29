@@ -19,7 +19,7 @@ timer_e::timer_e()
 	signal.assign(PA_output);
 	curr_time.assign(PA_output);
 	curr_time.set_type(PT_analog);
-	field_21c = 0.0f;
+	time_remaining = 0.0f;
 	start_running = false;
 	period = def_period;
 	trigger_once = false;
@@ -49,19 +49,19 @@ void timer_e::handler()
 	entity_t::handler();
 	if (active.changed) {
 		active.reset();
-		field_21c = period;
+		time_remaining = period;
 	}
 	if (active.value) {
-		field_21c -= (float)server->loc_tdelta;
-		if (field_21c < 0.0f) {
+		time_remaining -= (float)server->loc_tdelta;
+		if (time_remaining < 0.0f) {
 			curr_time.send(sid, uid, 0);
 			if (trigger_once)
 				active.value = 0;
 			else
-				field_21c += period;
+				time_remaining += period;
 			signal.send(sid, uid, 1);
 		} else
-			curr_time.send(sid, uid, (int)field_21c);
+			curr_time.send(sid, uid, (int)time_remaining);
 	}
 }
 
@@ -79,7 +79,7 @@ void timer_e::store_user_state(void *file)
 	value = signal.value;
 	vfs_write(file, &value, 1);
 	vfs_write(file, &curr_time.value, 4);
-	vfs_write(file, &field_21c, 4);
+	vfs_write(file, &time_remaining, 4);
 }
 
 void timer_e::restore_user_state(void *file)
@@ -90,5 +90,5 @@ void timer_e::restore_user_state(void *file)
 	vfs_read(file, &value, 1);
 	signal.value = value;
 	vfs_read(file, &curr_time.value, 4);
-	vfs_read(file, &field_21c, 4);
+	vfs_read(file, &time_remaining, 4);
 }

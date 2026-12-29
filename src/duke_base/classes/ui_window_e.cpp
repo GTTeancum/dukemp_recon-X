@@ -15,11 +15,11 @@ evalue_def_t ui_window_e::evd_wclass = { ui_group_e::last_evalue_def(), "wclass"
 ui_window_e::ui_window_e()
 {
 	wclass[0] = 0;
-	field_20d = false;
-	field_208 = 0;
+	panels_hidden = false;
+	window_flags = 0;
 	handler_entity = 0;
-	field_220 = 0;
-	field_224 = 0;
+	window_offset_x = 0;
+	window_offset_y = 0;
 	visible = false;
 	key_view = 0;
 	selected_view = 0;
@@ -109,112 +109,112 @@ void ui_window_e::sig_system()
 	entity_t::sig_system();
 }
 
-void ui_window_e::vf_78(ui_event_t *event)
+void ui_window_e::handle_ui_event(ui_event_t *event)
 {
 	if (event->type != UIE_KEY && event->type != UIE_JOY) {
 		if (mouse_view)
-			mouse_view->vf_78(event);
+			mouse_view->handle_ui_event(event);
 		else
-			ui_group_e::vf_78(event);
+			ui_group_e::handle_ui_event(event);
 		return;
 	}
 	if (event->type == UIE_KEY) {
-		if (event->key.down ? vf_80(this, 10, &event->key.code, &event->key.flags) : vf_80(this, 11, &event->key.code, &event->key.flags)) {
+		if (event->key.down ? dispatch_view_message(this, 10, &event->key.code, &event->key.flags) : dispatch_view_message(this, 11, &event->key.code, &event->key.flags)) {
 			event->type = UIE_NONE;
 			return;
 		}
 	} else if (event->type == UIE_JOY) {
 		if (event->joy.buttons) {
-			if (vf_80(this, event->joy.down ? 0x1e : 0x1f, &event->joy.buttons, 0)) {
+			if (dispatch_view_message(this, event->joy.down ? 0x1e : 0x1f, &event->joy.buttons, 0)) {
 				event->type = UIE_NONE;
 				return;
 			}
 		} else {
 			int held = ((event->joy.dir[3] << 1 | event->joy.dir[2]) << 1 | event->joy.dir[1]) << 1 | event->joy.dir[0];
-			if (held && vf_80(this, 0x20, &held, 0)) {
+			if (held && dispatch_view_message(this, 0x20, &held, 0)) {
 				event->type = UIE_NONE;
 				return;
 			}
 		}
 	}
 	if (key_view)
-		key_view->vf_78(event);
+		key_view->handle_ui_event(event);
 	else if (selected_view)
-		selected_view->vf_78(event);
-	else if (!(field_208 & 0x20))
-		vf_79(event);
+		selected_view->handle_ui_event(event);
+	else if (!(window_flags & 0x20))
+		handle_tab_navigation(event);
 }
 
-bool ui_window_e::vf_77(bool on)
+bool ui_window_e::set_visible(bool on)
 {
-	bool old = ui_view_e::vf_77(on);
+	bool old = ui_view_e::set_visible(on);
 	if (!old) {
 		if (visible)
-			vf_80(this, 0x66, 0, 0);
+			dispatch_view_message(this, 0x66, 0, 0);
 	} else {
 		if (!visible)
-			vf_80(this, 0x67, 0, 0);
+			dispatch_view_message(this, 0x67, 0, 0);
 	}
-	if (!visible && field_20d) {
+	if (!visible && panels_hidden) {
 		for (int i = 0; i <= ui_phigh(); i++)
 			ui_pshow(i);
-		field_20d = false;
+		panels_hidden = false;
 	}
 	return old;
 }
 
-void ui_window_e::vf_70()
+void ui_window_e::draw_view()
 {
 	if (handler_entity)
-		handler_entity->vf_72();
+		handler_entity->before_window_draw();
 	clip = true;
-	ui_group_e::vf_70();
+	ui_group_e::draw_view();
 }
 
-bool ui_window_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
+bool ui_window_e::dispatch_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (view == this) {
-		if (message == 0x38 && (field_208 & 2) && !field_20d) {
+		if (message == 0x38 && (window_flags & 2) && !panels_hidden) {
 			for (int i = 0; i <= ui_phigh(); i++)
 				ui_phide(i);
-			field_20d = true;
-		} else if (message == 0x35 && (field_208 & 2) && field_20d) {
+			panels_hidden = true;
+		} else if (message == 0x35 && (window_flags & 2) && panels_hidden) {
 			for (int i = 0; i <= ui_phigh(); i++)
 				ui_pshow(i);
-			field_20d = false;
+			panels_hidden = false;
 		} else {
 			switch (message) {
 			case 0x64:
 				if (handler_entity)
-					handler_entity->vf_68();
+					handler_entity->on_window_attach();
 				break;
 			case 0x65:
 				if (handler_entity)
-					handler_entity->vf_69();
+					handler_entity->on_window_detach();
 				break;
 			case 0x66:
 				if (handler_entity)
-					handler_entity->vf_70();
+					handler_entity->on_window_show();
 				break;
 			case 0x67:
 				if (handler_entity)
-					handler_entity->vf_71();
+					handler_entity->on_window_hide();
 				break;
 			case 0x68:
 				if (handler_entity)
-					handler_entity->vf_73();
+					handler_entity->on_window_focus();
 				break;
 			case 0x69:
 				if (handler_entity)
-					handler_entity->vf_74();
+					handler_entity->on_window_unfocus();
 				break;
 			}
 		}
 	}
 	if (handler_entity) {
-		bool done = handler_entity->vf_65(view, message, data, extra);
+		bool done = handler_entity->handle_view_message(view, message, data, extra);
 		if (!done && view->get_id() > 0)
-			return handler_entity->vf_64(view->get_id(), message, data, extra);
+			return handler_entity->handle_view_id_message(view->get_id(), message, data, extra);
 		return done;
 	}
 	return false;
@@ -224,7 +224,7 @@ bool ui_window_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
 void ui_window_e::set_handler(const char *source)
 {
 	if (handler_entity) {
-		vf_80(this, 0x65, 0, 0);
+		dispatch_view_message(this, 0x65, 0, 0);
 		handler_entity->set_window(0);
 		handler_entity->refs--;
 		srv_kill((entity_proc_t *)process_get("__ui_proc"), handler_entity);
@@ -235,25 +235,25 @@ void ui_window_e::set_handler(const char *source)
 		if (handler_entity) {
 			handler_entity->refs++;
 			handler_entity->set_window(this);
-			vf_80(this, 0x64, 0, 0);
+			dispatch_view_message(this, 0x64, 0, 0);
 		}
 	}
 }
 
 int compare_tabs(const void *a, const void *b);
 
-void ui_window_e::vf_88(float x, float y)
+void ui_window_e::set_window_offset(float x, float y)
 {
-	ui_view_e::vf_73(x - field_220, y - field_224, 0);
-	field_220 = x;
-	field_224 = y;
+	ui_view_e::offset_view(x - window_offset_x, y - window_offset_y, 0);
+	window_offset_x = x;
+	window_offset_y = y;
 }
 
-void ui_window_e::vf_73(float dx, float dy, bool a3)
+void ui_window_e::offset_view(float dx, float dy, bool a3)
 {
-	ui_view_e::vf_73(dx, dy, 0);
-	field_220 += dx;
-	field_224 += dy;
+	ui_view_e::offset_view(dx, dy, 0);
+	window_offset_x += dx;
+	window_offset_y += dy;
 }
 
 void ui_window_e::collect_tabs(ui_group_e *group)
@@ -327,16 +327,16 @@ void ui_window_e::set_focus(ui_view_e *view)
 		event.pointer.x = (float)fabs(r.l - r.r) * 0.5f + r.l;
 		event.pointer.y = r.t - (float)fabs(r.b - r.t) * 0.5f;
 		event.pointer.button = 0;
-		vf_78(&event);
+		handle_ui_event(&event);
 	}
 }
 
-ui_view_e *ui_window_e::vf_81(ui_view_e *view)
+ui_view_e *ui_window_e::find_next_tab_view(ui_view_e *view)
 {
 	ui_view_e *found;
 	vptrlist_t::node_t *node;
 	if (view && (node = tabs.find_ptr_try(view, 0)) != 0) {
-		found = handler_entity ? handler_entity->vf_66(view) : 0;
+		found = handler_entity ? handler_entity->choose_next_tab_view(view) : 0;
 		if (!found) {
 			bool wrapped = false;
 			ui_view_e *v;
@@ -351,7 +351,7 @@ ui_view_e *ui_window_e::vf_81(ui_view_e *view)
 			} while (!found && v != view);
 		}
 	} else {
-		found = handler_entity ? handler_entity->vf_66(view) : 0;
+		found = handler_entity ? handler_entity->choose_next_tab_view(view) : 0;
 		if (!found && tabs.get_count()) {
 			node = tabs.get_first();
 			do {
@@ -368,12 +368,12 @@ ui_view_e *ui_window_e::vf_81(ui_view_e *view)
 	return found;
 }
 
-ui_view_e *ui_window_e::vf_82(ui_view_e *view)
+ui_view_e *ui_window_e::find_prev_tab_view(ui_view_e *view)
 {
 	ui_view_e *found;
 	vptrlist_t::node_t *node;
 	if (view && (node = tabs.find_ptr_try(view, 0)) != 0) {
-		found = handler_entity ? handler_entity->vf_67(view) : 0;
+		found = handler_entity ? handler_entity->choose_prev_tab_view(view) : 0;
 		if (!found) {
 			bool wrapped = false;
 			ui_view_e *v;
@@ -388,7 +388,7 @@ ui_view_e *ui_window_e::vf_82(ui_view_e *view)
 			} while (!found && v != view);
 		}
 	} else {
-		found = handler_entity ? handler_entity->vf_67(view) : 0;
+		found = handler_entity ? handler_entity->choose_prev_tab_view(view) : 0;
 		if (!found && tabs.get_count()) {
 			node = tabs.get_last();
 			do {

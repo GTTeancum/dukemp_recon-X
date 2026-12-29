@@ -1,4 +1,4 @@
-// The object behind game_module_t::sub_e6cf0: decides which monsters think in a frame, plays the sounds of explosions and
+// The object behind game_module_t::get_ai_server: decides which monsters think in a frame, plays the sounds of explosions and
 // remembers what all monsters share. The class name comes from the string "ai_server" that slots 1 and 2 return; the names of
 // the members are ours.
 #ifndef GAME_AI_SERVER_H

@@ -4,7 +4,7 @@ Remaining after the pilot: about 4,140 functions with 1.18 MB of code, plus abou
 
 ## Order
 
-1. **Types first (2-3 lanes).** Correct layouts and member types of the classes with the most unfinished code: `class_12b838` (base of all monsters), `class_12bbc0`, `actor_player_e`, `game_module_t`,
+1. **Types first (2-3 lanes).** Correct layouts and member types of the classes with the most unfinished code: `monst_base_e` (base of all monsters), `monst_ground_e`, `actor_player_e`, `game_module_t`,
    `actor_model_e`, particle and sound helpers. In the test, wrong member types cost more attempts than anything else. Give members real names here, when their use is clear.
 2. **Float order (1 lane).** The rules for inlining and stack slots are found. What decides the order of float operations is not, on the near misses `0x35120`, `0xb8700`, `0x8cca0`, `lerp_vertices`, `pmd_alloc`. About 1,000 unmatched functions contain several float operations.
 3. **Game code by class family (6-8 lanes).** One lane owns a family completely, header included: monsters, player, weapons and projectiles, effects and particles, movers and triggers, camera and tracks, user interface, bosses.

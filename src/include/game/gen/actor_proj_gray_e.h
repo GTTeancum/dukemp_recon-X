@@ -1,7 +1,7 @@
-// actor_proj_gray: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_gray: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_GRAY_E_H
 #define GAME_ACTOR_PROJ_GRAY_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/particle_system.h"
 
 // One of the two strips of the ray; two waves run along it. Begins like mduke_ray_mesh_t. Names ours.
@@ -42,11 +42,11 @@ class actor_weap_gray_e;
 
 extern const char *classname_actor_proj_gray;
 
-class actor_proj_gray_e : public class_12da78 {	// size 0x10dc
+class actor_proj_gray_e : public actor_projectile_e {	// size 0x10dc
 public:
-	vec3_t field_bd4;	// 0xbd4: start, set by the weapon (0x56710)
-	vec3_t field_be0;	// 0xbe0: start in the plane of the player
-	vec3_t field_bec;	// 0xbec: direction
+	vec3_t muzzle_origin;	// 0xbd4: start, set by the weapon (0x56710)
+	vec3_t trace_origin;	// 0xbe0: start in the plane of the player
+	vec3_t beam_direction;	// 0xbec: direction
 	bool active;	// 0xbf8
 	bool active_changed;	// 0xbf9
 	vec3_t ray_start;	// 0xbfc
@@ -72,10 +72,10 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void touch(colldesc_t *);
-	virtual void vf_136();	// slot 136, traces the ray and does the damage
-	virtual void vf_137();	// slot 137, drips from the muzzle while idle
+	virtual void trace_beam();	// slot 136, traces the ray and does the damage
+	virtual void emit_idle_drops();	// slot 137, drips from the muzzle while idle
 	void init_meshes();	// 0x414e0
-	void sub_42770(bool on);
+	void set_beam_active(bool on);	// 0x42770
 	void shock(entity_t *target);	// 0x42790
 };
 

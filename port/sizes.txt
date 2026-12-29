@@ -22,14 +22,14 @@ src/duke_base/game_module.cpp  # text
 
 src/duke_base/game_state.cpp  # numbers only: the first pointer of game_state_t is at 141832, that of player_stats_t at 336 (0x148 = 328 are saved)
 	vfs_write(file, &copy, 0x2b8);
-	vfs_write(file, &copy.field_22278, 0x148);
+	vfs_write(file, &copy.checkpoint_stats, 0x148);
 	vfs_write(file, &copy.stats, 0x148);
-	vfs_write(file, &copy.field_22530, 0x148);
+	vfs_write(file, &copy.reload_stats, 0x148);
 	vfs_write(file, &copy.results[i][j][k], 0x148);
 	vfs_read(file, this, 0x2b8);
-	vfs_read(file, &field_22278, 0x148);
+	vfs_read(file, &checkpoint_stats, 0x148);
 	vfs_read(file, &stats, 0x148);
-	vfs_read(file, &field_22530, 0x148);
+	vfs_read(file, &reload_stats, 0x148);
 	count = vfs_read(file, &results[i][j][k], 0x148);
 
 src/loaders/ld_bmp.cpp  # the head of a .bmp file and its 256 colours

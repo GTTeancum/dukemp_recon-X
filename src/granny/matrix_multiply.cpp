@@ -47,10 +47,10 @@ bone *skeleton::GetBone(uint32 Index)
 void skeleton::Forget(controller &Controller, skeleton *Other)
 {
 	if (this != Other) {
-		if (field_70 == Other) {
+		if (binding_master == Other) {
 			SetMaster(Controller, this);
 		}
-		if (field_74 == Other) {
+		if (attachment_parent == Other) {
 			Detach(Controller);
 		}
 	}
@@ -58,11 +58,11 @@ void skeleton::Forget(controller &Controller, skeleton *Other)
 
 bool skeleton::SetMaster(controller &Controller, skeleton *Master)
 {
-	field_70 = Master;
+	binding_master = Master;
 	for (skeleton_mesh *Mesh = GetFirstMesh(); Mesh != GetEndMesh(); ++Mesh) {
 		if (Mesh) {
 			read_lock<mesh> Lock(Mesh->Mesh);
-			Mesh->Binding.Build(*Lock.GetObject(), field_70);
+			Mesh->Binding.Build(*Lock.GetObject(), binding_master);
 		}
 	}
 	return true;
@@ -71,7 +71,7 @@ bool skeleton::SetMaster(controller &Controller, skeleton *Master)
 bool skeleton::Attach(controller &Controller, skeleton *Other, uint32 OtherBone, uint32 OwnBone, uint32 Keep, uint32 Unused)
 {
 	bool Circle = false;
-	for (skeleton *Each = Other; Each && !Circle; Each = Each->field_74) {
+	for (skeleton *Each = Other; Each && !Circle; Each = Each->attachment_parent) {
 		if (Each == this) {
 			Circle = true;
 		}
@@ -86,9 +86,9 @@ bool skeleton::Attach(controller &Controller, skeleton *Other, uint32 OtherBone,
 		GetRoot()->Current = Offset;
 		GetRoot()->Parent = Parent;
 		Placement = GetRoot()->Current;
-		field_74 = Other;
+		attachment_parent = Other;
 	}
-	return field_74 == Other;
+	return attachment_parent == Other;
 }
 
 bool skeleton::Detach(controller &Controller)
@@ -101,9 +101,9 @@ bool skeleton::Detach(controller &Controller)
 			Placement = GetRoot()->GetCurrent();
 			GetRoot()->Parent = 0;
 		}
-		field_74 = 0;
+		attachment_parent = 0;
 	}
-	return field_74 == 0;
+	return attachment_parent == 0;
 }
 
 void skeleton::SetPosition(vector3 const &Position)
@@ -116,10 +116,10 @@ void skeleton::SetPosition(vector3 const &Position)
 
 void skeleton::Update(controller &Controller, frame_scope &Scope)
 {
-	if (Switches.Enabled && field_78 != FrameNumber) {
-		field_78 = FrameNumber;
-		if (field_74) {
-			field_74->Update(Controller, Scope);
+	if (Switches.Enabled && last_update_frame != FrameNumber) {
+		last_update_frame = FrameNumber;
+		if (attachment_parent) {
+			attachment_parent->Update(Controller, Scope);
 		}
 		for (bone *Bone = GetFirstBone(); Bone != GetEndBone(); ++Bone) {
 			Bone->UpdateMatrix();
@@ -128,7 +128,7 @@ void skeleton::Update(controller &Controller, frame_scope &Scope)
 }
 
 // The initialisers from Placement on hold two small inline calls, IdentityTransform() and the constructor of Switches: the budget for inline functions shows it.
-skeleton::skeleton() : RootIndex(0), Bones(1, bone()), Placement(IdentityTransform()), field_5c(0), field_70(this), field_74(0), field_78(FrameNumber - 1), field_7c(Zero), field_88(Identity)
+skeleton::skeleton() : RootIndex(0), Bones(1, bone()), Placement(IdentityTransform()), triangle_list_count(0), binding_master(this), attachment_parent(0), last_update_frame(FrameNumber - 1), source_origin(Zero), file_axes(Identity)
 {
 }
 
@@ -140,7 +140,7 @@ owned_pointer<skeleton> skeleton::Copy(controller &Controller)
 {
 	owned_pointer<skeleton> Result(true, false, new skeleton);
 	Result.GetPointer()->Bones = Bones;
-	Result.GetPointer()->field_5c = field_5c;
+	Result.GetPointer()->triangle_list_count = triangle_list_count;
 	Result.GetPointer()->Meshes = Meshes;
 	Result.GetPointer()->Relink();
 	return Result;
@@ -153,12 +153,12 @@ void skeleton::Relink()
 			Bones[Index].Parent = &Bones[Bones[Index].ParentIndex];
 		}
 	}
-	field_5c = 0;
+	triangle_list_count = 0;
 	for (uint32 Each = 0; Each < Meshes.GetCount(); ++Each) {
 		lock<mesh> Lock(Meshes[Each].Mesh);
 		mesh *Mesh = Lock.GetObject();
 		Meshes[Each].Binding.Build(*Mesh, this);
-		field_5c += Mesh->Triangles.GetCount();
+		triangle_list_count += Mesh->Triangles.GetCount();
 	}
 }
 

@@ -5,8 +5,8 @@
 #include "p3/p3_entity.h"
 
 struct gwindow_t {  // object behind the platform window; only one member known
-	void *unk_0;
-	char unk_4[0x80];
+	void *view_server;
+	char view_matrices[0x80];
 	int state;
 };
 

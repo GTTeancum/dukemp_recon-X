@@ -100,7 +100,7 @@ void ui_hdl_options_controls_e::set_line(ui_view_e *view, const char *text, cons
 		if (type == (int)bright)
 			item->d_pml = str;
 	}
-	item->vf_83(1);
+	item->on_view_changed(1);
 }
 
 static void set_label(ui_view_e *view, const char *text)
@@ -116,7 +116,7 @@ static void set_label(ui_view_e *view, const char *text)
 		sprintf(str, "<RIGHT>%s</RIGHT>", line);
 	}
 	((ui_text_e *)view)->text = str;
-	view->vf_83(1);
+	view->on_view_changed(1);
 }
 
 static void set_big(ui_view_e *view, const char *text, bool right)
@@ -130,7 +130,7 @@ static void set_big(ui_view_e *view, const char *text, bool right)
 	item->n_pml = str;
 	sprintf(str, right ? "<FONT FACE=main_buttons.font TYPE=1><RIGHT>%s</RIGHT></FONT>" : "<FONT FACE=main_buttons.font TYPE=1>%s</FONT>", text);
 	item->s_pml = str;
-	item->vf_83(1);
+	item->on_view_changed(1);
 }
 
 // The arrows of LOAD GAME, beside the first and the last line
@@ -140,7 +140,7 @@ static void make_arrow(ui_window_e *window, int id, float top, const char *shade
 {
 	char str[512];
 
-	if (window->vf_74(id))
+	if (window->find_view_by_id(id))
 		return;
 	sprintf(str, "spawn ui_menuitem {\ncsystem:\"0 0 640 480\"\ncoords:\"606 %f 638 %f\"\nid:\"%d\"\n"
 		"n_pml:\"<COLOR VALUE=FFC0C0C0><IMG SRC=%s XSCALE=STRETCH YSCALE=STRETCH>\"\ns_pml:\"<IMG SRC=%s XSCALE=STRETCH YSCALE=STRETCH>\"\n}\n", top, top + 32.0f, id, shader, shader);
@@ -149,7 +149,7 @@ static void make_arrow(ui_window_e *window, int id, float top, const char *shade
 		return;
 	view->set_id(id);
 	((ui_group_e *)window)->insert(view, 0);
-	view->vf_83(9);
+	view->on_view_changed(9);
 }
 
 static ui_view_e *text_at(ui_window_e *window, float top)  // those of the script without a number
@@ -160,49 +160,49 @@ static ui_view_e *text_at(ui_window_e *window, float top)  // those of the scrip
 	return 0;
 }
 
-void ui_hdl_options_controls_e::vf_70()
+void ui_hdl_options_controls_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 	make_arrow(window, UP, (float)TOP, "ui/shd_global/arrow_up.shd");
 	make_arrow(window, DOWN, (float)(TOP + LINES * HEIGHT - 32), "ui/shd_global/arrow_down.shd");
-	ui_menuitem_e *accept = (ui_menuitem_e *)window->vf_74(ACCEPT);
+	ui_menuitem_e *accept = (ui_menuitem_e *)window->find_view_by_id(ACCEPT);
 	if (accept)
-		accept->vf_84(0, "");  // its command would leave when it is CANCEL, too
+		accept->set_item_command(0, "");  // its command would leave when it is CANCEL, too
 	page_label = text_at(window, 60.0f);
 	ui_view_e *head = text_at(window, 81.0f);
 	if (head)
 		set_label(head, "");
 	for (int i = -2; i < LINES; i++) {
-		ui_view_e *label = i == -2 ? page_label : i < 0 ? 0 : window->vf_74(LABEL + i), *item = window->vf_74(i == -2 ? PAGE : i < 0 ? HEAD : ITEM + i);
+		ui_view_e *label = i == -2 ? page_label : i < 0 ? 0 : window->find_view_by_id(LABEL + i), *item = window->find_view_by_id(i == -2 ? PAGE : i < 0 ? HEAD : ITEM + i);
 		if (label) {
 			label->coords.r = LABEL_END;
-			label->vf_83(9);
+			label->on_view_changed(9);
 		}
 		if (item) {  // the whole line is there for a finger, not only its text
 			item->coords.l = ITEM_LEFT;
 			item->coords.r = ITEM_END;
-			item->vf_83(9);
+			item->on_view_changed(9);
 			item->area = item->coords;
-			item->vf_83(4);
+			item->on_view_changed(4);
 		}
 	}
-	ui_view_e *view = window->vf_74(HEAD);
+	ui_view_e *view = window->find_view_by_id(HEAD);
 	if (view) {
 		view->tab = -1;
-		view->vf_83(0x20);
+		view->on_view_changed(0x20);
 		view->set_active(false);
 	}
 	say("");
 	show_page(last_page == PAGE_TOUCH && !port_input->has_screen() ? PAGE_ACTIONS : last_page);
 	if (port_input->device() == PD_PAD)
-		window->set_focus(window->vf_74(ITEM + last_row[page]));
+		window->set_focus(window->find_view_by_id(ITEM + last_row[page]));
 }
 
-void ui_hdl_options_controls_e::vf_71()
+void ui_hdl_options_controls_e::on_window_hide()
 {
 	remember();
 	port_input->capture(false);
-	ui_handler_default_e::vf_71();
+	ui_handler_default_e::on_window_hide();
 }
 
 void ui_hdl_options_controls_e::remember()
@@ -249,7 +249,7 @@ int ui_hdl_options_controls_e::selected_line()
 void ui_hdl_options_controls_e::say(const char *text)
 {
 	char str[256];
-	ui_text_e *view = (ui_text_e *)window->vf_74(MESSAGE);
+	ui_text_e *view = (ui_text_e *)window->find_view_by_id(MESSAGE);
 
 	said_time = text[0] ? get_time() : 0;
 	if (!view)
@@ -259,8 +259,8 @@ void ui_hdl_options_controls_e::say(const char *text)
 	else
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=0.4 YSCALE=0.4><CENTER>%s</CENTER></FONT>", text);
 	view->text = str;
-	view->vf_83(1);
-	view->vf_77(asking >= 0 || text[0]);
+	view->on_view_changed(1);
+	view->set_visible(asking >= 0 || text[0]);
 }
 
 // What stands in a line
@@ -327,8 +327,8 @@ void ui_hdl_options_controls_e::do_row(int row, int step)
 			ask(row);
 		return;
 	}
-	if (field_f4 && step)
-		snd_play(field_f4);
+	if (click_sound && step)
+		snd_play(click_sound);
 	if (page == PAGE_PAD) {
 		switch (row) {
 		case ROW_PAD: next_joystick(step < 0 ? -1 : 1); break;
@@ -362,13 +362,13 @@ void ui_hdl_options_controls_e::update_lines()
 
 	pads = inp_joy_get_count();
 	set_label(page_label, "PAGE");
-	view = window->vf_74(PAGE);
+	view = window->find_view_by_id(PAGE);
 	if (view) {
 		sprintf(right, "%d/%d", page + 1, port_input->has_screen() ? 3 : 2);
 		set_line(view, names[page], right, false);
 		view->set_active(asking < 0);
 	}
-	view = window->vf_74(HEAD);
+	view = window->find_view_by_id(HEAD);
 	if (view) {
 		set_line(view, page == PAGE_ACTIONS ? "KEYBOARD, MOUSE" : "", page == PAGE_ACTIONS ? "GAMEPAD" : "", true);
 	}
@@ -377,26 +377,26 @@ void ui_hdl_options_controls_e::update_lines()
 		title[0] = value[0] = right[0] = 0;
 		if (there)
 			get_row(first + i, title, value, right);
-		view = window->vf_74(LABEL + i);
+		view = window->find_view_by_id(LABEL + i);
 		if (view)
 			set_label(view, title);
-		view = window->vf_74(ITEM + i);
+		view = window->find_view_by_id(ITEM + i);
 		if (view) {
 			if (view->is_visible() != there)
-				view->vf_77(there);
+				view->set_visible(there);
 			if (view->is_enabled() != (there && asking < 0))
 				view->set_active(there && asking < 0);
 			set_line(view, value, right, asking == first + i);
 		}
 	}
-	view = window->vf_74(UP);
+	view = window->find_view_by_id(UP);
 	if (view)
-		view->vf_77(first > 0 && asking < 0);
-	view = window->vf_74(DOWN);
+		view->set_visible(first > 0 && asking < 0);
+	view = window->find_view_by_id(DOWN);
 	if (view)
-		view->vf_77(first < rows - LINES && asking < 0);
-	set_big(window->vf_74(ACCEPT), asking >= 0 ? "@@i_cancel@@" : "@@i_accept@@", true);
-	set_big(window->vf_74(DEFAULTS), asking >= 0 ? "CLEAR" : "@@i_defaults@@", false);
+		view->set_visible(first < rows - LINES && asking < 0);
+	set_big(window->find_view_by_id(ACCEPT), asking >= 0 ? "@@i_cancel@@" : "@@i_accept@@", true);
+	set_big(window->find_view_by_id(DEFAULTS), asking >= 0 ? "CLEAR" : "@@i_defaults@@", false);
 }
 
 void ui_hdl_options_controls_e::ask(int row)
@@ -417,13 +417,13 @@ void ui_hdl_options_controls_e::end_asking(const char *text)
 	say(text);
 	update_lines();
 	if (port_input->device() != PD_TOUCH)
-		window->set_focus(window->vf_74(ITEM + row - first));
+		window->set_focus(window->find_view_by_id(ITEM + row - first));
 }
 
 void ui_hdl_options_controls_e::clear(int row, int kind)
 {
-	if (field_f4)
-		snd_play(field_f4);
+	if (click_sound)
+		snd_play(click_sound);
 	say(port_input->clear(row, kind) ? "" : "ONE BUTTON HAS TO OPEN THE MENU");
 	update_lines();
 }
@@ -434,16 +434,16 @@ void ui_hdl_options_controls_e::handler()
 	if (!window || !window->is_visible())
 		return;
 	if (asking >= 0) {
-		ui_view_e *view = window->vf_74(MESSAGE);
+		ui_view_e *view = window->find_view_by_id(MESSAGE);
 		if (get_time() - blink_time > 0.5) {
 			if (view)
-				view->vf_77(!view->is_visible());
+				view->set_visible(!view->is_visible());
 			blink_time = get_time();
 		}
 		int code = port_input->captured();
 		if (code > 0) {
-			if (field_f4)
-				snd_play(field_f4);
+			if (click_sound)
+				snd_play(click_sound);
 			end_asking(port_input->bind(asking, code));
 		} else if (code < 0 || get_time() - asked_time > ASK_TIME)
 			end_asking("");
@@ -460,11 +460,11 @@ void ui_hdl_options_controls_e::handler()
 		update_lines();
 }
 
-bool ui_hdl_options_controls_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_options_controls_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
 	if (id == HEAD)
 		return false;
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (message != 5)
 		return false;
 	if (asking >= 0) {
@@ -495,12 +495,12 @@ bool ui_hdl_options_controls_e::vf_64(int id, int message, void *data, void *ext
 	return false;
 }
 
-bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_hdl_options_controls_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	int step = 0, line = selected_line();
 
 	if (view != window)
-		return ui_handler_default_e::vf_65(view, message, data, extra);
+		return ui_handler_default_e::handle_view_message(view, message, data, extra);
 	if (asking >= 0) {  // a finger beside CLEAR and CANCEL
 		float x = 0.0f, y = 0.0f;
 		inp_cursor_info(&x, &y);
@@ -516,7 +516,7 @@ bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *data, 
 		case 0xd1: scroll(LINES); return true;
 		case 0xc7: case 0xcf:
 			scroll(*(unsigned short *)data == 0xc7 ? -rows : rows);
-			window->set_focus(window->vf_74(ITEM + (*(unsigned short *)data == 0xc7 ? 0 : __min(rows, LINES) - 1)));
+			window->set_focus(window->find_view_by_id(ITEM + (*(unsigned short *)data == 0xc7 ? 0 : __min(rows, LINES) - 1)));
 			return true;
 		case 0x0e: case 0xd3:  // backspace, delete
 			if (line >= 0 && page == PAGE_ACTIONS)
@@ -542,18 +542,18 @@ bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *data, 
 			do_row(first + line, step);
 		return line >= 0 || message == 32;
 	}
-	return ui_handler_default_e::vf_65(view, message, data, extra);
+	return ui_handler_default_e::handle_view_message(view, message, data, extra);
 }
 
 // The next line and the one before, for keys and gamepads: at the edge of the list it moves, and the chosen place stays
-ui_view_e *ui_hdl_options_controls_e::vf_66(ui_view_e *view)
+ui_view_e *ui_hdl_options_controls_e::choose_next_tab_view(ui_view_e *view)
 {
 	if (view && view->get_id() == PAGE)
 		scroll(-rows);
 	return view && view->get_id() == ITEM + LINES - 1 && scroll(1) ? view : 0;
 }
 
-ui_view_e *ui_hdl_options_controls_e::vf_67(ui_view_e *view)
+ui_view_e *ui_hdl_options_controls_e::choose_prev_tab_view(ui_view_e *view)
 {
 	if (view && view->get_id() == ITEM && scroll(-1))
 		return view;

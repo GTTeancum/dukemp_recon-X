@@ -63,15 +63,15 @@ actor_weap_arifle_e::actor_weap_arifle_e()
 	cone_ang_time = 10.0f;
 	cone_time = cone_ang_time;
 	attack_anim = 0;
-	field_d30 = 1;
-	field_d34 = 2;
-	field_d38 = 3;
-	field_d3c = 4;
-	field_d40 = 5;
-	field_d44 = 6;
-	field_d48 = 7;
-	field_d4c = 8;
-	field_d50 = 9;
+	up_attack_anim = 1;
+	ladder_left_attack_anim = 2;
+	ladder_left_idle_anim = 3;
+	ladder_attack_anim = 4;
+	ladder_idle_anim = 5;
+	ladder_back_attack_anim = 6;
+	ladder_back_idle_anim = 7;
+	swing_attack_anim = 8;
+	crouch_attack_anim = 9;
 	idle_kind = -1;
 	field_d58 = 0;
 	field_d5c = 1;
@@ -86,7 +86,7 @@ actor_weap_arifle_e::~actor_weap_arifle_e()
 
 void actor_weap_arifle_e::destroy()
 {
-	class_131598::destroy();
+	actor_weap_muzzle_light_e::destroy();
 	if (flash.shader)
 		ci_dec_refs(flash.shader);
 	flash.shader = 0;
@@ -111,9 +111,9 @@ void actor_weap_arifle_e::destroy()
 	weapon_anims.release();
 }
 
-void actor_weap_arifle_e::vf_140(const char *key, def_obj_t *def)
+void actor_weap_arifle_e::read_weapon_property(const char *key, def_obj_t *def)
 {
-	class_131598::vf_140(key, def);
+	actor_weap_muzzle_light_e::read_weapon_property(key, def);
 	if (strcmp("proj_damage", key) == 0) {
 		proj_damage = def->get_real(key, -1);
 	} else if (strcmp("launch_offset", key) == 0) {
@@ -166,43 +166,43 @@ void actor_weap_arifle_e::init()
 {
 	entity_base_t *child;
 
-	class_131598::init();
+	actor_weap_muzzle_light_e::init();
 	if (snd_new) {
 		attack_loop = snd_new("sounds/e02/weap/ar_attack_loop.ogg", 4, (entity_proc_t *)-1);
 		attack_end = snd_new("sounds/e02/weap/ar_attack_end.ogg", 0, (entity_proc_t *)-1);
 		dryfire = snd_new("sounds/e02/weap/ar_dryfire.ogg", 0, (entity_proc_t *)-1);
 	}
 	weapon_anims.add_ref();
-	vf_144(&weapon_anims, "arifle_anims");
+	load_weapon_anims(&weapon_anims, "arifle_anims");
 	for (child = child_list; child; child = child->next_in_context) {
 		if (child->type & 2 && stricmp(child->name, "casingdebris") == 0 && strcmp("actor_debris", child->get_classname()) == 0) {
 			casings = (actor_debris_e *)child;
 			casings->force_multiplier = 2.0f;
-			casings->field_c00 = 0.5f;
+			casings->time_multiplier = 0.5f;
 			casings->amount_min = 100;
 			casings->amount_max = 100;
-			casings->field_c0c = 1.0f;
-			casings->field_c10 = 1.0f;
+			casings->scale_min = 1.0f;
+			casings->scale_max = 1.0f;
 			casings->flare_degree = 15.0f;
 			casings->particles.sprite_width = 0.3f;
 			casings->particles.sprite_height = 0.1f;
-			casings->sub_662c0(-1080.0f, 1080.0f);
+			casings->set_spin_range(-1080.0f, 1080.0f);
 			break;
 		}
 	}
 	for (child = child_list; child; child = child->next_in_context) {
 		if (child->type & 2 && stricmp(child->name, "smokedebris") == 0 && strcmp("actor_debris", child->get_classname()) == 0) {
 			smoke = (actor_debris_e *)child;
-			smoke->sub_65780("force_multiplier", 1.0f);
-			smoke->sub_65780("amount_min", 1.0f);
-			smoke->sub_65780("amount_max", 1.0f);
-			smoke->sub_65780("scale_min", 2.0f);
-			smoke->sub_65780("scale_max", 2.0f);
-			smoke->sub_65780("flare_deg", 10.0f);
+			smoke->set_debris_value("force_multiplier", 1.0f);
+			smoke->set_debris_value("amount_min", 1.0f);
+			smoke->set_debris_value("amount_max", 1.0f);
+			smoke->set_debris_value("scale_min", 2.0f);
+			smoke->set_debris_value("scale_max", 2.0f);
+			smoke->set_debris_value("flare_deg", 10.0f);
 			break;
 		}
 	}
-	sub_51110("arifle_desc");
+	load_weapon_properties("arifle_desc");
 	flash.shader = mm_precache("shaders/effects/arflash.shd");
 	flare = skmod_alloc("models/e01/weap/arifle_flare.grn", 0, 0);
 	if (flare) {
@@ -216,7 +216,7 @@ void actor_weap_arifle_e::init()
 		}
 	}
 	set_part_skin_by_name("arifle_ammo_box", "models/e02/weap/arifle_ammo_box.shd");
-	entity_t *bullet = game_module->sub_e9120(server, classname_actor_proj_bullet, 0);
+	entity_t *bullet = game_module->spawn_unsaved_entity(server, classname_actor_proj_bullet, 0);
 	if (bullet) {
 		bullet->init();
 		srv_kill(server, bullet);
@@ -230,7 +230,7 @@ void actor_weap_arifle_e::post_init()
 
 void actor_weap_arifle_e::c_handler()
 {
-	class_131598::c_handler();
+	actor_weap_muzzle_light_e::c_handler();
 	if (owner) {
 		if (cone_time > 0.0f) {
 			float frame_time = server->loc_tdelta;
@@ -238,23 +238,23 @@ void actor_weap_arifle_e::c_handler()
 			if (cone_time <= 0.0f)
 				cone_time = 0.0f;
 		}
-		sub_56160();
-		sub_550a0();
-		sub_52740();
-		sub_52440();
-		sub_52370();
-		sub_53570();
+		update_unholster();
+		update_holster();
+		update_spindown();
+		update_spinup();
+		update_ladder_idle();
+		update_attack_loop();
 		if (state == WPS_ATTACKING)
 			draw_enabled = true;
 	}
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x56160).
-void actor_weap_arifle_e::sub_56160()
+void actor_weap_arifle_e::update_unholster()
 {
 	if (!state) {
 		if (WPF_DRAWN & command) {
-			if (vf_135(WPS_UNHOLSTERING)) {
+			if (play_weapon_anim(WPS_UNHOLSTERING)) {
 				draw_enabled = true;
 				state = WPS_UNHOLSTERING;
 				status |= WPF_DRAWN;
@@ -266,7 +266,7 @@ void actor_weap_arifle_e::sub_56160()
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x550a0).
-void actor_weap_arifle_e::sub_550a0()
+void actor_weap_arifle_e::update_holster()
 {
 	if (state != WPS_IDLE && state != WPS_ATTACKING) {
 		if (state == WPS_HOLSTERING && anim_done == true) {
@@ -274,7 +274,7 @@ void actor_weap_arifle_e::sub_550a0()
 			status &= ~WPF_DRAWN;
 		}
 	} else if (!(command & WPF_DRAWN)) {
-		if (vf_135(WPS_HOLSTERING)) {
+		if (play_weapon_anim(WPS_HOLSTERING)) {
 			state = WPS_HOLSTERING;
 		}
 	}
@@ -283,49 +283,49 @@ void actor_weap_arifle_e::sub_550a0()
 void actor_weap_arifle_e::pre_draw()
 {
 	entity_t::pre_draw();
-	sub_52800();
+	queue_rounds();
 	if (rounds > 0) {
-		sub_52bf0(rounds);
+		fire_rounds(rounds);
 		burst -= rounds;
 		rounds = 0;
 	}
 }
 
-void actor_weap_arifle_e::sub_52370()
+void actor_weap_arifle_e::update_ladder_idle()
 {
 	if (pose.ladder == true) {
 		int variant;
 		int kind;
 		if (pose.ladder_back == true) {
-			variant = field_d48;
+			variant = ladder_back_idle_anim;
 			kind = 2;
 		} else if (pose.ladder_left == true) {
-			variant = field_d38;
+			variant = ladder_left_idle_anim;
 			kind = 0;
 		} else {
-			variant = field_d40;
+			variant = ladder_idle_anim;
 			kind = 1;
 		}
 		if (state == WPS_IDLE) {
 			if (idle_kind >= 0 && idle_kind <= 2) {
 				if (kind == idle_kind) {
 					if (anim_done == true)
-						vf_138();
+						pause_weapon_anim();
 				} else {
-					vf_135(WPS_ATTACKING, variant);
+					play_weapon_anim(WPS_ATTACKING, variant);
 				}
 			} else {
-				vf_135(WPS_ATTACKING, variant);
+				play_weapon_anim(WPS_ATTACKING, variant);
 			}
 			idle_kind = kind;
 		}
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
-		vf_139(0.1f, true);
+		fade_weapon_anim(0.1f, true);
 	}
 }
 
-void actor_weap_arifle_e::sub_52440()
+void actor_weap_arifle_e::update_spinup()
 {
 	bool firing = false;
 
@@ -357,7 +357,7 @@ void actor_weap_arifle_e::sub_52440()
 			spin = 0.0f;
 	}
 	if (state == WPS_IDLE && firing == true && !spun_up) {
-		vf_135(WPS_ATTACKING, attack_variant());
+		play_weapon_anim(WPS_ATTACKING, attack_variant());
 		state = WPS_SPINUP;
 		status |= WPF_FIRE;
 		if (spin_down_sound && snd_playing(spin_down_sound))
@@ -368,7 +368,7 @@ void actor_weap_arifle_e::sub_52440()
 			spinning = true;
 	} else if ((state == WPS_SPINUP || state == WPS_IDLE) && firing == true) {
 		if (anim_done == true)
-			vf_138();
+			pause_weapon_anim();
 		if (spun_up == true && state != WPS_ATTACKING) {
 			state = WPS_ATTACKING;
 			last_shot = now - (shot_time + 0.001f);
@@ -379,11 +379,11 @@ void actor_weap_arifle_e::sub_52440()
 			snd_stop(spin_up_sound);
 		if (spin_down_sound)
 			snd_play(spin_down_sound);
-		vf_138();
+		pause_weapon_anim();
 	}
 }
 
-void actor_weap_arifle_e::sub_52740()
+void actor_weap_arifle_e::update_spindown()
 {
 	bool firing = false;
 
@@ -392,7 +392,7 @@ void actor_weap_arifle_e::sub_52740()
 	if (state == WPS_SPINDOWN && !firing) {
 		if (now - last_shot > 1.0f) {
 			if (!pose.ladder)
-				vf_139(0.1f, true);
+				fade_weapon_anim(0.1f, true);
 			state = WPS_IDLE;
 		}
 	} else if (state == WPS_SPINDOWN && firing == true) {
@@ -407,7 +407,7 @@ void actor_weap_arifle_e::sub_52740()
 	}
 }
 
-void actor_weap_arifle_e::sub_52800()
+void actor_weap_arifle_e::queue_rounds()
 {
 	if (state == WPS_ATTACKING) {
 		now = get_time();
@@ -419,15 +419,15 @@ void actor_weap_arifle_e::sub_52800()
 			rounds = rounds_per_sec * delta;
 			last_shot = now - (delta - rounds * shot_time);
 			if (owner->type & 2 && owner->type_user & 0x10) {
-				rounds = ((class_137378 *)owner)->vf_137(weapon_ammo[weapon], rounds);
+				rounds = ((actor_game_fielder_e *)owner)->consume_ammo(weapon_ammo[weapon], rounds);
 				if (!rounds) {
 					burst = 0;
 					if (now >= next_dryfire) {
 						next_dryfire = now + 0.1f;
 						if (dryfire)
 							snd_play(dryfire);
-						game_module->sub_e89a0(0.0f, 2000.0f, 0.05f);
-						vf_129();
+						game_module->apply_joystick_force(0.0f, 2000.0f, 0.05f);
+						request_weapon_switch();
 					}
 					if (loop_state < 3)
 						loop_state = 3;
@@ -435,7 +435,7 @@ void actor_weap_arifle_e::sub_52800()
 					return;
 				}
 			}
-			vf_135(WPS_ATTACKING, attack_variant());
+			play_weapon_anim(WPS_ATTACKING, attack_variant());
 			loop_state = 1;
 		} else {
 			if (!(command & WPF_FIRE) && burst <= 0)
@@ -448,16 +448,16 @@ void actor_weap_arifle_e::sub_52800()
 					snd_play(spin_down_sound);
 				if (delta > idle_delay || !(command & WPF_DRAWN)) {
 					if (!pose.ladder)
-						vf_139(0.1f, true);
+						fade_weapon_anim(0.1f, true);
 				} else {
-					vf_138();
+					pause_weapon_anim();
 				}
 			}
 		}
 	}
 }
 
-void actor_weap_arifle_e::vf_133(vec3_t *out, const vec3_t &offset)
+void actor_weap_arifle_e::transform_weapon_point(vec3_t *out, const vec3_t &offset)
 {
 	if (model_inst) {
 		update_transforms();
@@ -472,7 +472,7 @@ void actor_weap_arifle_e::vf_133(vec3_t *out, const vec3_t &offset)
 	}
 }
 
-void actor_weap_arifle_e::vf_146(vec3_t *out, const vec3_t &offset)
+void actor_weap_arifle_e::transform_weapon_bone_point(vec3_t *out, const vec3_t &offset)
 {
 	if (model_inst) {
 		update_transforms();
@@ -486,26 +486,26 @@ void actor_weap_arifle_e::vf_146(vec3_t *out, const vec3_t &offset)
 	}
 }
 
-void actor_weap_arifle_e::sub_52bf0(int count)
+void actor_weap_arifle_e::fire_rounds(int count)
 {
 	vec3_t dir;
 
-	vf_132(&dir);
+	get_aim_direction(&dir);
 	if (count && owner && owner->type & 2 && owner->type_user & 0x100) {
 		vec3_t push;
-		((actor_player_e *)owner)->sub_7efc0(&push);
-		game_module->sub_e89a0(push[0] * 8000.0f, push[1] * 8000.0f, 0.03f);
+		((actor_player_e *)owner)->get_recoil_dir(&push);
+		game_module->apply_joystick_force(push[0] * 8000.0f, push[1] * 8000.0f, 0.03f);
 	}
 	for (int i = 0; i < count; i++) {
-		entity_t *entity = game_module->sub_e9120(server, classname_actor_proj_bullet, 0);
+		entity_t *entity = game_module->spawn_unsaved_entity(server, classname_actor_proj_bullet, 0);
 		if (entity) {
 			entity->init();
 			if (entity->type & 2 && entity->type_user & 0x400) {
-				class_12d858 *projectile = (class_12d858 *)entity;
+				actor_proj_damage_e *projectile = (actor_proj_damage_e *)entity;
 				float cone;
 				float angle;
 
-				if (pose.field_2 == true)
+				if (pose.running == true)
 					cone_time = cone_ang_time;
 				cone = cone_ang_start - cone_ang_end;
 				if (cone_ang_time <= 0.0f)
@@ -523,15 +523,15 @@ void actor_weap_arifle_e::sub_52bf0(int count)
 				up.rotate(rotation);
 				cartes_2_ypr(&rotation, dir);
 				up.rotate(rotation);
-				sub_508f0(&projectile->mass.r_position);
+				get_shot_origin(&projectile->mass.r_position);
 				projectile->mass.position_velocity = up * 200.0f;
-				projectile->sub_39000((entity_t *)owner, 0.2f, true, false);
+				projectile->ignore_contact((entity_t *)owner, 0.2f, true, false);
 				if (game_module->state->stats.power[2] > 0.0f)
-					projectile->vf_131("proj_damage", proj_damage * power_scale);
+					projectile->set_projectile_property("proj_damage", proj_damage * power_scale);
 				else
-					projectile->vf_131("proj_damage", proj_damage);
-				projectile->sub_39980(sub_510f0());
-				projectile->field_bcc = 1.5f;
+					projectile->set_projectile_property("proj_damage", proj_damage);
+				projectile->set_shooter(get_wielder());
+				projectile->hits_remaining = 1.5f;
 				projectile->handler();
 			}
 		}
@@ -540,7 +540,7 @@ void actor_weap_arifle_e::sub_52bf0(int count)
 		light_state = 1;
 		light_time = now + 0.05f;
 	}
-	vf_133(&light_position, light_offset);
+	transform_weapon_point(&light_position, light_offset);
 	light_position += dir * light_dir_offset;
 	mass.axial.inverse.mult_point(&light_position, light_position);
 	flash.end_time = now + 0.1f;
@@ -549,7 +549,7 @@ void actor_weap_arifle_e::sub_52bf0(int count)
 	flare_end = server->loc_time + 0.05f;
 	if (casings) {
 		casings->activate.send(sid, uid, 1);
-		vf_133(&casings->mass.r_position, casing_offset);
+		transform_weapon_point(&casings->mass.r_position, casing_offset);
 		casings->mass.r_position += dir * casing_dir_offset;
 		mass.axial.inverse.mult_point(&casings->mass.r_position, casings->mass.r_position);
 
@@ -561,17 +561,17 @@ void actor_weap_arifle_e::sub_52bf0(int count)
 		up.rotate(rotation);
 		cartes_2_ypr(&casings->mass.c_rotation, up);
 		if (pose.up == true)
-			casings->field_c20 = 90.0f;
+			casings->casing_rotation = 90.0f;
 		else
-			casings->field_c20 = 0.0f;
+			casings->casing_rotation = 0.0f;
 		int amount = count > 2 ? 2 : count;
 		casings->amount_min = amount;
 		casings->amount_max = amount;
 	}
 	if (smoke) {
 		smoke->activate.send(sid, uid, 1);
-		vf_132(&dir);
-		vf_133(&smoke->mass.r_position, smoke_offset);
+		get_aim_direction(&dir);
+		transform_weapon_point(&smoke->mass.r_position, smoke_offset);
 		smoke->mass.r_position += dir * smoke_dir_offset;
 		mass.axial.inverse.mult_point(&smoke->mass.r_position, smoke->mass.r_position);
 	}
@@ -579,21 +579,21 @@ void actor_weap_arifle_e::sub_52bf0(int count)
 
 void actor_weap_arifle_e::draw(const vec3_t &camera)
 {
-	class_131598::draw(camera);
+	actor_weap_muzzle_light_e::draw(camera);
 	if (server->loc_time < flare_end) {
-		sub_53300();
+		draw_muzzle_flare();
 	}
 }
 
-void actor_weap_arifle_e::vf_128()
+void actor_weap_arifle_e::precache_weapon_assets()
 {
-	sub_51500("shaders/particles/explo.shd");
-	sub_51500("shaders/particles/bullet_casing.shd");
-	sub_51500("shaders/particles/glopptest.shd");
-	sub_51500("shaders/particles/smoke1.shd");
-	sub_51500("shaders/particles/spark1.shd");
-	sub_51500("scripts/explosions/decal1.sc");
-	sub_51500("shaders/effects/arflash.shd");
+	precache_weapon_item("shaders/particles/explo.shd");
+	precache_weapon_item("shaders/particles/bullet_casing.shd");
+	precache_weapon_item("shaders/particles/glopptest.shd");
+	precache_weapon_item("shaders/particles/smoke1.shd");
+	precache_weapon_item("shaders/particles/spark1.shd");
+	precache_weapon_item("scripts/explosions/decal1.sc");
+	precache_weapon_item("shaders/effects/arflash.shd");
 	precache_sound("sounds/e01/weap/ric1.ogg", 1);
 	precache_sound("sounds/e01/weap/ric2.ogg", 1);
 	precache_sound("sounds/e01/weap/ge_dryfire.ogg", 0);
@@ -602,15 +602,15 @@ void actor_weap_arifle_e::vf_128()
 	precache_sound("sounds/e02/weap/ar_spin.ogg", 4);
 }
 
-void actor_weap_arifle_e::sub_53300()
+void actor_weap_arifle_e::draw_muzzle_flare()
 {
 	if (flare) {
 		vec3_t dir, pos, ypr;
 		matrix_t m, spin_matrix, light_matrix;
 		float offset;
 
-		vf_132(&dir);
-		vf_134(&pos, vec3_t(0.0f, 0.0f, -8.0f));
+		get_aim_direction(&dir);
+		transform_flash_point(&pos, vec3_t(0.0f, 0.0f, -8.0f));
 		cartes_2_ypr(&ypr, dir);
 		pos += dir * 15.0f;
 		offset = (rand() % 60 - 30.0f) * 0.1f;
@@ -638,7 +638,7 @@ void actor_weap_arifle_e::sub_53300()
 	}
 }
 
-void actor_weap_arifle_e::sub_53570()
+void actor_weap_arifle_e::update_attack_loop()
 {
 	switch (loop_state) {
 	case 3:

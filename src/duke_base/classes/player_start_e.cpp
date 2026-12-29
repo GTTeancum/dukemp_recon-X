@@ -22,7 +22,7 @@ player_start_e::player_start_e()
 	ready.assign(PA_output);
 	ready.set_type(PT_logical);
 	regp(&ready, "ready");
-	player_start_e::vf_94();
+	player_start_e::load_spawn_dimensions();
 }
 
 player_start_e::~player_start_e()
@@ -46,11 +46,11 @@ int player_start_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edi
 	commands[command_count].color = 0xff80ff80;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
 	return command_count;
 }
 
-void player_start_e::vf_95()
+void player_start_e::send_ready()
 {
 	ready.send(sid, uid, 1);
 }
@@ -59,7 +59,7 @@ void player_start_e::draw(const vec3_t &view)
 {
 	entity_t::draw(view);
 	update_transforms();
-	if (game_module->sub_e6eb0() && rend_sphere_visible(get_world_pos(), mass.bsphere.radius)) {
+	if (game_module->get_debug_level() && rend_sphere_visible(get_world_pos(), mass.bsphere.radius)) {
 		matrix_t matrix;
 		vec3_t pos;
 		bbox_t box;
@@ -85,11 +85,11 @@ void player_start_e::draw(const vec3_t &view)
 	}
 }
 
-// The linker folded this copy with class_138a88::vf_112 (0x99290).
-void player_start_e::vf_94()
+// The linker folded this copy with area_player_e::load_player_dimensions (0x99290).
+void player_start_e::load_spawn_dimensions()
 {
 	if (game_module) {
-		def_pool_t *defs = game_module->sub_e6d10(DEF_PLAYER);
+		def_pool_t *defs = game_module->get_def_pool(DEF_PLAYER);
 		if (defs) {
 			def_obj_t *info = defs->find("player_info", -1);
 			if (info) {

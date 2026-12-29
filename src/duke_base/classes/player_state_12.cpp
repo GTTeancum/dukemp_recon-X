@@ -17,13 +17,13 @@
 void player_state_12_t::enter(actor_player_e *p, int previous)
 {
 	p->gravity_disabled = true;
-	p->mass.position_velocity += p->field_e40;
-	p->field_e40.set(0.0f, 0.0f, 0.0f);
-	p->field_e34.set(0.0f, 0.0f, 0.0f);
-	jetpack = p->field_df8;
+	p->mass.position_velocity += p->move_velocity;
+	p->move_velocity.set(0.0f, 0.0f, 0.0f);
+	p->wanted_move_velocity.set(0.0f, 0.0f, 0.0f);
+	jetpack = p->jetpack_actor;
 	if (jetpack)
 		jetpack->extend_rockets();
-	field_8 = 0.0f;
+	next_burn_time = 0.0f;
 	velocity.set(0.0f, 0.0f, 0.0f);
 	bounce.set(0.0f, 0.0f, 0.0f);
 	height2 = 0.0f;
@@ -48,11 +48,11 @@ void player_state_12_t::think(actor_player_e *p)
 		p->mass.position_velocity = bounce;
 		bounce.set(0.0f, 0.0f, 0.0f);
 	}
-	vf_16(p);
+	update_controls(p);
 	p->set_height_scale(1.0f);
-	if (p->field_e4c.length_squared() > 0.001f)
-		p->move_along_ground(p->field_e4c * p->server->loc_tdelta);
-	if ((float)p->server->loc_time >= field_8) {
+	if (p->push_velocity.length_squared() > 0.001f)
+		p->move_along_ground(p->push_velocity * p->server->loc_tdelta);
+	if ((float)p->server->loc_time >= next_burn_time) {
 		vec3_t from(0.0f, 0.0f, -35.0f);
 		vec3_t to(0.0f, -100.0f, -35.0f);
 		tmatcher_t matcher;
@@ -62,32 +62,32 @@ void player_state_12_t::think(actor_player_e *p)
 		matcher.accept_superset(2, 0x20, true);
 		colldesc_t *hit = phys_ray_test(p->server, from, to, &matcher, &matcher);
 		if (hit)
-			((class_137000 *)hit->entity)->vf_102(8, 40.0f, vec3_t(0.0f, 0.0f, 0.0f), p, p);
-		field_8 = (float)p->server->loc_time + 0.5f;
+			((actor_base_e *)hit->entity)->take_damage(8, 40.0f, vec3_t(0.0f, 0.0f, 0.0f), p, p);
+		next_burn_time = (float)p->server->loc_time + 0.5f;
 	}
 }
 
 void player_state_12_t::physics(actor_player_e *p)
 {
 	vec3_t gravity;
-	game_module->sub_e7e00(p, &gravity);
+	game_module->get_gravity_force(p, &gravity);
 	p->force_insert(gravity, p->server->loc_tdelta);
 	velocity = p->mass.position_velocity;
 }
 
 // Lift that keeps the jetpack above the ground; -1: too high.
 
-void player_state_12_t::vf_16(actor_player_e *p)
+void player_state_12_t::update_controls(actor_player_e *p)
 {
 	vec3_t dir;
 	dir[2] = dir[1] = dir[0] = 0.0f;
 	float gravity = 1.0f;
-	unsigned int input = p->field_e00;
-	unsigned int old_input = p->field_e04;
-	p->sub_77610(17);
-	p->sub_77620(1);
+	unsigned int input = p->input_bits;
+	unsigned int old_input = p->old_input_bits;
+	p->request_main_anim(17);
+	p->request_additive_anim(1);
 	vec3_t view;
-	dir = sub_87fd0(p, false, &view);
+	dir = get_side_move_dir(p, false, &view);
 	vec3_t speed;
 	speed = vec3_t(p->mass.position_velocity[0], 0.0f, p->mass.position_velocity[2]);
 	float length = speed.length();
@@ -97,7 +97,7 @@ void player_state_12_t::vf_16(actor_player_e *p)
 		jetpack->thrust = 0;
 	dir.normalize();
 	if (dir.length_squared() > 0.001) {
-		p->force_insert(dir * p->mass.weight * p->sub_775b0(17), p->get_tdelta());
+		p->force_insert(dir * p->mass.weight * p->get_player_cvar(17), p->get_tdelta());
 		if (jetpack)
 			jetpack->thrust |= 2;
 		cartes_2_ypr(&p->mass.c_rotation, dir);
@@ -108,47 +108,47 @@ void player_state_12_t::vf_16(actor_player_e *p)
 			p->force_insert(brake * 0.4f * p->mass.weight, p->get_tdelta());
 		}
 	}
-	if (game_module->sub_e7020(p->server))
-		gravity = game_module->sub_e7020(p->server)->gravity_scale * 0.01f;
+	if (game_module->get_map_settings(p->server))
+		gravity = game_module->get_map_settings(p->server)->gravity_scale * 0.01f;
 	if (!(input & PI_LOOK) && (input & PI_UP) && !(input & PI_DOWN)) {
-		p->force_insert(vec3_t(0.0f, p->sub_775b0(16), 0.0f) * p->mass.weight * gravity, p->get_tdelta());
+		p->force_insert(vec3_t(0.0f, p->get_player_cvar(16), 0.0f) * p->mass.weight * gravity, p->get_tdelta());
 		if (jetpack)
 			jetpack->thrust |= 1;
 	} else {
-		float lift = sub_82340(p);
+		float lift = get_hover_lift(p);
 		if (lift > -1.0f)
 			p->force_insert(vec3_t(0.0f, lift, 0.0f) * gravity, p->get_tdelta());
 		else
-			p->force_insert(vec3_t(0.0f, p->sub_775b0(15), 0.0f) * p->mass.weight * gravity, p->get_tdelta());
+			p->force_insert(vec3_t(0.0f, p->get_player_cvar(15), 0.0f) * p->mass.weight * gravity, p->get_tdelta());
 	}
-	if (p->field_df0) {
-		p->field_df0->command &= ~WPF_FIRE;
+	if (p->held_weapon) {
+		p->held_weapon->command &= ~WPF_FIRE;
 		bool fire = (input & PI_FIRE) != 0;
-		if (p->field_df0->weapon == 1)
+		if (p->held_weapon->weapon == 1)
 			fire |= (input & PI_FIRE2) != 0;
-		if (fire && !p->field_df4)
-			p->field_df0->command |= WPF_FIRE;
+		if (fire && !p->pending_weapon)
+			p->held_weapon->command |= WPF_FIRE;
 	}
 	vec3_t part[2];
 	part[0].set(p->mass.position_velocity[0], 0.0f, p->mass.position_velocity[2]);
 	part[1].set(0.0f, p->mass.position_velocity[1], 0.0f);
 	for (int i = 0; i < 2; i++) {
-		float limit = p->sub_775b0(18);
+		float limit = p->get_player_cvar(18);
 		if (part[i].length() >= limit) {
 			part[i].normalize();
-			part[i] *= p->sub_775b0(18);
+			part[i] *= p->get_player_cvar(18);
 		}
 	}
 	p->mass.position_velocity.set(part[0][0], part[1][1], part[0][2]);
-	if (fabs(part[1][1]) >= p->sub_775b0(18) * 0.95f)
-		p->field_1118->add(p, p->mass.position_velocity[1] * 0.8f);
+	if (fabs(part[1][1]) >= p->get_player_cvar(18) * 0.95f)
+		p->camera_input_history->add(p, p->mass.position_velocity[1] * 0.8f);
 	if ((input & PI_JUMP) && !(old_input & PI_JUMP)) {
-		p->field_111c->power[0] = 0.0f;
-		p->sub_775d0(3);
+		p->live_stats->power[0] = 0.0f;
+		p->set_state(3);
 	}
 }
 
-float player_state_12_t::sub_82340(actor_player_e *p)
+float player_state_12_t::get_hover_lift(actor_player_e *p)
 {
 	float lift = -1.0f;
 	vec3_t pos = p->get_world_pos();
@@ -169,9 +169,9 @@ float player_state_12_t::sub_82340(actor_player_e *p)
 	hit = phys_bound_test(p->server, from, to, p->mass.dimensions, &p->mass.stop_matcher, &p->mass.stop_matcher);
 	if (hit) {
 		if ((hit->local_pos - p->get_world_pos()).length_squared() < 2500.0f)
-			lift = p->sub_775b0(15) * p->mass.weight * 1.5f;
+			lift = p->get_player_cvar(15) * p->mass.weight * 1.5f;
 		else
-			lift = p->sub_775b0(15) * p->mass.weight * 2.0f;
+			lift = p->get_player_cvar(15) * p->mass.weight * 2.0f;
 		to = pos + vec3_t(0.0f, p->mass.dimensions[1], 0.0f);
 		if (phys_bound_collide(p->server, from, to, p->mass.dimensions, &end, &p->mass.stop_matcher, &p->mass.stop_matcher))
 			return lift * 0.745f;

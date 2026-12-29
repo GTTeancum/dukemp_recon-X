@@ -13,41 +13,41 @@
 
 void player_state_16_t::enter(actor_player_e *p, int previous)
 {
-	p->field_e40.set(0.0f, 0.0f, 0.0f);
-	p->field_e34.set(0.0f, 0.0f, 0.0f);
+	p->move_velocity.set(0.0f, 0.0f, 0.0f);
+	p->wanted_move_velocity.set(0.0f, 0.0f, 0.0f);
 }
 
 void player_state_16_t::leave(actor_player_e *p, int next)
 {
 	spawn_search("s=%d?t=%d?Y=%d", p->sid, 2, 0x200);
 	game_base_proc_t *game = game_module->game;
-	game->sub_e55d0((object_e *)spawn_search_get());
+	game->set_view_object((object_e *)spawn_search_get());
 	spawn_search_stop();
-	p->field_b1c = true;
+	p->track_enabled = true;
 }
 
 void player_state_16_t::think(actor_player_e *p)
 {
-	vf_16(p);
+	update_controls(p);
 	p->set_height_scale(1.0f);
-	vf_17(p);
-	p->field_b1c = false;
-	game_module->game->sub_e55d0(p);
+	update_slope_anims(p);
+	p->track_enabled = false;
+	game_module->game->set_view_object(p);
 }
 
 void player_state_16_t::physics(actor_player_e *p)
 {
 	vec3_t gravity;
-	game_module->sub_e7e00(p, &gravity);
+	game_module->get_gravity_force(p, &gravity);
 	p->force_insert(gravity, p->server->loc_tdelta);
 }
 
-void player_state_16_t::vf_16(actor_player_e *p)
+void player_state_16_t::update_controls(actor_player_e *p)
 {
-	unsigned int input = p->field_e00;
+	unsigned int input = p->input_bits;
 	vec3_t dir(0.0f, 0.0f, 0.0f);
 	double dt = p->server->loc_tdelta;
-	p->sub_77610(1);
+	p->request_main_anim(1);
 	if ((input & PI_UP) && !(input & PI_DOWN))
 		dir.set(0.0f, 0.0f, 1.0f);
 	if ((input & PI_DOWN) && !(input & PI_UP))
@@ -59,14 +59,14 @@ void player_state_16_t::vf_16(actor_player_e *p)
 	if (dir.length_squared() > 0.001f) {
 		cartes_2_ypr(&p->mass.c_rotation, dir);
 		p->move_along_ground(dir * 300.0f * dt);
-		p->sub_77610(3);
+		p->request_main_anim(3);
 	}
-	if (p->field_df0) {
-		p->field_df0->command &= ~WPF_FIRE;
+	if (p->held_weapon) {
+		p->held_weapon->command &= ~WPF_FIRE;
 		bool fire = (input & PI_FIRE) != 0;
-		if (p->field_df0->weapon == 1)
+		if (p->held_weapon->weapon == 1)
 			fire |= (input & PI_FIRE2) != 0;
-		if (!p->field_df4 && fire && !p->sub_7e030(p->field_c1c))
-			p->field_df0->command |= WPF_FIRE;
+		if (!p->pending_weapon && fire && !p->is_kick_anim(p->additive_state))
+			p->held_weapon->command |= WPF_FIRE;
 	}
 }

@@ -1,4 +1,4 @@
-// actor_debris: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_debris: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_DEBRIS_E_H
 #define GAME_ACTOR_DEBRIS_E_H
 #include "game/gen/actor_mover_e.h"
@@ -12,53 +12,53 @@ public:
 	pin_t activate;	// 0xb1c
 	pin_t output;	// 0xb84
 	bool start_active;	// 0xbec
-	bool field_bed;	// 0xbed
+	bool update_enabled;	// 0xbed
 	int amount_min;	// 0xbf0
 	int amount_max;	// 0xbf4
 	float force_multiplier;	// 0xbf8
 	float flare_degree;	// 0xbfc
-	float field_c00;	// 0xc00
+	float time_multiplier;	// 0xc00
 	int number_of_uses;	// 0xc04
-	bool field_c08;	// 0xc08
+	bool unlimited_uses;	// 0xc08
 	bool auto_reset;	// 0xc09
-	bool field_c0a;	// 0xc0a
-	float field_c0c;	// 0xc0c, smallest size of a piece
-	float field_c10;	// 0xc10, largest size of a piece
+	bool clear_output;	// 0xc0a
+	float scale_min;	// 0xc0c, smallest size of a piece
+	float scale_max;	// 0xc10, largest size of a piece
 	bool use_gravity;	// 0xc14
 	char unk_c15[3];
-	int field_c18;	// 0xc18
-	bool field_c1c;	// 0xc1c
+	int collision_override;	// 0xc18
+	bool spawn_offscreen;	// 0xc1c
 	char unk_c1d[3];
-	float field_c20;	// 0xc20
-	bool field_c24;	// 0xc24
-	bool field_c25;	// 0xc25
+	float casing_rotation;	// 0xc20
+	bool use_casing_sound;	// 0xc24
+	bool use_box;	// 0xc25
 	char unk_c26[2];
-	vec3_t field_c28;	// 0xc28, size of the source
+	vec3_t box_size;	// 0xc28, size of the source
 	matrix_t box_matrix;	// 0xc34
-	vec3_t field_c74;	// 0xc74
+	vec3_t box_rotation;	// 0xc74
 	particle_system_t particles;	// 0xc80
 	int type;	// 0xf48
-	bool field_f4c;	// 0xf4c
-	bool field_f4d;	// 0xf4d
+	bool uses_exhausted;	// 0xf4c
+	bool keep_after_emission;	// 0xf4d
 	char unk_f4e[2];
-	float field_f50;	// 0xf50, time of this step
-	float field_f54;	// 0xf54, length of this step
-	float field_f58;	// 0xf58
+	float update_time;	// 0xf50, time of this step
+	float update_interval;	// 0xf54, length of this step
+	float last_update_time;	// 0xf58
 	float delay;	// 0xf5c
-	float field_f60;	// 0xf60
+	float spawn_countdown;	// 0xf60
 	float field_f64;	// 0xf64
-	float field_f68;	// 0xf68, the gravity of the map
+	float map_gravity_scale;	// 0xf68, factor from the gravity of the map in percent
 	float field_f6c;	// 0xf6c
 	vec3_t gravity;	// 0xf70
-	int field_f7c;	// 0xf7c
+	int size_steps;	// 0xf7c
 	char unk_f80[4];
-	int field_f84;	// 0xf84
-	float field_f88;	// 0xf88
-	float field_f8c;	// 0xf8c
-	bool field_f90;	// 0xf90
+	int spin_steps;	// 0xf84
+	float spin_min;	// 0xf88
+	float spin_max;	// 0xf8c
+	bool was_visible;	// 0xf90
 	char unk_f91[3];
 	float radius_squared;	// 0xf94
-	vec3_t field_f98;	// 0xf98, position when it was placed
+	vec3_t particle_center;	// 0xf98, position of the emitter, set anew every frame
 	dstring_t shader_name;	// 0xfa4
 	bool use_shader_name;	// 0xfa8
 	char unk_fa9[3];
@@ -67,8 +67,8 @@ public:
 	// the range of one mesh of the source
 	void set_mesh_range(psys_mesh_t &mesh, float share)
 	{
-		mesh.min_size = field_c0c;
-		mesh.max_size = field_c10;
+		mesh.min_size = scale_min;
+		mesh.max_size = scale_max;
 		mesh.min_count = (int)(amount_min * share);
 		mesh.max_count = (int)(amount_max * share);
 	}
@@ -76,7 +76,7 @@ public:
 	void set_mesh(psys_mesh_t &mesh, const char *shader, const char *path, float share)
 	{
 		mesh.used = true;
-		mesh.item = sub_3e3e0(shader, path);
+		mesh.item = load_particle_mesh(shader, path);
 		set_mesh_range(mesh, share);
 	}
 	// the number of pieces, at least `least`
@@ -116,7 +116,7 @@ public:
 	void spawn_pieces();
 	void spawn_robot();
 	void random_position(vec3_t *position);
-	double get_time() const { return server->loc_time; }	// existence and name inferred, as in class_12b838
+	double get_time() const { return server->loc_time; }	// existence and name inferred, as in monst_base_e
 	actor_debris_e();
 	virtual ~actor_debris_e();
 	virtual const char *get_classname() { return classname_actor_debris; }
@@ -127,14 +127,14 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_101(int type, float damage, const damage_source_t *source);
-	void sub_655b0(const char *type_name);
-	void sub_65780(const char *name, float value);
+	virtual void take_damage_from_hit(int type, float damage, const damage_source_t *source);
+	void set_debris_type(const char *type_name);	// 0x655b0
+	void set_debris_value(const char *name, float value);	// 0x65780
 	void get_position(vec3_t *position);
 	void get_radius(float *radius);
-	void sub_66250(const char *name);
-	void sub_66270(const char *name);
-	void sub_662c0(float min, float max);
+	void set_particle_shader(const char *name);	// 0x66250
+	void set_casing_sound(const char *name);	// 0x66270
+	void set_spin_range(float min, float max);	// 0x662c0
 	static evalue_def_t evd_start_active, evd_type, evd_delay, evd_amount_min, evd_amount_max, evd_number_of_uses, evd_auto_reset, evd_rotation, evd_force_multiplier, evd_flare_degree, evd_use_gravity;
 	static evalue_def_t *last_evalue_def() { return &evd_use_gravity; }
 };

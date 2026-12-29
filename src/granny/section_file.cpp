@@ -40,7 +40,7 @@ void section_file::Load(uint32 Index)
 		int64 Position = GetPosition(Entry);
 		int64 End = GetPosition(Next);
 		Block.Allocate((uint32)(End - Position));
-		if (Stream->Seek(Position) && Stream->vf_4(Block.GetCount(), Block.Begin())) {
+		if (Stream->Seek(Position) && Stream->read_block(Block.GetCount(), Block.Begin())) {
 			Loaded = true;
 		}
 	}
@@ -84,9 +84,9 @@ section_file::section_file(cas::read_stream *NewStream) : Stream(NewStream)
 			if (At == FileMark + sizeof(FileMark)) {
 				NewStream->SetOrigin(NewStream->GetPosition() - sizeof(FileMark));
 				NewStream->Seek(sizeof(FileMark));
-				if (NewStream->vf_4(sizeof(Head), &Head) && Head.Type == 0xCA5E0000) {
+				if (NewStream->read_block(sizeof(Head), &Head) && Head.Type == 0xCA5E0000) {
 					Entries.Allocate(Head.EntryCount);
-					if (NewStream->vf_4(Entries.GetCount() * sizeof(file_entry), Entries.Begin())) {
+					if (NewStream->read_block(Entries.GetCount() * sizeof(file_entry), Entries.Begin())) {
 						Good = true;
 					}
 				}

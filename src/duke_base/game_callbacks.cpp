@@ -26,7 +26,7 @@ void picture_taken(const hbmp_t *picture)
 	void *f;
 	memset(&scaled, 0, sizeof(scaled));
 	if (game->shot_name.get_length() == 0) {
-		if (!game_module->sub_e9560(path, sizeof(path), index, sizeof(index))) {
+		if (!game_module->choose_screenshot_path(path, sizeof(path), index, sizeof(index))) {
 			error("screenshot directory full!");
 			return;
 		}
@@ -51,19 +51,19 @@ void picture_taken(const hbmp_t *picture)
 			message("could not save bitmap: %s", path);
 		vfs_close(f);
 		if (index[0])
-			game_module->sub_e9600(path, index);
+			game_module->move_screenshot(path, index);
 	} else {
 		error("could not create file [%s]", path);
 	}
 	if (scaled.surface)
 		mem_sys_free(scaled.surface);
-	if (game->unk_563) {
-		game->sub_e33e0(0);
-		game->unk_563 = false;
-	} else if (game->unk_562) {
+	if (game->checkpoint_after_screenshot) {
+		game->save_checkpoint(0);
+		game->checkpoint_after_screenshot = false;
+	} else if (game->menu_after_screenshot) {
 		game->menu_command.set(main_menu_command);
-		game->sub_e0ae0(10);
-		game->unk_562 = false;
+		game->set_next_mode(10);
+		game->menu_after_screenshot = false;
 	}
 }
 
@@ -72,7 +72,7 @@ const char *localize(const char *text)
 	static char buffer[10000];
 	strcpy(buffer, text);
 	if (game_module)
-		game_module->sub_e8070(text, buffer, sizeof(buffer));
+		game_module->expand_localized_text(text, buffer, sizeof(buffer));
 	return buffer;
 }
 
@@ -90,7 +90,7 @@ int control_flags(ui_event_t *event)
 					flags |= 0x80;
 				else if (event->key.code == 0xd0)
 					flags |= 0x40;
-				if (game_module->field_85) {
+				if (game_module->use_horizontal_menu_navigation) {
 					if (event->key.code == 0xcb)
 						flags |= 0x80;
 					else if (event->key.code == 0xcd)

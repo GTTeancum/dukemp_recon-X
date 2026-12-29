@@ -74,9 +74,9 @@ void particle_jetwash_e::handler()
 			}
 		}
 		next_time = ((rand() % 100) * 0.0001f + 0.01f) * (1.0f / rate);
-		if (game_module->sub_e8030() <= 0)
+		if (game_module->get_effects_level() <= 0)
 			next_time *= 0.5f;
-		else if (game_module->sub_e8030() <= 1)
+		else if (game_module->get_effects_level() <= 1)
 			next_time *= 0.75f;
 		next_time += get_time();
 	}
@@ -95,7 +95,7 @@ void particle_jetwash_e::handler()
 	}
 }
 
-void particle_jetwash_e::vf_95(const vec3_t &start)
+void particle_jetwash_e::draw_active_jetwash(const vec3_t &start)
 {
 	if (active) {
 		particle_e::draw(start);

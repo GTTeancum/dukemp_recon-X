@@ -24,10 +24,10 @@ struct bone {                                                    // 0x12c bytes
 	void SetCurrent(transform const &NewCurrent) { Current = NewCurrent; }
 
 	string Name;                                                 // 0x00
-	string field_4;                                              // 0x04
-	string field_8;                                              // 0x08
-	real32 field_c;                                              // 0x0c
-	vector3 field_10;                                            // 0x10
+	string file_name;                                              // 0x04
+	string description;                                              // 0x08
+	real32 radius;                                              // 0x0c
+	vector3 box_extent;                                            // 0x10
 	uint32 FirstChild;                                           // 0x1c
 	uint32 NextSibling;                                          // 0x20
 	uint32 ParentIndex;                                          // 0x24, its own number for the root
@@ -49,7 +49,7 @@ struct skeleton_mesh {                                           // 0x30 bytes
 };
 
 // PROVEN from the constructor of skeleton: one small member behind Meshes has a constructor of its own (order of the stores and the budget for inline
-// functions). That it is this pair is our choice; one around field_70, field_74 or field_78 gives the same bytes.
+// functions). That it is this pair is our choice; one around binding_master, attachment_parent or last_update_frame gives the same bytes.
 struct skeleton_switches {
 	skeleton_switches() : Enabled(true), Accumulating(true) {}
 
@@ -71,7 +71,7 @@ public:
 	owned_pointer<skeleton> Copy(controller &Controller);        // 0x15d20
 	void Relink();                                               // 0x163b0, points the parents and the bindings at this object
 	uint32 GetBoneCount() const;                                 // 0x25b50, the same code as for pose
-	uint32 GetTriangleListCount() const { return field_5c; }
+	uint32 GetTriangleListCount() const { return triangle_list_count; }
 	bool IsEnabled() const { return Switches.Enabled; }
 	void SetEnabled(bool Enabled) { Switches.Enabled = Enabled; }
 	bool IsAccumulating() const { return Switches.Accumulating; }
@@ -89,14 +89,14 @@ public:
 	uint32 RootIndex;                                            // 0x0c
 	growing_array<bone> Bones;                                   // 0x10
 	transform Placement;                                         // 0x1c
-	uint32 field_5c;                                             // 0x5c, number of triangle lists of all meshes
+	uint32 triangle_list_count;                                             // 0x5c, number of triangle lists of all meshes
 	growing_array<skeleton_mesh> Meshes;                         // 0x60
 	skeleton_switches Switches;                                  // 0x6c
-	skeleton *field_70;                                          // 0x70, the master of the mesh bindings
-	skeleton *field_74;                                          // 0x74, the skeleton this one is attached to
-	uint32 field_78;                                             // 0x78, number of the frame of the last update
-	vector3 field_7c;                                            // 0x7c
-	matrix3 field_88;                                            // 0x88
+	skeleton *binding_master;                                          // 0x70, the master of the mesh bindings
+	skeleton *attachment_parent;                                          // 0x74, the skeleton this one is attached to
+	uint32 last_update_frame;                                             // 0x78, number of the frame of the last update
+	vector3 source_origin;                                            // 0x7c
+	matrix3 file_axes;                                            // 0x88
 };
 
 bone *FindBone(skeleton &Skeleton, string const &Name);          // 0x16480, the end if there is none

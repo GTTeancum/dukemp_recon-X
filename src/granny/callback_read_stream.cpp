@@ -31,7 +31,7 @@ bool callback_read_stream::Read(int64 Size, void *Buffer)
 	return Result;
 }
 
-bool callback_read_stream::vf_4(int64 Size, void *Buffer) { return Read(Size, Buffer); }
+bool callback_read_stream::read_block(int64 Size, void *Buffer) { return Read(Size, Buffer); }
 
 callback_read_stream::callback_read_stream(void *&NewContext, void *NewFile, close_callback NewClose, seek_callback NewSeek, read_callback NewRead)
 	: Context(NewContext), File(NewFile), CloseFile(NewClose), SeekFile(NewSeek), ReadFile(NewRead), Origin(0), Position(0)

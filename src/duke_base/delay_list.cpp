@@ -29,7 +29,7 @@ void delay_list_t::init(float delay)
 
 void delay_list_t::add(const char *name, float time)
 {
-	unsigned char check = game_module->sub_e7720(name);
+	unsigned char check = game_module->get_name_check(name);
 
 	if (initialized) {
 		entry_t *entry = (entry_t *)mem_sys_alloc(sizeof(entry_t));
@@ -41,7 +41,7 @@ void delay_list_t::add(const char *name, float time)
 
 void delay_list_t::remove(const char *name)
 {
-	unsigned char check = game_module->sub_e7720(name);
+	unsigned char check = game_module->get_name_check(name);
 
 	if (initialized) {
 		for (vptrlist_t::node_t *node = list.get_first(); node; node = list.get_next(node)) {
@@ -57,7 +57,7 @@ void delay_list_t::remove(const char *name)
 
 bool delay_list_t::expired(const char *name, float time)
 {
-	unsigned char check = game_module->sub_e7720(name);
+	unsigned char check = game_module->get_name_check(name);
 	float passed = 99999.0f;
 
 	if (!initialized)

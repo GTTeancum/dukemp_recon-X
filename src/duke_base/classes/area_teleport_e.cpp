@@ -21,7 +21,7 @@ static vec3_t def_rotation(0.0f, 0.0f, 0.0f);
 static float def_delay = 0.0f;
 static int def_fade_style = 0;
 
-evalue_def_t area_teleport_e::evd_rotation = { class_1379c8::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(area_teleport_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t area_teleport_e::evd_rotation = { area_active_e::last_evalue_def(), "rotation", 0, &def_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(area_teleport_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t area_teleport_e::evd_target = { &area_teleport_e::evd_rotation, "target", 0, "", ET_STRING, 0x0, 32, -1, offsetof(area_teleport_e, target), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t area_teleport_e::evd_start_on = { &area_teleport_e::evd_target, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(area_teleport_e, start_on), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t area_teleport_e::evd_effect_type = { &area_teleport_e::evd_start_on, "effect_type", 0, &def_effect_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_teleport_e, effect_type), -1, -1, 0, ME_INT, (void *)enum_effect_type };
@@ -44,20 +44,20 @@ area_teleport_e::area_teleport_e()
 	on_arrive.set_type(PT_logical);
 	regp(&on_arrive, "on_arrive");
 	users.init_mm(4, &mm);
-	field_d2c = 0;
-	field_d30 = 0;
+	destination_area = 0;
+	transported_actor = 0;
 	strcpy(target, "");
 	start_on = def_start_on != 0;
-	field_d38 = 0;
-	field_d3c = 0.0f;
+	fade_direction = 0;
+	fade_wait = 0.0f;
 	delay = def_delay;
-	field_d70 = 0.0f;
-	field_d6c = false;
+	fade_start_time = 0.0f;
+	fade_enabled = false;
 	effect_type = def_effect_type;
 	fade_style = def_fade_style;
-	field_d68 = 0;
-	vf_112();
-	field_d34 = 0;
+	transport_stage = 0;
+	load_player_dimensions();
+	teleport_effect = 0;
 }
 
 area_teleport_e::~area_teleport_e()
@@ -70,11 +70,11 @@ void area_teleport_e::init()
 {
 	area_waypoint_e::init();
 	spawn_search("s=%d?t=%d?Y=%d?n=%s", sid, 0x20, 0x80, target);
-	field_d2c = (area_teleport_e *)spawn_search_get();
+	destination_area = (area_teleport_e *)spawn_search_get();
 	spawn_search_stop();
 	teleport_on.send(sid, uid, start_on);
 	force_trigger.receive(sid, uid, 0);
-	if (!field_d2c)
+	if (!destination_area)
 		error("target not found: %s", target);
 }
 
@@ -83,9 +83,9 @@ void area_teleport_e::destroy()
 	entity_t::destroy();
 }
 
-void area_teleport_e::vf_111(actor_player_e *player)
+void area_teleport_e::handle_actor(actor_player_e *player)
 {
-	int inside = vf_110(player);
+	int inside = overlaps_entity(player);
 	int was_inside = users.find_ptr_try(player, 0) != 0;
 	if (inside) {
 		if (!was_inside)
@@ -95,52 +95,52 @@ void area_teleport_e::vf_111(actor_player_e *player)
 	}
 	if (area_active.value && inside) {
 		if (!was_inside && effect_type == 1)
-			sub_9d6e0(player);
+			start_teleport(player);
 		else if (force_trigger.value && effect_type == 0 && (player->type_user & 0x100))
-			player->sub_7f2f0(this);
+			player->request_teleport(this);
 	}
 }
 
-void area_teleport_e::sub_9d6e0(actor_player_e *player)
+void area_teleport_e::start_teleport(actor_player_e *player)
 {
-	if (!field_d30 && teleport_on.value && field_d2c) {
-		field_d68 = 1;
-		field_d38 = 1;
-		field_d30 = player;
-		field_d3c = 0.0f;
+	if (!transported_actor && teleport_on.value && destination_area) {
+		transport_stage = 1;
+		fade_direction = 1;
+		transported_actor = player;
+		fade_wait = 0.0f;
 		if (effect_type == 0) {
-			if (!field_d34) {
-				field_d34 = (actor_teleffect_e *)game_module->sub_e9120(server, classname_actor_teleffect, 0);
-				field_d34->init();
+			if (!teleport_effect) {
+				teleport_effect = (actor_teleffect_e *)game_module->spawn_unsaved_entity(server, classname_actor_teleffect, 0);
+				teleport_effect->init();
 			}
-			field_d34->mass.r_position = field_d30->mass.r_position;
-			field_d34->mass.c_rotation = field_d30->mass.c_rotation;
-			field_d34->set_transforms_dirty();
-			field_d6c = false;
-			if (field_d30->type_user & 2)
-				field_d34->sub_748a0(field_d30->model_inst, 0);
+			teleport_effect->mass.r_position = transported_actor->mass.r_position;
+			teleport_effect->mass.c_rotation = transported_actor->mass.c_rotation;
+			teleport_effect->set_transforms_dirty();
+			fade_enabled = false;
+			if (transported_actor->type_user & 2)
+				teleport_effect->start_effect(transported_actor->model_inst, 0);
 		} else {
 			if ((player->type & 2) && (player->type_user & 0x100))
-				player->sub_775d0(0);
-			field_d6c = true;
+				player->set_state(0);
+			fade_enabled = true;
 		}
-		field_d70 = server->loc_time;
+		fade_start_time = server->loc_time;
 	} else if (!teleport_on.value) {
-		player->vf_102(0, 1000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+		player->take_damage(0, 1000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
 	}
 }
 
-void area_teleport_e::sub_9d890()
+void area_teleport_e::move_to_destination()
 {
-	if (field_d30 && field_d2c) {
-		field_d2c->users.append(field_d30);
-		if ((field_d30->type & 2) && (field_d30->type_user & 0x10))
-			field_d30->vf_134(field_d2c->get_world_pos(), field_d2c->mass.c_rotation);
+	if (transported_actor && destination_area) {
+		destination_area->users.append(transported_actor);
+		if ((transported_actor->type & 2) && (transported_actor->type_user & 0x10))
+			transported_actor->teleport_to(destination_area->get_world_pos(), destination_area->mass.c_rotation);
 		else
-			field_d30->mass.r_position = field_d2c->mass.r_position;
-		if ((field_d30->type & 2) && (field_d30->type_user & 0x100))
-			vf_113(field_d30, field_d2c, true);
-		field_d2c->on_arrive.send(sid, uid, 1);
+			transported_actor->mass.r_position = destination_area->mass.r_position;
+		if ((transported_actor->type & 2) && (transported_actor->type_user & 0x100))
+			set_checkpoint(transported_actor, destination_area, true);
+		destination_area->on_arrive.send(sid, uid, 1);
 		on_depart.send(sid, uid, 1);
 	}
 }
@@ -149,51 +149,51 @@ void area_teleport_e::c_handler()
 {
 	float value = server->loc_tdelta;
 	area_waypoint_e::c_handler();
-	if (field_d30 && field_d68 == 1 && field_d38 == -1 && field_d3c <= 0.0f) {
-		sub_9d890();
-		field_d70 = server->loc_time;
-		field_d3c = 0.01f;
-		if (field_d34 && (field_d30->type_user & 2)) {
-			field_d34->mass.r_position = field_d30->mass.r_position;
-			field_d34->mass.c_rotation = field_d30->mass.c_rotation;
-			field_d34->set_transforms_dirty();
-			field_d34->sub_748a0(field_d30->model_inst, 1);
+	if (transported_actor && transport_stage == 1 && fade_direction == -1 && fade_wait <= 0.0f) {
+		move_to_destination();
+		fade_start_time = server->loc_time;
+		fade_wait = 0.01f;
+		if (teleport_effect && (transported_actor->type_user & 2)) {
+			teleport_effect->mass.r_position = transported_actor->mass.r_position;
+			teleport_effect->mass.c_rotation = transported_actor->mass.c_rotation;
+			teleport_effect->set_transforms_dirty();
+			teleport_effect->start_effect(transported_actor->model_inst, 1);
 		}
-		field_d68 = 2;
-	} else if (field_d30 && field_d68 == 2 && (!field_d34 || field_d34->sub_749b0())) {
-		if ((field_d30->type & 2) && (field_d30->type_user & 0x100)) {
-			field_d30->sub_775d0(3);
-			field_d30->sub_77610(0);
+		transport_stage = 2;
+	} else if (transported_actor && transport_stage == 2 && (!teleport_effect || teleport_effect->is_effect_finished())) {
+		if ((transported_actor->type & 2) && (transported_actor->type_user & 0x100)) {
+			transported_actor->set_state(3);
+			transported_actor->request_main_anim(0);
 		}
-		field_d30 = 0;
-		field_d68 = 0;
+		transported_actor = 0;
+		transport_stage = 0;
 	}
-	if (field_d6c) {
+	if (fade_enabled) {
 		if (fade_times[fade_style] > 0.0f) {
-			if (field_d3c <= 0.0f && field_d38 != 0) {
-				if (field_d38 > 0) {
-					value = ((float)server->loc_time - field_d70) / fade_times[fade_style];
-					if (game_module->sub_e71b0() >= 1.0f) {
-						field_d3c = delay;
-						field_d38 = -1;
+			if (fade_wait <= 0.0f && fade_direction != 0) {
+				if (fade_direction > 0) {
+					value = ((float)server->loc_time - fade_start_time) / fade_times[fade_style];
+					if (game_module->get_black_fade() >= 1.0f) {
+						fade_wait = delay;
+						fade_direction = -1;
 					}
 				} else {
-					value = (fade_times[fade_style] - ((float)server->loc_time - field_d70)) / fade_times[fade_style];
-					if (game_module->sub_e71b0() <= 0.0f)
-						field_d38 = 0;
+					value = (fade_times[fade_style] - ((float)server->loc_time - fade_start_time)) / fade_times[fade_style];
+					if (game_module->get_black_fade() <= 0.0f)
+						fade_direction = 0;
 				}
-				game_module->sub_e7170(value, false, false);
-			} else if (field_d3c > 0.0f) {
-				field_d3c = V_MAX(0.0f, field_d3c - value);
-				field_d70 = server->loc_time;
+				game_module->set_black_fade(value, false, false);
+			} else if (fade_wait > 0.0f) {
+				fade_wait = V_MAX(0.0f, fade_wait - value);
+				fade_start_time = server->loc_time;
 			}
 		} else {
-			field_d3c = 0.0f;
-			field_d38 = field_d38 > 0 ? -1 : 0;
+			fade_wait = 0.0f;
+			fade_direction = fade_direction > 0 ? -1 : 0;
 		}
-	} else if (field_d34 && field_d34->sub_749b0()) {
-		field_d6c = true;
-		field_d70 = server->loc_time;
+	} else if (teleport_effect && teleport_effect->is_effect_finished()) {
+		fade_enabled = true;
+		fade_start_time = server->loc_time;
 	}
 }
 

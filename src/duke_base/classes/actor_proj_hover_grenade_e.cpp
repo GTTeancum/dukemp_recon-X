@@ -3,7 +3,7 @@
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/gen/actor_proj_hover_grenade_e.h"
-#include "game/gen/class_12a088.h"
+#include "game/gen/monst_ratoid_e.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_explo_e.h"
 #include "game/gen/actor_proj_bullet_e.h"
@@ -43,15 +43,15 @@ actor_proj_hover_grenade_e::actor_proj_hover_grenade_e()
 	damage_radius = 150.0f;
 }
 
-void actor_proj_hover_grenade_e::vf_132()
+void actor_proj_hover_grenade_e::trigger_detonation()
 {
 	triggered = true;
 }
 
-// The linker folded this copy with actor_proj_incend_grenade_e::vf_134 (0x47880).
-void actor_proj_hover_grenade_e::vf_134(const vec3_t &velocity)
+// The linker folded this copy with actor_proj_incend_grenade_e::launch_with_velocity (0x47880).
+void actor_proj_hover_grenade_e::launch_with_velocity(const vec3_t &velocity)
 {
-	class_12d858::vf_134(velocity);
+	actor_proj_damage_e::launch_with_velocity(velocity);
 	vec3_t dir = velocity;
 	dir.normalize();
 	cartes_2_ypr(&dir, dir);
@@ -64,7 +64,7 @@ actor_proj_hover_grenade_e::~actor_proj_hover_grenade_e()
 
 void actor_proj_hover_grenade_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	if (bounce_sound)
 		snd_delete(bounce_sound);
 	if (spin_sound)
@@ -77,8 +77,8 @@ void actor_proj_hover_grenade_e::destroy()
 // The linker folded this copy with actor_proj_prpg_e::draw (0x4f980).
 void actor_proj_hover_grenade_e::draw(const vec3_t &camera)
 {
-	class_12da78::draw(camera);
-	if (game_module->sub_e6eb0()) {
+	actor_projectile_e::draw(camera);
+	if (game_module->get_debug_level()) {
 		matrix_t m;
 		vec3_t rotation;
 		vec3_t last;
@@ -119,10 +119,10 @@ void actor_proj_hover_grenade_e::draw(const vec3_t &camera)
 
 void actor_proj_hover_grenade_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	state = 0;
 	explode_time = 0.0f;
-	vf_98(vec3_t(5.0f, 5.0f, 5.0f));
+	set_dimensions(vec3_t(5.0f, 5.0f, 5.0f));
 	fuse_time = (float)server->loc_time + 5.0f;
 	mass.coll_matcher.reset_rules(true);
 	mass.stop_matcher.reset_rules(true);
@@ -152,9 +152,9 @@ void actor_proj_hover_grenade_e::init()
 void actor_proj_hover_grenade_e::c_handler()
 {
 	float now = (float)server->loc_time;
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	if (triggered) {
-		vf_136(5);
+		detonate(5);
 		return;
 	}
 	if (!state && mass.position_velocity.length_squared() > 0.001f)
@@ -200,7 +200,7 @@ void actor_proj_hover_grenade_e::c_handler()
 		vec3_t direction;
 		ypr_2_cartes(&direction, mass.c_rotation);
 		direction[1] = 0.0f;
-		actor_proj_bullet_e *bullet = (actor_proj_bullet_e *)game_module->sub_e9120(server, classname_actor_proj_bullet, 0);
+		actor_proj_bullet_e *bullet = (actor_proj_bullet_e *)game_module->spawn_unsaved_entity(server, classname_actor_proj_bullet, 0);
 		if (bullet) {
 			bullet->init();
 			bullet->damage = damage * 0.1f;
@@ -209,19 +209,19 @@ void actor_proj_hover_grenade_e::c_handler()
 			if ((bullet->type & 2) && (bullet->type_user & 0x400)) {
 				bullet->mass.r_position = get_world_pos();
 				bullet->mass.position_velocity = direction * 200.0f;
-				bullet->sub_39000(this, 10.0f, true, false);
-				if (field_bd0)
-					bullet->sub_39000(field_bd0, 10.0f, true, true);
+				bullet->ignore_contact(this, 10.0f, true, false);
+				if (throwing_ratoid)
+					bullet->ignore_contact(throwing_ratoid, 10.0f, true, true);
 			}
 		}
 		falling = false;
 	} else if (state == 4) {
 		falling = false;
-		vf_136(-1);
+		detonate(-1);
 	}
 }
 
-void actor_proj_hover_grenade_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void actor_proj_hover_grenade_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (type != 3 && !(owner->type_user & 0x400000))
 		triggered = true;
@@ -231,7 +231,7 @@ void actor_proj_hover_grenade_e::touch(colldesc_t *c)
 {
 	if (bounced)
 		return;
-	class_12da78::touch(c);
+	actor_projectile_e::touch(c);
 	if (!mass.stop_matcher.validate(c->entity))
 		return;
 	vec3_t &velocity = mass.position_velocity;
@@ -246,13 +246,13 @@ void actor_proj_hover_grenade_e::touch(colldesc_t *c)
 	vec3_t up(0.0f, 1.0f, 0.0f);
 	if (entity->type & 0x100) {
 		vec3_t d = velocity;
-		sub_398b0(c, &n);
+		get_contact_normal(c, &n);
 		if (V3_DOT(n, n) < 0.5f) {
 			d = get_world_pos();
 			vec4_t normal;
 			float dist;
 			if (!find_plane(entity, &d, &normal, &dist)) {
-				sub_39000(entity, 0.3f, true, false);
+				ignore_contact(entity, 0.3f, true, false);
 				return;
 			}
 			n.set(normal[0], normal[1], normal[2]);
@@ -289,13 +289,13 @@ void actor_proj_hover_grenade_e::touch(colldesc_t *c)
 			explode_time = (float)get_time() + 3.0f;
 		}
 	} else if (c->entity->type & 2) {
-		sub_398b0(c, &n);
+		get_contact_normal(c, &n);
 		if (n.length_squared() < 0.5f) {
 			vec3_t pos = get_world_pos();
 			vec4_t normal;
 			float dist;
-			if (!sub_47680(c->entity, &pos, &normal, &dist)) {
-				sub_39000(c->entity, 0.3f, true, false);
+			if (!get_container_contact(c->entity, &pos, &normal, &dist)) {
+				ignore_contact(c->entity, 0.3f, true, false);
 				return;
 			}
 			n.set(normal[0], normal[1], normal[2]);
@@ -322,34 +322,34 @@ void actor_proj_hover_grenade_e::touch(colldesc_t *c)
 	}
 }
 
-void actor_proj_hover_grenade_e::vf_136(int amount)
+void actor_proj_hover_grenade_e::detonate(int amount)
 {
 	entity_t *entity;
 	if (pending_signal)
 		return;
 	if (amount >= 0)
 		damage = (float)amount;
-	vf_135(damage_radius, damage, field_bd0);
-	entity = game_module->sub_e9120(server, classname_actor_explo, 0);
+	apply_blast_damage(damage_radius, damage, throwing_ratoid);
+	entity = game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (entity) {
 		if (!strcmp("actor_explo", entity->get_classname())) {
 			actor_explo_e *explo = (actor_explo_e *)entity;
-			explo->vf_132("Sprite Explo1");
+			explo->set_explosion_type("Sprite Explo1");
 			explo->mass.r_position = mass.r_position;
 		}
 		entity->init();
 	}
-	entity = game_module->sub_e9120(server, classname_actor_debris, 0);
+	entity = game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (entity) {
 		if (!strcmp("actor_debris", entity->get_classname())) {
 			actor_debris_e *debris = (actor_debris_e *)entity;
-			debris->sub_655b0("metal");
-			debris->sub_65780("force_multiplier", 3.0f);
-			debris->sub_65780("amount_min", 10.0f);
-			debris->sub_65780("amount_max", 10.0f);
-			debris->sub_65780("scale_min", 0.2f);
-			debris->sub_65780("scale_max", 0.5f);
-			debris->sub_65780("flare_deg", 30.0f);
+			debris->set_debris_type("metal");
+			debris->set_debris_value("force_multiplier", 3.0f);
+			debris->set_debris_value("amount_min", 10.0f);
+			debris->set_debris_value("amount_max", 10.0f);
+			debris->set_debris_value("scale_min", 0.2f);
+			debris->set_debris_value("scale_max", 0.5f);
+			debris->set_debris_value("flare_deg", 30.0f);
 			debris->mass.r_position = mass.r_position;
 		}
 		entity->init();
@@ -360,11 +360,11 @@ void actor_proj_hover_grenade_e::vf_136(int amount)
 }
 
 // Same gravity as in actor_proj_incend_grenade_e.
-void actor_proj_hover_grenade_e::vf_137()
+void actor_proj_hover_grenade_e::insert_gravity_force()
 {
 	vec3_t force(0.0f, -cvar_gravity(server->loc_time), 0.0f);
 	force *= 33.3f;
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	if (settings)
 		force *= settings->gravity_scale * 0.01f;
 	force_insert(force, (float)server->loc_tdelta);
@@ -380,7 +380,7 @@ void actor_proj_hover_grenade_e::physics()
 		mass.position_velocity = bounce_velocity;
 	}
 	if (falling == true)
-		vf_137();
+		insert_gravity_force();
 	falling = true;
 	if (spin[0] != 0.0f) {
 		spin[0] = (float)fmod(spin[0], 360.0f);
@@ -430,9 +430,9 @@ void actor_proj_hover_grenade_e::physics()
 	} else if (!gravity_disabled) {
 		mass.c_rotation[1] = yaw;
 	}
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
-	entity_base_t *owner_entity = sub_39920();
+	apply_ignored_contacts(&mass.coll_matcher);
+	apply_ignored_contacts(&mass.stop_matcher);
+	entity_base_t *owner_entity = find_shooter_shield();
 	if (owner_entity)
 		mass.stop_matcher.deny_ptr(owner_entity);
 	set_transforms_dirty();
@@ -477,7 +477,7 @@ void actor_proj_hover_grenade_e::store_user_state(void *file)
 {
 	int version = 1;
 	float left;
-	class_12d858::store_user_state(file);
+	actor_proj_damage_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 	vfs_write(file, &state, 4);
 	vfs_write(file, &burn_point, sizeof(burn_point));
@@ -502,7 +502,7 @@ void actor_proj_hover_grenade_e::restore_user_state(void *file)
 {
 	int version;
 	float left;
-	class_12d858::restore_user_state(file);
+	actor_proj_damage_e::restore_user_state(file);
 	vfs_read(file, &version, 4);
 	vfs_read(file, &state, 4);
 	vfs_read(file, &burn_point, sizeof(burn_point));

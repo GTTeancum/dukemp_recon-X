@@ -1,7 +1,7 @@
-// actor_proj_plasma: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_plasma: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_PLASMA_E_H
 #define GAME_ACTOR_PROJ_PLASMA_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/electric_finger.h"
 #include "game/game_types.h"
 
@@ -38,7 +38,7 @@ struct plasma_finger_t {	// size 0x4e0
 	double next_spark_time;	// 0x4d8
 };
 
-class actor_proj_plasma_e : public class_12da78 {	// size 0x27d8
+class actor_proj_plasma_e : public actor_projectile_e {	// size 0x27d8
 public:
 	float scale;	// 0xbd4
 	snd_element_t *sound;	// 0xbd8, loop
@@ -74,21 +74,21 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_131(const char *key, float value);
-	virtual void vf_136();	// slot 136
-	void sub_4d0a0(plasma_finger_t *f);
-	void sub_4de20();
-	void sub_4dfe0();	// grows the flash of the explosion
-	void sub_4e110();	// grows the heat
-	void sub_4e680();
-	void sub_4e6b0();
-	void sub_4e750(plasma_finger_t *f);
-	void sub_4e8f0();
-	void sub_4ead0();
-	void sub_4eb30();
-	void sub_4ebf0();
-	void sub_4ecc0();
-	void sub_4f050(int count);
+	virtual void set_projectile_property(const char *key, float value);
+	virtual void remove();	// slot 136
+	void update_finger(plasma_finger_t *f);	// 0x4d0a0
+	void update_trail();	// 0x4de20
+	void update_explosion_flash();	// 0x4dfe0: grows the flash of the explosion
+	void update_impact_heat();	// 0x4e110: grows the heat
+	void draw_plasma_ball();	// 0x4e680
+	void draw_fingers();	// 0x4e6b0
+	void draw_finger_flash(plasma_finger_t *f);	// 0x4e750
+	void draw_ball_sprite();	// 0x4e8f0
+	void draw_trail();	// 0x4ead0
+	void draw_explosion_flash();	// 0x4eb30
+	void draw_impact_heat();	// 0x4ebf0
+	void place_impact_decal();	// 0x4ecc0
+	void set_finger_count(int count);	// 0x4f050
 };
 
 #endif

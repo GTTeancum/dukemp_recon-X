@@ -1,4 +1,4 @@
-// particles: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// particles: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PARTICLES_E_140A98_H
 #define GAME_PARTICLES_E_140A98_H
 #include "game/gen/particles_e.h"

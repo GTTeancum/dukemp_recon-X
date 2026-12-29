@@ -2,7 +2,7 @@
 #include "game/weapon_states.h"
 #include "game/gen/monst_talker_mgr_e.h"
 #include "game/gen/game_module_t.h"
-#include "game/gen/class_12b838.h"
+#include "game/gen/monst_base_e.h"
 #include <stdlib.h>
 
 const char *classname_monst_talker_mgr = "monst_talker_mgr";
@@ -23,7 +23,7 @@ monst_talker_mgr_e::~monst_talker_mgr_e()
 
 void monst_talker_mgr_e::c_handler()
 {
-	class_137000::c_handler();
+	actor_base_e::c_handler();
 	if (count > 0 && (float)get_time() > talk_time) {
 		monst_talker_t *talker = current;
 		while (talker) {
@@ -35,13 +35,13 @@ void monst_talker_mgr_e::c_handler()
 			current = talker->next;
 			if (!current)
 				current = first;
-			talker->monster->sub_33d50(0.0f, 7, 0);
+			talker->monster->schedule_event(0.0f, 7, 0);
 		}
 		talk_time = get_time() + ((rand() & 3) + 4.0f);
 	}
 }
 
-void monst_talker_mgr_e::add(class_12b838 *monster)
+void monst_talker_mgr_e::add(monst_base_e *monster)
 {
 	monst_talker_t *talker;
 	if (!first) {
@@ -63,7 +63,7 @@ void monst_talker_mgr_e::add(class_12b838 *monster)
 	count++;
 }
 
-void monst_talker_mgr_e::remove(class_12b838 *monster, bool all)
+void monst_talker_mgr_e::remove(monst_base_e *monster, bool all)
 {
 	monst_talker_t *talker = first;
 	monst_talker_t *last = 0;

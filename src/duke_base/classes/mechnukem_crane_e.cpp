@@ -24,7 +24,7 @@ mechnukem_crane_e::mechnukem_crane_e()
 	ropes[1] = 0;
 	ropes[0] = 0;
 	load = 0;
-	vf_98(vec3_t(380.0f, 40.0f, 70.0f));
+	set_dimensions(vec3_t(380.0f, 40.0f, 70.0f));
 	start_final_trans.assign(PA_input);
 	start_final_trans.set_type(PT_logical);
 	regp(&start_final_trans, "start_final_trans");
@@ -56,7 +56,7 @@ void mechnukem_crane_e::init()
 	spawn_search("s=%d?t=%d?n=%s", sid, 1, follow.get_text());
 	load = spawn_search_get();
 	spawn_search_stop();
-	ropes[0] = (rope_e *)game_module->sub_e9120(server, classname_rope, 0);
+	ropes[0] = (rope_e *)game_module->spawn_unsaved_entity(server, classname_rope, 0);
 	if (ropes[0]) {
 		ropes[0]->set_value("target", follow.get_text());
 		ropes[0]->set_value("target_offset", "<-20 0 -100>");
@@ -64,7 +64,7 @@ void mechnukem_crane_e::init()
 		ropes[0]->mass.r_position.set(0.0f, 0.0f, 0.0f);
 		ropes[0]->init();
 	}
-	ropes[1] = (rope_e *)game_module->sub_e9120(server, classname_rope, 0);
+	ropes[1] = (rope_e *)game_module->spawn_unsaved_entity(server, classname_rope, 0);
 	if (ropes[1]) {
 		ropes[1]->set_value("target", follow.get_text());
 		ropes[1]->set_value("target_offset", "<20 0 -100>");
@@ -72,7 +72,7 @@ void mechnukem_crane_e::init()
 		ropes[1]->mass.r_position.set(0.0f, 0.0f, 0.0f);
 		ropes[1]->init();
 	}
-	ropes[2] = (rope_e *)game_module->sub_e9120(server, classname_rope, 0);
+	ropes[2] = (rope_e *)game_module->spawn_unsaved_entity(server, classname_rope, 0);
 	if (ropes[2]) {
 		ropes[2]->set_value("target", follow.get_text());
 		ropes[2]->set_value("target_offset", "<-50 0 -100>");
@@ -83,7 +83,7 @@ void mechnukem_crane_e::init()
 		ropes[2]->mass.r_position.set(0.0f, 0.0f, 0.0f);
 		ropes[2]->init();
 	}
-	ropes[3] = (rope_e *)game_module->sub_e9120(server, classname_rope, 0);
+	ropes[3] = (rope_e *)game_module->spawn_unsaved_entity(server, classname_rope, 0);
 	if (ropes[3]) {
 		ropes[3]->set_value("target", follow.get_text());
 		ropes[3]->set_value("target_offset", "<50 0 -100>");
@@ -150,7 +150,7 @@ void mechnukem_crane_e::c_handler()
 			}
 		}
 		if (track && start_final_trans.get_value()) {
-			track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x21, &track_distance, 0);
+			track->move_along_track(this, &track_point, &track_time, &track_step, 0x21, &track_distance, 0);
 		}
 		if (finished)
 			srv_kill(server, this);

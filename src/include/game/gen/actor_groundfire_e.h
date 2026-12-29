@@ -1,4 +1,4 @@
-// actor_groundfire: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders,
+// actor_groundfire: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours,
 // the other member names are ours too.
 #ifndef GAME_ACTOR_GROUNDFIRE_E_H
 #define GAME_ACTOR_GROUNDFIRE_E_H
@@ -51,7 +51,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void touch(colldesc_t *);
-	virtual void vf_131();	// slot 131
+	virtual void ignite_flames();	// slot 131
 	void draw_glow();	// 0x6c360
 	void update_flames();	// 0x6c610
 	void add_trail(groundfire_flame_t *flame);	// 0x6c770

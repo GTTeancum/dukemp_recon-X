@@ -34,7 +34,7 @@ static const char *enum_path_type[] = { "linear", (const char *)0, "bezier curve
 static const char *enum_orientation[] = { "ignore", (const char *)0, "use way_rot", (const char *)1, "align to path", (const char *)2, 0 };
 static const char *enum_start_direction[] = { "ascending", (const char *)0, "descending", (const char *)1, 0 };
 
-evalue_def_t mover_e::evd_start_point = { class_145ea0::last_evalue_def(), "start_point", 0, &def_start_point, ET_INT, 0x0, sizeof(int), -1, offsetof(mover_e, start_point), -1, -1, 0, ME_INT, 0 };
+evalue_def_t mover_e::evd_start_point = { map_object_e::last_evalue_def(), "start_point", 0, &def_start_point, ET_INT, 0x0, sizeof(int), -1, offsetof(mover_e, start_point), -1, -1, 0, ME_INT, 0 };
 evalue_def_t mover_e::evd_orientation = { &mover_e::evd_start_point, "orientation", 0, &def_orientation, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_e, orientation), -1, -1, 0, ME_INT, (void *)enum_orientation };
 evalue_def_t mover_e::evd_rotation = { &mover_e::evd_orientation, "rotation", 0, &start_rotation, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(mover_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t mover_e::evd_no_push = { &mover_e::evd_rotation, "no_push", 0, &def_no_push, ET_BOOL, 0x0, 1, -1, offsetof(mover_e, no_push), -1, -1, 0, ME_BOOL, 0 };
@@ -149,7 +149,7 @@ mover_e::~mover_e()
 
 void mover_e::pre_init()
 {
-	class_145ea0::pre_init();
+	map_object_e::pre_init();
 	int i, j;
 	if (speed <= 0)
 		speed = 1;
@@ -173,7 +173,7 @@ void mover_e::pre_init()
 	ascending = start_direction == 0;
 	if (path->way_point_count > 1) {
 		next_point = cur_point = start_point;
-		vf_117(&cur_point, &next_point, ascending ? 1 : -1);
+		choose_next_waypoint(&cur_point, &next_point, ascending ? 1 : -1);
 	}
 	if (path->way_point_count > 1) {
 		way_position = path->way_point[cur_point];
@@ -199,7 +199,7 @@ void mover_e::pre_init()
 	lengths = (float *)mem_sys_alloc(way_point_count * way_point_count * sizeof(float));
 	for (int from = 0; from < (int)way_point_count; from++) {
 		for (j = 0; j < (int)way_point_count; j++)
-			lengths[from * way_point_count + j] = vf_114(from, j);
+			lengths[from * way_point_count + j] = measure_segment(from, j);
 	}
 	total_length = 0.0f;
 	for (i = 0; i < (int)(way_point_count - 1); i++)
@@ -241,19 +241,19 @@ void mover_e::draw(const vec3_t &pos)
 void mover_e::handler()
 {
 	map_e::handler();
-	vf_108();
+	process_move_inputs();
 	if (!active.value && pause_start > 0.0f) {
 		if (get_time() - pause_start >= path->way_pause[cur_point]) {
 			active.receive(sid, uid, 1);
 			pause_start = 0.0f;
 		}
 	}
-	if (vf_110())
+	if (step_along_path())
 		pos_signal.send(sid, uid, cur_point);
-	vf_109();
+	update_speed_ramp();
 }
 
-void mover_e::vf_118(int point)
+void mover_e::on_waypoint_change(int point)
 {
 	if (way_stop_only && !active.value) {
 		ramp = 0.0f;
@@ -261,7 +261,7 @@ void mover_e::vf_118(int point)
 	}
 }
 
-float mover_e::vf_120(int point)
+float mover_e::get_ramp_duration(int point)
 {
 	float time = active_ramp_time;
 	if (point >= 0 && point < (int)way_ramp_time_count && way_ramp_time[point] >= 0.0f)
@@ -269,7 +269,7 @@ float mover_e::vf_120(int point)
 	return time;
 }
 
-void mover_e::vf_108()
+void mover_e::process_move_inputs()
 {
 	if (loop_toggle.changed) {
 		if (loop_toggle.value < way_loop_on_count)
@@ -283,7 +283,7 @@ void mover_e::vf_108()
 			active.receive(sid, uid, 1);
 			target_point = run_to.value;
 			if (target_point != next_point && (ascending && target_point <= cur_point || !ascending && target_point >= cur_point)) {
-				move_time = vf_113(cur_point, next_point, vf_115(cur_point, next_point)) - move_time;
+				move_time = calc_travel_time(cur_point, next_point, get_segment_length(cur_point, next_point)) - move_time;
 				int point = cur_point;
 				cur_point = next_point;
 				next_point = point;
@@ -293,25 +293,25 @@ void mover_e::vf_108()
 	}
 	if (reverse.changed) {
 		if (reverse.value)
-			vf_119();
+			reverse_direction();
 		reverse.reset();
 		reverse.value = 0;
 	}
 }
 
-void mover_e::vf_109()
+void mover_e::update_speed_ramp()
 {
 	float delta = (float)server->loc_tdelta;
 	if (active.value) {
-		if (path->vf_120(cur_point) <= 0.0f)
+		if (path->get_ramp_duration(cur_point) <= 0.0f)
 			ramp = 1.0f;
 		else if (ramp < 1.0f)
-			ramp += delta * (1.0f / path->vf_120(cur_point));
+			ramp += delta * (1.0f / path->get_ramp_duration(cur_point));
 	} else if (!way_stop_only) {
-		if (path->vf_120(next_point) <= 0.0f)
+		if (path->get_ramp_duration(next_point) <= 0.0f)
 			ramp = 0.0f;
 		else if (ramp > 0.0f)
-			ramp -= delta * (1.0f / path->vf_120(next_point));
+			ramp -= delta * (1.0f / path->get_ramp_duration(next_point));
 	}
 	ramp = v_clamp(ramp, 0.0f, 1.0f);
 	if (active.changed) {
@@ -326,7 +326,7 @@ void mover_e::vf_109()
 	last_ramp = ramp;
 }
 
-bool mover_e::vf_110()
+bool mover_e::step_along_path()
 {
 	float delta = (float)get_tdelta();
 	bool reached = false;
@@ -334,35 +334,35 @@ bool mover_e::vf_110()
 	if (ramp > 0.0f && cur_point != next_point) {
 		float drift = (mass.r_position - way_position).length();
 		if (drift > 0.001) {
-			float time = move_time - vf_113(cur_point, next_point, drift);
+			float time = move_time - calc_travel_time(cur_point, next_point, drift);
 			move_time = V_MAX(0.0f, time);
 		} else
 			move_time += delta * ramp;
-		float dist = vf_112(cur_point, next_point, move_time);
-		float length = vf_115(cur_point, next_point);
+		float dist = calc_travel_distance(cur_point, next_point, move_time);
+		float length = get_segment_length(cur_point, next_point);
 		while (dist - length >= 0.0f) {
 			reached = true;
-			float rest = move_time - vf_113(cur_point, next_point, length);
-			vf_116();
+			float rest = move_time - calc_travel_time(cur_point, next_point, length);
+			advance_waypoint();
 			if (rest > 0.0f)
 				move_time = rest;
-			length = vf_115(cur_point, next_point);
-			dist = vf_112(cur_point, next_point, move_time);
+			length = get_segment_length(cur_point, next_point);
+			dist = calc_travel_distance(cur_point, next_point, move_time);
 			if (ramp <= 0.0f) {
 				dist = 0.0f;
 				move_time = 0.0f;
 			}
 		}
-		vf_111(cur_point, next_point, dist);
+		sample_path_pose(cur_point, next_point, dist);
 	}
 	return reached;
 }
 
-void mover_e::vf_119()
+void mover_e::reverse_direction()
 {
-	float time = vf_115(cur_point, next_point);
-	time = vf_113(cur_point, next_point, time);
-	float done = move_time - vf_113(cur_point, next_point, (mass.r_position - way_position).length() + 0.01f);
+	float time = get_segment_length(cur_point, next_point);
+	time = calc_travel_time(cur_point, next_point, time);
+	float done = move_time - calc_travel_time(cur_point, next_point, (mass.r_position - way_position).length() + 0.01f);
 	done = V_MAX(0.0f, done);
 	move_time = time - done;
 	int point = cur_point;
@@ -372,12 +372,12 @@ void mover_e::vf_119()
 	way_position = mass.r_position;
 }
 
-void mover_e::vf_111(int from, int to, float dist)
+void mover_e::sample_path_pose(int from, int to, float dist)
 {
 	vec3_t end;
 	vec3_t start;
 	vec3_t tangent;
-	double length = vf_115(from, to);
+	double length = get_segment_length(from, to);
 	double t = 0.0;
 	if (length > 0.0)
 		t = dist / length;
@@ -441,9 +441,9 @@ void mover_e::physics()
 }
 
 // Distance after a time: constant acceleration from the speed at the first point to the speed at the second one.
-float mover_e::vf_112(int from, int to, float time)
+float mover_e::calc_travel_distance(int from, int to, float time)
 {
-	float length = vf_115(from, to);
+	float length = get_segment_length(from, to);
 	vec2_t speed;
 
 	speed[0] = (float)path->way_speed[from];
@@ -470,10 +470,10 @@ float mover_e::vf_112(int from, int to, float time)
 	return speed[0] * time;
 }
 
-// Time for a distance, the inverse of vf_112.
-float mover_e::vf_113(int from, int to, float dist)
+// Time for a distance, the inverse of calc_travel_distance.
+float mover_e::calc_travel_time(int from, int to, float dist)
 {
-	float length = vf_115(from, to);
+	float length = get_segment_length(from, to);
 	vec2_t speed;
 
 	speed[0] = (float)path->way_speed[from];
@@ -492,7 +492,7 @@ float mover_e::vf_113(int from, int to, float dist)
 }
 
 // Length of the way between two points: straight, or measured along the curve in 128 steps.
-float mover_e::vf_114(int from, int to)
+float mover_e::measure_segment(int from, int to)
 {
 	double length;
 
@@ -518,14 +518,14 @@ float mover_e::vf_114(int from, int to)
 	return (float)length;
 }
 
-float mover_e::vf_115(int from, int to)
+float mover_e::get_segment_length(int from, int to)
 {
 	if (path->lengths)
 		return path->lengths[path->way_point_count * from + to];
-	return vf_114(from, to);
+	return measure_segment(from, to);
 }
 
-void mover_e::vf_116()
+void mover_e::advance_waypoint()
 {
 	if (target_point == -1 && path->way_pause[next_point] != 0.0f || target_point == next_point) {
 		if (path->way_pause[next_point] > 0.0f && target_point != next_point)
@@ -533,38 +533,38 @@ void mover_e::vf_116()
 		else
 			pause_start = 0.0f;
 		active.receive(sid, uid, 0);
-		if (vf_120(cur_point) <= 0.0f)
+		if (get_ramp_duration(cur_point) <= 0.0f)
 			ramp = 0.0f;
 		target_point = -1;
 	}
 	if (cur_point != next_point)
-		vf_118(next_point);
+		on_waypoint_change(next_point);
 	cur_point = next_point;
 	if (target_point > -1) {
 		if (path->movement == 1) {
 			if (target_point < cur_point)
-				vf_117(&cur_point, &next_point, -1);
+				choose_next_waypoint(&cur_point, &next_point, -1);
 			else if (target_point > cur_point)
-				vf_117(&cur_point, &next_point, 1);
+				choose_next_waypoint(&cur_point, &next_point, 1);
 		} else if (target_point < cur_point) {
 			if (cur_point - target_point < (int)path->way_point_count - cur_point + target_point - 1)
-				vf_117(&cur_point, &next_point, -1);
+				choose_next_waypoint(&cur_point, &next_point, -1);
 			else
-				vf_117(&cur_point, &next_point, 1);
+				choose_next_waypoint(&cur_point, &next_point, 1);
 		} else {
 			if (target_point - cur_point < (int)path->way_point_count - target_point + cur_point - 1)
-				vf_117(&cur_point, &next_point, 1);
+				choose_next_waypoint(&cur_point, &next_point, 1);
 			else
-				vf_117(&cur_point, &next_point, -1);
+				choose_next_waypoint(&cur_point, &next_point, -1);
 		}
 	} else if (ascending)
-		vf_117(&cur_point, &next_point, 1);
+		choose_next_waypoint(&cur_point, &next_point, 1);
 	else
-		vf_117(&cur_point, &next_point, -1);
+		choose_next_waypoint(&cur_point, &next_point, -1);
 	point_signal.send(sid, uid, 1);
 }
 
-void mover_e::vf_117(int *from, int *to, int dir)
+void mover_e::choose_next_waypoint(int *from, int *to, int dir)
 {
 	if (path->way_loop_on[*from] && path->way_loop[*from] > -1 && path->way_loop[*from] < (int)path->way_point_count)
 		*to = path->way_loop[*from];

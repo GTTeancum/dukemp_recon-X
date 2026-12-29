@@ -1,4 +1,4 @@
-// ui_handler: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_handler: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HANDLER_E_H
 #define GAME_UI_HANDLER_E_H
 #include "game/game.h"
@@ -15,17 +15,17 @@ public:
 	virtual void handler();
 	virtual void sig_system();
 	virtual void init();
-	virtual bool vf_64(int id, int message, void *data, void *extra);	// slot 64
-	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);	// slot 65
-	virtual ui_view_e *vf_66(ui_view_e *view) { return 0; }	// slot 66
-	virtual ui_view_e *vf_67(ui_view_e *view) { return 0; }	// slot 67
-	virtual void vf_68();	// slot 68
-	virtual void vf_69();	// slot 69
-	virtual void vf_70();	// slot 70
-	virtual void vf_71();	// slot 71
-	virtual void vf_72();	// slot 72
-	virtual void vf_73();	// slot 73
-	virtual void vf_74();	// slot 74
+	virtual bool handle_view_id_message(int id, int message, void *data, void *extra);	// slot 64
+	virtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);	// slot 65
+	virtual ui_view_e *choose_next_tab_view(ui_view_e *view) { return 0; }	// slot 66
+	virtual ui_view_e *choose_prev_tab_view(ui_view_e *view) { return 0; }	// slot 67
+	virtual void on_window_attach();	// slot 68
+	virtual void on_window_detach();	// slot 69
+	virtual void on_window_show();	// slot 70
+	virtual void on_window_hide();	// slot 71
+	virtual void before_window_draw();	// slot 72
+	virtual void on_window_focus();	// slot 73
+	virtual void on_window_unfocus();	// slot 74
 };
 
 #endif

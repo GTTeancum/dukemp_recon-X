@@ -1,4 +1,4 @@
-// actor_proj_smech_r: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_smech_r: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_SMECH_R_E_H
 #define GAME_ACTOR_PROJ_SMECH_R_E_H
 #include "game/gen/actor_proj_prpg_e.h"

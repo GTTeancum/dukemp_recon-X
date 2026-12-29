@@ -25,7 +25,7 @@ actor_gibs_e::actor_gibs_e()
 	debug_draw_level = 3;
 	mass.physics = 0;
 	mass.c_rotation.set(90.0f, 0.0f, 0.0f);
-	vf_98(vec3_t(50.0f, 50.0f, 50.0f));
+	set_dimensions(vec3_t(50.0f, 50.0f, 50.0f));
 	visible = true;
 	radius_squared = 100.0f;
 	gravity_scale = 1.0f;
@@ -56,9 +56,9 @@ actor_gibs_e::actor_gibs_e()
 	delay_left = 0.0f;
 	field_c00 = 1.0f;
 	used_up = false;
-	field_f3a = false;
+	keep_after_emission = false;
 	output_set = false;
-	sub_6b5c0("chunks");
+	set_gib_type("chunks");
 	spread = true;
 	space_rotation.set(0.0f, 0.0f, 0.0f);
 	space[2] = space[0] = 20.0f;
@@ -108,10 +108,10 @@ void actor_gibs_e::init()
 	delay_left = delay;
 	start_time = now;
 	if (owner && (owner->type & 0x100))
-		field_f3a = true;
+		keep_after_emission = true;
 	if (number_of_uses <= 0)
 		unlimited = true;
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	if (settings)
 		gravity_scale = settings->gravity_scale * 0.01f;
 	size_min *= 1.5f;
@@ -272,7 +272,7 @@ void actor_gibs_e::init_duke()
 void actor_gibs_e::emit_drops()
 {
 	float amount = rand() % (amount_max - amount_min + 1) + amount_min;
-	int count = (int)(game_module->sub_e7f40() * amount);
+	int count = (int)(game_module->get_effects_scale() * amount);
 	if (!count)
 		count = 1;
 	if (spread == true) {
@@ -326,7 +326,7 @@ void actor_gibs_e::emit_chunks()
 		if (!particles.meshes[i].used)
 			continue;
 		float amount = rand() % (particles.meshes[i].max_count - particles.meshes[i].min_count + 1) + particles.meshes[i].min_count;
-		int count = (int)(game_module->sub_e7f40() * amount);
+		int count = (int)(game_module->get_effects_scale() * amount);
 		if (!count)
 			count = 1;
 		c_item_t *model = (c_item_t *)particles.meshes[i].item;
@@ -414,7 +414,7 @@ void actor_gibs_e::c_handler()
 		output.send(sid, uid, 0);
 	}
 	if (used_up == true) {
-		if (!particles.active() && !replicated && !field_f3a) {
+		if (!particles.active() && !replicated && !keep_after_emission) {
 			srv_kill(server, this);
 			return;
 		}
@@ -469,7 +469,7 @@ void actor_gibs_e::draw(const vec3_t &camera)
 	particles.draw(camera, true);
 }
 
-void actor_gibs_e::sub_6b5c0(const char *type_name)
+void actor_gibs_e::set_gib_type(const char *type_name)
 {
 	if (!stricmp("chunks", type_name)) {
 		type = 1;
@@ -507,16 +507,16 @@ void actor_gibs_e::place_puddle()
 	const char *script = puss ? "scripts/explosions/decal_puss_puddle.sc" : "scripts/explosions/decal_gib_puddle.sc";
 	tmatcher_t match;
 	decal_params_t params;
-	game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+	game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 	match.reset_rules(false);
 	match.deny_superset(0x100, 0x10000, false);
 	match.deny_superset(0x100, 0x20000, false);
 	match.accept_superset(0x100, 0, true);
 	match.deny_ptr(this);
-	decal_place(server, get_world_pos(), game_module->sub_e7870(server, get_world_pos(), vec3_t(0.0f, 0.0f, 0.0f), 50.0f, 0, &match), &match, script, &params, 0, -1.0f);
+	decal_place(server, get_world_pos(), game_module->get_decal_trace_end(server, get_world_pos(), vec3_t(0.0f, 0.0f, 0.0f), 50.0f, 0, &match), &match, script, &params, 0, -1.0f);
 }
 
-// The linker folded this copy with actor_mover_e::sub_3e3e0 (0x3e3e0).
+// The linker folded this copy with actor_mover_e::load_particle_mesh (0x3e3e0).
 c_item_t *actor_gibs_e::load_model(const char *shader, const char *path)
 {
 	return skmod_alloc(path, &shader, 1);
@@ -533,7 +533,7 @@ void actor_gibs_e::get_radius(float *radius)
 	*radius = (float)sqrt(radius_squared);
 }
 
-void actor_gibs_e::vf_101(int type, float damage, const damage_source_t *source)
+void actor_gibs_e::take_damage_from_hit(int type, float damage, const damage_source_t *source)
 {
 	if (source->blast) {
 		vec3_t from = source->pos;

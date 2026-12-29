@@ -55,7 +55,7 @@ The Pi and the tablet were measured with the recorded demos of the game. Next go
 
 ## The matching decompilation
 
-A function counts only when Visual C++ 6.0 turns our source into the same bytes as in the original program, and every address in it points to the right place. **That is now true for the whole game**, and for every part of Granny, the animation library, that the game uses. What is left is reading: many names are still placeholders, because no original names survived for them.
+A function counts only when Visual C++ 6.0 turns our source into the same bytes as in the original program, and every address in it points to the right place. **That is now true for the whole game**, and for every part of Granny, the animation library, that the game uses. What is left is reading. The original names of most private functions and members did not survive, so ours describe what they do.
 
 <details>
 <summary><b>All numbers, and what counts</b></summary>
@@ -74,9 +74,9 @@ A function counts only when Visual C++ 6.0 turns our source into the same bytes 
 | Sound, input and client (ds8.dll, input.dll, client.dll) | `██████████████████████████████` 100.0% | 166 / 166 | 27,412 / 27,412 |
 | **Total** | `██████████████████████████████` 100.0% | 12,337 / 12,337 | 1,644,186 / 1,644,186 |
 
-Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 1,119 matched functions still have a placeholder name such as `sub_e1930` or `vf_94`, and many members one such as `field_fa8`, because the original names are unknown. "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers. 2,393 of the matched ones are clean-up code for exceptions; the checker compares it together with the function it belongs to.
+Of this, 105 functions (38,807 bytes) come from source that our tools generate: the functions that connect the modules. The game classes were first drafted by a tool and are now written and maintained by hand. 4 matched functions still have a placeholder name such as `sub_1cb40` or `vf_87`, and some members one such as `field_e30`. The original names of private functions and members are unknown; most have a descriptive name of ours, with the reason for it in [config/names.json](config/names.json). "Functions" includes the small pieces the compiler adds, such as start-up code and exception handlers. 2,393 of the matched ones are clean-up code for exceptions; the checker compares it together with the function it belongs to.
 
-3,378 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
+3,374 of the matched functions use at least one variable or helper whose original name is unknown. There the bytes prove the code, and the checker proves that our source always means the same thing by our name for it.
 
 68 of the matched functions (42,815 bytes) contain a small helper in inline assembler, because the original had it there. Every such helper is on an approved list with evidence that the checker tests ([config/assembly.json](config/assembly.json)). A further 91 functions (12,777 bytes) come from separate assembler files, which the original had for the fast versions of the vector and matrix routines ([src/p3shared/simd](src/p3shared/simd)). The checker proves this from the original machine code. All other assembler is rejected.
 

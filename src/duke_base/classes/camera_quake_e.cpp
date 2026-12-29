@@ -10,7 +10,7 @@ const char *classname_camera_quake = "camera_quake";
 static int def_intensity = 50;
 static float def_ramp_time = 1.0f;
 
-evalue_def_t camera_quake_e::evd_intensity = { class_1402d0::last_evalue_def(), "intensity", 0, &def_intensity, ET_INT, 0x0, sizeof(int), -1, offsetof(camera_quake_e, intensity), -1, -1, 0, ME_INT, 0 };
+evalue_def_t camera_quake_e::evd_intensity = { camera_shake_e::last_evalue_def(), "intensity", 0, &def_intensity, ET_INT, 0x0, sizeof(int), -1, offsetof(camera_quake_e, intensity), -1, -1, 0, ME_INT, 0 };
 evalue_def_t camera_quake_e::evd_ramp_time = { &camera_quake_e::evd_intensity, "ramp_time", 0, &def_ramp_time, ET_REAL, 0x0, 4, -1, offsetof(camera_quake_e, ramp_time), -1, -1, 0, ME_REAL, 0 };
 
 camera_quake_e::camera_quake_e()
@@ -29,12 +29,12 @@ void camera_quake_e::handler()
 {
 	float now = server->loc_time;
 	if (active.changed && active.value)
-		vf_64();
+		start_shake();
 	else if (active.changed && !active.value)
 		start_time = now;
 	active.changed = 0;
 	if (!active.value && level <= 0)
-		vf_65();
+		stop_shake();
 	if (level == 0) {
 		shake_offset.set(0.0f, 0.0f, 0.0f);
 		shake_rotation.set(0.0f, 0.0f, 0.0f);
@@ -50,9 +50,9 @@ void camera_quake_e::handler()
 		level = intensity - (int)((now - start_time) / ramp_time * intensity);
 }
 
-void camera_quake_e::vf_64()
+void camera_quake_e::start_shake()
 {
-	class_1402d0::vf_64();
+	camera_shake_e::start_shake();
 	level = 0;
 	start_time = server->loc_time;
 }

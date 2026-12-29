@@ -1,14 +1,14 @@
-// water: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// water: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_WATER_E_H
 #define GAME_WATER_E_H
-#include "game/gen/class_145ea0.h"
+#include "game/gen/map_object_e.h"
 #include "game/wave_set.h"
 
 struct box_node_t;
 
 extern const char *classname_water;
 
-class water_e : public class_145ea0 {	// size 0xce4
+class water_e : public map_object_e {	// size 0xce4
 public:
 	float wave_amplitude;	// 0xb08
 	float wave_frequency;	// 0xb0c

@@ -1,4 +1,4 @@
-// mechnukem_crane: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// mechnukem_crane: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MECHNUKEM_CRANE_E_H
 #define GAME_MECHNUKEM_CRANE_E_H
 #include "game/gen/actor_model_e.h"

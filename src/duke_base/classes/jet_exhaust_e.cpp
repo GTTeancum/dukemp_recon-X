@@ -50,7 +50,7 @@ void jet_exhaust_e::init()
 {
 	particle_e::init();
 	if (max_particles < 100) {
-		smoke = (jet_exhaust_e *)game_module->sub_e9120(server, classname_jet_exhaust, "jet_smoke");
+		smoke = (jet_exhaust_e *)game_module->spawn_unsaved_entity(server, classname_jet_exhaust, "jet_smoke");
 		if (smoke) {
 			smoke->mass.r_position.set(0.0f, 0.0f, 0.0f);
 			smoke->particle_life = 1.0f;

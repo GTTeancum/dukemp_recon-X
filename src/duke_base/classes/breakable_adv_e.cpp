@@ -61,13 +61,13 @@ void breakable_adv_e::init()
 void breakable_adv_e::destroy()
 {
 	map_e::destroy();
-	if (sound && info.sound.get_length() > 0 && game_module->sub_e6cf0(0))
-		game_module->sub_e6cf0(0)->sounds->remove(info.sound.get_text());
+	if (sound && info.sound.get_length() > 0 && game_module->get_ai_server(0))
+		game_module->get_ai_server(0)->sounds->remove(info.sound.get_text());
 	if (sound)
 		snd_delete(sound);
 	sound = 0;
 	if (boss_damage)
-		game_module->sub_e7f10(0, 0, 0);
+		game_module->set_boss_bar(0, 0, 0);
 }
 
 // The first surface that breaks decides about the material of the pieces.
@@ -86,7 +86,7 @@ void breakable_adv_e::init_info()
 	info.life_min = 1.0f;
 	info.life_max = 1.0f;
 	float total = info.size[0] + info.size[1] + info.size[2];
-	info.count = (int)(game_module->sub_e7f40() * total * 0.05f);
+	info.count = (int)(game_module->get_effects_scale() * total * 0.05f);
 	int material = 0;
 	unsigned int count = model->count;
 	for (unsigned int i = 0; i < count; i++) {
@@ -124,9 +124,9 @@ void breakable_adv_e::damage(object_e *source, float amount)
 	}
 }
 
-void breakable_adv_e::vf_111()
+void breakable_adv_e::break_object()
 {
-	breakable_e::vf_111();
+	breakable_e::break_object();
 	tmatcher_t matcher;
 	matcher.reset_rules(false);
 	matcher.accept_ptr(this);
@@ -134,7 +134,7 @@ void breakable_adv_e::vf_111()
 	if (debris == true) {
 		debris = false;
 		spawn_debris();
-		if (info.sound.get_length() > 0 && game_module->sub_e6cf0(0) && game_module->sub_e6cf0(0)->sounds->expired(info.sound.get_text(), (float)get_time())) {
+		if (info.sound.get_length() > 0 && game_module->get_ai_server(0) && game_module->get_ai_server(0)->sounds->expired(info.sound.get_text(), (float)get_time())) {
 			if (sound)
 				snd_delete(sound);
 			sound = snd_new(info.sound.get_text(), 1, server);
@@ -142,35 +142,35 @@ void breakable_adv_e::vf_111()
 				snd_position(sound, get_world_pos());
 				snd_distances(sound, 800.0f, 5000.0f);
 				snd_play(sound);
-				game_module->sub_e6cf0(0)->sounds->add(info.sound.get_text(), (float)get_time());
+				game_module->get_ai_server(0)->sounds->add(info.sound.get_text(), (float)get_time());
 			}
 		}
 	}
 	if (boss_damage && wm_get_object(0) && wm_get_object(0)->server == server)
-		game_module->sub_e7f10(0, 0, 0);
+		game_module->set_boss_bar(0, 0, 0);
 }
 
 // The sound is started once without volume, so that it is loaded when the object breaks.
 void breakable_adv_e::c_handler()
 {
 	entity_t::c_handler();
-	if (!sound_started && !sound && info.sound.get_length() > 0 && game_module->sub_e6cf0(0) && game_module->sub_e6cf0(0)->sounds->expired(info.sound.get_text(), (float)server->loc_time)) {
+	if (!sound_started && !sound && info.sound.get_length() > 0 && game_module->get_ai_server(0) && game_module->get_ai_server(0)->sounds->expired(info.sound.get_text(), (float)server->loc_time)) {
 		sound = snd_new(info.sound.get_text(), 1, (entity_proc_t *)-1);
 		if (sound) {
-			game_module->sub_e6cf0(0)->sounds->add(info.sound.get_text(), (float)server->loc_time);
+			game_module->get_ai_server(0)->sounds->add(info.sound.get_text(), (float)server->loc_time);
 			snd_volume(sound, 0.0f);
 			snd_play(sound);
 		}
 		sound_started = true;
 	}
 	if (sound && !snd_playing(sound) && info.sound.get_length() > 0) {
-		game_module->sub_e6cf0(0)->sounds->remove(info.sound.get_text());
+		game_module->get_ai_server(0)->sounds->remove(info.sound.get_text());
 		snd_delete(sound);
 		sound = 0;
 	}
-	if (boss_damage && wm_get_object(0) && wm_get_object(0)->server == server && field_b0c > 0.0f && health > field_b0c) {
-		game_module->sub_e7f10(health, 0, 0);
-		game_module->sub_e7f30((int)field_b0c);
+	if (boss_damage && wm_get_object(0) && wm_get_object(0)->server == server && remaining_health > 0.0f && health > remaining_health) {
+		game_module->set_boss_bar(health, 0, 0);
+		game_module->set_boss_bar_value((int)remaining_health);
 	}
 }
 
@@ -183,22 +183,22 @@ void breakable_adv_e::spawn_debris()
 	float y = origin[1] + info.center[1];
 	float z = origin[2] + info.center[2];
 	if (info.material->breakable_debris.get_length() > 0) {
-		actor_debris_e *actor = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		actor_debris_e *actor = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (actor) {
 			if (info.material && strcmp("actor_debris", actor->get_classname()) == 0) {
-				actor->sub_655b0(info.material->breakable_debris.get_text());
+				actor->set_debris_type(info.material->breakable_debris.get_text());
 				actor->amount_min = info.count;
 				actor->amount_max = info.count;
-				actor->field_c0c = info.life_min;
-				actor->field_c10 = info.life_min;
+				actor->scale_min = info.life_min;
+				actor->scale_max = info.life_min;
 				actor->force_multiplier = info.material->breakable_force * 3.0f;
-				actor->field_c28 = info.size;
-				actor->sub_65780("color_r", info.material->color_r);
-				actor->sub_65780("color_g", info.material->color_g);
-				actor->sub_65780("color_b", info.material->color_b);
-				actor->field_c74.set(0.0f, 0.0f, 0.0f);
-				actor->field_c25 = true;
-				actor->field_c1c = true;
+				actor->box_size = info.size;
+				actor->set_debris_value("color_r", info.material->color_r);
+				actor->set_debris_value("color_g", info.material->color_g);
+				actor->set_debris_value("color_b", info.material->color_b);
+				actor->box_rotation.set(0.0f, 0.0f, 0.0f);
+				actor->use_box = true;
+				actor->spawn_offscreen = true;
 				actor->flare_degree = 180.0f;
 				actor->mass.r_position.set(x, y, z);
 			}

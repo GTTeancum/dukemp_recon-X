@@ -28,7 +28,7 @@ glow_effect_t::~glow_effect_t()
 
 void glow_effect_t::set_rate(float rate)
 {
-	rate = game_module->sub_e7f40() * rate;
+	rate = game_module->get_effects_scale() * rate;
 	this->rate = rate;
 	if (desc->shape == EFFECT_MESH && rate > 0.0f)
 		this->rate = ((glow_mesh_desc_t *)desc)->index_count * rate;

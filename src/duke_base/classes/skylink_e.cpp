@@ -7,7 +7,7 @@
 
 static const bool def_start_active = true;
 
-evalue_def_t skylink_e::evd_world_name = { class_14af50::last_evalue_def(), "world_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(skylink_e, world_name), -1, -1, 0, ME_STRING, 0 };
+evalue_def_t skylink_e::evd_world_name = { portal_base_e::last_evalue_def(), "world_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(skylink_e, world_name), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t skylink_e::evd_portal_name = { &skylink_e::evd_world_name, "portal_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(skylink_e, portal_name), -1, -1, 0, ME_STRING, 0 };
 evalue_def_t skylink_e::evd_start_active = { &skylink_e::evd_portal_name, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(skylink_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 
@@ -50,11 +50,11 @@ void skylink_e::draw_portals(const vec3_t &pos, bool mirrored)
 		update_transforms();
 		dest->update_transforms();
 		rend_get_camera(&camera);
-		field_1310.unify();
+		sky_transform.unify();
 		vec3_t origin(0.0f, 0.0f, 0.0f);
-		dest->retransform(&field_1310);
-		mult_point_matrixf(&origin, &origin, &field_1310.inverse, 1, sizeof(vec3_t), sizeof(vec3_t));
-		rend_push_mult(&field_1310.matrix, &field_1310.inverse);
+		dest->retransform(&sky_transform);
+		mult_point_matrixf(&origin, &origin, &sky_transform.inverse, 1, sizeof(vec3_t), sizeof(vec3_t));
+		rend_push_mult(&sky_transform.matrix, &sky_transform.inverse);
 		rend_translate(camera);
 		vec3_t forward(0.0f, 0.0f, 1.0f);
 		vec3_t direction;
@@ -82,7 +82,7 @@ void skylink_e::pre_draw()
 		world_server = spawn_game_world_alloc(world_name);
 		if (world_server) {
 			world_server->lock();
-			world_server->field_478_0 = 0;
+			world_server->announced = 0;
 			spawn_search("s=%d?t=%d", sid = world_server->sid, 0x10000);
 			dest = (entry_point_e *)spawn_search_get();
 			while (dest && stricmp(dest->name, portal_name))

@@ -1,4 +1,4 @@
-// trigger_queenroach: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// trigger_queenroach: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_TRIGGER_QUEENROACH_E_H
 #define GAME_TRIGGER_QUEENROACH_E_H
 #include "game/game.h"
@@ -17,7 +17,7 @@ public:
 	virtual const char *get_default_name() { return classname_trigger_queenroach; }
 	virtual void handler();
 	virtual void init();
-	void sub_18d90();
+	void trigger_boss();	// 0x18d90
 	static evalue_def_t evd_trigger_type, evd_track_name;
 	static evalue_def_t *last_evalue_def() { return &evd_track_name; }
 };

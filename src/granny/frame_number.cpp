@@ -6,4 +6,4 @@
 inline uint32 FirstFrame() { return 1; }                         // hypothesis: any initialiser that is not a constant gives 0x2f870
 
 uint32 FrameNumber = FirstFrame();                               // 0x75ee4
-bool field_75ee8;                                                // 0x75ee8
+bool is_updating_skeletons;                                                // 0x75ee8

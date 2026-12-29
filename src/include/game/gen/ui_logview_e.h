@@ -1,4 +1,4 @@
-// ui_logview: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_logview: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_LOGVIEW_E_H
 #define GAME_UI_LOGVIEW_E_H
 #include "p3/p3_pml.h"
@@ -13,7 +13,7 @@ public:
 	ui_logview_e();
 	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname();
-	virtual void vf_70();
+	virtual void draw_view();
 	static evalue_def_t evd_offset;
 	static evalue_def_t *last_evalue_def() { return &evd_offset; }
 };

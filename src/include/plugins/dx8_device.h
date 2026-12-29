@@ -30,7 +30,7 @@ struct dx8_range_t {  // size 0x18, data of a node: part of a vertex or index bu
 	class dx8_buffer_t *buffer;    // 0x4
 	vptrlist_t::node_t *pos;       // 0x8
 	unsigned int base;             // 0xc
-	int unk_10;                    // 0x10
+	int stream_key;                    // 0x10
 	unsigned short stride;         // 0x14
 	unsigned short dynamic;        // 0x16
 };

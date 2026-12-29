@@ -28,7 +28,7 @@ random_light_e::random_light_e()
 	on_delay_min = def_on_delay_min;
 	on_delay_max = def_on_delay_max;
 	start_on = true;
-	field_a9c = 10.0f;
+	toggle_countdown = 10.0f;
 	mass.separate_map = 1;
 	regp(&activate, "activate");
 	activate.assign(PA_input);
@@ -48,15 +48,15 @@ void random_light_e::handler()
 	double delta = server->loc_tdelta;
 	light_e::handler();
 	if (activate.value) {
-		field_a9c -= (float)delta;
-		if (field_a9c < 0.0f) {
-			field_aa0 ^= 1;
-			if (field_aa0)
-				field_a9c = sys_rand() * (on_delay_max - on_delay_min) + on_delay_min;
+		toggle_countdown -= (float)delta;
+		if (toggle_countdown < 0.0f) {
+			on_phase ^= 1;
+			if (on_phase)
+				toggle_countdown = sys_rand() * (on_delay_max - on_delay_min) + on_delay_min;
 			else
-				field_a9c = sys_rand() * (off_delay_max - off_delay_min) + off_delay_min;
+				toggle_countdown = sys_rand() * (off_delay_max - off_delay_min) + off_delay_min;
 		}
-		if (field_aa0) {
+		if (on_phase) {
 			mass.scale = (int)(on_value * 65535.0);
 			flare_power = on_value;
 			change++;
@@ -85,10 +85,10 @@ void random_light_e::init()
 {
 	light_e::init();
 	activate.receive(sid, uid, start_on);
-	field_aa0 = true;
+	on_phase = true;
 	mass.scale = (int)(on_value * 65535.0f);
 	flare_power = on_value;
-	field_a9c = sys_rand() * (on_delay_max - on_delay_min) + on_delay_min;
+	toggle_countdown = sys_rand() * (on_delay_max - on_delay_min) + on_delay_min;
 }
 
 void random_light_e::store_user_state(void *file)
@@ -96,9 +96,9 @@ void random_light_e::store_user_state(void *file)
 	entity_t::store_user_state(file);
 	char value = activate.value;
 	vfs_write(file, &value, 1);
-	value = field_aa0;
+	value = on_phase;
 	vfs_write(file, &value, 1);
-	vfs_write(file, &field_a9c, 4);
+	vfs_write(file, &toggle_countdown, 4);
 }
 
 void random_light_e::restore_user_state(void *file)
@@ -108,6 +108,6 @@ void random_light_e::restore_user_state(void *file)
 	vfs_read(file, &value, 1);
 	activate.value = value;
 	vfs_read(file, &value, 1);
-	field_aa0 = value;
-	vfs_read(file, &field_a9c, 4);
+	on_phase = value;
+	vfs_read(file, &toggle_countdown, 4);
 }

@@ -1,4 +1,4 @@
-// rnd: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// rnd: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_RND_E_H
 #define GAME_RND_E_H
 #include "game/game.h"
@@ -7,7 +7,7 @@ class rnd_e : public logic_e {	// size 0x1c0
 public:
 	pin_t trigger;	// 0xe4
 	pin_t output;	// 0x14c
-	bool field_1b4;	// 0x1b4
+	bool roll_pending;	// 0x1b4
 	int min_range;	// 0x1b8
 	int max_range;	// 0x1bc
 	rnd_e();

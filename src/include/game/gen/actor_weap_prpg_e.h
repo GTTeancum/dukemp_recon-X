@@ -61,16 +61,16 @@ public:
 	virtual const char *get_classname() { return classname_actor_weap_prpg; }
 	virtual const char *get_default_name() { return classname_actor_weap_prpg; }
 	virtual void c_handler();
-	void sub_587f0();	// a copy in every weapon
-	void sub_550a0();	// a copy in every weapon
+	void update_unholster();	// 0x587f0: a copy in every weapon
+	void update_holster();	// 0x550a0: a copy in every weapon
 	virtual void init();
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_128();
-	virtual void vf_131(int event);
-	virtual void vf_133(vec3_t *out, const vec3_t &offset);
-	virtual void vf_140(const char *key, def_obj_t *def);
+	virtual void precache_weapon_assets();
+	virtual void on_weapon_timer(int event);
+	virtual void transform_weapon_point(vec3_t *out, const vec3_t &offset);
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
 	void run_ladder();	// 0x5a110
 	void run_attack();	// 0x5a1e0
 	void launch();	// 0x5a4f0

@@ -1,7 +1,7 @@
-// actor_proj_bullet: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_bullet: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_BULLET_E_H
 #define GAME_ACTOR_PROJ_BULLET_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 
 extern const char *classname_actor_proj_bullet;
 
@@ -14,7 +14,7 @@ struct bullet_hit_t {	// size 0xc
 // 0x3ad70, for qsort; monst_pigoid.cpp uses it too (0x25807): the module holds one copy, a static one in each file would stay twice. Name ours.
 int compare_hits(const void *a, const void *b);
 
-class actor_proj_bullet_e : public class_12da78 {	// size 0xd0c
+class actor_proj_bullet_e : public actor_projectile_e {	// size 0xd0c
 public:
 	unsigned long tracer_color;	// 0xbd4
 	vec3_t tracer_offset;	// 0xbd8
@@ -41,8 +41,8 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void touch(colldesc_t *);
-	virtual void vf_131(const char *key, float value);
-	virtual void vf_136();	// slot 136
+	virtual void set_projectile_property(const char *key, float value);
+	virtual void remove();	// slot 136
 	void trace();	// 0x3a9c0
 	void hit(entity_t *entity, colldesc_t *desc);	// 0x3ad90
 	void spawn_effects(colldesc_t *desc, vec3_t *pos);	// 0x3b070

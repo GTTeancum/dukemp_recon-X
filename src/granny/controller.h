@@ -8,15 +8,15 @@
 class skeleton;
 
 extern uint32 FrameNumber;                                       // 0x75ee4, skeletons update once for each number
-extern bool field_75ee8;                                         // 0x75ee8, set while the skeletons update
+extern bool is_updating_skeletons;                                         // 0x75ee8, set while the skeletons update
 
 
 struct frame_scope {                                             // lives while the skeletons update
-	frame_scope() { field_75ee8 = true; }
+	frame_scope() { is_updating_skeletons = true; }
 	~frame_scope()                                               // 0x17a50
 	{
 		uint32 Next = FrameNumber + 1;
-		field_75ee8 = false;
+		is_updating_skeletons = false;
 		FrameNumber = Next;
 	}
 };
@@ -40,8 +40,8 @@ public:
 	void Notify(void *Object, int Kind, bool UncontrolledOnly);  // 0x17a70
 
 private:
-	void *field_0;                                               // 0x00
-	void *field_4;                                               // 0x04
+	void *mesh_collection;                                               // 0x00
+	void *animation_collection;                                               // 0x04
 	real64 Time;                                                 // 0x08
 	owner_list<owned_pointer<skeleton> > Skeletons;              // 0x10
 	owner_list<owned_pointer<cas::animation_affector> > Affectors;    // 0x20

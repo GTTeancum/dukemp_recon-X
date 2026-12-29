@@ -72,7 +72,7 @@ void cmp_set_e::handler()
 {
 	if (input.changed) {
 		input.reset();
-		bool result = sub_abf40();
+		bool result = check_set_membership();
 		if (!signal_type || (signal_type == 1 && result) || (signal_type == 2 && !result)) {
 			if (pass_through && result)
 				output.send(sid, uid, input.value);
@@ -82,7 +82,7 @@ void cmp_set_e::handler()
 	}
 }
 
-bool cmp_set_e::sub_abf40()
+bool cmp_set_e::check_set_membership()
 {
 	for (int i = 0; i < count; i++) {
 		if (def_compare_type == 0) {

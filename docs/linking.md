@@ -170,7 +170,7 @@ When `/YX` emits an inline body
   `addm`, `subm`, `scaled_subm` 20414-21862; `scaled_addm` >= 23320; `+=` and `dist` >= 26810; `operator-` 36883-38715; `operator*` and `*=` or `mul` 37655-38995; `length` 37760-42017; `dist_squared` 43796-49287.
   Ours stand at 8,000 to 24,000, the free helpers last. STRONG: the free helpers stood in front of the methods and the methods were not defined in the order of the class; 12,000 to 28,000 units of inline code are missing in
   front of them. Its contents are unknown. A header with that order puts map_e in order and one function of decal_wrap_e, and loses 0x86120: not adopted.
-- Order of inline overrides inside a class = order of their definitions in the class (PROVEN: key_hole_e, class_12c940, boss_queenroach_e, actor_debris_e, boss_porkchopper_e, actor_proj_fm_bolt_e).
+- Order of inline overrides inside a class = order of their definitions in the class (PROVEN: key_hole_e, monst_shrunk_e, boss_queenroach_e, actor_debris_e, boss_porkchopper_e, actor_proj_fm_bolt_e).
 - Order of the includes: boss_queenroach_e and actor_proj_plasma_e are in order, monst_gatoroid, boss_porkchopper_e and boss_mechnukem_head_e better, if the header of the class is the last include. HYPOTHESIS as a habit of the authors: over all
   units it changes nothing in 253, helps 4 and harms 4. game_dll is in order with `<windows.h>` first.
 

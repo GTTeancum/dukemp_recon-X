@@ -1,5 +1,5 @@
 // State machine of the player: one object per state, held by actor_player_e::states. The first argument of every function is the player.
-// The original names no class of it; the names here are ours, the numbers are those of actor_player_e::field_b7c.
+// The original names no class of it; the names here are ours, the numbers are those of actor_player_e::state_id.
 #ifndef GAME_PLAYER_STATES_H
 #define GAME_PLAYER_STATES_H
 #include "game/game.h"
@@ -11,7 +11,7 @@ class monkey_bar_e;
 struct camera_shot_t;
 struct anim_desc_t;
 
-// Bits of actor_player_e::field_e00. Names ours.
+// Bits of actor_player_e::input_bits. Names ours.
 enum player_input_t {
 	PI_LEFT = 1, PI_RIGHT = 2, PI_JUMP = 4, PI_UP = 8, PI_DOWN = 0x10, PI_FIRE = 0x20, PI_KICK = 0x40, PI_FIRE2 = 0x80, PI_LOOK = 0x200
 };
@@ -34,18 +34,18 @@ public:
 	virtual bool start_transition(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 13
 	virtual bool start_additive(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 14
 	virtual bool start_pain(actor_player_e *p, anim_desc_t *anim, int slot);	// slot 15
-	virtual void vf_16(actor_player_e *p) {}	// slot 16
-	virtual void vf_17(actor_player_e *p);	// slot 17
-	vec3_t sub_87fd0(actor_player_e *p, bool a2, vec3_t *view);	// direction that the input asks for
-	bool sub_88210(actor_player_e *p);	// jump
-	float sub_89160(c_item_t *model, skmod_control_t *anims);	// seconds left of the animations
-	object_e *sub_89230(actor_player_e *p, float range, int type_user);
-	bool sub_89390(actor_player_e *p);
-	bool sub_89510(actor_player_e *p, monkey_bar_e *bar, vec3_t *pos);
-	bool sub_89a40(actor_player_e *p, vec3_t *pos, object_e **edge);
-	bool sub_8a2b0(actor_player_e *p, unsigned int *type, unsigned int *type_user);	// room to stand up
-	bool sub_8a390(actor_player_e *p);	// nothing in front
-	float sub_89320(actor_player_e *p, float value, float target, float rate);	// moves the value to the target
+	virtual void update_controls(actor_player_e *p) {}	// slot 16
+	virtual void update_slope_anims(actor_player_e *p);	// slot 17
+	vec3_t get_side_move_dir(actor_player_e *p, bool a2, vec3_t *view);	// 0x87fd0: direction that the input asks for
+	bool try_jump(actor_player_e *p);	// 0x88210: jump
+	float get_anim_time_left(c_item_t *model, skmod_control_t *anims);	// 0x89160: seconds left of the animations
+	object_e *find_nearest_actor(actor_player_e *p, float range, int type_user);	// 0x89230
+	bool has_step_clearance(actor_player_e *p);	// 0x89390
+	bool can_grab_monkey_bar(actor_player_e *p, monkey_bar_e *bar, vec3_t *pos);	// 0x89510
+	bool find_grabbable_edge(actor_player_e *p, vec3_t *pos, object_e **edge);	// 0x89a40
+	bool has_room_to_stand(actor_player_e *p, unsigned int *type, unsigned int *type_user);	// 0x8a2b0: room to stand up
+	bool has_room_ahead(actor_player_e *p);	// 0x8a390: nothing in front
+	float approach_weight(actor_player_e *p, float value, float target, float rate);	// 0x89320: moves the value to the target
 };
 
 // State 0: no control.
@@ -55,7 +55,7 @@ public:
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
 	virtual void physics(actor_player_e *p);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 1: look at the camera for five seconds.
@@ -77,19 +77,19 @@ public:
 // State 3: on the ground and in the air.
 class player_state_3_t : public player_state_t {	// size 0x10, vtable 0x136978
 public:
-	float field_4;	// 0x4: seconds without input
-	int field_8;	// 0x8: position in the talk, -1: none
-	int field_c;	// 0xc: number of the talk
+	float idle_time;	// 0x4: seconds without input
+	int talk_line;	// 0x8: position in the talk, -1: none
+	int talk_order;	// 0xc: number of the talk
 	virtual void enter(actor_player_e *p, int previous);
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
 	virtual void physics(actor_player_e *p);
 	virtual void touch(actor_player_e *p, colldesc_t *desc);
-	virtual void vf_16(actor_player_e *p);
-	virtual void vf_18(actor_player_e *p);	// slot 18
-	virtual void vf_19(actor_player_e *p);	// slot 19
-	virtual void vf_20(actor_player_e *p);	// slot 20
-	bool sub_86970(actor_player_e *p, entity_t *e);
+	virtual void update_controls(actor_player_e *p);
+	virtual void check_interactions(actor_player_e *p);	// slot 18
+	virtual void update_jump_anim(actor_player_e *p);	// slot 19
+	virtual void update_idle_anim(actor_player_e *p);	// slot 20
+	bool can_show_use_hint(actor_player_e *p, entity_t *e);	// 0x86970
 };
 
 // State 4: walk onto another track.
@@ -102,7 +102,7 @@ public:
 	virtual void touch(actor_player_e *p, colldesc_t *desc);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 5: walk to a ladder.
@@ -115,13 +115,13 @@ public:
 	virtual void touch(actor_player_e *p, colldesc_t *desc);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 6: on a ladder.
 class player_state_6_t : public player_state_t {	// size 0x8, vtable 0x1368a0
 public:
-	bool field_4;	// 0x4: at the top
+	bool at_ladder_top;	// 0x4: at the top
 	virtual void enter(actor_player_e *p, int previous);
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
@@ -130,7 +130,7 @@ public:
 	virtual void restore(actor_player_e *p, void *file);
 	virtual void get_fire_dir(actor_player_e *p, vec3_t *dir);
 	virtual void get_fire_origin(actor_player_e *p, vec3_t *pos);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 7: teleport.
@@ -143,7 +143,7 @@ public:
 	virtual void touch(actor_player_e *p, colldesc_t *desc);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 8: hang on an edge.
@@ -156,23 +156,23 @@ public:
 	virtual void physics(actor_player_e *p);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
-	bool sub_803a0(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
+	bool should_play_grab_relief(actor_player_e *p);	// 0x803a0
 };
 
 // State 9: climb onto an edge.
 class player_state_9_t : public player_state_t {	// size 0x20, vtable 0x1367c8
 public:
-	int field_4;	// 0x4: 0 up, 1 forward
-	vec3_t field_8;	// 0x8: movement so far
-	vec3_t field_14;	// 0x14: start
+	int climb_phase;	// 0x4: 0 up, 1 forward
+	vec3_t phase_offset;	// 0x8: movement so far
+	vec3_t climb_start;	// 0x14: start
 	virtual void enter(actor_player_e *p, int previous);
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
 	virtual void physics(actor_player_e *p);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 10: on monkey bars.
@@ -192,15 +192,15 @@ public:
 	virtual void physics(actor_player_e *p);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
-	float sub_85160(float t, const float *y, const float *x, int i);
-	int sub_85190(float t, const float *y, const float *x, int count);
+	virtual void update_controls(actor_player_e *p);
+	float interpolate_segment(float t, const float *y, const float *x, int i);	// 0x85160
+	int find_sample_segment(float t, const float *y, const float *x, int count);	// 0x85190
 };
 
 // State 11: use a switch or an item.
 class player_state_11_t : public player_state_t {	// size 0x8, vtable 0x136738
 public:
-	bool field_4;	// 0x4: used, waits for the end of the animation
+	bool activated_target;	// 0x4: used, waits for the end of the animation
 	virtual void enter(actor_player_e *p, int previous);
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
@@ -208,15 +208,15 @@ public:
 	virtual void touch(actor_player_e *p, colldesc_t *desc);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
-	bool sub_87b70(actor_player_e *p);	// the switch is of animation type 1
+	virtual void update_controls(actor_player_e *p);
+	bool uses_lever_anim(actor_player_e *p);	// 0x87b70: the switch is of animation type 1
 };
 
 // State 12: jetpack.
 class player_state_12_t : public player_state_t {	// size 0x28, vtable 0x1366f0
 public:
 	actor_jetpack_e *jetpack;	// 0x4
-	float field_8;	// 0x8: time of the next burn
+	float next_burn_time;	// 0x8: time of the next burn
 	vec3_t velocity;	// 0xc
 	vec3_t bounce;	// 0x18
 	float height2;	// 0x24: squared distance to the ground
@@ -228,8 +228,8 @@ public:
 	virtual float power_rate(actor_player_e *p, int power);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
-	float sub_82340(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
+	float get_hover_lift(actor_player_e *p);	// 0x82340
 };
 
 // State 13: on the ropes of the pork chopper.
@@ -248,17 +248,17 @@ public:
 	virtual void camera(actor_player_e *p, camera_shot_t *shot);
 	virtual void get_fire_dir(actor_player_e *p, vec3_t *dir);
 	virtual void get_fire_origin(actor_player_e *p, vec3_t *pos);
-	virtual void vf_16(actor_player_e *p);
-	void sub_80bd0(actor_player_e *p);
-	void sub_81610(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
+	void sample_rope_bones(actor_player_e *p);	// 0x80bd0
+	void follow_rope(actor_player_e *p);	// 0x81610
 };
 
 // State 14: kick.
 class player_state_14_t : public player_state_t {	// size 0x10, vtable 0x136660
 public:
-	bool field_4;	// 0x4: hit
-	bool field_5;	// 0x5
-	bool field_6;	// 0x6: sound started
+	bool hit_checked;	// 0x4: hit
+	bool wall_checked;	// 0x5
+	bool kick_voice_played;	// 0x6: sound started
 	float time;	// 0x8
 	int target;	// 0xc
 	virtual void enter(actor_player_e *p, int previous);
@@ -268,8 +268,8 @@ public:
 	virtual void touch(actor_player_e *p, colldesc_t *desc);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
-	void sub_82b70(actor_player_e *p, bool wall);
+	virtual void update_controls(actor_player_e *p);
+	void resolve_kick_contact(actor_player_e *p, bool wall);	// 0x82b70
 };
 
 // State 15: sliding kick.
@@ -284,7 +284,7 @@ public:
 	virtual void touch(actor_player_e *p, colldesc_t *desc);
 	virtual void store(actor_player_e *p, void *file);
 	virtual void restore(actor_player_e *p, void *file);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 16: no gravity, moves along the axes.
@@ -294,7 +294,7 @@ public:
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
 	virtual void physics(actor_player_e *p);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 // State 17: no gravity, moves with the view.
@@ -304,7 +304,7 @@ public:
 	virtual void leave(actor_player_e *p, int next);
 	virtual void think(actor_player_e *p);
 	virtual void physics(actor_player_e *p);
-	virtual void vf_16(actor_player_e *p);
+	virtual void update_controls(actor_player_e *p);
 };
 
 #endif

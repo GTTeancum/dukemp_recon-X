@@ -25,14 +25,14 @@ evalue_def_t boss_mechnukem_e::evd_final_track = { &boss_mechnukem_e::evd_rotati
 
 boss_mechnukem_e::boss_mechnukem_e()
 {
-	if (game_module->sub_e6d10(DEF_BOSSES))
-		def = game_module->sub_e6d10(DEF_BOSSES)->find(classname_boss_mechnukem, -1);
+	if (game_module->get_def_pool(DEF_BOSSES))
+		def = game_module->get_def_pool(DEF_BOSSES)->find(classname_boss_mechnukem, -1);
 	CHECK_DEF();
 	strcpy(name, classname_boss_mechnukem);
-	vf_98(def->get_anglepoint("dimensions", -1));
+	set_dimensions(def->get_anglepoint("dimensions", -1));
 	type_user |= 0x800000;
 	exact_collision_enabled = true;
-	field_a15 = true;
+	use_rotated_collision = true;
 	mass.coll_exact = true;
 	gravity_disabled = true;
 	mass.physics = false;
@@ -74,7 +74,7 @@ int boss_mechnukem_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, e
 	commands[command_count].color = 0xff0000ff;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff0000ff);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff0000ff);
 	return command_count;
 }
 
@@ -104,7 +104,7 @@ void boss_mechnukem_e::init()
 	spawn_search_stop();
 	attack_data = skmod_load_animation("models/e08/monst/mechnukem_hand_attack.grn");
 	idle_data = skmod_load_animation("models/e08/monst/mechnukem_idle2.grn");
-	ray = (actor_proj_mduke_ray_e *)game_module->sub_e9120(server, classname_actor_proj_mduke_ray, 0);
+	ray = (actor_proj_mduke_ray_e *)game_module->spawn_unsaved_entity(server, classname_actor_proj_mduke_ray, 0);
 	ray->init();
 	if (model_inst)
 		hand_part = skmod_get_part_index(model_inst, "mechnukem_hand");
@@ -157,7 +157,7 @@ void boss_mechnukem_e::c_handler()
 			track_start = (float)server->loc_time;
 		}
 		mass.physics = false;
-		track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x61, &speed, &direction);
+		track->move_along_track(this, &track_point, &track_time, &track_step, 0x61, &speed, &direction);
 		set_transforms_dirty();
 		if ((float)server->loc_time - track_start > 5.0)
 			mass.physics = true;
@@ -204,7 +204,7 @@ bool boss_mechnukem_e::attack_finished()
 		skmod_remove_anim(model_inst, attack_anim);
 	attack_anim = 0;
 	if (ray)
-		ray->sub_4a240(0);
+		ray->set_firing(0);
 	return true;
 }
 
@@ -215,7 +215,7 @@ void boss_mechnukem_e::update_ray()
 		float time = (float)(skmod_get_time() - skmod_get_anim_parm(model_inst, attack_anim, 0));
 		if (time > 0.5 && time < 2.5f) {
 			matrix_t finger;
-			ray->sub_4a240(1);
+			ray->set_firing(1);
 			ray->damaging = true;
 			int bone = skmod_get_bone_index(model_inst, "Bip01 R Finger11");
 			skmod_get_bone_transform(model_inst, bone, &finger);
@@ -229,7 +229,7 @@ void boss_mechnukem_e::update_ray()
 			ray->mass.r_position = ray->ray_start;
 			ray->set_transforms_dirty();
 		} else
-			ray->sub_4a240(0);
+			ray->set_firing(0);
 	}
 }
 

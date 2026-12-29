@@ -12,8 +12,8 @@
 #include "game/loop_forever.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_weap_base_e.h"
-#include "game/gen/class_12b838.h"
-#include "game/gen/class_138490.h"
+#include "game/gen/monst_base_e.h"
+#include "game/gen/game_track_base_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/monkey_bar_e.h"
 #include "game/gen/mover_adv_e.h"
@@ -22,16 +22,16 @@
 static const float edge_reach_far = 0.4f;
 static const float edge_reach = 0.25f;
 
-vec3_t player_state_t::sub_87fd0(actor_player_e *p, bool a2, vec3_t *view)
+vec3_t player_state_t::get_side_move_dir(actor_player_e *p, bool a2, vec3_t *view)
 {
 	vec3_t dir(0.0f, 0.0f, 0.0f);
-	if (p->field_e4c.length_squared() < 0.001f) {
-		if (!(p->field_e00 & PI_LOOK) && (p->field_e00 & PI_LEFT) && p->field_b1c)
+	if (p->push_velocity.length_squared() < 0.001f) {
+		if (!(p->input_bits & PI_LOOK) && (p->input_bits & PI_LEFT) && p->track_enabled)
 			dir[2] = -1.0f;
-		if (!(p->field_e00 & PI_LOOK) && (p->field_e00 & PI_RIGHT) && p->field_b1c)
+		if (!(p->input_bits & PI_LOOK) && (p->input_bits & PI_RIGHT) && p->track_enabled)
 			dir[2] += 1.0f;
-		if (dir[2] * dir[2] > 0.0001 && p->field_b20) {
-			bool back = p->field_b20->vf_114(p, view);
+		if (dir[2] * dir[2] > 0.0001 && p->current_track) {
+			bool back = p->current_track->get_track_angles(p, view);
 			dir.normalize();
 			dir.rotate_yaw((*view)[1]);
 			if (back)
@@ -44,30 +44,30 @@ vec3_t player_state_t::sub_87fd0(actor_player_e *p, bool a2, vec3_t *view)
 	return dir;
 }
 
-bool player_state_t::sub_88210(actor_player_e *p)
+bool player_state_t::try_jump(actor_player_e *p)
 {
 	vec3_t gravity;
 	float now = p->server->loc_time;
-	if (p->vf_100()[1] > 0.0f)
+	if (p->get_world_velocity()[1] > 0.0f)
 		return false;
-	if (p->field_e4c.length_squared() > 0.001f)
+	if (p->push_velocity.length_squared() > 0.001f)
 		return false;
-	if (now - p->field_e10 > 0.1f) {
-		p->sub_77e60(0, 0);
-		p->sub_775d0(3);
-		p->field_e10 = now;
-		p->field_e18 = 0.0f;
-		p->field_e6c = p->mass.r_position;
-		p->field_e78 = p->mass.r_position;
-		p->field_e28 = 0.0f;
-		if (p->sub_775b0(22) <= 0.0f) {
-			p->apply_acceleration(vec3_t(0.0f, p->sub_775b0(1), 0.0f));
-			for (vptrlist_t::node_t *node = p->field_eac->get_first(); node; node = node->next) {
+	if (now - p->jump_start_time > 0.1f) {
+		p->play_event_sound(0, 0);
+		p->set_state(3);
+		p->jump_start_time = now;
+		p->last_land_time = 0.0f;
+		p->jump_origin = p->mass.r_position;
+		p->jump_peak = p->mass.r_position;
+		p->camera_tolerance_time = 0.0f;
+		if (p->get_player_cvar(22) <= 0.0f) {
+			p->apply_acceleration(vec3_t(0.0f, p->get_player_cvar(1), 0.0f));
+			for (vptrlist_t::node_t *node = p->touched_movers->get_first(); node; node = node->next) {
 				mover_adv_e *mover = (mover_adv_e *)node->ptr;
-				p->field_e40 += vec3_t(mover->velocity[0], 0.0f, mover->velocity[2]);
+				p->move_velocity += vec3_t(mover->velocity[0], 0.0f, mover->velocity[2]);
 			}
 			if (p->on_ground && !p->sliding) {
-				game_module->sub_e7e00(p, &gravity);
+				game_module->get_gravity_force(p, &gravity);
 				p->force_insert(gravity, p->server->loc_tdelta);
 			}
 		}
@@ -101,7 +101,7 @@ void player_state_t::get_fire_origin(actor_player_e *p, vec3_t *pos)
 	m.mult_vector(&head, head);
 	if (head[1] > 0.5f)
 		up = true;
-	if (p->field_c10 == 4)
+	if (p->main_anim_state == 4)
 		pos->set(0.0f, -(p->mass.dimensions[1] * 0.25f), 0.0f);
 	else
 		pos->set(0.0f, p->mass.dimensions[1] * 0.5f, 0.0f);
@@ -111,25 +111,25 @@ void player_state_t::get_fire_origin(actor_player_e *p, vec3_t *pos)
 		*pos += vec3_t(0.0f, 0.0f, p->mass.dimensions[2]);
 	pos->rotate(p->mass.c_rotation);
 	pos->add(p->get_world_pos());
-	*pos += p->vf_100() * p->server->loc_tdelta;
+	*pos += p->get_world_velocity() * p->server->loc_tdelta;
 }
 
 bool player_state_t::start_anim(actor_player_e *p, anim_desc_t *anim, int slot)
 {
 	bool result = false;
-	if (!anim->class_name[0] || !p->field_df0 || stricmp(anim->class_name, p->field_df0->name) == 0) {
+	if (!anim->class_name[0] || !p->held_weapon || stricmp(anim->class_name, p->held_weapon->name) == 0) {
 		if (anim->anim) {
-			p->field_d24[slot] = skmod_add_animation(p->model_inst, anim->anim);
-			if (p->field_d24[slot]) {
-				skmod_anim_priority(p->model_inst, p->field_d24[slot], anim->priority);
-				skmod_set_anim_parm(p->model_inst, p->field_d24[slot], 2, anim->speed);
-				skmod_set_anim_parm(p->model_inst, p->field_d24[slot], 4, anim->weight);
-				skmod_set_anim_parm(p->model_inst, p->field_d24[slot], 6, anim->ease_in_time);
-				skmod_set_anim_parm(p->model_inst, p->field_d24[slot], 5, anim->ease_in);
-				skmod_set_anim_parm(p->model_inst, p->field_d24[slot], 8, anim->ease_out_time);
-				skmod_set_anim_parm(p->model_inst, p->field_d24[slot], 7, anim->ease_out);
-				skmod_set_anim_parm(p->model_inst, p->field_d24[slot], 3, anim->loop);
-				p->field_d54[slot] = anim->special;
+			p->main_anims[slot] = skmod_add_animation(p->model_inst, anim->anim);
+			if (p->main_anims[slot]) {
+				skmod_anim_priority(p->model_inst, p->main_anims[slot], anim->priority);
+				skmod_set_anim_parm(p->model_inst, p->main_anims[slot], 2, anim->speed);
+				skmod_set_anim_parm(p->model_inst, p->main_anims[slot], 4, anim->weight);
+				skmod_set_anim_parm(p->model_inst, p->main_anims[slot], 6, anim->ease_in_time);
+				skmod_set_anim_parm(p->model_inst, p->main_anims[slot], 5, anim->ease_in);
+				skmod_set_anim_parm(p->model_inst, p->main_anims[slot], 8, anim->ease_out_time);
+				skmod_set_anim_parm(p->model_inst, p->main_anims[slot], 7, anim->ease_out);
+				skmod_set_anim_parm(p->model_inst, p->main_anims[slot], 3, anim->loop);
+				p->main_anim_tags[slot] = anim->special;
 				result = true;
 			}
 		}
@@ -141,10 +141,10 @@ bool player_state_t::start_transition(actor_player_e *p, anim_desc_t *anim, int 
 {
 	int free_slot = -1;
 	bool match = true;
-	if (anim->class_name[0] && p->field_df0 && stricmp(anim->class_name, p->field_df0->name) != 0)
+	if (anim->class_name[0] && p->held_weapon && stricmp(anim->class_name, p->held_weapon->name) != 0)
 		match = false;
 	for (int i = 0; i < 12 && free_slot == -1; i++) {
-		if (!p->field_c94[i])
+		if (!p->transition_anims[i])
 			free_slot = i;
 	}
 	if (match && free_slot > -1 && anim->anim) {
@@ -156,10 +156,10 @@ bool player_state_t::start_transition(actor_player_e *p, anim_desc_t *anim, int 
 			skmod_set_anim_parm(p->model_inst, a, 6, anim->ease_in_time);
 			skmod_set_anim_parm(p->model_inst, a, 7, anim->ease_out);
 			skmod_set_anim_parm(p->model_inst, a, 8, anim->ease_out_time);
-			skmod_set_anim_parm(p->model_inst, a, 4, (anim->priority < p->field_d88 ? 0.5f : 1.0f) * anim->weight);
+			skmod_set_anim_parm(p->model_inst, a, 4, (anim->priority < p->main_anim_priority ? 0.5f : 1.0f) * anim->weight);
 			skmod_set_anim_parm(p->model_inst, a, 3, 1.0);
-			p->field_c94[free_slot] = a;
-			p->field_cc4[free_slot] = anim->special;
+			p->transition_anims[free_slot] = a;
+			p->transition_anim_tags[free_slot] = anim->special;
 			return true;
 		}
 	}
@@ -169,18 +169,18 @@ bool player_state_t::start_transition(actor_player_e *p, anim_desc_t *anim, int 
 bool player_state_t::start_additive(actor_player_e *p, anim_desc_t *anim, int slot)
 {
 	bool result = false;
-	if (!anim->class_name[0] || !p->field_df0 || stricmp(anim->class_name, p->field_df0->name) == 0) {
+	if (!anim->class_name[0] || !p->held_weapon || stricmp(anim->class_name, p->held_weapon->name) == 0) {
 		if (anim->anim) {
-			p->field_c60[slot] = skmod_add_animation(p->model_inst, anim->anim);
-			if (p->field_c60[slot]) {
-				skmod_anim_priority(p->model_inst, p->field_c60[slot], anim->priority);
-				skmod_set_anim_parm(p->model_inst, p->field_c60[slot], 2, anim->speed);
-				skmod_set_anim_parm(p->model_inst, p->field_c60[slot], 4, anim->weight);
-				skmod_set_anim_parm(p->model_inst, p->field_c60[slot], 6, anim->ease_in_time);
-				skmod_set_anim_parm(p->model_inst, p->field_c60[slot], 5, anim->ease_in);
-				skmod_set_anim_parm(p->model_inst, p->field_c60[slot], 8, anim->ease_out_time);
-				skmod_set_anim_parm(p->model_inst, p->field_c60[slot], 7, anim->ease_out);
-				skmod_set_anim_parm(p->model_inst, p->field_c60[slot], 3, anim->loop);
+			p->additive_anims[slot] = skmod_add_animation(p->model_inst, anim->anim);
+			if (p->additive_anims[slot]) {
+				skmod_anim_priority(p->model_inst, p->additive_anims[slot], anim->priority);
+				skmod_set_anim_parm(p->model_inst, p->additive_anims[slot], 2, anim->speed);
+				skmod_set_anim_parm(p->model_inst, p->additive_anims[slot], 4, anim->weight);
+				skmod_set_anim_parm(p->model_inst, p->additive_anims[slot], 6, anim->ease_in_time);
+				skmod_set_anim_parm(p->model_inst, p->additive_anims[slot], 5, anim->ease_in);
+				skmod_set_anim_parm(p->model_inst, p->additive_anims[slot], 8, anim->ease_out_time);
+				skmod_set_anim_parm(p->model_inst, p->additive_anims[slot], 7, anim->ease_out);
+				skmod_set_anim_parm(p->model_inst, p->additive_anims[slot], 3, anim->loop);
 				result = true;
 			}
 		}
@@ -191,18 +191,18 @@ bool player_state_t::start_additive(actor_player_e *p, anim_desc_t *anim, int sl
 bool player_state_t::start_pain(actor_player_e *p, anim_desc_t *anim, int slot)
 {
 	bool result = false;
-	if (!anim->class_name[0] || !p->field_df0 || stricmp(anim->class_name, p->field_df0->name) == 0) {
+	if (!anim->class_name[0] || !p->held_weapon || stricmp(anim->class_name, p->held_weapon->name) == 0) {
 		if (anim->anim) {
-			p->field_d90[slot] = skmod_add_animation(p->model_inst, anim->anim);
-			if (p->field_d90[slot]) {
-				skmod_anim_priority(p->model_inst, p->field_d90[slot], anim->priority);
-				skmod_set_anim_parm(p->model_inst, p->field_d90[slot], 2, anim->speed);
-				skmod_set_anim_parm(p->model_inst, p->field_d90[slot], 4, anim->weight);
-				skmod_set_anim_parm(p->model_inst, p->field_d90[slot], 6, anim->ease_in_time);
-				skmod_set_anim_parm(p->model_inst, p->field_d90[slot], 5, anim->ease_in);
-				skmod_set_anim_parm(p->model_inst, p->field_d90[slot], 8, anim->ease_out_time);
-				skmod_set_anim_parm(p->model_inst, p->field_d90[slot], 7, anim->ease_out);
-				skmod_set_anim_parm(p->model_inst, p->field_d90[slot], 3, anim->loop);
+			p->pain_anims[slot] = skmod_add_animation(p->model_inst, anim->anim);
+			if (p->pain_anims[slot]) {
+				skmod_anim_priority(p->model_inst, p->pain_anims[slot], anim->priority);
+				skmod_set_anim_parm(p->model_inst, p->pain_anims[slot], 2, anim->speed);
+				skmod_set_anim_parm(p->model_inst, p->pain_anims[slot], 4, anim->weight);
+				skmod_set_anim_parm(p->model_inst, p->pain_anims[slot], 6, anim->ease_in_time);
+				skmod_set_anim_parm(p->model_inst, p->pain_anims[slot], 5, anim->ease_in);
+				skmod_set_anim_parm(p->model_inst, p->pain_anims[slot], 8, anim->ease_out_time);
+				skmod_set_anim_parm(p->model_inst, p->pain_anims[slot], 7, anim->ease_out);
+				skmod_set_anim_parm(p->model_inst, p->pain_anims[slot], 3, anim->loop);
 				result = true;
 			}
 		}
@@ -210,13 +210,13 @@ bool player_state_t::start_pain(actor_player_e *p, anim_desc_t *anim, int slot)
 	return result;
 }
 
-void player_state_t::vf_17(actor_player_e *p)
+void player_state_t::update_slope_anims(actor_player_e *p)
 {
-	skmod_control_t *anims[2] = { p->field_d24, p->field_c94 };
-	const char **names[2] = { p->field_d54, p->field_cc4 };
+	skmod_control_t *anims[2] = { p->main_anims, p->transition_anims };
+	const char **names[2] = { p->main_anim_tags, p->transition_anim_tags };
 	if (!p || !p->model_inst)
 		return;
-	if (p->server && game_module->game->field_534 == 0xff) {
+	if (p->server && game_module->game->map_entry_step == 0xff) {
 		vec3_t line[2];	// view direction in the plane of the ground
 		line[0].set(0.0f, 0.0f, 0.0f);
 		line[1].set(0.0f, 0.0f, 1.0f);
@@ -233,7 +233,7 @@ void player_state_t::vf_17(actor_player_e *p)
 		if (line[0][0] < -180.0f)
 			line[0][0] += 360.0f;
 		line[0][0] = V_MAX(-40.0f, V_MIN(40.0f, line[0][0]));
-		p->field_1108 = line[0][0];
+		p->ground_pitch = line[0][0];
 		float down = 0.0f;
 		float up = 0.0f;
 		float slope = (float)fabs(line[0][0]) * 0.025f;
@@ -242,13 +242,13 @@ void player_state_t::vf_17(actor_player_e *p)
 			up = slope;
 		else if (line[0][0] < 0.0f)
 			down = slope;
-		p->field_1104 = sub_89320(p, p->field_1104, front, 5.0f);
-		p->field_10fc = sub_89320(p, p->field_10fc, up, 5.0f);
-		p->field_1100 = sub_89320(p, p->field_1100, down, 5.0f);
+		p->level_anim_weight = approach_weight(p, p->level_anim_weight, front, 5.0f);
+		p->uphill_anim_weight = approach_weight(p, p->uphill_anim_weight, up, 5.0f);
+		p->downhill_anim_weight = approach_weight(p, p->downhill_anim_weight, down, 5.0f);
 	} else {
-		p->field_1104 = 1.0f;
-		p->field_10fc = 0.0f;
-		p->field_1100 = 0.0f;
+		p->level_anim_weight = 1.0f;
+		p->uphill_anim_weight = 0.0f;
+		p->downhill_anim_weight = 0.0f;
 	}
 	for (int j = 0; j < 2; j++) {
 		for (int i = 0; anims[j][i] && i < 12; i++) {
@@ -256,17 +256,17 @@ void player_state_t::vf_17(actor_player_e *p)
 			float amount = V_MAX(0.0f, V_MIN(1.0f, fade));
 			if (names[j][i][0] == 'f') {
 				float weight = skmod_get_anim_parm(p->model_inst, anims[j][i], 4);
-				float wanted = amount * p->field_1104;
+				float wanted = amount * p->level_anim_weight;
 				if (weight != wanted)
 					skmod_set_anim_parm(p->model_inst, anims[j][i], 4, wanted);
 			} else if (names[j][i][0] == 'u') {
 				float weight = skmod_get_anim_parm(p->model_inst, anims[j][i], 4);
-				float wanted = amount * p->field_10fc;
+				float wanted = amount * p->uphill_anim_weight;
 				if (weight != wanted)
 					skmod_set_anim_parm(p->model_inst, anims[j][i], 4, wanted);
 			} else if (names[j][i][0] == 'd') {
 				float weight = skmod_get_anim_parm(p->model_inst, anims[j][i], 4);
-				float wanted = amount * p->field_1100;
+				float wanted = amount * p->downhill_anim_weight;
 				if (weight != wanted)
 					skmod_set_anim_parm(p->model_inst, anims[j][i], 4, wanted);
 			}
@@ -274,7 +274,7 @@ void player_state_t::vf_17(actor_player_e *p)
 	}
 }
 
-float player_state_t::sub_89160(c_item_t *model, skmod_control_t *anims)
+float player_state_t::get_anim_time_left(c_item_t *model, skmod_control_t *anims)
 {
 	float left = 0.0f;
 	for (int i = 0; anims[i] && i < 12; i++) {
@@ -284,14 +284,14 @@ float player_state_t::sub_89160(c_item_t *model, skmod_control_t *anims)
 	return left;
 }
 
-object_e *player_state_t::sub_89230(actor_player_e *p, float range, int type_user)
+object_e *player_state_t::find_nearest_actor(actor_player_e *p, float range, int type_user)
 {
 	float range2 = range * range;
 	float best = 99999.0f;
 	object_e *found = 0;
 	spawn_search("s=%d?t=%d?g=%d", p->sid, 2, type_user);
 	for (object_e *e = (object_e *)spawn_search_get(); e; e = (object_e *)spawn_search_get()) {
-		if (((e->type_user & 0x20) && ((class_12b838 *)e)->health > 0.0f) || !(e->type_user & 0x20)) {
+		if (((e->type_user & 0x20) && ((monst_base_e *)e)->health > 0.0f) || !(e->type_user & 0x20)) {
 			float dist = (e->get_world_pos() - p->get_world_pos()).length_squared();
 			if (dist <= range2) {
 				dist = sqrt(dist);
@@ -306,7 +306,7 @@ object_e *player_state_t::sub_89230(actor_player_e *p, float range, int type_use
 	return found;
 }
 
-float player_state_t::sub_89320(actor_player_e *p, float value, float target, float rate)
+float player_state_t::approach_weight(actor_player_e *p, float value, float target, float rate)
 {
 	double dt = p->server->loc_tdelta;
 	if (value > target) {
@@ -323,7 +323,7 @@ float player_state_t::sub_89320(actor_player_e *p, float value, float target, fl
 	return target;
 }
 
-bool player_state_t::sub_89390(actor_player_e *p)
+bool player_state_t::has_step_clearance(actor_player_e *p)
 {
 	bool result = true;
 	tmatcher_t match;
@@ -345,17 +345,17 @@ bool player_state_t::sub_89390(actor_player_e *p)
 	return result;
 }
 
-bool player_state_t::sub_89510(actor_player_e *p, monkey_bar_e *bar, vec3_t *pos)
+bool player_state_t::can_grab_monkey_bar(actor_player_e *p, monkey_bar_e *bar, vec3_t *pos)
 {
 	float dt = p->server->loc_tdelta;
 	float reach = p->mass.dimensions[1] * 1.35f;
 	float move = bar->velocity.length() * dt;
-	if (p->vf_100()[1] >= 0.0f)
+	if (p->get_world_velocity()[1] >= 0.0f)
 		return false;
 	vec3_t velocity, ends[2], dir[2];
-	velocity = p->vf_100();
-	bar->vf_94(&ends[0], &ends[1]);
-	bar->vf_95(&dir[0], &dir[1]);
+	velocity = p->get_world_velocity();
+	bar->get_bar_ends(&ends[0], &ends[1]);
+	bar->get_bar_tangents(&dir[0], &dir[1]);
 	vec3_t line[2], center[2], near_pos[2], top[2], curve[2][2];
 	line[0].set(ends[0][0], 0.0f, ends[0][2]);
 	line[1].set(ends[1][0], 0.0f, ends[1][2]);
@@ -385,11 +385,11 @@ bool player_state_t::sub_89510(actor_player_e *p, monkey_bar_e *bar, vec3_t *pos
 	return false;
 }
 
-bool player_state_t::sub_89a40(actor_player_e *p, vec3_t *pos, object_e **edge)
+bool player_state_t::find_grabbable_edge(actor_player_e *p, vec3_t *pos, object_e **edge)
 {
 	float dt = p->server->loc_tdelta;
 	tmatcher_t match;
-	if ((p->field_b7c == 3 || p->field_b7c == 14) && !((float)p->server->loc_time - p->field_ea8 < 0.2f) && p->mass.position_velocity[1] < 0.0f) {
+	if ((p->state_id == 3 || p->state_id == 14) && !((float)p->server->loc_time - p->last_edge_hang_time < 0.2f) && p->mass.position_velocity[1] < 0.0f) {
 		vec3_t line[3], hit, place, size;
 		float space[2];
 		p->update_transforms();
@@ -491,7 +491,7 @@ bool player_state_t::sub_89a40(actor_player_e *p, vec3_t *pos, object_e **edge)
 	return false;
 }
 
-bool player_state_t::sub_8a2b0(actor_player_e *p, unsigned int *type, unsigned int *type_user)
+bool player_state_t::has_room_to_stand(actor_player_e *p, unsigned int *type, unsigned int *type_user)
 {
 	vec3_t from, to, size;
 	from = p->get_world_pos();
@@ -509,7 +509,7 @@ bool player_state_t::sub_8a2b0(actor_player_e *p, unsigned int *type, unsigned i
 	return true;
 }
 
-bool player_state_t::sub_8a390(actor_player_e *p)
+bool player_state_t::has_room_ahead(actor_player_e *p)
 {
 	vec3_t from, to, size, dir, hit;
 	from = p->get_world_pos() - vec3_t(0.0f, p->mass.dimensions_yred, 0.0f);

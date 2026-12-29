@@ -1,11 +1,11 @@
-// ui_model: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_model: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_MODEL_E_H
 #define GAME_UI_MODEL_E_H
 #include "game/gen/ui_view_e.h"
 
 class ui_model_e : public ui_view_e {	// size 0x2a4
 public:
-	c_item_t *field_1e4;	// 0x1e4
+	c_item_t *model_instance;	// 0x1e4
 	char model[64];	// 0x1e8
 	char shader[64];	// 0x228
 	vec3_t parent_position;	// 0x268
@@ -18,7 +18,7 @@ public:
 	virtual evalue_def_t *get_evalue_root() { return &evd_model; }
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_70();
+	virtual void draw_view();
 	static evalue_def_t evd_rotation, evd_scale, evd_position, evd_parent_position, evd_parent_rotation, evd_shader, evd_model;
 	static evalue_def_t *last_evalue_def() { return &evd_model; }
 };

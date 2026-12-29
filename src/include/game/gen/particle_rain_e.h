@@ -1,4 +1,4 @@
-// particle_rain: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// particle_rain: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PARTICLE_RAIN_E_H
 #define GAME_PARTICLE_RAIN_E_H
 #include "game/game.h"
@@ -26,7 +26,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void destroy();
-	void sub_d6c70();
+	void update_raindrops();	// 0xd6c70
 };
 
 #endif

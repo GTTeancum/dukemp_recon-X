@@ -1,4 +1,4 @@
-// actor_gibs: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders,
+// actor_gibs: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours,
 // and the other member names are ours too, except those in get_evalue_root's list.
 #ifndef GAME_ACTOR_GIBS_E_H
 #define GAME_ACTOR_GIBS_E_H
@@ -33,7 +33,7 @@ public:
 	particle_system_t particles;	// 0xc70
 	bool puss;	// 0xf38
 	bool used_up;	// 0xf39
-	bool field_f3a;	// 0xf3a
+	bool keep_after_emission;	// 0xf3a
 	int type;	// 0xf3c: 0 drops, 1 chunks, 2 duke
 	float time;	// 0xf40
 	float time_step;	// 0xf44
@@ -57,7 +57,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
-	virtual void vf_101(int type, float damage, const damage_source_t *source);
+	virtual void take_damage_from_hit(int type, float damage, const damage_source_t *source);
 	void precache();	// 0x6a610
 	void init_drops();	// 0x6a680
 	void init_chunks();	// 0x6a6e0
@@ -69,7 +69,7 @@ public:
 	void spawn();	// 0x6b4e0
 	void get_position(vec3_t *position);
 	void get_radius(float *radius);
-	void sub_6b5c0(const char *type_name);
+	void set_gib_type(const char *type_name);	// 0x6b5c0
 	void random_position(vec3_t *position);	// 0x6b610
 	void place_puddle();	// 0x6b740
 	c_item_t *load_model(const char *skin, const char *path);	// 0x3e3e0

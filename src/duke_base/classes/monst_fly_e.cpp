@@ -6,13 +6,13 @@
 #include "game/state_dirs.h"
 #include "game/pack_color.h"
 #include "game/gen/monst_fly_e.h"
-#include "game/gen/class_12b838.h"
+#include "game/gen/monst_base_e.h"
 #include "p3/if_ci.h"
 #include "game/gen/game_module_t.h"
 #include <stddef.h>
 #include <stdlib.h>
 #include "p3/if_rend.h"
-#include "game/gen/class_138490.h"
+#include "game/gen/game_track_base_e.h"
 #include "game/ai_server.h"
 
 const char *classname_monst_fly = "monst_fly";
@@ -21,11 +21,11 @@ monst_anim_set_t monst_fly_e::anims;
 
 static int def_morph_target_level = 1;
 
-evalue_def_t monst_fly_e::evd_morph_target_level = { class_12b838::last_evalue_def(), "morph_target_level", 0, &def_morph_target_level, ET_INT, 0x0, sizeof(int), -1, offsetof(monst_fly_e, morph_target_level), -1, -1, 0, ME_INT, 0 };
+evalue_def_t monst_fly_e::evd_morph_target_level = { monst_base_e::last_evalue_def(), "morph_target_level", 0, &def_morph_target_level, ET_INT, 0x0, sizeof(int), -1, offsetof(monst_fly_e, morph_target_level), -1, -1, 0, ME_INT, 0 };
 
-void monst_fly_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void monst_fly_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	class_12b838::vf_102(type, damage, direction, source, owner);
+	monst_base_e::take_damage(type, damage, direction, source, owner);
 }
 
 monst_fly_e::monst_fly_e()
@@ -45,10 +45,10 @@ monst_fly_e::~monst_fly_e()
 
 void monst_fly_e::init()
 {
-	class_12b838::init();
+	monst_base_e::init();
 	flags.shrunk = true;
 	eye_height = 0.0f;
-	field_b60 = 0.0f;
+	shadow_width = 0.0f;
 	state_change_time = 3.0f;
 	brightness = 1.0f;
 	sound = snd_new("sounds/e04/monst/fly.ogg", 5, server);
@@ -72,7 +72,7 @@ void monst_fly_e::init()
 
 void monst_fly_e::destroy()
 {
-	class_12b838::destroy();
+	monst_base_e::destroy();
 	if (sound) {
 		snd_delete(sound);
 		sound = 0;
@@ -85,11 +85,11 @@ void monst_fly_e::destroy()
 
 void monst_fly_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	if (flags.dead) {
@@ -109,16 +109,16 @@ void monst_fly_e::c_handler()
 	}
 }
 
-void monst_fly_e::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_fly_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
 	flags.gibbed = true;
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	mass.coll_matcher.deny_superset(2, 0, false);
 	mass.stop_matcher.deny_superset(2, 0, false);
 	alarm_time = server->loc_time;
 }
 
-vec3_t monst_fly_e::vf_184(int index)
+vec3_t monst_fly_e::choose_patrol_point(int index)
 {
 	vec3_t position = mass.r_position;
 	if ((float)get_time() > alarm_time || flags.dead) {
@@ -126,7 +126,7 @@ vec3_t monst_fly_e::vf_184(int index)
 		alarmed = false;
 	}
 	if (!alarmed) {
-		object_e *target = game_module->sub_e6cf0(server)->nearest_target(this);
+		object_e *target = game_module->get_ai_server(server)->nearest_target(this);
 		if (target && target->get_world_pos().dist_squared(mass.r_position) < 1000.0f * 1000.0f) {
 			position = target->get_world_pos();
 		} else {
@@ -139,30 +139,30 @@ vec3_t monst_fly_e::vf_184(int index)
 		position[0] = position[2] = (rand() & 31) * sign + alert_position[0];
 		position[1] = 5 - (rand() & 31) + alert_position[1];
 	}
-	if (field_b1c)
-		field_b20->vf_123(&position);
+	if (track_enabled)
+		current_track->project_point_to_track(&position);
 	return position;
 }
 
-void monst_fly_e::vf_149()
+void monst_fly_e::update_ai_state()
 {
 	if (state < 20) {
-		sub_2ea30(0.0f, false);
-		vf_154();
+		set_alert_time(0.0f, false);
+		update_passive_ai();
 		if (anim != 14 && anim != 13 && state != 13 && state != 12) {
-			vf_166();
+			handle_obstacle_ahead();
 		} else {
 			next_state_time = server->loc_time;
 		}
 	}
 }
 
-void monst_fly_e::vf_190(const monst_alert_t *alert)
+void monst_fly_e::receive_alert(const monst_alert_t *alert)
 {
 	if (flags.dead == true)
 		return;
 	if (alert->kind != 3) {
-		class_12b838::vf_190(alert);
+		monst_base_e::receive_alert(alert);
 		return;
 	}
 	alert_position = alert->position;
@@ -174,17 +174,17 @@ void monst_fly_e::vf_190(const monst_alert_t *alert)
 	move_speed = 2.5f;
 }
 
-bool monst_fly_e::vf_145()
+bool monst_fly_e::can_react_to_player_contact()
 {
 	return false;
 }
 
-bool monst_fly_e::vf_164()
+bool monst_fly_e::is_ground_missing_ahead()
 {
 	return false;
 }
 
-void monst_fly_e::vf_194(bool gib)
+void monst_fly_e::gib_body(bool gib)
 {
 	if (!flags.gibbed && death_type != 3) {
 		if (!gib && health > -30.0f)
@@ -203,7 +203,7 @@ void monst_fly_e::store_user_state(void *file)
 	vfs_write(file, &time, 4);
 	vfs_write(file, &alert_position, 12);
 	vfs_write(file, &brightness, 4);
-	class_12c288::store_user_state(file);
+	monst_flying_e::store_user_state(file);
 }
 
 void monst_fly_e::restore_user_state(void *file)
@@ -213,18 +213,18 @@ void monst_fly_e::restore_user_state(void *file)
 	vfs_read(file, &alarmed, 1);
 	vfs_read(file, &alarm_time, 4);
 	vfs_read(file, &brightness, 4);
-	class_12c288::restore_user_state(file);
+	monst_flying_e::restore_user_state(file);
 }
 
-void monst_fly_e::vf_205()
+void monst_fly_e::finish_restore()
 {
 	alarm_time += get_time();
-	class_12b838::vf_205();
+	monst_base_e::finish_restore();
 }
 
 void monst_fly_e::draw(const vec3_t &camera)
 {
-	class_12b838::draw(camera);
+	monst_base_e::draw(camera);
 	draw_sprite();
 }
 

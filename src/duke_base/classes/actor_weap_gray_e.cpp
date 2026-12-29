@@ -33,9 +33,9 @@ actor_weap_gray_e::actor_weap_gray_e()
 	crouch_attack_anim = 9;
 	idle_kind = -1;
 	ammo_time = 0.0f;
-	field_cb9 = false;
+	attack_update_pending = false;
 	beam_light = 0;
-	field_cac = true;
+	allow_muzzle_drips = true;
 	next_shake = 0.0f;
 }
 
@@ -45,7 +45,7 @@ actor_weap_gray_e::~actor_weap_gray_e()
 
 void actor_weap_gray_e::destroy()
 {
-	class_131598::destroy();
+	actor_weap_muzzle_light_e::destroy();
 	weapon_anims.release();
 	if (attack_sound)
 		snd_delete(attack_sound);
@@ -55,9 +55,9 @@ void actor_weap_gray_e::destroy()
 		snd_delete(end_sound);
 }
 
-void actor_weap_gray_e::vf_140(const char *key, def_obj_t *def)
+void actor_weap_gray_e::read_weapon_property(const char *key, def_obj_t *def)
 {
-	class_131598::vf_140(key, def);
+	actor_weap_muzzle_light_e::read_weapon_property(key, def);
 	if (strcmp("idle_delay", key) == 0) {
 		idle_delay = def->get_real(key, -1);
 	} else if (strcmp("proj_damage", key) == 0) {
@@ -83,9 +83,9 @@ void actor_weap_gray_e::init()
 {
 	entity_base_t *child;
 
-	class_131598::init();
+	actor_weap_muzzle_light_e::init();
 	weapon_anims.add_ref();
-	vf_144(&weapon_anims, "gray_anims");
+	load_weapon_anims(&weapon_anims, "gray_anims");
 	for (child = child_list; child; child = child->next_in_context) {
 		if (child->type & 2 && child->type_user & 0x400 && strcmpi(child->get_classname(), "actor_proj_gray") == 0) {
 			beam = (actor_proj_gray_e *)child;
@@ -99,7 +99,7 @@ void actor_weap_gray_e::init()
 			beam_light->activate.send(sid, uid, 0);
 		}
 	}
-	sub_51110("gray_desc");
+	load_weapon_properties("gray_desc");
 	if (snd_new) {
 		attack_sound = snd_new("sounds/e03/weap/gr_attack.ogg", 4, (entity_proc_t *)-1);
 		start_sound = snd_new("sounds/e03/weap/gr_start.ogg", 1, (entity_proc_t *)-1);
@@ -117,23 +117,23 @@ void actor_weap_gray_e::init()
 
 void actor_weap_gray_e::c_handler()
 {
-	class_131598::c_handler();
-	sub_56160();
-	sub_550a0();
-	sub_56080();
-	sub_55fb0();
-	sub_56cd0();
+	actor_weap_muzzle_light_e::c_handler();
+	update_unholster();
+	update_holster();
+	update_beam_release();
+	update_ladder_idle();
+	update_muzzle_drips();
 	if (!(command & 2)) {
 		end_pending = true;
 	}
-	field_cb9 = true;
+	attack_update_pending = true;
 	if (state == 6) {
 		draw_enabled = true;
 	}
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x550a0).
-void actor_weap_gray_e::sub_550a0()
+void actor_weap_gray_e::update_holster()
 {
 	if (state != WPS_IDLE && state != WPS_ATTACKING) {
 		if (state == WPS_HOLSTERING && anim_done == true) {
@@ -141,7 +141,7 @@ void actor_weap_gray_e::sub_550a0()
 			status &= ~WPF_DRAWN;
 		}
 	} else if (!(command & WPF_DRAWN)) {
-		if (vf_135(WPS_HOLSTERING)) {
+		if (play_weapon_anim(WPS_HOLSTERING)) {
 			state = WPS_HOLSTERING;
 		}
 	}
@@ -150,12 +150,12 @@ void actor_weap_gray_e::sub_550a0()
 void actor_weap_gray_e::pre_draw()
 {
 	entity_t::pre_draw();
-	if (field_cb9) {
-		sub_561e0();
+	if (attack_update_pending) {
+		update_attack();
 	}
 }
 
-void actor_weap_gray_e::sub_55fb0()
+void actor_weap_gray_e::update_ladder_idle()
 {
 	if (pose.ladder == true) {
 		int variant;
@@ -174,26 +174,26 @@ void actor_weap_gray_e::sub_55fb0()
 			if (idle_kind >= 0 && idle_kind <= 2) {
 				if (kind == idle_kind) {
 					if (anim_done == true)
-						vf_138();
+						pause_weapon_anim();
 				} else {
-					vf_135(WPS_ATTACKING, variant);
+					play_weapon_anim(WPS_ATTACKING, variant);
 				}
 			} else {
-				vf_135(WPS_ATTACKING, variant);
+				play_weapon_anim(WPS_ATTACKING, variant);
 			}
 			idle_kind = kind;
 		}
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
-		vf_139(0.1f, true);
+		fade_weapon_anim(0.1f, true);
 	}
 }
 
-void actor_weap_gray_e::sub_56080()
+void actor_weap_gray_e::update_beam_release()
 {
 	if (beam) {
 		if ((command & WPF_FIRE) != WPF_FIRE && beam->active) {
-			beam->sub_42770(false);
+			beam->set_beam_active(false);
 			if (beam_light)
 				beam_light->activate.send(sid, uid, 0);
 			if (end_sound) {
@@ -203,17 +203,17 @@ void actor_weap_gray_e::sub_56080()
 			if (attack_sound && snd_playing(attack_sound) && !snd_paused(attack_sound))
 				snd_pause(attack_sound);
 		} else {
-			beam->sub_39980(sub_510f0());
+			beam->set_shooter(get_wielder());
 		}
 	}
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x56160).
-void actor_weap_gray_e::sub_56160()
+void actor_weap_gray_e::update_unholster()
 {
 	if (!state) {
 		if (WPF_DRAWN & command) {
-			if (vf_135(WPS_UNHOLSTERING)) {
+			if (play_weapon_anim(WPS_UNHOLSTERING)) {
 				draw_enabled = true;
 				state = WPS_UNHOLSTERING;
 				status |= WPF_DRAWN;
@@ -224,22 +224,22 @@ void actor_weap_gray_e::sub_56160()
 	}
 }
 
-void actor_weap_gray_e::sub_561e0()
+void actor_weap_gray_e::update_attack()
 {
 	float time = server->loc_time;
 
-	field_cb9 = false;
+	attack_update_pending = false;
 	if (!(command & WPF_FIRE))
 		last_variant = -1;
 	float delta = now - last_shot;
 	if (end_sound)
 		snd_position(end_sound, get_world_pos());
 	if (command & WPF_FIRE && owner && owner->type & 2 && owner->type_user & 0x10) {
-		class_137378 *user = (class_137378 *)owner;
-		if (!user->vf_138(weapon_ammo[weapon])) {
+		actor_game_fielder_e *user = (actor_game_fielder_e *)owner;
+		if (!user->get_ammo_count(weapon_ammo[weapon])) {
 			last_shot = now;
 			if (beam)
-				beam->sub_42770(false);
+				beam->set_beam_active(false);
 			if (beam_light)
 				beam_light->activate.send(sid, uid, 0);
 			if (attack_sound && snd_playing(attack_sound) && !snd_paused(attack_sound))
@@ -250,12 +250,12 @@ void actor_weap_gray_e::sub_561e0()
 				snd_play(end_sound);
 			}
 			ammo_time = 0.0f;
-			vf_129();
+			request_weapon_switch();
 			command &= ~WPF_FIRE;
 		}
 		ammo_time += (float)server->loc_tdelta;
 		if ((int)(ammo_time * ammo_rate) > 0) {
-			user->vf_137(weapon_ammo[weapon], user->vf_138(weapon_ammo[weapon]) < (int)(ammo_rate * ammo_time) ? user->vf_138(weapon_ammo[weapon]) : (int)(ammo_rate * ammo_time));
+			user->consume_ammo(weapon_ammo[weapon], user->get_ammo_count(weapon_ammo[weapon]) < (int)(ammo_rate * ammo_time) ? user->get_ammo_count(weapon_ammo[weapon]) : (int)(ammo_rate * ammo_time));
 			ammo_time -= (int)(ammo_rate * ammo_time) * (1.0f / ammo_rate);
 		}
 	}
@@ -276,7 +276,7 @@ void actor_weap_gray_e::sub_561e0()
 			variant = crouch_attack_anim;
 		}
 		if (variant != last_variant || state == WPS_IDLE || state == WPS_NONE) {
-			vf_135(WPS_ATTACKING, variant);
+			play_weapon_anim(WPS_ATTACKING, variant);
 			last_variant = variant;
 		}
 		last_shot = now;
@@ -287,7 +287,7 @@ void actor_weap_gray_e::sub_561e0()
 				snd_position(start_sound, get_world_pos());
 				snd_play(start_sound);
 			}
-			beam->sub_42770(true);
+			beam->set_beam_active(true);
 			if (beam_light)
 				beam_light->activate.send(sid, uid, 1);
 		}
@@ -300,36 +300,36 @@ void actor_weap_gray_e::sub_561e0()
 			vec3_t push(0.0f, 0.0f, 1.0f);
 			push.rotate_yaw(rand() % 360);
 			push *= 2000.0f;
-			game_module->sub_e89a0(push[0], push[2], 0.02f);
+			game_module->apply_joystick_force(push[0], push[2], 0.02f);
 			next_shake = time + 0.02f;
 		}
 		if (anim_done == true) {
 			if (delta > idle_delay || !(command & WPF_DRAWN)) {
 				if (!pose.ladder)
-					vf_139(0.1f, true);
+					fade_weapon_anim(0.1f, true);
 				state = WPS_IDLE;
 			} else {
-				vf_138();
+				pause_weapon_anim();
 			}
 		}
 	}
 }
 
-void actor_weap_gray_e::sub_56710()
+void actor_weap_gray_e::update_beam_aim()
 {
 	vec3_t dir;
 	vec3_t pos;
 	vec3_t offset(19.0f, -6.0f, 2.0f);
 
-	vf_132(&dir);
-	vf_133(&pos, offset);
+	get_aim_direction(&dir);
+	transform_weapon_point(&pos, offset);
 	if (beam_light && pose.up == true)
 		beam_light->mass.r_position.set(0.0f, 40.0f, 0.0f);
 	else
 		beam_light->mass.r_position.set(0.0f, 0.0f, 40.0f);
-	beam->field_bec = dir;
-	beam->field_bd4 = pos;
-	beam->field_be0 = pos;
+	beam->beam_direction = dir;
+	beam->muzzle_origin = pos;
+	beam->trace_origin = pos;
 	beam->damage = proj_damage;
 	if (owner && owner->type & 2 && owner->type_user & 0x100) {
 		matrix_t &m = ((object_e *)owner)->mass.axial.matrix;
@@ -341,11 +341,11 @@ void actor_weap_gray_e::sub_56710()
 		m.mult_point(&b);
 		m.mult_point(&c);
 		points_compute_equation(a, b, c, &plane, 0.01f);
-		get_plane_normal_point(beam->field_be0, plane, &beam->field_be0, 0);
+		get_plane_normal_point(beam->trace_origin, plane, &beam->trace_origin, 0);
 	}
 }
 
-void actor_weap_gray_e::sub_56910(vec3_t *pos, vec3_t *dir)
+void actor_weap_gray_e::get_drip_launch(vec3_t *pos, vec3_t *dir)
 {
 	if (model_inst) {
 		int bone = skmod_get_bone_index(model_inst, "weapon2");
@@ -366,10 +366,10 @@ void actor_weap_gray_e::sub_56910(vec3_t *pos, vec3_t *dir)
 
 void actor_weap_gray_e::draw(const vec3_t &camera)
 {
-	class_131598::draw(camera);
+	actor_weap_muzzle_light_e::draw(camera);
 }
 
-void actor_weap_gray_e::vf_133(vec3_t *out, const vec3_t &offset)
+void actor_weap_gray_e::transform_weapon_point(vec3_t *out, const vec3_t &offset)
 {
 	if (model_inst) {
 		int bone = skmod_get_bone_index(model_inst, "weapon2");
@@ -380,8 +380,8 @@ void actor_weap_gray_e::vf_133(vec3_t *out, const vec3_t &offset)
 			m.mult_point(out);
 			if (owner && owner->type & 2 && owner->type_user & 0x100) {
 				actor_player_e *player = (actor_player_e *)owner;
-				if (player->field_b7c == 6) {
-					if (player->field_e90.length_squared() > 0.0001f)
+				if (player->state_id == 6) {
+					if (player->extra_rotation.length_squared() > 0.0001f)
 						(*out)[2] *= 0.5f;
 					else
 						(*out)[0] *= 0.5f;
@@ -409,21 +409,21 @@ void actor_weap_gray_e::vf_133(vec3_t *out, const vec3_t &offset)
 	}
 }
 
-void actor_weap_gray_e::sub_56cd0()
+void actor_weap_gray_e::update_muzzle_drips()
 {
 	if (!draw_enabled) {
-		field_cac = false;
+		allow_muzzle_drips = false;
 	} else if (owner) {
 		if (owner->type & 2 && owner->type_user & 0x100) {
-			player_stats_t *stats = ((actor_player_e *)owner)->field_111c;
+			player_stats_t *stats = ((actor_player_e *)owner)->live_stats;
 			if (stats) {
 				if (stats->ammo[2] < 1)
-					field_cac = false;
+					allow_muzzle_drips = false;
 				else
-					field_cac = true;
+					allow_muzzle_drips = true;
 			}
 		}
 	} else {
-		field_cac = true;
+		allow_muzzle_drips = true;
 	}
 }

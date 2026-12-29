@@ -239,7 +239,7 @@ void model_e::edit_draw_3d(edit_draw_state_t state, const vec3_t &position, cons
 	draw(get_world_pos());
 }
 
-void model_e::vf_128(char *skin, const char *model_name)
+void model_e::make_default_skin_path(char *skin, const char *model_name)
 {
 	strcpy(skin, model_name);
 	strlwr(skin);
@@ -257,7 +257,7 @@ bool model_e::edit_val_changed(const char *name, int index, const char *value, c
 	bool changed = false;
 	if (!stricmp(name, "model_path")) {
 		if (!skin_path_count) {
-			vf_128(skin, value);
+			make_default_skin_path(skin, value);
 			set_value_size("skin_path", 1);
 			set_value("skin_path", 0, skin);
 			set_value_size("skin_part", 1);
@@ -266,7 +266,7 @@ bool model_e::edit_val_changed(const char *name, int index, const char *value, c
 		changed = true;
 	} else if (!stricmp(name, "att_model")) {
 		if ((int)att_skin_count > index && !att_skin[index * 64]) {
-			vf_128(skin, value);
+			make_default_skin_path(skin, value);
 			set_value("att_skin", index, skin);
 		}
 		changed = true;
@@ -299,7 +299,7 @@ int model_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_
 	commands[command_count].color = 0xff808080;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff808080);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff808080);
 	return command_count;
 }
 

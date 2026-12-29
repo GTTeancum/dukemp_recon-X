@@ -37,17 +37,17 @@ void trigger_porkchopper_e::init()
 void trigger_porkchopper_e::handler()
 {
 	if (active.changed && active.value) {
-		sub_18a40();
+		trigger_boss();
 		active.changed = 0;
 	}
 }
 
-void trigger_porkchopper_e::sub_18a40()
+void trigger_porkchopper_e::trigger_boss()
 {
 	spawn_search("s=%d?t=%d?Y=%d", sid, 2, 0x2000);
 	entity_t *boss = spawn_search_get();
 	if (boss) {
-		((boss_porkchopper_e *)boss)->sub_db90(trigger_type, track_name);
+		((boss_porkchopper_e *)boss)->enter_flight_phase(trigger_type, track_name);
 	}
 	spawn_search_stop();
 }

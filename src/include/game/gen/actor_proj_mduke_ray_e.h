@@ -1,7 +1,7 @@
-// actor_proj_mduke_ray: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_mduke_ray: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_MDUKE_RAY_E_H
 #define GAME_ACTOR_PROJ_MDUKE_RAY_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/wave_set.h"
 
 // A strip of the ray, waved every frame; names ours
@@ -20,7 +20,7 @@ struct mduke_ray_mesh_t {	// size 0x28
 
 extern const char *classname_actor_proj_mduke_ray;
 
-class actor_proj_mduke_ray_e : public class_12da78 {	// size 0xeb0
+class actor_proj_mduke_ray_e : public actor_projectile_e {	// size 0xeb0
 public:
 	bool firing;	// 0xbd4
 	bool damaging;	// 0xbd5
@@ -47,10 +47,10 @@ public:
 	virtual void destroy();
 	virtual void draw(const vec3_t &);
 	virtual void touch(colldesc_t *);
-	virtual void vf_136();	// slot 136
-	void sub_49650();
-	void sub_498d0();
-	void sub_4a240(bool on);
+	virtual void trace_beam();	// slot 136
+	void init_ray_meshes();	// 0x49650
+	void play_fire_sound();	// 0x498d0
+	void set_firing(bool on);	// 0x4a240
 };
 
 #endif

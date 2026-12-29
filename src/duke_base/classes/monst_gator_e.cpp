@@ -2,7 +2,7 @@
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/gen/monst_gator_e.h"
-#include "game/gen/class_12c940.h"
+#include "game/gen/monst_shrunk_e.h"
 #include "game/gen/game_module_t.h"
 #include "p3/if_decal.h"
 
@@ -21,33 +21,33 @@ monst_gator_e::~monst_gator_e()
 
 void monst_gator_e::init()
 {
-	class_12c940::init();
+	monst_shrunk_e::init();
 }
 
 void monst_gator_e::destroy()
 {
-	class_12c940::destroy();
+	monst_shrunk_e::destroy();
 }
 
 void monst_gator_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 	} else {
-		class_12b838::c_handler();
+		monst_base_e::c_handler();
 		if (pending_signal != SIG_term && !flags.dead) {
-			sub_37a70("sounds/e02/monst/gator.ogg", 5, 15);
+			play_periodic_sound("sounds/e02/monst/gator.ogg", 5, 15);
 		}
 	}
 }
 
-void monst_gator_e::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_gator_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	if (flags.stomped) {
 		tmatcher_t matcher;
 		decal_params_t params;
-		game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+		game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 		matcher.reset_rules(false);
 		matcher.deny_superset(0x100, 0x10000, false);
 		matcher.deny_superset(0x100, 0x20000, false);

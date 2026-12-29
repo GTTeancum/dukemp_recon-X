@@ -57,12 +57,12 @@ void particle_rain_e::handler()
 			rising = true;
 		}
 	}
-	sub_d6c70();
+	update_raindrops();
 }
 
-void particle_rain_e::sub_d6c70()
+void particle_rain_e::update_raindrops()
 {
-	int count = (int)(game_module->sub_e7f40() * delta * 2500.0f);
+	int count = (int)(game_module->get_effects_scale() * delta * 2500.0f);
 	if (rising && ramp_up > 0)
 		count = (int)(phase_time / ramp_up * count);
 	else if (!rising && ramp_down > 0)

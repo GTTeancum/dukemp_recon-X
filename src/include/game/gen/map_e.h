@@ -1,4 +1,4 @@
-// map: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// map: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MAP_E_H
 #define GAME_MAP_E_H
 #include "game/map_resources.h"
@@ -46,7 +46,7 @@ public:
 	virtual void draw_sector(sector_node_t *node);	// slot 104: draws a sector
 	virtual void draw_mesh(unsigned int index, mesh_t *mesh, c_item_t *shader_item);	// slot 105: draws a mesh
 	virtual void draw_geometry(const vec3_t &pos);	// slot 106: draws the geometry
-	virtual bool vf_107(object_e *object, const vec3_t &start, const vec3_t &end, const vec3_t &size, vec3_t *pos, vec4_t *plane, unsigned short *material);	// slot 107: moves a box
+	virtual bool sweep_box(object_e *object, const vec3_t &start, const vec3_t &end, const vec3_t &size, vec3_t *pos, vec4_t *plane, unsigned short *material);	// slot 107: moves a box
 	void get_triangle(unsigned int id, const vec3_t **a, const vec3_t **b, const vec3_t **c, int *material);	// 0xeffc0
 	bool find_boxes(const vec3_t &start, const vec3_t &end);	// 0xf0040
 	bool next_triangle(vec3_t *a, vec3_t *b, vec3_t *c, int *material);	// 0xf01c0

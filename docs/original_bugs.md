@@ -10,7 +10,7 @@ A bug that can crash or hang the game is mended in the port (`port/overlay.json`
 | Where | What happens | Port |
 |---|---|---|
 | `spawner_entity_e.cpp`, 0xb60e9 | gives monsters scripts of their own with the counter of the loop around it. Where that takes the counter back, the same monsters are made without end | mended |
-| `class_137378.cpp`, 0x8dece | looks for the ground among the collisions of a ray and reads its material even if none was found | mended |
+| `actor_game_fielder_e.cpp`, 0x8dece | looks for the ground among the collisions of a ray and reads its material even if none was found | mended |
 | `particles_e.cpp`, 0xf8b0a, 0xf8b76, 0xf8bb8 | `(int)p->alpha * 255`: the cast binds to the alpha, so everything below 1 becomes 0 | kept |
 | four grenades, `find_plane`, 0x4476f, 0x461bc | takes "always drawn" (bit 2) for "flat" (bit 0). 9,373 meshes that are not flat have bit 2 and a plane of zeros, and the distance comes out as 0. | kept |
 | `actor_proj_bullet_e.cpp`, 0x3ac17, 0x2578c | of more than three things in the way a bullet does not always keep the nearest three; it depends on their order | kept |
@@ -29,6 +29,16 @@ A bug that can crash or hang the game is mended in the port (`port/overlay.json`
 | `p3shared.dll`, `quat.cpp` `slerp_noinv` | for nearly equal turns the two weights are exchanged | kept |
 | `p3shared.dll`, `bsphere.cpp` `resize` | the squared radius is not worked out anew | kept |
 | `p3shared.dll`, `r_device.cpp` `add_mode` | the bits of alpha are not stored | kept |
+| `impulse.cpp`, `imp_alias` | takes the number behind the last action, and clears or fills 84 letters where a name has 16 | mended |
+| `mover_sub_e.cpp`, `pre_init` | parts that are each other's parents: the search finds the circle, sets the next one to 0 and uses it. No level of the game has this | mended |
+| `mover_curve_e.cpp`, `measure_segments` | no length for the way from the last point to the first; `advance_segment` reads behind the list. The class is in no level of the game | mended |
+| Granny, `ReadBones`; the special word of `boss_queenroach_e`, `boss_porkchopper_e` | one place too far for a parent equal to the number of bones, and for a word of exactly 64 letters. Not in the files of the game | mended |
+| `actor_groundfire_e.cpp`, `burn` | goes through the things a flame has met but never to the next one: the first is burned as many times as there are | kept |
+| the same, `add_trail` | asks for effects below 2 before below 1, so the coarsest step never comes | kept |
+| `cmp_set_e.cpp` | `compare_type` can be set in a level, but the default is what is compared; the levels of the game have 28 of these | kept |
+| `nand_4_e.cpp` | `input4` is wired to the third input. In no level of the game | kept |
+| `actor_player_e.cpp`, `decay_excess_health` | the time left over is stored in units of `decay_time`, not in seconds | kept |
+| `ui_hdl_options_controls_e.cpp` | up and down of a stick are compared with the last position of left and right | that window is the port's own |
 
 ## Mistakes of ours, corrected in `src/`
 

@@ -46,10 +46,10 @@ void timer_script_e::init()
 	entity_t::init();
 	on = start_on;
 	active.receive(sid, uid, start_active);
-	sub_b72b0();
+	parse_delays();
 }
 
-void timer_script_e::sub_b72b0()
+void timer_script_e::parse_delays()
 {
 	char *text = (char *)_alloca(script.get_length() + 1);
 	strcpy(text, script.get_text());

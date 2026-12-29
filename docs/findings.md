@@ -17,7 +17,7 @@ Target: the GOG 1.0.1 build, 12 first-party modules, 12,337 functions and compil
 4. *18 Wheels of Steel* (July 2002): about 857 of 1,069 comparable p3shared and 577 of 773 prism3d functions have equal code. Same source, few new names.
 
 **Names.** 1,947 different exported names, 1,450 with a complete C++ signature. 273 registered entity classes, 414 virtual tables, 762 named properties in 154 classes.
-No source gives names for the game's private members, functions and virtual slots. These stay `field_*`, `sub_*`, `vf_*` until their meaning is clear, and any better name will be ours.
+No source gives names for the game's private members, functions and virtual slots. They were `field_*`, `sub_*`, `vf_*` until their meaning was clear; the names they have now are ours, with the reason for each in `config/names.json`. What is not certain keeps its placeholder.
 
 **Automatic reconstruction.** All interface code between modules (38.8 KB) and most class scaffolding of the game: properties, factories, constructors, destructors, registration and short methods without loops.
 It gave about 200 KB of duke_base. Improving the translator might add 100-150 KB (estimate).

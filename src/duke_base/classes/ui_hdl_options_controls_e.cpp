@@ -38,48 +38,48 @@ void ui_hdl_options_controls_e::handler()
 	ui_handler_default_e::handler();
 	if (selected > -1) {
 		if (server->loc_time - blink_time > 0.5) {
-			ui_view_e *view = window->vf_74(22);
+			ui_view_e *view = window->find_view_by_id(22);
 			if (view) {
 				if (view->is_visible()) {
-					view->vf_77(false);
+					view->set_visible(false);
 				} else {
-					view->vf_77(true);
+					view->set_visible(true);
 				}
 				blink_time = get_time();
 			}
 		}
 		for (i = 0; i < 16; i++) {
-			if (game_module->sub_e9180(i) && game_module->sub_e9180(i) != last_buttons[i]) {
+			if (game_module->get_joystick_button(i) && game_module->get_joystick_button(i) != last_buttons[i]) {
 				set_key(i + 0x118);
 			}
 		}
-		if (game_module->sub_e91d0(0) > 0 && game_module->sub_e91d0(0) != last_axis[0]) {
+		if (game_module->get_joystick_axis_step(0) > 0 && game_module->get_joystick_axis_step(0) != last_axis[0]) {
 			set_key(0x126);
 		}
-		if (game_module->sub_e91d0(0) < 0 && game_module->sub_e91d0(0) != last_axis[0]) {
+		if (game_module->get_joystick_axis_step(0) < 0 && game_module->get_joystick_axis_step(0) != last_axis[0]) {
 			set_key(0x125);
 		}
-		if (game_module->sub_e91d0(1) > 0 && game_module->sub_e91d0(0) != last_axis[1]) {
+		if (game_module->get_joystick_axis_step(1) > 0 && game_module->get_joystick_axis_step(0) != last_axis[1]) {
 			set_key(0x128);
 		}
-		if (game_module->sub_e91d0(1) < 0 && game_module->sub_e91d0(0) != last_axis[1]) {
+		if (game_module->get_joystick_axis_step(1) < 0 && game_module->get_joystick_axis_step(0) != last_axis[1]) {
 			set_key(0x127);
 		}
 	}
 	for (i = 0; i < 16; i++) {
-		last_buttons[i] = game_module->sub_e9180(i);
+		last_buttons[i] = game_module->get_joystick_button(i);
 	}
-	last_axis[0] = game_module->sub_e91d0(0);
-	last_axis[1] = game_module->sub_e91d0(1);
+	last_axis[0] = game_module->get_joystick_axis_step(0);
+	last_axis[1] = game_module->get_joystick_axis_step(1);
 }
 
-void ui_hdl_options_controls_e::vf_70()
+void ui_hdl_options_controls_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 	read_actions();
-	ui_view_e *view = window->vf_74(22);
+	ui_view_e *view = window->find_view_by_id(22);
 	if (view) {
-		view->vf_77(false);
+		view->set_visible(false);
 	}
 	last_axis[0] = 0;
 	last_axis[1] = 0;
@@ -102,11 +102,11 @@ int ui_hdl_options_controls_e::add_action(impulse_t *impulse)
 			actions[i].used = true;
 			strcpy(actions[i].alias, impulse->alias);
 			sprintf(actions[i].title, "@@a_%s@@", impulse->alias);
-			key = game_module->sub_e8480(impulse->alias, false);
+			key = game_module->get_impulse_binding(impulse->alias, false);
 			if (key) {
 				strcpy(actions[i].key, key);
 			}
-			key = game_module->sub_e8480(impulse->alias, true);
+			key = game_module->get_impulse_binding(impulse->alias, true);
 			if (key) {
 				strcpy(actions[i].joystick_key, key);
 			}
@@ -117,12 +117,12 @@ int ui_hdl_options_controls_e::add_action(impulse_t *impulse)
 	return i;
 }
 
-bool ui_hdl_options_controls_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_options_controls_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
 	int i;
 
 	if (selected == -1) {
-		ui_handler_default_e::vf_64(id, message, data, extra);
+		ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 		if (message == 5) {
 			switch (id) {
 			case 20:
@@ -153,7 +153,7 @@ bool ui_hdl_options_controls_e::vf_64(int id, int message, void *data, void *ext
 				blink_time = 0;
 				enter_count = 0;
 				for (i = 200; i <= 211; i++) {
-					ui_view_e *view = window->vf_74(i);
+					ui_view_e *view = window->find_view_by_id(i);
 					if (view) {
 						view->set_active(false);
 					}
@@ -184,7 +184,7 @@ bool ui_hdl_options_controls_e::vf_64(int id, int message, void *data, void *ext
 	return false;
 }
 
-bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_hdl_options_controls_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	if (selected > -1) {
 		unsigned short code;
@@ -207,7 +207,7 @@ bool ui_hdl_options_controls_e::vf_65(ui_view_e *view, int message, void *data, 
 		}
 		return false;
 	}
-	return ui_handler_default_e::vf_65(view, message, data, extra);
+	return ui_handler_default_e::handle_view_message(view, message, data, extra);
 }
 
 void ui_hdl_options_controls_e::read_actions()
@@ -230,13 +230,13 @@ void ui_hdl_options_controls_e::update_lines()
 
 	for (int i = 0; i < 12; i++) {
 		if (actions[first + i].used) {
-			ui_text_e *text = (ui_text_e *)window->vf_74(i + 100);
+			ui_text_e *text = (ui_text_e *)window->find_view_by_id(i + 100);
 			if (text) {
 				sprintf(str, "<FONT FACE=main_buttons.font XSCALE=%f YSCALE=%f><RIGHT>%s :</RIGHT></FONT>", 0.37, 0.37, actions[first + i].title);
 				text->text = str;
-				text->vf_83(1);
+				text->on_view_changed(1);
 			}
-			button = (ui_button_e *)window->vf_74(i + 200);
+			button = (ui_button_e *)window->find_view_by_id(i + 200);
 			if (button) {
 				char key[256], joystick_key[256];
 				strcpy(key, actions[first + i].key);
@@ -251,11 +251,11 @@ void ui_hdl_options_controls_e::update_lines()
 				if (selected == i) {
 					button->d_pml = str;
 				}
-				button->vf_83(1);
+				button->on_view_changed(1);
 			}
 		}
 	}
-	button = (ui_button_e *)window->vf_74(55);
+	button = (ui_button_e *)window->find_view_by_id(55);
 	if (button) {
 		sprintf(name, "[DISABLED]");
 		if (inp_joy_get_count() > 0) {
@@ -277,9 +277,9 @@ void ui_hdl_options_controls_e::update_lines()
 		button->d_pml = str;
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=%f YSCALE=%f TYPE=1>%s</FONT>", 0.37, 0.37, name);
 		button->s2_pml = str;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
-	button = (ui_button_e *)window->vf_74(65);
+	button = (ui_button_e *)window->find_view_by_id(65);
 	if (button) {
 		sprintf(name, "NO");
 		if (joystick_has_force(v_atoi(cvar_get("i_joystick1")->value) - 1) && v_atoi(cvar_get("i_feedback")->value)) {
@@ -290,7 +290,7 @@ void ui_hdl_options_controls_e::update_lines()
 		button->d_pml = str;
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=%f YSCALE=%f TYPE=1>%s</FONT>", 0.37, 0.37, name);
 		button->s2_pml = str;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
 }
 
@@ -330,8 +330,8 @@ void ui_hdl_options_controls_e::next_joystick()
 void ui_hdl_options_controls_e::set_key(unsigned short code)
 {
 	if ((code < 0x100 || code > 0x10f) || (code >= 0x106 && code < 0x118)) {
-		if (field_f4) {
-			snd_play(field_f4);
+		if (click_sound) {
+			snd_play(click_sound);
 		}
 		trigger_t *trigger = inp_trigger(code);
 		if (code < 0x118) {
@@ -341,12 +341,12 @@ void ui_hdl_options_controls_e::set_key(unsigned short code)
 		}
 		bind_add_imp(trigger->key, actions[selected].alias, 0, true);
 		read_actions();
-		ui_view_e *view = window->vf_74(22);
+		ui_view_e *view = window->find_view_by_id(22);
 		if (view) {
-			view->vf_77(false);
+			view->set_visible(false);
 		}
 		for (int i = 200; i <= 211; i++) {
-			view = window->vf_74(i);
+			view = window->find_view_by_id(i);
 			if (view) {
 				view->set_active(true);
 			}

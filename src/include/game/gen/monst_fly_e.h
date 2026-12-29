@@ -1,11 +1,11 @@
-// monst_fly: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monst_fly: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONST_FLY_E_H
 #define GAME_MONST_FLY_E_H
-#include "game/gen/class_12c288.h"
+#include "game/gen/monst_flying_e.h"
 
 extern const char *classname_monst_fly;
 
-class monst_fly_e : public class_12c288 {	// size 0xf14
+class monst_fly_e : public monst_flying_e {	// size 0xf14
 public:
 	snd_element_t *sound;	// 0xef0
 	bool alarmed;	// 0xef4, flies around alert_position
@@ -25,20 +25,20 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual const char *get_damage_effect_script(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual void set_alpha(float alpha);
-	virtual bool vf_145();
-	virtual void vf_149();
-	virtual bool vf_164();
-	virtual vec3_t vf_184(int index);
-	virtual void vf_190(const monst_alert_t *alert);
-	virtual void vf_192(bool gib, bool in_front, int chance, int type);
-	virtual void vf_194(bool gib);
-	virtual void vf_197(const vec3_t &a1) {}
-	virtual const char *vf_204() { return "fly_anims"; }
-	virtual void vf_205();
-	virtual monst_anim_set_t *vf_206() { return &anims; }
+	virtual bool can_react_to_player_contact();
+	virtual void update_ai_state();
+	virtual bool is_ground_missing_ahead();
+	virtual vec3_t choose_patrol_point(int index);
+	virtual void receive_alert(const monst_alert_t *alert);
+	virtual void handle_death(bool gib, bool in_front, int chance, int type);
+	virtual void gib_body(bool gib);
+	virtual void alert_nearby_monsters(const vec3_t &a1) {}
+	virtual const char *get_anim_set_name() { return "fly_anims"; }
+	virtual void finish_restore();
+	virtual monst_anim_set_t *get_anim_set() { return &anims; }
 	void draw_sprite();	// 0x36ad0
 	virtual evalue_def_t *get_evalue_root() { return &evd_morph_target_level; }
 	static evalue_def_t evd_morph_target_level;

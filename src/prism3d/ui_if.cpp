@@ -109,7 +109,7 @@ P3_EXPORT ui_window_e *ui_winsert3d_src(entity_proc_t *world, const char *handle
 	ui_window_e *w = (ui_window_e *)srv_spawn_child_script(world, script, 0, 0);
 
 	w->set_handler(handler);
-	w->vf_77(1);
+	w->set_visible(1);
 	return w;
 }
 
@@ -125,7 +125,7 @@ void ui_end_3d();
 P3_EXPORT void ui_wdraw3d(ui_window_e *w, vec3_t origin, vec3_t right, vec3_t up, bool face_camera)
 {
 	ui_begin_3d(origin, right, up, face_camera);
-	w->vf_70();
+	w->draw_view();
 	ui_end_3d();
 }
 

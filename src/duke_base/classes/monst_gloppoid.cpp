@@ -5,12 +5,12 @@
 #include "game/particles_class.h"
 #include "game/gen/particles_e.h"
 #include "game/menu_command.h"
-#include "game/gen/class_128f48.h"
+#include "game/gen/monst_gloppoid_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include "game/game_state.h"
 #include "game/gen/actor_proj_glopp_e.h"
-#include "game/gen/class_138490.h"
+#include "game/gen/game_track_base_e.h"
 #include "game/ai_server.h"
 #include "game/gen/monst_gloppoid1_e.h"
 #include "game/gen/monst_gloppoid2_e.h"
@@ -25,25 +25,25 @@ const char *classname_monst_gloppoid2 = "monst_gloppoid2";
 const char *classname_monst_gloppoid3 = "monst_gloppoid3";
 const char *classname_monst_gloppoidB = "monst_gloppoidB";
 
-monst_anim_set_t class_128f48::anims;
+monst_anim_set_t monst_gloppoid_e::anims;
 
-class_128f48::class_128f48()
+monst_gloppoid_e::monst_gloppoid_e()
 {
 	field_bdc = 0;
-	field_eec = false;
+	yaw_only = false;
 	monst_type = 9;
 	flags.can_morph = true;
 	flags.bit_14 = true;
 	drool = 0;
 }
 
-class_128f48::~class_128f48()
+monst_gloppoid_e::~monst_gloppoid_e()
 {
 }
 
-void class_128f48::init()
+void monst_gloppoid_e::init()
 {
-	class_12b838::init();
+	monst_base_e::init();
 	attack_sound = snd_new("sounds/e04/monst/gloppoid_attack.ogg", 1, server);
 	if (attack_sound)
 		snd_distances(attack_sound, 500.0f, 1500.0f);
@@ -71,7 +71,7 @@ void class_128f48::init()
 	if (get_classname() == classname_monst_gloppoid1)
 		skmod_set_part_visible_by_name(model_inst, "gloppoid_extras", false);
 
-	drool = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+	drool = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 	drool->rate_min = 3.0f;
 	drool->rate_max = 4.0f;
 	drool->spawn_min = 1;
@@ -106,7 +106,7 @@ void class_128f48::init()
 	}
 }
 
-void class_128f48::destroy()
+void monst_gloppoid_e::destroy()
 {
 	if (attack_sound) {
 		snd_delete(attack_sound);
@@ -120,19 +120,19 @@ void class_128f48::destroy()
 		srv_kill(server, drool);
 		drool = 0;
 	}
-	class_12b838::destroy();
+	monst_base_e::destroy();
 }
 
-void class_128f48::c_handler()
+void monst_gloppoid_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
-	sub_20130();
+	update_drool();
 	if (flags.dead == true)
 		return;
 	if (flags.alert)
@@ -142,7 +142,7 @@ void class_128f48::c_handler()
 		if (charge < 0.0f) {
 			charge = 0.0f;
 			charged = false;
-			sub_206b0();
+			restore_normal_skins();
 		}
 	}
 	if (ambient_sound)
@@ -150,9 +150,9 @@ void class_128f48::c_handler()
 	last_dist = get_world_pos().dist_squared(destination);
 }
 
-void class_128f48::vf_107(double time, unsigned char type)
+void monst_gloppoid_e::handle_ai_request(double time, unsigned char type)
 {
-	class_12b838::vf_107(time, type);
+	monst_base_e::handle_ai_request(time, type);
 	if (!flags.dead && ambient_sound) {
 		if (!snd_playing(ambient_sound)) {
 			snd_play(ambient_sound);
@@ -160,19 +160,19 @@ void class_128f48::vf_107(double time, unsigned char type)
 	}
 }
 
-void class_128f48::vf_154()
+void monst_gloppoid_e::update_passive_ai()
 {
 	if (!charged && !visited && !visiting && (rand() & 255) == 255) {
-		object_e *target = game_module->sub_e6cf0(server)->nearest_target(this);
+		object_e *target = game_module->get_ai_server(server)->nearest_target(this);
 		if (target && target->get_world_pos().dist_squared(get_world_pos()) < 500.0f * 500.0f) {
 			vec3_t to = target->get_world_pos();
 			to[1] += mass.dimensions[1];
-			vf_182(to);
+			set_destination(to);
 			visiting = true;
 		}
 	}
 	if (!visited && visiting) {
-		if (vf_181(&destination)) {
+		if (has_reached_point(&destination)) {
 			visited = true;
 			state = 1;
 			mass.c_rotation[0] = mass.c_rotation[2] = 0.0f;
@@ -195,7 +195,7 @@ void class_128f48::vf_154()
 			state = 12;
 	}
 	if (!visiting)
-		class_12b838::vf_154();
+		monst_base_e::update_passive_ai();
 	if (visited)
 		state = 1;
 	if (charged) {
@@ -208,15 +208,15 @@ void class_128f48::vf_154()
 	}
 }
 
-void class_128f48::vf_152()
+void monst_gloppoid_e::update_attack_ai()
 {
 	float now = server->loc_time;
 	if (anim >= 24 && anim <= 40)
 		return;
 	if (state == 14)
 		return;
-	if (passing && ((vf_181(&destination) && now > next_attack_time) || last_dist <= get_world_pos().dist_squared(destination))) {
-		if (!vf_158(player->mass.r_position) && anim != 13 && anim != 14 && state != 12 && state != 13) {
+	if (passing && ((has_reached_point(&destination) && now > next_attack_time) || last_dist <= get_world_pos().dist_squared(destination))) {
+		if (!is_point_in_front(player->mass.r_position) && anim != 13 && anim != 14 && state != 12 && state != 13) {
 			flags.want_turn = true;
 			return;
 		}
@@ -234,41 +234,41 @@ void class_128f48::vf_152()
 		return;
 	}
 	if (!passing)
-		sub_1fe90();
+		start_attack_pass();
 	else
 		state = 6;
 }
 
-void class_128f48::vf_153()
+void monst_gloppoid_e::handle_player_behind()
 {
 	if (passing)
-		vf_152();
+		update_attack_ai();
 	else if (flags.turn_clear)
 		flags.want_turn = true;
 }
 
-void class_128f48::vf_151()
+void monst_gloppoid_e::update_combat_fallback()
 {
 	if (passing) {
-		vf_152();
+		update_attack_ai();
 		return;
 	}
 	vec3_t to = mass.r_position;
-	if (vf_156()) {
+	if (is_player_above()) {
 		to[1] += 30.0f;
-	} else if (vf_157()) {
+	} else if (is_player_below()) {
 		to[1] -= 30.0f;
 	} else {
-		if (!flags.sees_player && (!player || player->field_b20 != field_b20)) {
-			if (vf_181(0) || (float)server->loc_time > next_state_time) {
+		if (!flags.sees_player && (!player || player->current_track != current_track)) {
+			if (has_reached_point(0) || (float)server->loc_time > next_state_time) {
 				if (rand() & 1)
-					vf_182(vf_184(-1));
+					set_destination(choose_patrol_point(-1));
 				else
 					state = 3;
 				next_state_time = (float)server->loc_time + 4.0f;
 			}
 		} else {
-			sub_1fe90();
+			start_attack_pass();
 		}
 		return;
 	}
@@ -276,19 +276,19 @@ void class_128f48::vf_151()
 		state = 6;
 	else
 		state = 3;
-	vf_182(to);
+	set_destination(to);
 }
 
-void class_128f48::vf_170()
+void monst_gloppoid_e::select_stand_anim()
 {
 	if (visited && anim != 8) {
 		next_anim = 8;
 	} else {
-		class_12b838::vf_170();
+		monst_base_e::select_stand_anim();
 	}
 }
 
-void class_128f48::sub_1fe90()
+void monst_gloppoid_e::start_attack_pass()
 {
 	if ((float)server->loc_time < next_pass_time)
 		return;
@@ -302,23 +302,23 @@ void class_128f48::sub_1fe90()
 	vec3_t rotation = mass.c_rotation;
 	to[1] += 60.0f;
 	state = 6;
-	vf_182(to);
+	set_destination(to);
 	mass.c_rotation = rotation;
 	set_transforms_dirty();
-	if (!vf_158(to))
+	if (!is_point_in_front(to))
 		pass_blocked = true;
 	last_dist = get_world_pos().dist_squared(destination) + 0.1f;
 	passing = true;
 }
 
-void class_128f48::vf_166()
+void monst_gloppoid_e::handle_obstacle_ahead()
 {
 	if (!passing) {
-		class_12b838::vf_166();
+		monst_base_e::handle_obstacle_ahead();
 	}
 }
 
-bool class_128f48::vf_157()
+bool monst_gloppoid_e::is_player_below()
 {
 	if (!player)
 		return false;
@@ -334,7 +334,7 @@ bool class_128f48::vf_157()
 	return result;
 }
 
-bool class_128f48::vf_158(const vec3_t &point)
+bool monst_gloppoid_e::is_point_in_front(const vec3_t &point)
 {
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
@@ -347,7 +347,7 @@ bool class_128f48::vf_158(const vec3_t &point)
 	return true;
 }
 
-void class_128f48::sub_20130()
+void monst_gloppoid_e::update_drool()
 {
 	if (drool) {
 		if (!flags.dead) {
@@ -371,7 +371,7 @@ static inline void get_direction(vec3_t *direction, const vec3_t &rotation)
 }
 
 // Three shots: 30, 15 and 0 degrees beside the direction of view.
-void class_128f48::vf_186()
+void monst_gloppoid_e::launch_ranged_attack()
 {
 	for (int i = 2; i > -1; i--) {
 		vec3_t direction;
@@ -391,7 +391,7 @@ void class_128f48::vf_186()
 			glopp->damage = damage_ranged;
 			if (charged)
 				glopp->damage *= 2.0f;
-			glopp->sub_39000(this, 10.0f, true, false);
+			glopp->ignore_contact(this, 10.0f, true, false);
 		}
 	}
 	if (attack_sound) {
@@ -400,14 +400,14 @@ void class_128f48::vf_186()
 	}
 }
 
-void class_128f48::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_gloppoid_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
 	charge = 0.0f;
 	charged = false;
-	sub_206b0();
+	restore_normal_skins();
 	mass.c_rotation[2] = 0.0f;
 	mass.c_rotation[0] = 0.0f;
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	if (ambient_sound) {
 		if (snd_playing(ambient_sound)) {
 			snd_stop(ambient_sound);
@@ -420,25 +420,25 @@ void class_128f48::vf_192(bool gib, bool in_front, int chance, int type)
 	}
 }
 
-void class_128f48::vf_199(int anim)
+void monst_gloppoid_e::on_anim_start(int anim)
 {
-	class_12b838::vf_199(anim);
+	monst_base_e::on_anim_start(anim);
 	if (charged) {
 		anim_speed += anim_speed;
 	}
 }
 
 // 8 charges the gloppoid and does not reach the base class.
-void class_128f48::vf_201(int anim)
+void monst_gloppoid_e::on_anim_end(int anim)
 {
 	if (anim != 8)
-		class_12b838::vf_201(anim);
+		monst_base_e::on_anim_end(anim);
 
 	if (anim == 8) {
 		visited = false;
 		visiting = false;
 		if (charge == 0.0f)
-			sub_20630();
+			apply_charge_skins();
 		charge += 100.0f;
 		charged = true;
 	} else if (anim == 27) {
@@ -446,7 +446,7 @@ void class_128f48::vf_201(int anim)
 	}
 }
 
-void class_128f48::store_user_state(void *file)
+void monst_gloppoid_e::store_user_state(void *file)
 {
 	int version = 1;
 	double now = server->loc_time;
@@ -462,10 +462,10 @@ void class_128f48::store_user_state(void *file)
 	vfs_write(file, &visiting, sizeof(visiting));
 	vfs_write(file, &visited, sizeof(visited));
 	vfs_write(file, &charged, sizeof(charged));
-	class_12c288::store_user_state(file);
+	monst_flying_e::store_user_state(file);
 }
 
-void class_128f48::restore_user_state(void *file)
+void monst_gloppoid_e::restore_user_state(void *file)
 {
 	int version;
 	vfs_read(file, &version, sizeof(version));
@@ -477,21 +477,21 @@ void class_128f48::restore_user_state(void *file)
 	vfs_read(file, &visiting, sizeof(visiting));
 	vfs_read(file, &visited, sizeof(visited));
 	vfs_read(file, &charged, sizeof(charged));
-	class_12c288::restore_user_state(file);
+	monst_flying_e::restore_user_state(file);
 }
 
-void class_128f48::vf_205()
+void monst_gloppoid_e::finish_restore()
 {
 	next_pass_time += (float)server->loc_time;
-	class_12b838::vf_205();
+	monst_base_e::finish_restore();
 }
 
-void class_128f48::draw(const vec3_t &camera)
+void monst_gloppoid_e::draw(const vec3_t &camera)
 {
-	class_12b838::draw(camera);
+	monst_base_e::draw(camera);
 }
 
-void class_128f48::sub_20630()
+void monst_gloppoid_e::apply_charge_skins()
 {
 	const char *skin;
 	if (get_classname() == classname_monst_gloppoid1)
@@ -506,7 +506,7 @@ void class_128f48::sub_20630()
 	set_part_skin_by_name("gloppoid_extras", skin);
 }
 
-void class_128f48::sub_206b0()
+void monst_gloppoid_e::restore_normal_skins()
 {
 	skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid_spines.shd", "spines");
 	skmod_set_shader_by_part_name(model_inst, "models/e04/monst/gloppoid_extras.shd", "gloppoid_extras");
@@ -525,7 +525,7 @@ void class_128f48::sub_206b0()
 
 void monst_gloppoid3_e::init()
 {
-	class_128f48::init();
+	monst_gloppoid_e::init();
 	full_health = health;
 	cloaked = false;
 	cloak_time = 0.0f;
@@ -537,11 +537,11 @@ void monst_gloppoid3_e::init()
 
 void monst_gloppoid3_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_128f48::c_handler();
+	monst_gloppoid_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	if (flags.dead)
@@ -562,10 +562,10 @@ void monst_gloppoid3_e::c_handler()
 		float delay = (rand() % 100) * 0.01f;
 		uncloak_time = delay * ratio * 30.0f + now;
 	}
-	sub_20940();
+	update_cloak();
 }
 
-void monst_gloppoid3_e::sub_20940()
+void monst_gloppoid3_e::update_cloak()
 {
 	float now = server->loc_time;
 	float alpha;
@@ -573,7 +573,7 @@ void monst_gloppoid3_e::sub_20940()
 		alpha = 1.0f - (1.0f - cloak_time / now) * cloak_rate;
 		if (alpha > 0.01f && !cloak_shader && cloak_alpha > 0.01f) {
 			cloak_alpha = alpha;
-			field_b64 = alpha;
+			shadow_alpha = alpha;
 			set_alpha(alpha);
 			uncloak_time += (float)server->loc_tdelta;
 			return;
@@ -581,7 +581,7 @@ void monst_gloppoid3_e::sub_20940()
 		if (!cloak_shader && cloak_alpha > 0.01f) {
 			alpha = cloak_alpha - (rand() % 200) * 0.0001f;
 			cloak_alpha = alpha;
-			field_b64 = alpha;
+			shadow_alpha = alpha;
 			set_alpha(alpha);
 			return;
 		}
@@ -614,7 +614,7 @@ void monst_gloppoid3_e::sub_20940()
 				alpha = 0.0f;
 			}
 		}
-		field_b64 = alpha;
+		shadow_alpha = alpha;
 		set_alpha(alpha);
 	} else {
 		if (!cloak_shader) {
@@ -622,7 +622,7 @@ void monst_gloppoid3_e::sub_20940()
 			if (alpha > 0.01f) {
 				if (alpha <= 1.0f && alpha - cloak_alpha < 0.01) {
 					cloak_alpha = alpha;
-					field_b64 = alpha;
+					shadow_alpha = alpha;
 					set_alpha(alpha);
 					cloak_time += (float)server->loc_tdelta;
 					return;
@@ -631,14 +631,14 @@ void monst_gloppoid3_e::sub_20940()
 					if (alpha >= 1.0f && cloak_alpha >= 1.0f) {
 						alpha = 1.0f;
 						cloak_alpha = alpha;
-						field_b64 = alpha;
+						shadow_alpha = alpha;
 						set_alpha(alpha);
 						return;
 					}
 					if (cloak_alpha < 1.0f) {
 						alpha = cloak_alpha + (rand() % 400) * 0.0001f;
 						cloak_alpha = alpha;
-						field_b64 = alpha;
+						shadow_alpha = alpha;
 						set_alpha(alpha);
 					}
 					return;
@@ -646,7 +646,7 @@ void monst_gloppoid3_e::sub_20940()
 			}
 			alpha = 0.01f;
 			cloak_alpha = alpha;
-			field_b64 = alpha;
+			shadow_alpha = alpha;
 			set_alpha(alpha);
 			cloak_time += (float)server->loc_tdelta;
 			return;
@@ -654,16 +654,16 @@ void monst_gloppoid3_e::sub_20940()
 		alpha = 1.0f - (1.0f - cloak_time / now) * cloak_rate;
 		if (alpha > 0.01f && cloak_alpha > 0.01f) {
 			cloak_alpha = alpha;
-			field_b64 = alpha;
+			shadow_alpha = alpha;
 			set_alpha(alpha);
 		} else if (cloak_alpha > 0.01f) {
 			alpha = cloak_alpha - (rand() % 200) * 0.0001f;
 			cloak_alpha = alpha;
-			field_b64 = alpha;
+			shadow_alpha = alpha;
 			set_alpha(alpha);
 		} else {
 			cloak_shader = false;
-			sub_206b0();
+			restore_normal_skins();
 			set_alpha(0.0f);
 		}
 	}
@@ -685,7 +685,7 @@ void monst_gloppoid3_e::store_user_state(void *file)
 	time = uncloak_time - now;
 	vfs_write(file, &time, sizeof(time));
 	vfs_write(file, &cloak_rate, sizeof(cloak_rate));
-	class_128f48::store_user_state(file);
+	monst_gloppoid_e::store_user_state(file);
 }
 
 void monst_gloppoid3_e::restore_user_state(void *file)
@@ -700,15 +700,15 @@ void monst_gloppoid3_e::restore_user_state(void *file)
 	vfs_read(file, &cloak_time, sizeof(cloak_time));
 	vfs_read(file, &uncloak_time, sizeof(uncloak_time));
 	vfs_read(file, &cloak_rate, sizeof(cloak_rate));
-	class_128f48::restore_user_state(file);
+	monst_gloppoid_e::restore_user_state(file);
 }
 
-void monst_gloppoid3_e::vf_205()
+void monst_gloppoid3_e::finish_restore()
 {
 	float now = server->loc_time;
 	cloak_time += now;
 	uncloak_time += now;
-	class_128f48::vf_205();
+	monst_gloppoid_e::finish_restore();
 }
 
 monst_gloppoidB_e::monst_gloppoidB_e()
@@ -731,7 +731,7 @@ monst_gloppoidB_e::~monst_gloppoidB_e()
 
 void monst_gloppoidB_e::destroy()
 {
-	class_128f48::destroy();
+	monst_gloppoid_e::destroy();
 }
 
 void monst_gloppoidB_e::s_handler()
@@ -740,8 +740,8 @@ void monst_gloppoidB_e::s_handler()
 		if (activate.changed && activate.value)
 			net_send_u8(0x83, true);
 	} else {
-		class_12b838::s_handler();
+		monst_base_e::s_handler();
 		if (!flags.dormant)
-			sub_2ea30(20.0f, true);
+			set_alert_time(20.0f, true);
 	}
 }

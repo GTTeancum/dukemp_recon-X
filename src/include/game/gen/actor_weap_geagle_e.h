@@ -1,13 +1,13 @@
-// actor_weap_geagle: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_weap_geagle: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_WEAP_GEAGLE_E_H
 #define GAME_ACTOR_WEAP_GEAGLE_E_H
-#include "game/gen/class_131598.h"
+#include "game/gen/actor_weap_muzzle_light_e.h"
 
 class actor_debris_e;
 
 extern const char *classname_actor_weap_geagle;
 
-class actor_weap_geagle_e : public class_131598 {	// size 0xd58
+class actor_weap_geagle_e : public actor_weap_muzzle_light_e {	// size 0xd58
 public:
 	bool fire_queued;	// 0xbf4
 	float shot_delay;	// 0xbf8
@@ -55,20 +55,20 @@ public:
 	virtual const char *get_classname() { return classname_actor_weap_geagle; }
 	virtual const char *get_default_name() { return classname_actor_weap_geagle; }
 	virtual void c_handler();
-	void sub_587f0();	// a copy in every weapon
-	void sub_550a0();	// a copy in every weapon
+	void update_unholster();	// 0x587f0: a copy in every weapon
+	void update_holster();	// 0x550a0: a copy in every weapon
 	virtual void init();
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_128();
-	virtual void vf_131(int event);
-	virtual void vf_133(vec3_t *out, const vec3_t &offset);
-	virtual void vf_140(const char *key, def_obj_t *def);
-	void sub_54fc0();
-	void sub_55120();
-	void sub_553e0(bool slow);
-	void sub_55500();
+	virtual void precache_weapon_assets();
+	virtual void on_weapon_timer(int event);
+	virtual void transform_weapon_point(vec3_t *out, const vec3_t &offset);
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
+	void update_ladder_idle();	// 0x54fc0
+	void update_attack();	// 0x55120
+	void start_reload(bool slow);	// 0x553e0
+	void fire_shot();	// 0x55500
 };
 
 #endif

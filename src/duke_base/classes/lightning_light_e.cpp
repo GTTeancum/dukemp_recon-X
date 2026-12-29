@@ -40,10 +40,10 @@ lightning_light_e::lightning_light_e()
 	flashes_min = 1;
 	flashes_max = 3;
 	flash_length = def_flash_length;
-	field_b80 = 0;
-	field_b78 = 0;
-	field_b7c = 0;
-	field_b84 = 0;
+	flash_elapsed = 0;
+	burst_elapsed = 0;
+	burst_interval = 0;
+	gap_elapsed = 0;
 	start_on = true;
 	mass.separate_map = 1;
 }
@@ -65,39 +65,39 @@ void lightning_light_e::handler()
 		mass.scale = 0;
 		if (activate.changed)
 			change++;
-		field_b90 = false;
-		field_b80 = 0.0f;
+		flash_on = false;
+		flash_elapsed = 0.0f;
 		activate.reset();
 		return;
 	}
-	if (field_b90 == true) {
-		field_b80 += delta;
-		if (field_b80 > flash_length) {
-			field_b90 = false;
-			field_b84 = 0.0f;
-			field_b88 = (sys_rand()) * (float)(delay_max - delay_min) + delay_min;  // the parentheses count, see docs/idioms.md
-			if (--field_b8c == 0)
-				field_b91 = false;
+	if (flash_on == true) {
+		flash_elapsed += delta;
+		if (flash_elapsed > flash_length) {
+			flash_on = false;
+			gap_elapsed = 0.0f;
+			flash_gap = (sys_rand()) * (float)(delay_max - delay_min) + delay_min;  // the parentheses count, see docs/idioms.md
+			if (--flashes_left == 0)
+				burst_active = false;
 		}
 	}
-	if (field_b91 && !field_b90) {
-		field_b84 += delta;
-		if (field_b84 > field_b88) {
-			field_b90 = true;
-			field_b80 = 0.0f;
+	if (burst_active && !flash_on) {
+		gap_elapsed += delta;
+		if (gap_elapsed > flash_gap) {
+			flash_on = true;
+			flash_elapsed = 0.0f;
 		}
 	}
-	field_b78 += delta;
-	while (field_b78 > field_b7c) {
-		field_b78 -= field_b7c;
-		field_b7c = sys_rand() * (periode_max - periode_min) + periode_min;
+	burst_elapsed += delta;
+	while (burst_elapsed > burst_interval) {
+		burst_elapsed -= burst_interval;
+		burst_interval = sys_rand() * (periode_max - periode_min) + periode_min;
 		float low = flashes_min;
-		field_b8c = (int)(sys_rand() * (flashes_max - low) + low);
-		field_b90 = true;
-		field_b80 = 0.0f;
-		field_b91 = true;
+		flashes_left = (int)(sys_rand() * (flashes_max - low) + low);
+		flash_on = true;
+		flash_elapsed = 0.0f;
+		burst_active = true;
 	}
-	if (field_b90) {
+	if (flash_on) {
 		mass.scale = (int)(on_value * 65535.0);
 		change++;
 		if (!flashing.value)
@@ -123,10 +123,10 @@ const char *lightning_light_e::get_classname()
 void lightning_light_e::init()
 {
 	light_e::init();
-	field_b7c = sys_rand() * (delay_max - delay_min) + delay_min;
+	burst_interval = sys_rand() * (delay_max - delay_min) + delay_min;
 	mass.scale = (int)(off_value * 65535.0);
-	field_b90 = false;
-	field_b91 = false;
+	flash_on = false;
+	burst_active = false;
 	activate.receive(sid, uid, start_on);
 }
 
@@ -137,16 +137,16 @@ void lightning_light_e::store_user_state(void *file)
 	vfs_write(file, &value, 1);
 	value = flashing.value;
 	vfs_write(file, &value, 1);
-	value = field_b90;
+	value = flash_on;
 	vfs_write(file, &value, 1);
-	value = field_b91;
+	value = burst_active;
 	vfs_write(file, &value, 1);
-	vfs_write(file, &field_b78, 4);
-	vfs_write(file, &field_b7c, 4);
-	vfs_write(file, &field_b80, 4);
-	vfs_write(file, &field_b84, 4);
-	vfs_write(file, &field_b88, 4);
-	vfs_write(file, &field_b8c, 4);
+	vfs_write(file, &burst_elapsed, 4);
+	vfs_write(file, &burst_interval, 4);
+	vfs_write(file, &flash_elapsed, 4);
+	vfs_write(file, &gap_elapsed, 4);
+	vfs_write(file, &flash_gap, 4);
+	vfs_write(file, &flashes_left, 4);
 }
 
 void lightning_light_e::restore_user_state(void *file)
@@ -158,13 +158,13 @@ void lightning_light_e::restore_user_state(void *file)
 	vfs_read(file, &value, 1);
 	flashing.value = value;
 	vfs_read(file, &value, 1);
-	field_b90 = value != 0;
+	flash_on = value != 0;
 	vfs_read(file, &value, 1);
-	field_b91 = value != 0;
-	vfs_read(file, &field_b78, 4);
-	vfs_read(file, &field_b7c, 4);
-	vfs_read(file, &field_b80, 4);
-	vfs_read(file, &field_b84, 4);
-	vfs_read(file, &field_b88, 4);
-	vfs_read(file, &field_b8c, 4);
+	burst_active = value != 0;
+	vfs_read(file, &burst_elapsed, 4);
+	vfs_read(file, &burst_interval, 4);
+	vfs_read(file, &flash_elapsed, 4);
+	vfs_read(file, &gap_elapsed, 4);
+	vfs_read(file, &flash_gap, 4);
+	vfs_read(file, &flashes_left, 4);
 }

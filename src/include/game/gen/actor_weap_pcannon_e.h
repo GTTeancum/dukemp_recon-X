@@ -2,13 +2,13 @@
 #ifndef GAME_ACTOR_WEAP_PCANNON_E_H
 #define GAME_ACTOR_WEAP_PCANNON_E_H
 #include "game/weapon_sounds.h"
-#include "game/gen/class_131598.h"
+#include "game/gen/actor_weap_muzzle_light_e.h"
 
 extern const char *classname_actor_weap_pcannon;
 
 class actor_proj_plasma_e;
 
-class actor_weap_pcannon_e : public class_131598 {	// size 0xccc
+class actor_weap_pcannon_e : public actor_weap_muzzle_light_e {	// size 0xccc
 public:
 	float charge_time;	// 0xbf4: how long the owner charges
 	weapon_sounds_t sounds;	// 0xbf8
@@ -64,15 +64,15 @@ public:
 	virtual const char *get_classname() { return classname_actor_weap_pcannon; }
 	virtual const char *get_default_name() { return classname_actor_weap_pcannon; }
 	virtual void c_handler();
-	void sub_587f0();	// a copy in every weapon
-	void sub_550a0();	// a copy in every weapon
+	void update_unholster();	// 0x587f0: a copy in every weapon
+	void update_holster();	// 0x550a0: a copy in every weapon
 	virtual void init();
 	virtual void destroy();
 	virtual void pre_draw();
 	virtual void draw(const vec3_t &);
-	virtual void vf_128();
-	virtual void vf_133(vec3_t *out, const vec3_t &offset);
-	virtual void vf_140(const char *key, def_obj_t *def);
+	virtual void precache_weapon_assets();
+	virtual void transform_weapon_point(vec3_t *out, const vec3_t &offset);
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
 	void run_ladder();	// 0x58720
 	void run();	// 0x588a0
 	void launch(const vec3_t &pos, const vec3_t &dir);	// 0x590f0

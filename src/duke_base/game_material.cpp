@@ -17,7 +17,7 @@ game_material_t::game_material_t()
 	color_r = 1.0f;
 	color_g = 1.0f;
 	color_b = 1.0f;
-	unk_0 = 1.0f;
+	surface_friction = 1.0f;
 	footstep_count = 0;
 	footstep_names = 0;
 	footstep_sounds = 0;
@@ -172,8 +172,8 @@ void game_material_t::precache(entity_proc_t *server)
 	if (breakable_sound.get_length() > 0)
 		snd_delete(snd_new(breakable_sound.get_text(), 1, (entity_proc_t *)-1));
 	if (breakable_debris.get_length() > 0) {
-		actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-		debris->sub_655b0(breakable_debris.get_text());
+		actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+		debris->set_debris_type(breakable_debris.get_text());
 		debris->init();
 		srv_kill(server, debris);
 	}

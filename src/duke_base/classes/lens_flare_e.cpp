@@ -261,7 +261,7 @@ void lens_flare_e::draw(const vec3_t &p)
 			}
 		}
 	}
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		rend_set_projection_type(PM_FRUSTUM);
 		vec3_t dir;
 		ypr_2_cartes(&dir, mass.c_rotation);

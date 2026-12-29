@@ -12,7 +12,7 @@ const char *classname_actor_proj_smech_r = "actor_proj_smech_r";
 
 void actor_proj_smech_r_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(desc);
+	actor_projectile_e::touch(desc);
 }
 
 actor_proj_smech_r_e::actor_proj_smech_r_e()
@@ -49,7 +49,7 @@ void actor_proj_smech_r_e::init()
 	mass.stop_matcher.deny_superset(2, 0x400000, false);
 	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
 	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
-	vf_98(vec3_t(4.0f, 4.0f, 4.0f));
+	set_dimensions(vec3_t(4.0f, 4.0f, 4.0f));
 	start_time = 0.0f;
 	if (++sound_number > 2)
 		sound_number = 0;
@@ -88,7 +88,7 @@ void actor_proj_smech_r_e::c_handler()
 void actor_proj_smech_r_e::draw(const vec3_t &camera)
 {
 	actor_proj_prpg_e::draw(camera);
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		matrix_t m;
 
 		rend_set_projection_type((projection_mode_t)1);

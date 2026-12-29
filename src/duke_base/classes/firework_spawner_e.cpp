@@ -66,5 +66,5 @@ void firework_spawner_e::fire()
 		spawn_dir.set(250.0f, 1100.0f, 250.0f);
 		break;
 	}
-	sub_b5f70();
+	spawn_from_scripts();
 }

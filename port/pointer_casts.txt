@@ -2,7 +2,7 @@
 
 src/duke_base/classes/ui_hdl_help_e.cpp  # one character
 	strcpy(format, texts[(int)key[0]].get_text());
-	ui_text_e *view = (ui_text_e *)window->vf_74((int)key[0]);
+	ui_text_e *view = (ui_text_e *)window->find_view_by_id((int)key[0]);
 
 src/duke_base/game_state.cpp  # table of names and numbers in turn; the number was put in as int
 	if ((int)result_names[i + 1] == result)

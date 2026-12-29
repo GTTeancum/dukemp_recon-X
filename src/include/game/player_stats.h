@@ -4,7 +4,7 @@
 
 // Constants of the rules. They stand in the read-only data of every file that uses one of them, in this order (all four at 0x136508), also where the
 // compiler put the number itself into the code: 0x132f6c, 0x133464, 0x135578. Names ours.
-static const float hurt_scale = 0.5f;	// damage to the player while game_state_t::field_1c0 lasts
+static const float hurt_scale = 0.5f;	// damage to the player while game_state_t::has_mighty_duke lasts
 static const float power_scale = 2.0f;	// damage of the player's weapons while the berserk power lasts
 static const int max_power[10] = { 20, 30, 30 };	// full amount of every power: jetpack fuel, forcefield, berserk
 static const int ammo_pack[5] = { 25, 1, 50 };	// ammunition of a pick-up and at the start of the game
@@ -24,15 +24,15 @@ struct player_stats_t {	// size 0x15c
 	float counted_nukes;	// 0x5c
 	float max_health;	// 0x60
 	float max_ammo[3];	// 0x64
-	float field_70;	// 0x70
-	float field_74;	// 0x74
+	float high_ego_bonus_claimed;	// 0x70
+	float super_ego_bonus_claimed;	// 0x74
 	char unk_78[208];
 	short field_148;	// 0x148
-	bool field_14a;	// 0x14a
-	int field_14c;	// 0x14c
-	const char *field_150;	// 0x150, shader of the icon beside field_14c
-	int field_154;	// 0x154
-	float field_158;	// 0x158
+	bool refresh_hud;	// 0x14a
+	int boss_bar_max;	// 0x14c
+	const char *boss_bar_icon;	// 0x150, shader of the icon beside boss_bar_max
+	int boss_bar_value;	// 0x154
+	float health_decay_accumulator;	// 0x158
 	player_stats_t();	// 0xea070
 	~player_stats_t();	// 0xea090, folded with other empty functions
 	player_stats_t &operator=(const player_stats_t &s);	// 0xea0a0

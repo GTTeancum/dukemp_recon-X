@@ -72,9 +72,9 @@ struct rendering_state {                                         // 0xcc bytes
 	uint32 IsDeformed;                                           // 0x24, 0: the application holds the mesh, only the matrix is needed
 	uint32 MeshCookie;                                           // 0x28
 	vertex_array Points;                                         // 0x2c
-	vertex_array field_44;                                       // 0x44
-	vertex_array field_5c;                                       // 0x5c, the same array as the one before
-	vertex_array field_74;                                       // 0x74
+	vertex_array vertex_colors;                                       // 0x44
+	vertex_array requested_vertex_colors;                                       // 0x5c, the same array as the one before
+	vertex_array texcoords;                                       // 0x74
 	vertex_array Normals;                                        // 0x8c
 	vertex_array Triangles;                                      // 0xa4
 	uint32 SourceBlend;                                          // 0xbc, 6 and 7 with an alpha channel, 1 and 0 without
@@ -99,8 +99,8 @@ struct granny_transform_state {                                  // 0xdc bytes, 
 	uint32 Bone;                                                 // 0x08
 	uint32 Present;                                              // 0x0c
 	char const *Name;                                            // 0x10
-	char const *field_14;                                        // 0x14
-	char const *field_18;                                        // 0x18
+	char const *file_name;                                        // 0x14
+	char const *description;                                        // 0x18
 	uint32 ParentIndex;                                          // 0x1c
 	real32 Position[3];                                          // 0x20
 	real32 RotationMatrix[9];                                    // 0x2c

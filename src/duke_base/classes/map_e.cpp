@@ -293,7 +293,7 @@ bool map_e::clip_vector(object_e *object, cdata_t *planes, const vec3_t &from, c
 		size[1] -= (float)fabs(object->mass.dimensions_yred);
 	start[1] += offset;
 	end[1] += offset;
-	bool hit = vf_107(object, start, end, size, pos, plane, &planes->material_idx);
+	bool hit = sweep_box(object, start, end, size, pos, plane, &planes->material_idx);
 	(*pos)[1] -= offset;
 	return hit;
 }
@@ -311,7 +311,7 @@ int clip_polygon(const vec4_t &plane, vec3_t *points, int count, int max_count);
 		side_count++; \
 	} while (0)
 
-bool map_e::vf_107(object_e *object, const vec3_t &start, const vec3_t &end, const vec3_t &size, vec3_t *pos, vec4_t *plane, unsigned short *material)
+bool map_e::sweep_box(object_e *object, const vec3_t &start, const vec3_t &end, const vec3_t &size, vec3_t *pos, vec4_t *plane, unsigned short *material)
 {
 	vec3_t min, max, t;
 	min.subm(start, size);

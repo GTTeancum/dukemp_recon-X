@@ -261,7 +261,7 @@ static void do_model(const char *name)
 		if (!good(GrannyLockNextNewTexture(granny, &texture), "GrannyLockNextNewTexture"))
 			continue;
 		put("TEXT", texture.name, (unsigned int)strlen(texture.name));
-		const unsigned int *n = (const unsigned int *)texture.unk_10;  // format, width, height, bytes of a pixel, bytes of a row, bytes
+		const unsigned int *n = (const unsigned int *)texture.pixel_layout;  // format, width, height, bytes of a pixel, bytes of a row, bytes
 		if (n[5])  // else the numbers are what the memory held before
 			put("SIZE", n, 24);
 		if (n[5])

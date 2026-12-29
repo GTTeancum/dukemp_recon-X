@@ -17,7 +17,7 @@
 #include "game/game_process.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_debris_e.h"
-#include "game/gen/class_1402d0.h"
+#include "game/gen/camera_shake_e.h"
 #include "game/gen/map_settings_e.h"
 #include "game/gen/ui_hdl_black_e.h"
 #include "game/gen/ui_hdl_letterbox_e.h"
@@ -49,8 +49,8 @@ float model_scale_inverse = 1.0f / model_scale;	// 0x1869c0, not used; name ours
 game_module_t *game_module;	// stands among the variables of this file
 const char *module_var_name = "game_globals";
 void delete_game_process(vprocess_t *process);	// 0xe5dd0
-int sub_e96e0(const char *path, struct _stat *st);
-int sub_e96f0(const char *from, const char *to);
+int get_file_status(const char *path, struct _stat *st);	// 0xe96e0
+int rename_file(const char *from, const char *to);	// 0xe96f0
 
 game_module_t::game_module_t()
 {
@@ -65,8 +65,8 @@ game_module_t::game_module_t()
 	messages.init_mm(4, &mm);
 	memset(defs, 0, sizeof(defs));
 	initialized = false;
-	field_84 = false;
-	field_85 = false;
+	is_replay_selection = false;
+	use_horizontal_menu_navigation = false;
 	no_decal_materials = 0;
 	no_decal_count = 0;
 	letterbox_count = 0;
@@ -123,7 +123,7 @@ void game_module_t::shutdown()
 		sys_unregister_var(module_var_name);
 	free_materials();
 	material_db_release();
-	sub_e8ef0(false);
+	clear_hud_messages(false);
 }
 
 void game_module_t::load_materials()
@@ -182,14 +182,14 @@ void game_module_t::free_materials()
 	}
 }
 
-ai_server_t *game_module_t::sub_e6cf0(entity_proc_t *server)
+ai_server_t *game_module_t::get_ai_server(entity_proc_t *server)
 {
 	if (game)
 		return game->ai_server;
 	return 0;
 }
 
-def_pool_t *game_module_t::sub_e6d10(int file)
+def_pool_t *game_module_t::get_def_pool(int file)
 {
 	c_item_t *item;
 
@@ -234,7 +234,7 @@ def_pool_t *game_module_t::sub_e6d10(int file)
 	return 0;
 }
 
-int game_module_t::sub_e6eb0()
+int game_module_t::get_debug_level()
 {
 	static cvar_t *debug = cvar_get("g_debug");
 	static float next_time = 0.0f;
@@ -248,7 +248,7 @@ int game_module_t::sub_e6eb0()
 	return value;
 }
 
-void game_module_t::sub_e6f30(map_settings_e *settings)
+void game_module_t::add_map_settings(map_settings_e *settings)
 {
 	int found = 0;
 	vptrlist_t::node_t *node = map_settings.get_first();
@@ -266,7 +266,7 @@ void game_module_t::sub_e6f30(map_settings_e *settings)
 	}
 }
 
-void game_module_t::sub_e6f90(map_settings_e *settings)
+void game_module_t::remove_map_settings(map_settings_e *settings)
 {
 	int found = 0;
 	vptrlist_t::node_t *node = map_settings.get_first();
@@ -288,7 +288,7 @@ void game_module_t::sub_e6f90(map_settings_e *settings)
 	}
 }
 
-map_settings_e *game_module_t::sub_e7020(entity_proc_t *server)
+map_settings_e *game_module_t::get_map_settings(entity_proc_t *server)
 {
 	if (current_settings && current_settings->server == server)
 		return current_settings;
@@ -302,7 +302,7 @@ map_settings_e *game_module_t::sub_e7020(entity_proc_t *server)
 	return 0;
 }
 
-actor_player_e *game_module_t::sub_e7060(entity_proc_t *server)
+actor_player_e *game_module_t::get_local_player(entity_proc_t *server)
 {
 	actor_player_e *player = 0;
 
@@ -323,7 +323,7 @@ actor_player_e *game_module_t::sub_e7060(entity_proc_t *server)
 	return player;
 }
 
-actor_camera_e *game_module_t::sub_e70e0(entity_proc_t *server)
+actor_camera_e *game_module_t::find_actor_camera(entity_proc_t *server)
 {
 	actor_camera_e *camera = 0;
 
@@ -348,23 +348,23 @@ actor_camera_e *game_module_t::sub_e70e0(entity_proc_t *server)
 	return camera;
 }
 
-void game_module_t::sub_e7170(float fade, bool show2, bool show3)
+void game_module_t::set_black_fade(float fade, bool show2, bool show3)
 {
 	ui_window_e *window = ui_wget("system_02", "black", 0);
 	if (window)
-		((ui_hdl_black_e *)window->handler_entity)->sub_9eae0(fade, show2, show3);
+		((ui_hdl_black_e *)window->handler_entity)->set_black_fade(fade, show2, show3);
 }
 
-float game_module_t::sub_e71b0()
+float game_module_t::get_black_fade()
 {
 	float fade = 0.0f;
 	ui_window_e *window = ui_wget("system_02", "black", 0);
 	if (window)
-		fade = ((ui_hdl_black_e *)window->handler_entity)->sub_9ed30();
+		fade = ((ui_hdl_black_e *)window->handler_entity)->get_black_fade();
 	return fade;
 }
 
-void game_module_t::sub_e71f0(object_e *object, const vec3_t &offset, edit_draw_command_t *commands, int *command_count, vec3_t *points, int *point_count, unsigned int color)
+void game_module_t::append_bounds_outline(object_e *object, const vec3_t &offset, edit_draw_command_t *commands, int *command_count, vec3_t *points, int *point_count, unsigned int color)
 {
 	bbox_t box;
 	matrix_t m;
@@ -438,7 +438,7 @@ void game_module_t::sub_e71f0(object_e *object, const vec3_t &offset, edit_draw_
 	(*command_count)++;
 }
 
-unsigned char game_module_t::sub_e7720(const char *name)
+unsigned char game_module_t::get_name_check(const char *name)
 {
 	unsigned char check = 0;
 	const char *s = name;
@@ -459,7 +459,7 @@ unsigned char game_module_t::sub_e7720(const char *name)
 	return check;
 }
 
-void game_module_t::sub_e7780(object_e *object, vec3_t *normal)
+void game_module_t::get_collision_plane_normal(object_e *object, vec3_t *normal)
 {
 	vdatalist_t *history = phys_collide_history(object->server);
 	if (!history) {
@@ -480,13 +480,13 @@ void game_module_t::sub_e7780(object_e *object, vec3_t *normal)
 	normal->normalize();
 }
 
-void game_module_t::sub_e7850(int **materials, int *count)
+void game_module_t::get_no_decal_materials(int **materials, int *count)
 {
 	*materials = no_decal_materials;
 	*count = no_decal_count;
 }
 
-vec3_t game_module_t::sub_e7870(entity_proc_t *server, const vec3_t &pos, const vec3_t &rot, float distance, game_material_t **material, tmatcher_t *match)
+vec3_t game_module_t::get_decal_trace_end(entity_proc_t *server, const vec3_t &pos, const vec3_t &rot, float distance, game_material_t **material, tmatcher_t *match)
 {
 	vec3_t point;
 	vec3_t dir;
@@ -527,7 +527,7 @@ vec3_t game_module_t::sub_e7870(entity_proc_t *server, const vec3_t &pos, const 
 					object = (object_e *)hit->entity;
 				if (object) {
 					vec3_t normal;
-					game_module->sub_e7780(object, &normal);
+					game_module->get_collision_plane_normal(object, &normal);
 					sum.add(normal);
 					count++;
 					if (material && !*material)
@@ -544,7 +544,7 @@ vec3_t game_module_t::sub_e7870(entity_proc_t *server, const vec3_t &pos, const 
 }
 
 // The episode has a key file with the two texts at their places (names ours; what else the file holds is not known).
-bool game_module_t::sub_e7c10(int episode)
+bool game_module_t::has_episode_key(int episode)
 {
 	char path[64];
 	char data[5096];
@@ -571,7 +571,7 @@ bool game_module_t::sub_e7c10(int episode)
 	return false;
 }
 
-void game_module_t::sub_e7d00()
+void game_module_t::show_letterbox()
 {
 	ui_window_e *window = ui_wget("system_03", "letterbox", 0);
 	ui_window_e *view = ui_wget("screen", "game_view", 0);
@@ -580,14 +580,14 @@ void game_module_t::sub_e7d00()
 		ui_hdl_letterbox_e *letterbox = (ui_hdl_letterbox_e *)window->handler_entity;
 		if (letterbox->state == 0 || letterbox->state == 3) {
 			ui_wshow(window, 0);
-			letterbox->sub_a2fa0();
+			letterbox->start_letterbox_open();
 			if (view)
 				ui_whide(view);
 		}
 	}
 }
 
-void game_module_t::sub_e7d70()
+void game_module_t::hide_letterbox()
 {
 	ui_window_e *view = ui_wget("screen", "game_view", 0);
 	ui_window_e *window = ui_wget("system_03", "letterbox", 0);
@@ -597,7 +597,7 @@ void game_module_t::sub_e7d70()
 		if (letterbox->state == 1 || letterbox->state == 2) {
 			if (view && (game->mode == 7 || game->mode == 10) && !game->paused)
 				ui_wshow(view, 0);
-			letterbox->sub_a2fc0();
+			letterbox->start_letterbox_close();
 			ui_wshow(window, 0);
 		}
 	}
@@ -607,7 +607,7 @@ static cvar_t *gravity_var = 0;
 static float gravity_value = 0.0f;
 static float gravity_time = -1.1f;
 
-void game_module_t::sub_e7e00(object_e *object, vec3_t *gravity)
+void game_module_t::get_gravity_force(object_e *object, vec3_t *gravity)
 {
 	double time = object->server->loc_time;
 
@@ -618,24 +618,24 @@ void game_module_t::sub_e7e00(object_e *object, vec3_t *gravity)
 			gravity_value = (float)atof(gravity_var->get_value());
 		gravity->set(0.0f, -gravity_value, 0.0f);
 		*gravity *= object->mass.weight;
-		map_settings_e *settings = game_module->sub_e7020(object->server);
+		map_settings_e *settings = game_module->get_map_settings(object->server);
 		if (settings)
 			*gravity *= settings->gravity_scale * 0.01f;
 	}
 }
 
-void game_module_t::sub_e7f10(int amount, const char *icon, int a3)
+void game_module_t::set_boss_bar(int amount, const char *icon, int a3)
 {
-	state->stats.field_14c = amount;
-	state->stats.field_150 = icon;
+	state->stats.boss_bar_max = amount;
+	state->stats.boss_bar_icon = icon;
 }
 
-void game_module_t::sub_e7f30(int a1)
+void game_module_t::set_boss_bar_value(int a1)
 {
-	state->stats.field_154 = a1;
+	state->stats.boss_bar_value = a1;
 }
 
-float game_module_t::sub_e7f40()
+float game_module_t::get_effects_scale()
 {
 	static cvar_t *effects = cvar_get("g_effects");
 	static double last_time = 0.0;
@@ -651,17 +651,17 @@ float game_module_t::sub_e7f40()
 	return value;
 }
 
-int game_module_t::sub_e8030()
+int game_module_t::get_effects_level()
 {
-	if (sub_e7f40() >= 0.9f)
+	if (get_effects_scale() >= 0.9f)
 		return 2;
-	if (sub_e7f40() >= 0.5f)
+	if (get_effects_scale() >= 0.5f)
 		return 1;
 	return 0;
 }
 
 // Text of a message in the language of the player: %impulse is replaced by its keys, ~file by the text of a file.
-int game_module_t::sub_e8070(const char *text, char *out, int size)
+int game_module_t::expand_localized_text(const char *text, char *out, int size)
 {
 	const char *s = text;
 	char *p = out;
@@ -669,7 +669,7 @@ int game_module_t::sub_e8070(const char *text, char *out, int size)
 	char file[256];
 	int impulse_length = 0;
 	int file_length = 0;
-	def_pool_t *pool = sub_e6d10(DEF_LOCAL);
+	def_pool_t *pool = get_def_pool(DEF_LOCAL);
 
 	if (pool) {
 		def_obj_t *def = pool->find("translate", -1);
@@ -702,7 +702,7 @@ int game_module_t::sub_e8070(const char *text, char *out, int size)
 					i++;
 					impulse[impulse_length] = '\0';
 				} else {
-					sub_e8240(impulse, &p);
+					append_impulse_bindings(impulse, &p);
 					impulse_length = 0;
 				}
 			} else if (file_length > 0) {
@@ -711,30 +711,30 @@ int game_module_t::sub_e8070(const char *text, char *out, int size)
 					i++;
 					file[file_length] = '\0';
 				} else {
-					sub_e83d0(file, &p);
+					append_text_file(file, &p);
 					file_length = 0;
 				}
 			}
 		}
 		*p = '\0';
 		if (impulse_length) {
-			sub_e8240(impulse, &p);
+			append_impulse_bindings(impulse, &p);
 			*p = '\0';
 		}
 		if (file_length) {
-			sub_e83d0(file, &p);
+			append_text_file(file, &p);
 			*p = '\0';
 		}
 	}
 	return p - out;
 }
 
-void game_module_t::sub_e8240(const char *impulse, char **out)
+void game_module_t::append_impulse_bindings(const char *impulse, char **out)
 {
 	char key[64];
 	int joystick = inp_joy_get_count() > 0 && v_atoi(cvar_get("i_joystick1")->get_value());
 
-	strcpy(key, sub_e8480(impulse, false));
+	strcpy(key, get_impulse_binding(impulse, false));
 	if (islower(*impulse))
 		strlwr(key);
 	else
@@ -745,7 +745,7 @@ void game_module_t::sub_e8240(const char *impulse, char **out)
 	if (joystick) {
 		strcat(*out, " / ");
 		*out += 3;
-		strcpy(key, sub_e8480(impulse, true));
+		strcpy(key, get_impulse_binding(impulse, true));
 		if (islower(*impulse))
 			strlwr(key);
 		else
@@ -756,7 +756,7 @@ void game_module_t::sub_e8240(const char *impulse, char **out)
 	}
 }
 
-void game_module_t::sub_e83d0(const char *file, char **out)
+void game_module_t::append_text_file(const char *file, char **out)
 {
 	void *f = vfs_open(file, 0, 0666);
 	if (f) {
@@ -779,7 +779,7 @@ void game_module_t::sub_e83d0(const char *file, char **out)
 		**out = '\0';
 }
 
-const char *game_module_t::sub_e8480(const char *impulse, bool joystick)
+const char *game_module_t::get_impulse_binding(const char *impulse, bool joystick)
 {
 	for (int i = 0; i < 255; i++) {
 		impulse_t *p = inp_impulse_get(i);
@@ -797,7 +797,7 @@ const char *game_module_t::sub_e8480(const char *impulse, bool joystick)
 }
 
 // How far a ray runs before it leaves the view: it is cut at the left and at the right side plane of the camera.
-float game_module_t::sub_e8540(const vec3_t &pos, const vec3_t &dir, float distance)
+float game_module_t::clip_ray_to_view_sides(const vec3_t &pos, const vec3_t &dir, float distance)
 {
 	object_e *camera = (object_e *)wm_get_object(0);
 	vec3_t eye(0.0f, 0.0f, 0.0f);
@@ -854,7 +854,7 @@ float game_module_t::sub_e8540(const vec3_t &pos, const vec3_t &dir, float dista
 	return distance;
 }
 
-void game_module_t::sub_e89a0(float x, float y, float duration)
+void game_module_t::apply_joystick_force(float x, float y, float duration)
 {
 	static cvar_t *joystick = cvar_get("i_joystick1");
 	static int value = 0;
@@ -869,7 +869,7 @@ void game_module_t::sub_e89a0(float x, float y, float duration)
 		inp_add_constant_force(value + INPUT_JOYSTICK, (int)x, (int)y, duration);
 }
 
-void game_module_t::sub_e8ab0(vec3_t *result, const vec3_t &pos, const vec3_t &target, const vec3_t &old_target, float spring, float damp, float min_distance, float dt)
+void game_module_t::apply_camera_spring(vec3_t *result, const vec3_t &pos, const vec3_t &target, const vec3_t &old_target, float spring, float damp, float min_distance, float dt)
 {
 	vec3_t delta;
 	delta = pos - target;
@@ -885,17 +885,17 @@ void game_module_t::sub_e8ab0(vec3_t *result, const vec3_t &pos, const vec3_t &t
 	}
 }
 
-entity_t *game_module_t::sub_e8be0(entity_t *entity, vec3_t pos, vec3_t dir)
+entity_t *game_module_t::spawn_damage_effect(entity_t *entity, vec3_t pos, vec3_t dir)
 {
-	class_137000 *object = 0;
+	actor_base_e *object = 0;
 	object_e *blood = 0;
 	float scale = -0.5f;
 
 	if (entity->type & 2)
-		object = (class_137000 *)entity;
-	const char *script = object->vf_103(&scale);
+		object = (actor_base_e *)entity;
+	const char *script = object->get_damage_effect_script(&scale);
 	if (script && atoi(cvar_get("g_gore")->get_value())) {
-		blood = (object_e *)game_module->sub_e90e0(object->server, script, 0);
+		blood = (object_e *)game_module->spawn_unsaved_script(object->server, script, 0);
 		blood->mass.r_position = pos;
 		blood->mass.c_rotation = dir;
 		blood->mass.c_rotation.normalize();
@@ -905,13 +905,13 @@ entity_t *game_module_t::sub_e8be0(entity_t *entity, vec3_t pos, vec3_t dir)
 			blood->mass.r_position += offset;
 		}
 		cartes_2_ypr(&blood->mass.c_rotation, blood->mass.c_rotation);
-		blood->mass.position_velocity = object->vf_100();
+		blood->mass.position_velocity = object->get_world_velocity();
 		blood->set_transforms_dirty();
 	}
 	return blood;
 }
 
-void game_module_t::sub_e8da0(const char *text, float time)
+void game_module_t::show_hud_message(const char *text, float time)
 {
 	vptrlist_t::node_t *node = messages.get_first();
 	hud_message_t *message = (hud_message_t *)mem_sys_alloc(sizeof(hud_message_t));
@@ -932,7 +932,7 @@ void game_module_t::sub_e8da0(const char *text, float time)
 	}
 }
 
-void game_module_t::sub_e8e80(float dt)
+void game_module_t::update_hud_messages(float dt)
 {
 	vptrlist_t::node_t *node = messages.get_first();
 
@@ -952,7 +952,7 @@ void game_module_t::sub_e8e80(float dt)
 	}
 }
 
-void game_module_t::sub_e8ef0(bool only_expired)
+void game_module_t::clear_hud_messages(bool only_expired)
 {
 	vptrlist_t::node_t *next = messages.get_first();
 
@@ -966,26 +966,26 @@ void game_module_t::sub_e8ef0(bool only_expired)
 	}
 }
 
-void game_module_t::sub_e8f50(class_1402d0 *area)
+void game_module_t::add_camera_shake(camera_shake_e *area)
 {
 	if (!force_areas.find_ptr_try(area, 0))
 		force_areas.insert(force_areas.get_first(), area);
 }
 
-void game_module_t::sub_e8f90(class_1402d0 *area)
+void game_module_t::remove_camera_shake(camera_shake_e *area)
 {
 	vptrlist_t::node_t *node = force_areas.find_ptr_try(area, 0);
 	if (node)
 		force_areas.remove_pos(node);
 }
 
-void game_module_t::sub_e8fc0(entity_proc_t *server, vec3_t *offset, vec3_t *rotation, vec3_t *roll)
+void game_module_t::get_camera_shake(entity_proc_t *server, vec3_t *offset, vec3_t *rotation, vec3_t *roll)
 {
 	vec3_t total_offset(0.0f, 0.0f, 0.0f);
 	vec3_t total_rotation(0.0f, 0.0f, 0.0f);
 
 	for (vptrlist_t::node_t *node = force_areas.get_first(); node; node = force_areas.get_next(node)) {
-		class_1402d0 *area = (class_1402d0 *)vptrlist_t::get_ptr(node);
+		camera_shake_e *area = (camera_shake_e *)vptrlist_t::get_ptr(node);
 		if (area && (!server || area->server == server)) {
 			total_offset[0] += area->shake_offset[0];
 			total_offset[1] += area->shake_offset[1];
@@ -1009,7 +1009,7 @@ void game_module_t::sub_e8fc0(entity_proc_t *server, vec3_t *offset, vec3_t *rot
 	}
 }
 
-entity_t *game_module_t::sub_e90e0(entity_proc_t *server, const char *script, const char *name)
+entity_t *game_module_t::spawn_unsaved_script(entity_proc_t *server, const char *script, const char *name)
 {
 	entity_t *e = srv_spawn_script(server, script, name && *name ? name : script);
 	if (e)
@@ -1017,7 +1017,7 @@ entity_t *game_module_t::sub_e90e0(entity_proc_t *server, const char *script, co
 	return e;
 }
 
-entity_t *game_module_t::sub_e9120(vprocess_t *server, const char *class_name, const char *name)
+entity_t *game_module_t::spawn_unsaved_entity(vprocess_t *server, const char *class_name, const char *name)
 {
 	static int number = 0;
 	entity_t *e = srv_spawn_entity((entity_proc_t *)server, class_name, name);
@@ -1029,7 +1029,7 @@ entity_t *game_module_t::sub_e9120(vprocess_t *server, const char *class_name, c
 	return e;
 }
 
-int game_module_t::sub_e9180(int button)
+int game_module_t::get_joystick_button(int button)
 {
 	int joystick = v_atoi(cvar_get("i_joystick1")->value);
 	if (joystick > 0) {
@@ -1040,7 +1040,7 @@ int game_module_t::sub_e9180(int button)
 	return 0;
 }
 
-int game_module_t::sub_e91d0(int axis)
+int game_module_t::get_joystick_axis_step(int axis)
 {
 	int joystick = v_atoi(cvar_get("i_joystick1")->value);
 	if (joystick > 0) {
@@ -1055,7 +1055,7 @@ int game_module_t::sub_e91d0(int axis)
 	return 0;
 }
 
-int game_module_t::sub_e9240(entity_proc_t *server, int *part, int *section)
+int game_module_t::get_world_episode(entity_proc_t *server, int *part, int *section)
 {
 	const char *map = "";
 
@@ -1063,10 +1063,10 @@ int game_module_t::sub_e9240(entity_proc_t *server, int *part, int *section)
 		server = game->world;
 	if (server)
 		map = server->name;
-	return sub_e9270(map, part, section);
+	return parse_map_location(map, part, section);
 }
 
-int game_module_t::sub_e9270(const char *map, int *part, int *section)
+int game_module_t::parse_map_location(const char *map, int *part, int *section)
 {
 	char name[12];
 	int e = 0;
@@ -1099,32 +1099,32 @@ int game_module_t::sub_e9270(const char *map, int *part, int *section)
 	return e;
 }
 
-int sub_e9660(const char *path);
-unsigned long sub_e96c0(unsigned long size, char *drives);
-int sub_e96e0(const char *path, struct _stat *st);
-int sub_e9700(const char *root, char *name, unsigned long size);
+int get_cd_drive_status(const char *path);	// 0xe9660
+unsigned long get_drive_strings(unsigned long size, char *drives);	// 0xe96c0
+int get_file_status(const char *path, struct _stat *st);	// 0xe96e0
+int get_volume_label(const char *root, char *name, unsigned long size);	// 0xe9700
 
 // Looks for the drive that holds the file, first the given one. The label of the disc must be "volume" if that is given.
-bool game_module_t::sub_e9340(const char *file, const char *volume, const char *drive)
+bool game_module_t::find_game_disc(const char *file, const char *volume, const char *drive)
 {
 	char path[256];
 	struct _stat st;
 	bool found = false;
 
-	if (drive && *drive && sub_e9660(drive)) {
+	if (drive && *drive && get_cd_drive_status(drive)) {
 		sprintf(path, "%s%s", drive, file);
-		if (!sub_e96e0(path, &st) && st.st_size)
+		if (!get_file_status(path, &st) && st.st_size)
 			found = true;
 	}
 	if (!found) {
-		unsigned long size = sub_e96c0(0, 0);
+		unsigned long size = get_drive_strings(0, 0);
 		char *drives = (char *)mem_sys_alloc(size);
-		sub_e96c0(size, drives);
+		get_drive_strings(size, drives);
 		char *p = drives;
 		while (!found && p && strlen(p)) {
-			if (sub_e9660(p)) {
+			if (get_cd_drive_status(p)) {
 				sprintf(path, "%s%s", p, file);
-				if (!sub_e96e0(path, &st) && st.st_size) {
+				if (!get_file_status(path, &st) && st.st_size) {
 					cvar_get("g_cd_drive")->set(p);
 					found = true;
 				}
@@ -1138,7 +1138,7 @@ bool game_module_t::sub_e9340(const char *file, const char *volume, const char *
 			char label[256] = { 0 };
 			if (strstr(path, ":"))
 				strstr(path, ":")[1] = 0;
-			sub_e9700(path, label, 255);
+			get_volume_label(path, label, 255);
 			if (volume && strcmp(label, volume))
 				found = false;
 		}
@@ -1146,7 +1146,7 @@ bool game_module_t::sub_e9340(const char *file, const char *volume, const char *
 	return found;
 }
 
-bool game_module_t::sub_e9560(char *name, int name_size, char *path, int path_size)
+bool game_module_t::choose_screenshot_path(char *name, int name_size, char *path, int path_size)
 {
 	for (int i = 0; i < 100000; i++) {
 		char dir[256];
@@ -1154,25 +1154,25 @@ bool game_module_t::sub_e9560(char *name, int name_size, char *path, int path_si
 		_getcwd(dir, sizeof(dir));
 		v_snprintf0(name, name_size, "dnmp_%05d.bmp", i);
 		v_snprintf0(path, path_size, "%s/%s", dir, name);
-		if (sub_e96e0(path, &st) == -1)
+		if (get_file_status(path, &st) == -1)
 			return true;
 	}
 	return false;
 }
 
-bool game_module_t::sub_e9600(const char *from, const char *to)
+bool game_module_t::move_screenshot(const char *from, const char *to)
 {
 	char dir[256];
 	char path[256];
 
 	_getcwd(dir, sizeof(dir));
 	v_snprintf0(path, sizeof(path), "%s/duke/base/%s", dir, from);
-	sub_e96f0(path, to);
+	rename_file(path, to);
 	return true;
 }
 
 // Kind of a drive: 1 for a CD-ROM, 0 for another one, -1 when it does not exist.
-int sub_e9660(const char *path)
+int get_cd_drive_status(const char *path)
 {
 	char root[4];
 	unsigned int n = 0;
@@ -1198,22 +1198,22 @@ int sub_e9660(const char *path)
 	return 0;
 }
 
-unsigned long sub_e96c0(unsigned long size, char *drives)
+unsigned long get_drive_strings(unsigned long size, char *drives)
 {
 	return GetLogicalDriveStrings(size, drives);
 }
 
-int sub_e96e0(const char *path, struct _stat *st)
+int get_file_status(const char *path, struct _stat *st)
 {
 	return _stat(path, st);
 }
 
-int sub_e96f0(const char *from, const char *to)
+int rename_file(const char *from, const char *to)
 {
 	return rename(from, to);
 }
 
-int sub_e9700(const char *root, char *name, unsigned long size)
+int get_volume_label(const char *root, char *name, unsigned long size)
 {
 	unsigned long serial, length, flags;
 	char system[256];

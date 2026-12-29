@@ -9,7 +9,7 @@ const char *classname_stairs = "stairs";
 
 static const bool def_outside_lit = true;
 
-evalue_def_t stairs_e::evd_outside_lit = { class_145ea0::last_evalue_def(), "outside_lit", 0, &def_outside_lit, ET_BOOL, 0x2000, 1, -1, offsetof(stairs_e, outside_lit), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t stairs_e::evd_outside_lit = { map_object_e::last_evalue_def(), "outside_lit", 0, &def_outside_lit, ET_BOOL, 0x2000, 1, -1, offsetof(stairs_e, outside_lit), -1, -1, 0, ME_BOOL, 0 };
 
 stairs_e::stairs_e()
 {
@@ -26,7 +26,7 @@ stairs_e::~stairs_e()
 void stairs_e::init()
 {
 	object_e::init();
-	sub_c2c40();
+	calc_mesh_bounds();
 }
 
 // The corners are read as plain floats: with operator[] of vec3_t the inline budget of the function runs out before c_item_t::fix.
@@ -35,7 +35,7 @@ void stairs_e::init()
 #define EXTEND_HI(d, v) do { (d) = V_MAX(d, v); } while (0)
 
 // Bounding box of all vertices
-void stairs_e::sub_c2c40()
+void stairs_e::calc_mesh_bounds()
 {
 	vec3_t lo(0.0f, 0.0f, 0.0f);
 	vec3_t hi(0.0f, 0.0f, 0.0f);

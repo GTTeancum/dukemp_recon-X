@@ -1,7 +1,7 @@
-// actor_proj_laser_bolt: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_laser_bolt: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_LASER_BOLT_E_H
 #define GAME_ACTOR_PROJ_LASER_BOLT_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 
 extern const char *classname_actor_proj_laser_bolt;
 
@@ -14,7 +14,7 @@ struct laser_quad_t {	// size 0x94
 	void set_uv(int i, float u, float v) { uv[i][0] = u; uv[i][1] = v; }	// name ours
 };
 
-class actor_proj_laser_bolt_e : public class_12da78 {	// size 0xddc
+class actor_proj_laser_bolt_e : public actor_projectile_e {	// size 0xddc
 public:
 	laser_quad_t beam;	// 0xbd4
 	float max_length;	// 0xc68
@@ -50,11 +50,11 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_131(const char *key, float value);
-	virtual void vf_136();	// slot 136
-	void sub_48850(const vec3_t &from, vec3_t &to);
-	void sub_48a40();
-	void sub_48b70();
+	virtual void set_projectile_property(const char *key, float value);
+	virtual void remove();	// slot 136
+	void place_impact_decal(const vec3_t &from, vec3_t &to);	// 0x48850
+	void update_impact_heat();	// 0x48a40
+	void draw_impact_heat();	// 0x48b70
 };
 
 #endif

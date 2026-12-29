@@ -1,4 +1,4 @@
-// ui_hdl_help: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_hdl_help: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HDL_HELP_E_H
 #define GAME_UI_HDL_HELP_E_H
 #include "game/gen/ui_handler_default_e.h"
@@ -11,13 +11,13 @@ public:
 	ui_hdl_help_e();
 	virtual ~ui_hdl_help_e();
 	virtual void handler();
-	virtual bool vf_64(int id, int message, void *data, void *extra);
-	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);
-	virtual void vf_68();
-	virtual void vf_70();
-	void sub_a0c60(int a1);
-	const char *sub_a0da0(const char *device, const char *impulse);
-	void sub_a0eb0(int step, bool sound);
+	virtual bool handle_view_id_message(int id, int message, void *data, void *extra);
+	virtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual void on_window_attach();
+	virtual void on_window_show();
+	void show_help_page(int a1);	// 0xa0c60
+	const char *get_binding_name(const char *device, const char *impulse);	// 0xa0da0
+	void turn_help_page(int step, bool sound);	// 0xa0eb0
 };
 
 #endif

@@ -446,13 +446,13 @@
    "edits": [
     [
      "src/duke_base/game_process.cpp",
-     "if (!game_module->sub_e9340(\"Duke Nukem - Manhattan Project.msi\"",
-     "if (game_module->sub_e9340(\"Duke Nukem - Manhattan Project.msi\""
+     "if (!game_module->find_game_disc(\"Duke Nukem - Manhattan Project.msi\"",
+     "if (game_module->find_game_disc(\"Duke Nukem - Manhattan Project.msi\""
     ],
     [
      "src/duke_base/classes/boss_porkchopper_e.cpp",
-     "\t\t\tvillain_taunted = true;\n\t\t\tgame_module->sub_e7d70();\n\t\t\tgame_module->sub_e7f10(",
-     "\t\t\tvillain_taunted = true;\n\t\t\tgame_module->sub_e7f10("
+     "\t\t\tvillain_taunted = true;\n\t\t\tgame_module->hide_letterbox();\n\t\t\tgame_module->set_boss_bar(",
+     "\t\t\tvillain_taunted = true;\n\t\t\tgame_module->set_boss_bar("
     ]
    ]
   },
@@ -552,7 +552,7 @@
     [
      "src/include/game/gen/ui_hdl_options_graphics_e.h",
      "\tr_renderer_t *renderer;\t// 0x204\n",
-     "\tr_renderer_t *renderer;\t// 0x204\n\tint widescreen;\t// port: percent, as the slider stands\n\tint sync;\n\tint max_rate;\n\tvirtual void vf_71();\n\tvoid update_widescreen();\n\tvoid try_widescreen();\n\tvoid accept_port();\n"
+     "\tr_renderer_t *renderer;\t// 0x204\n\tint widescreen;\t// port: percent, as the slider stands\n\tint sync;\n\tint max_rate;\n\tvirtual void on_window_hide();\n\tvoid update_widescreen();\n\tvoid try_widescreen();\n\tvoid accept_port();\n"
     ],
     [
      "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
@@ -613,8 +613,8 @@
    "edits": [
     [
      "src/duke_base/classes/map_change_e.cpp",
-     "\t} else if (field_c50 == 2) {\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", field_c54->sid",
-     "\t} else if (field_c50 == 2) {\n\t\tvptrlist_t::node_t *loaded = game_module->game->maps.get_first();\n\t\twhile (loaded && loaded->ptr != field_c54)\n\t\t\tloaded = loaded->next;\n\t\tif (!loaded) {\n\t\t\tfield_c5c = 0;\n\t\t\tfield_c54 = 0;\n\t\t\tfield_c50 = 0;\n\t\t\treturn;\n\t\t}\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", field_c54->sid"
+     "\t} else if (change_stage == 2) {\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", destination_server->sid",
+     "\t} else if (change_stage == 2) {\n\t\tvptrlist_t::node_t *loaded = game_module->game->maps.get_first();\n\t\twhile (loaded && loaded->ptr != destination_server)\n\t\t\tloaded = loaded->next;\n\t\tif (!loaded) {\n\t\t\tdeparting_player = 0;\n\t\t\tdestination_server = 0;\n\t\t\tchange_stage = 0;\n\t\t\treturn;\n\t\t}\n\t\tspawn_search(\"s=%d?n=%s?t=%d?g=%d\", destination_server->sid"
     ]
    ]
   },
@@ -623,7 +623,7 @@
    "port_only": true,
    "edits": [
     [
-     "src/duke_base/classes/class_137378.cpp",
+     "src/duke_base/classes/actor_game_fielder_e.cpp",
      "\t\t\tint *materials = (int *)mem_sys_alloc(params.no_decal_count * sizeof(int));",
      "\t\t\tif (!ground)\n\t\t\t\treturn;\n\t\t\tint *materials = (int *)mem_sys_alloc(params.no_decal_count * sizeof(int));"
     ]
@@ -999,38 +999,38 @@
     ],
     [
      "src/duke_base/classes/babe_e.cpp",
-     "char c = field_e48 * 255.0f;",
-     "char c = (__int64)(field_e48 * 255.0f);"
+     "char c = container_fx_brightness * 255.0f;",
+     "char c = (__int64)(container_fx_brightness * 255.0f);"
     ],
     [
      "src/duke_base/classes/babe_e.cpp",
-     "sprite.color = field_e50 * 255.0f;",
-     "sprite.color = (__int64)(field_e50 * 255.0f);"
+     "sprite.color = beep_brightness * 255.0f;",
+     "sprite.color = (__int64)(beep_brightness * 255.0f);"
     ],
     [
-     "src/duke_base/classes/class_132820.cpp",
+     "src/duke_base/classes/powerup_e.cpp",
      "unsigned char c = (unsigned char)(f * 255.0);",
      "unsigned char c = (unsigned char)(__int64)(f * 255.0);"
     ],
     [
-     "src/duke_base/classes/class_132820.cpp",
+     "src/duke_base/classes/powerup_e.cpp",
      "unsigned char c = (unsigned char)(255.0 - f * 255.0);",
      "unsigned char c = (unsigned char)(__int64)(255.0 - f * 255.0);"
     ],
     [
-     "src/duke_base/classes/class_132820.cpp",
+     "src/duke_base/classes/powerup_e.cpp",
      "unsigned char c = (unsigned char)((1.0f - motes[i].fade) * 255.0f);",
      "unsigned char c = (unsigned char)(__int64)((1.0f - motes[i].fade) * 255.0f);"
     ],
     [
-     "src/duke_base/classes/class_132820.cpp",
+     "src/duke_base/classes/powerup_e.cpp",
      "unsigned char c = (unsigned char)(motes[i].fade * 255.0f);",
      "unsigned char c = (unsigned char)(__int64)(motes[i].fade * 255.0f);"
     ],
     [
-     "src/duke_base/classes/class_137378.cpp",
-     "params.color_1 = ((char)(field_b64 * 255.0f) << 24) | 0xffffff;",
-     "params.color_1 = ((char)(__int64)(field_b64 * 255.0f) << 24) | 0xffffff;"
+     "src/duke_base/classes/actor_game_fielder_e.cpp",
+     "params.color_1 = ((char)(shadow_alpha * 255.0f) << 24) | 0xffffff;",
+     "params.color_1 = ((char)(__int64)(shadow_alpha * 255.0f) << 24) | 0xffffff;"
     ],
     [
      "src/duke_base/classes/decal_scaled_e.cpp",
@@ -1129,8 +1129,8 @@
     ],
     [
      "src/duke_base/classes/ui_fade_text_e.cpp",
-     "vf_84((unsigned char)((1.0 - t) * 255.0));",
-     "vf_84((unsigned char)(__int64)((1.0 - t) * 255.0));"
+     "set_fade_alpha((unsigned char)((1.0 - t) * 255.0));",
+     "set_fade_alpha((unsigned char)(__int64)((1.0 - t) * 255.0));"
     ],
     [
      "src/duke_base/classes/ui_hdl_black_e.cpp",
@@ -1295,8 +1295,8 @@
     ],
     [
      "src/duke_base/classes/player_state_14.cpp",
-     "\t\t\t\t\tp->sub_7acb0(dir, (int)(1.0f - distance / length) * 400);",
-     "\t\t\t\t\tp->sub_7acb0(dir, (int)(__int64)(1.0f - distance / length) * 400);"
+     "\t\t\t\t\tp->apply_push(dir, (int)(1.0f - distance / length) * 400);",
+     "\t\t\t\t\tp->apply_push(dir, (int)(__int64)(1.0f - distance / length) * 400);"
     ],
     [
      "src/duke_base/classes/game_track_e.cpp",
@@ -1340,8 +1340,8 @@
     ],
     [
      "src/duke_base/classes/particle_dust_gen_e.cpp",
-     "\tparticles = (int)(game_module->sub_e7f40() * particles);",
-     "\tparticles = (int)(__int64)(game_module->sub_e7f40() * particles);"
+     "\tparticles = (int)(game_module->get_effects_scale() * particles);",
+     "\tparticles = (int)(__int64)(game_module->get_effects_scale() * particles);"
     ],
     [
      "src/pmd/model_inst.cpp",
@@ -1385,8 +1385,8 @@
     ],
     [
      "src/duke_base/particle_system.cpp",
-     "\tint n = 1 - (int)(game_module->sub_e7f40() * length * -0.2f);",
-     "\tint n = 1 - (int)(__int64)(game_module->sub_e7f40() * length * -0.2f);"
+     "\tint n = 1 - (int)(game_module->get_effects_scale() * length * -0.2f);",
+     "\tint n = 1 - (int)(__int64)(game_module->get_effects_scale() * length * -0.2f);"
     ],
     [
      "src/duke_base/fire_effect.cpp",
@@ -1410,8 +1410,8 @@
     ],
     [
      "src/duke_base/classes/waves_light_e.cpp",
-     "\t\t\t\t*p++ = (int)((sin((sqrt_rgh(u * u + v * v) + field_a80) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;",
-     "\t\t\t\t*p++ = (int)(__int64)((sin((sqrt_rgh(u * u + v * v) + field_a80) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;"
+     "\t\t\t\t*p++ = (int)((sin((sqrt_rgh(u * u + v * v) + wave_phase) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;",
+     "\t\t\t\t*p++ = (int)(__int64)((sin((sqrt_rgh(u * u + v * v) + wave_phase) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;"
     ]
    ]
   },
@@ -1462,8 +1462,8 @@
     ],
     [
      "src/duke_base/classes/actor_debris_e.cpp",
-     "\tfield_c25 = false;\n\tfield_c18 = -1;\n",
-     "\tfield_c25 = false;\n\tfield_c74.set(0.0f, 0.0f, 0.0f);\n\tfield_c18 = -1;\n"
+     "\tuse_box = false;\n\tcollision_override = -1;\n",
+     "\tuse_box = false;\n\tbox_rotation.set(0.0f, 0.0f, 0.0f);\n\tcollision_override = -1;\n"
     ],
     [
      "src/duke_base/classes/security_camera_e.cpp",
@@ -1499,12 +1499,12 @@
     [
      "src/duke_base/classes/security_camera_e.cpp",
      "\t\tcamera_shot_t shot;\n",
-     "\t\tcamera_shot_t shot;\n\t\tshot.field_28 = follow_free;\n"
+     "\t\tcamera_shot_t shot;\n\t\tshot.skip_camera_collision = follow_free;\n"
     ],
     [
      "src/duke_base/classes/actor_player_e.cpp",
      "\t\tcamera_shot_t shot;\n\t\tmatrix_t matrix;",
-     "\t\tcamera_shot_t shot;\n\t\tshot.field_28 = false;\n\t\tmatrix_t matrix;"
+     "\t\tcamera_shot_t shot;\n\t\tshot.skip_camera_collision = false;\n\t\tmatrix_t matrix;"
     ],
     [
      "src/duke_base/classes/water_e.cpp",
@@ -1623,8 +1623,8 @@
     ],
     [
      "src/duke_base/classes/actor_player_e.cpp",
-     "\tmemcpy(&field_dc0[0], &field_dc0[1], 2 ",
-     "\tmemmove(&field_dc0[0], &field_dc0[1], 2 "
+     "\tmemcpy(&kick_hits[0], &kick_hits[1], 2 ",
+     "\tmemmove(&kick_hits[0], &kick_hits[1], 2 "
     ],
     [
      "src/duke_base/classes/ui_hdl_newgame_e.cpp",
@@ -1778,7 +1778,7 @@
    "edits": [
     [
      "src/duke_base/classes/player_state_10.cpp",
-     "sub_85160(swing_time[8], swing_length, swing_time, 8)",
+     "interpolate_segment(swing_time[8], swing_length, swing_time, 8)",
      "swing_length[8]"
     ]
    ]
@@ -1801,7 +1801,7 @@
     [
      "src/include/prism3d/snd.h",
      "extern snd_device_t *snd_device;\n",
-     "#include \"snd_layout.h\"\nPORT_SND_LAYOUT(unk_58); PORT_SND_AT(unk_5c, PORT_SND_TAG + PORT_P + 4); PORT_SND_AT(unk_60, PORT_SND_DEVICE_PART);\n_Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, \"snd_element_t\");\n\nextern snd_device_t *snd_device;\n"
+     "#include \"snd_layout.h\"\nPORT_SND_LAYOUT(priofactor); PORT_SND_AT(unk_5c, PORT_SND_TAG + PORT_P + 4); PORT_SND_AT(device_playback_state, PORT_SND_DEVICE_PART);\n_Static_assert(sizeof(snd_element_t) == PORT_SND_SIZE, \"snd_element_t\");\n\nextern snd_device_t *snd_device;\n"
     ],
     [
      "src/p3shared/snd_device.cpp",
@@ -2196,8 +2196,8 @@
    "edits": [
     [
      "src/duke_base/classes/ui_input_alphanum_e.cpp",
-     "\t} else {\n\t\tui_inputline_e::vf_78(event);\n\t}\n}\n",
-     "\t} else {\n\t\tif (event->type == UIE_JOY) {\n\t\t\tevent->joy.dir[2] |= event->joy.dir[0];\n\t\t\tevent->joy.dir[3] |= event->joy.dir[1];\n\t\t\tevent->joy.dir[0] = event->joy.dir[1] = 0;\n\t\t\tif (event->joy.buttons & 1) {\n\t\t\t\tif (event->joy.down)\n\t\t\t\t\tvf_80(this, 5, 0, 0);\n\t\t\t\tevent->type = UIE_NONE;\n\t\t\t}\n\t\t}\n\t\tui_inputline_e::vf_78(event);\n\t}\n}\n"
+     "\t} else {\n\t\tui_inputline_e::handle_ui_event(event);\n\t}\n}\n",
+     "\t} else {\n\t\tif (event->type == UIE_JOY) {\n\t\t\tevent->joy.dir[2] |= event->joy.dir[0];\n\t\t\tevent->joy.dir[3] |= event->joy.dir[1];\n\t\t\tevent->joy.dir[0] = event->joy.dir[1] = 0;\n\t\t\tif (event->joy.buttons & 1) {\n\t\t\t\tif (event->joy.down)\n\t\t\t\t\tdispatch_view_message(this, 5, 0, 0);\n\t\t\t\tevent->type = UIE_NONE;\n\t\t\t}\n\t\t}\n\t\tui_inputline_e::handle_ui_event(event);\n\t}\n}\n"
     ],
     [
      "src/duke_base/classes/ui_hdl_newgame_e.cpp",
@@ -2207,7 +2207,7 @@
     [
      "src/duke_base/game_callbacks.cpp",
      "\t\tif (event->joy.dir[0])\n\t\t\tflags |= 4;\n\t\telse if (event->joy.dir[1])\n\t\t\tflags |= 8;\n",
-     "\t\tif (event->joy.dir[0])\n\t\t\tflags |= game_module->field_85 ? 0x80 : 4;\n\t\telse if (event->joy.dir[1])\n\t\t\tflags |= game_module->field_85 ? 0x40 : 8;\n"
+     "\t\tif (event->joy.dir[0])\n\t\t\tflags |= game_module->use_horizontal_menu_navigation ? 0x80 : 4;\n\t\telse if (event->joy.dir[1])\n\t\t\tflags |= game_module->use_horizontal_menu_navigation ? 0x40 : 8;\n"
     ],
     [
      "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
@@ -2216,13 +2216,13 @@
     ],
     [
      "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
-     "\t\t\t\tbutton = window->vf_74(i + 500);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn false;",
-     "\t\t\t\tbutton = window->vf_74(i + 500);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn message == 32;"
+     "\t\t\t\tbutton = window->find_view_by_id(i + 500);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn false;",
+     "\t\t\t\tbutton = window->find_view_by_id(i + 500);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn message == 32;"
     ],
     [
      "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
-     "\t\t\t\tbutton = window->vf_74(i + 200);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn false;",
-     "\t\t\t\tbutton = window->vf_74(i + 200);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn message == 32;"
+     "\t\t\t\tbutton = window->find_view_by_id(i + 200);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn false;",
+     "\t\t\t\tbutton = window->find_view_by_id(i + 200);\n\t\t\t\tif (button) {\n\t\t\t\t\twindow->set_focus(button);\n\t\t\t\t\treturn message == 32;"
     ],
     [
      "src/duke_base/classes/ui_hdl_shortcuts_e.cpp",
@@ -2257,8 +2257,8 @@
    "edits": [
     [
      "src/duke_base/game_module.cpp",
-     "\t\t\t\treturn -1;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::sub_e9240(",
-     "\t\t\t\treturn -1;\n\t\t\tint angle = *(int *)&trigger->axis[8];  // pov in prism3d/inp.h: hundredths of a degree from up, clockwise; 10: released\n\t\t\tif (angle >= 0 && angle != 10)\n\t\t\t\treturn axis == 0 ? (angle > 0 && angle < 18000) - (angle > 18000) : axis == 1 ? (angle > 9000 && angle < 27000) - (angle < 9000 || angle > 27000) : 0;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::sub_e9240("
+     "\t\t\t\treturn -1;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::get_world_episode(",
+     "\t\t\t\treturn -1;\n\t\t\tint angle = *(int *)&trigger->axis[8];  // pov in prism3d/inp.h: hundredths of a degree from up, clockwise; 10: released\n\t\t\tif (angle >= 0 && angle != 10)\n\t\t\t\treturn axis == 0 ? (angle > 0 && angle < 18000) - (angle > 18000) : axis == 1 ? (angle > 9000 && angle < 27000) - (angle < 9000 || angle > 27000) : 0;\n\t\t}\n\t}\n\treturn 0;\n}\n\nint game_module_t::get_world_episode("
     ]
    ]
   },
@@ -2279,8 +2279,8 @@
    "edits": [
     [
      "src/duke_base/classes/actor_debris_e.cpp",
-     "\t\t\tfield_f54 = field_f50 - field_f58;\n",
-     "\t\t\tfield_f54 = (float)(server->loc_time - field_f58);\n"
+     "\t\t\tupdate_interval = update_time - last_update_time;\n",
+     "\t\t\tupdate_interval = (float)(server->loc_time - last_update_time);\n"
     ],
     [
      "src/duke_base/classes/actor_gibs_e.cpp",
@@ -2317,8 +2317,8 @@
     ],
     [
      "src/duke_base/classes/actor_proj_gray_e.cpp",
-     "\tif (active != true && weapon && weapon->field_cac && rand() % 20 == 0) {\n\t\tfloat time = server->loc_time;\n",
-     "\tif (active != true && weapon && weapon->field_cac && rand() % 20 == 0) {\n\t\tdouble time = server->loc_time;\n"
+     "\tif (active != true && weapon && weapon->allow_muzzle_drips && rand() % 20 == 0) {\n\t\tfloat time = server->loc_time;\n",
+     "\tif (active != true && weapon && weapon->allow_muzzle_drips && rand() % 20 == 0) {\n\t\tdouble time = server->loc_time;\n"
     ],
     [
      "src/duke_base/classes/actor_proj_gray_e.cpp",
@@ -2356,14 +2356,14 @@
      "\t\tif (!alive) {\n\t\t\tdouble now = server->loc_time;\n"
     ],
     [
-     "src/duke_base/classes/class_12b838.cpp",
+     "src/duke_base/classes/monst_base_e.cpp",
      "\t\tfloat time = server->loc_time;\n",
      "\t\tdouble time = server->loc_time;\n"
     ],
     [
      "src/duke_base/classes/monst_hovermech.cpp",
-     "\tclass_12b838::vf_147();\n\tfloat now = server->loc_time;\n",
-     "\tclass_12b838::vf_147();\n\tdouble now = server->loc_time;\n"
+     "\tmonst_base_e::think();\n\tfloat now = server->loc_time;\n",
+     "\tmonst_base_e::think();\n\tdouble now = server->loc_time;\n"
     ],
     [
      "src/duke_base/classes/monst_pigoid.cpp",
@@ -2372,8 +2372,8 @@
     ],
     [
      "src/duke_base/classes/monst_ratoid.cpp",
-     "void monst_ratoidB_e::vf_152()\n{\n\tfloat now = server->loc_time;\n",
-     "void monst_ratoidB_e::vf_152()\n{\n\tdouble now = server->loc_time;\n"
+     "void monst_ratoidB_e::update_attack_ai()\n{\n\tfloat now = server->loc_time;\n",
+     "void monst_ratoidB_e::update_attack_ai()\n{\n\tdouble now = server->loc_time;\n"
     ],
     [
      "src/duke_base/classes/monst_roachoid.cpp",
@@ -2445,8 +2445,8 @@
     ],
     [
      "src/duke_base/classes/actor_proj_plasma_e.cpp",
-     "void actor_proj_plasma_e::sub_4e110()\n{\n\tfloat dt = server->loc_tdelta;\n",
-     "void actor_proj_plasma_e::sub_4e110()\n{\n\tdouble dt = server->loc_tdelta;\n"
+     "void actor_proj_plasma_e::update_impact_heat()\n{\n\tfloat dt = server->loc_tdelta;\n",
+     "void actor_proj_plasma_e::update_impact_heat()\n{\n\tdouble dt = server->loc_tdelta;\n"
     ],
     [
      "src/duke_base/classes/actor_proj_prpg_e.cpp",
@@ -2469,22 +2469,22 @@
      "\t\tdouble step = server->loc_tdelta * 0.5f;\n"
     ],
     [
-     "src/duke_base/classes/class_12b838.cpp",
-     "void class_12b838::vf_208()\n{\n\tfloat time = server->loc_tdelta;\n",
-     "void class_12b838::vf_208()\n{\n\tdouble time = server->loc_tdelta;\n"
+     "src/duke_base/classes/monst_base_e.cpp",
+     "void monst_base_e::update_morph()\n{\n\tfloat time = server->loc_tdelta;\n",
+     "void monst_base_e::update_morph()\n{\n\tdouble time = server->loc_tdelta;\n"
     ],
     [
-     "src/duke_base/classes/class_12d858.cpp",
+     "src/duke_base/classes/actor_proj_damage_e.cpp",
      "\tfloat dt = server->loc_tdelta;\n",
      "\tdouble dt = server->loc_tdelta;\n"
     ],
     [
-     "src/duke_base/classes/class_130c50.cpp",
+     "src/duke_base/classes/actor_weapon_e.cpp",
      "\t\t\tfloat frame_time = server->loc_tdelta;\n",
      "\t\t\tdouble frame_time = server->loc_tdelta;\n"
     ],
     [
-     "src/duke_base/classes/class_132820.cpp",
+     "src/duke_base/classes/powerup_e.cpp",
      "\t\tfloat dy = server->loc_tdelta * mass.position_velocity[1];\n",
      "\t\tdouble dy = server->loc_tdelta * mass.position_velocity[1];\n"
     ],
@@ -2616,9 +2616,9 @@
      "(double)attack_start + 1.5f <"
     ],
     [
-     "src/duke_base/classes/class_12b838.cpp",
-     "player->field_e10 + 1.5f >",
-     "(double)player->field_e10 + 1.5f >"
+     "src/duke_base/classes/monst_base_e.cpp",
+     "player->jump_start_time + 1.5f >",
+     "(double)player->jump_start_time + 1.5f >"
     ],
     [
      "src/duke_base/classes/monst_femech.cpp",
@@ -2668,8 +2668,8 @@
     ],
     [
      "src/duke_base/classes/babe_e.cpp",
-     "field_e54 = get_time() + (rand() % 100) * 0.1f;",
-     "field_e54 = get_time() + (rand() % 100) * (double)0.1f;"
+     "next_beep_time = get_time() + (rand() % 100) * 0.1f;",
+     "next_beep_time = get_time() + (rand() % 100) * (double)0.1f;"
     ],
     [
      "src/duke_base/classes/barrel_e.cpp",
@@ -2682,7 +2682,7 @@
      "flicker_time = (rand() % 10 * (double)0.01f + 0.1f) + time;"
     ],
     [
-     "src/duke_base/classes/class_12b838.cpp",
+     "src/duke_base/classes/monst_base_e.cpp",
      "hyper_mode->spark_delay = rand() % 100 * 0.01f + 0.1f;",
      "hyper_mode->spark_delay = rand() % 100 * (double)0.01f + 0.1f;"
     ],
@@ -2748,13 +2748,13 @@
     ],
     [
      "src/duke_base/classes/actor_debris_e.cpp",
-     "return (rand() % field_f7c) * 0.01f + field_c0c;",
-     "return (rand() % field_f7c) * (double)0.01f + field_c0c;"
+     "return (rand() % size_steps) * 0.01f + scale_min;",
+     "return (rand() % size_steps) * (double)0.01f + scale_min;"
     ],
     [
      "src/duke_base/classes/actor_debris_e.cpp",
-     "return (rand() % field_f84) * 0.01f + field_f88;",
-     "return (rand() % field_f84) * (double)0.01f + field_f88;"
+     "return (rand() % spin_steps) * 0.01f + spin_min;",
+     "return (rand() % spin_steps) * (double)0.01f + spin_min;"
     ],
     [
      "src/duke_base/classes/actor_gibs_e.cpp",
@@ -2814,13 +2814,13 @@
     ],
     [
      "src/duke_base/classes/actor_player_e.cpp",
-     "(now - field_d84) / 0.1f",
-     "(now - field_d84) * (1.0 / 0.1f)"
+     "(now - anim_fade_start) / 0.1f",
+     "(now - anim_fade_start) * (1.0 / 0.1f)"
     ],
     [
      "src/duke_base/classes/actor_player_e.cpp",
-     "(now - field_c90) / 0.1f",
-     "(now - field_c90) * (1.0 / 0.1f)"
+     "(now - additive_fade_start) / 0.1f",
+     "(now - additive_fade_start) * (1.0 / 0.1f)"
     ],
     [
      "src/duke_base/classes/actor_proj_homing_grenade_e.cpp",
@@ -3000,7 +3000,7 @@
      "now - skmod_get_anim_parm("
     ],
     [
-     "src/duke_base/classes/class_130c50.cpp",
+     "src/duke_base/classes/actor_weapon_e.cpp",
      "(float)skmod_get_anim_parm(model, cur_anim, 1) - 0.05f",
      "skmod_get_anim_parm(model, cur_anim, 1) - 0.05f"
     ],
@@ -3067,7 +3067,7 @@
      "double time = server->loc_time;"
     ],
     [
-     "src/duke_base/classes/class_12b838.cpp",
+     "src/duke_base/classes/monst_base_e.cpp",
      "{\n\tfloat now = server->loc_time;\n\tanim_desc_t *desc;",
      "{\n\tdouble now = server->loc_time;\n\tanim_desc_t *desc;"
     ],
@@ -3505,53 +3505,53 @@
    "edits": [
     [
      "src/duke_base/classes/utility_track_e.cpp",
-     "float utility_track_e::vf_96(int from, int to, int flags, float speed, float length)\n{\n\tfloat section = vf_95(from, to);\n\tif (flags & 0x20) {\n\t\tfloat speeds[2];\n\t\tspeeds[0] = route_speed[from];\n\t\tspeeds[1] = route_speed[to];\n\t\tif (speeds[0] != speeds[1]) {\n\t\t\tfloat square = speeds[0] * speeds[0];\n\t\t\tfloat to_square = speeds[1] * speeds[1];\n\t\t\treturn (sqrt_rgh(length / section * (to_square - square) + square) - speeds[0]) * (2.0f / (to_square - square) * section);\n\t\t}\n\t\treturn length / speeds[0];\n\t}\n\tif (speed != 0.0f)\n\t\treturn length / speed;\n\treturn 0.0f;\n}\n",
-     "double utility_track_e::vf_96(int from, int to, int flags, float speed, float length)\n{\n\tfloat section = vf_95(from, to);\n\tif (flags & 0x20) {\n\t\tfloat speeds[2];\n\t\tspeeds[0] = route_speed[from];\n\t\tspeeds[1] = route_speed[to];\n\t\tif (speeds[0] != speeds[1]) {\n\t\t\tdouble square = (double)speeds[0] * speeds[0];\n\t\t\tfloat diff = (float)((double)speeds[1] * speeds[1] - square);\n\t\t\treturn ((double)sqrt_rgh((float)((double)length / section * diff + square)) - speeds[0]) * (2.0 / diff * section);\n\t\t}\n\t\treturn (double)length / speeds[0];\n\t}\n\tif (speed != 0.0f)\n\t\treturn (double)length / speed;\n\treturn 0.0f;\n}\n"
+     "float utility_track_e::calc_section_time(int from, int to, int flags, float speed, float length)\n{\n\tfloat section = get_section_length(from, to);\n\tif (flags & 0x20) {\n\t\tfloat speeds[2];\n\t\tspeeds[0] = route_speed[from];\n\t\tspeeds[1] = route_speed[to];\n\t\tif (speeds[0] != speeds[1]) {\n\t\t\tfloat square = speeds[0] * speeds[0];\n\t\t\tfloat to_square = speeds[1] * speeds[1];\n\t\t\treturn (sqrt_rgh(length / section * (to_square - square) + square) - speeds[0]) * (2.0f / (to_square - square) * section);\n\t\t}\n\t\treturn length / speeds[0];\n\t}\n\tif (speed != 0.0f)\n\t\treturn length / speed;\n\treturn 0.0f;\n}\n",
+     "double utility_track_e::calc_section_time(int from, int to, int flags, float speed, float length)\n{\n\tfloat section = get_section_length(from, to);\n\tif (flags & 0x20) {\n\t\tfloat speeds[2];\n\t\tspeeds[0] = route_speed[from];\n\t\tspeeds[1] = route_speed[to];\n\t\tif (speeds[0] != speeds[1]) {\n\t\t\tdouble square = (double)speeds[0] * speeds[0];\n\t\t\tfloat diff = (float)((double)speeds[1] * speeds[1] - square);\n\t\t\treturn ((double)sqrt_rgh((float)((double)length / section * diff + square)) - speeds[0]) * (2.0 / diff * section);\n\t\t}\n\t\treturn (double)length / speeds[0];\n\t}\n\tif (speed != 0.0f)\n\t\treturn (double)length / speed;\n\treturn 0.0f;\n}\n"
     ],
     [
      "src/include/game/gen/utility_track_e.h",
-     "float vf_96(int from, int to, int flags, float speed, float length);",
-     "double vf_96(int from, int to, int flags, float speed, float length);"
+     "float calc_section_time(int from, int to, int flags, float speed, float length);",
+     "double calc_section_time(int from, int to, int flags, float speed, float length);"
     ],
     [
      "src/duke_base/classes/mover_e.cpp",
-     "float mover_e::vf_112(int from, int to, float time)\n{\n\tfloat length = vf_115(from, to);\n\tvec2_t speed;\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tvec2_t square;\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = square[1] - square[0];\n\t\tfloat dist = diff / (length * 4.0f) * time * time;\n\t\tdist += speed[0] * time;\n\n\t\tfloat acc = diff / (length * 2.0f);\n\n\t\tif (acc < 0.0f && time > speed[0] / fabs(acc) && dist < length)\n\t\t\tdist = length;\n\t\tif (dist < 0.0f)\n\t\t\tdist = length;\n\t\treturn dist;\n\t}\n\treturn speed[0] * time;\n}\n",
-     "double mover_e::vf_112(int from, int to, float time)\n{\n\tfloat length = vf_115(from, to);\n\tdouble speed[2];\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tdouble square[2];\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = (float)(square[1] - square[0]);\n\t\tdouble dist = diff / (length * 4.0) * time * time;\n\t\tdist += speed[0] * time;\n\n\t\tdouble acc = diff / (length * 2.0);\n\n\t\tif (acc < 0.0f && time > speed[0] / fabs(acc) && dist < length)\n\t\t\tdist = length;\n\t\tif (dist < 0.0f)\n\t\t\tdist = length;\n\t\treturn dist;\n\t}\n\treturn speed[0] * time;\n}\n"
+     "float mover_e::calc_travel_distance(int from, int to, float time)\n{\n\tfloat length = get_segment_length(from, to);\n\tvec2_t speed;\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tvec2_t square;\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = square[1] - square[0];\n\t\tfloat dist = diff / (length * 4.0f) * time * time;\n\t\tdist += speed[0] * time;\n\n\t\tfloat acc = diff / (length * 2.0f);\n\n\t\tif (acc < 0.0f && time > speed[0] / fabs(acc) && dist < length)\n\t\t\tdist = length;\n\t\tif (dist < 0.0f)\n\t\t\tdist = length;\n\t\treturn dist;\n\t}\n\treturn speed[0] * time;\n}\n",
+     "double mover_e::calc_travel_distance(int from, int to, float time)\n{\n\tfloat length = get_segment_length(from, to);\n\tdouble speed[2];\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tdouble square[2];\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = (float)(square[1] - square[0]);\n\t\tdouble dist = diff / (length * 4.0) * time * time;\n\t\tdist += speed[0] * time;\n\n\t\tdouble acc = diff / (length * 2.0);\n\n\t\tif (acc < 0.0f && time > speed[0] / fabs(acc) && dist < length)\n\t\t\tdist = length;\n\t\tif (dist < 0.0f)\n\t\t\tdist = length;\n\t\treturn dist;\n\t}\n\treturn speed[0] * time;\n}\n"
     ],
     [
      "src/include/game/gen/mover_e.h",
-     "float vf_112(int from, int to, float time);",
-     "double vf_112(int from, int to, float time);"
+     "float calc_travel_distance(int from, int to, float time);",
+     "double calc_travel_distance(int from, int to, float time);"
     ],
     [
      "src/duke_base/classes/mover_e.cpp",
-     "float mover_e::vf_113(int from, int to, float dist)\n{\n\tfloat length = vf_115(from, to);\n\tvec2_t speed;\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tvec2_t square;\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = square[1] - square[0];\n\t\treturn (float)((sqrt(dist / length * diff + square[0]) - speed[0]) * (2.0f / diff * length));\n\t}\n\treturn dist / speed[0];\n}\n",
-     "double mover_e::vf_113(int from, int to, float dist)\n{\n\tfloat length = vf_115(from, to);\n\tdouble speed[2];\n\n\tspeed[0] = path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tdouble square[2];\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tdouble diff = square[1] - square[0];\n\t\treturn (sqrt((double)dist / length * diff + square[0]) - speed[0]) * (2.0 / diff * length);\n\t}\n\treturn dist / speed[0];\n}\n"
+     "float mover_e::calc_travel_time(int from, int to, float dist)\n{\n\tfloat length = get_segment_length(from, to);\n\tvec2_t speed;\n\n\tspeed[0] = (float)path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tvec2_t square;\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tfloat diff = square[1] - square[0];\n\t\treturn (float)((sqrt(dist / length * diff + square[0]) - speed[0]) * (2.0f / diff * length));\n\t}\n\treturn dist / speed[0];\n}\n",
+     "double mover_e::calc_travel_time(int from, int to, float dist)\n{\n\tfloat length = get_segment_length(from, to);\n\tdouble speed[2];\n\n\tspeed[0] = path->way_speed[from];\n\tspeed[1] = (float)path->way_speed[to];\n\n\tif (speed[0] != speed[1]) {\n\t\tdouble square[2];\n\n\t\tsquare[0] = speed[0] * speed[0];\n\t\tsquare[1] = speed[1] * speed[1];\n\n\t\tdouble diff = square[1] - square[0];\n\t\treturn (sqrt((double)dist / length * diff + square[0]) - speed[0]) * (2.0 / diff * length);\n\t}\n\treturn dist / speed[0];\n}\n"
     ],
     [
      "src/include/game/gen/mover_e.h",
-     "float vf_113(int from, int to, float dist);",
-     "double vf_113(int from, int to, float dist);"
+     "float calc_travel_time(int from, int to, float dist);",
+     "double calc_travel_time(int from, int to, float dist);"
     ],
     [
-     "src/duke_base/classes/class_12b838.cpp",
-     "float class_12b838::sub_35420(float time)\n{\n\tif (hyper_mode && hyper_mode->active == true)\n\t\treturn time / hyper_mode->speed;\n\treturn time;\n}\n",
-     "double class_12b838::sub_35420(float time)\n{\n\tif (hyper_mode && hyper_mode->active == true)\n\t\treturn (double)time / hyper_mode->speed;\n\treturn time;\n}\n"
+     "src/duke_base/classes/monst_base_e.cpp",
+     "float monst_base_e::scale_hyper_delay(float time)\n{\n\tif (hyper_mode && hyper_mode->active == true)\n\t\treturn time / hyper_mode->speed;\n\treturn time;\n}\n",
+     "double monst_base_e::scale_hyper_delay(float time)\n{\n\tif (hyper_mode && hyper_mode->active == true)\n\t\treturn (double)time / hyper_mode->speed;\n\treturn time;\n}\n"
     ],
     [
-     "src/include/game/gen/class_12b838.h",
-     "float sub_35420(float time);",
-     "double sub_35420(float time);"
+     "src/include/game/gen/monst_base_e.h",
+     "float scale_hyper_delay(float time);",
+     "double scale_hyper_delay(float time);"
     ],
     [
      "src/duke_base/classes/player_state_10.cpp",
-     "float player_state_10_t::sub_85160(float t, const float *y, const float *x, int i)\n{\n\treturn (t - x[i]) / (x[i + 1] - x[i]) * (y[i + 1] - y[i]) + y[i];\n}\n",
-     "float player_state_10_t::sub_85160(float t, const float *y, const float *x, int i)\n{\n\treturn (float)(((double)t - x[i]) / ((double)x[i + 1] - x[i]) * ((double)y[i + 1] - y[i]) + y[i]);\n}\n"
+     "float player_state_10_t::interpolate_segment(float t, const float *y, const float *x, int i)\n{\n\treturn (t - x[i]) / (x[i + 1] - x[i]) * (y[i + 1] - y[i]) + y[i];\n}\n",
+     "float player_state_10_t::interpolate_segment(float t, const float *y, const float *x, int i)\n{\n\treturn (float)(((double)t - x[i]) / ((double)x[i + 1] - x[i]) * ((double)y[i + 1] - y[i]) + y[i]);\n}\n"
     ],
     [
-     "src/duke_base/classes/class_137000.cpp",
-     "float class_137000::sub_8bc30(vec3_t pos, object_e *object, float radius)\n{\n\tfloat size = object->mass.bsphere.radius;\n\tvec3_t delta;\n\tif (object->type & 2)\n\t\tdelta.subm(pos, ((class_137000 *)object)->vf_94(&size));\n\telse\n\t\tdelta.subm(pos, object->get_world_pos());\n\tfloat length2 = delta.length_squared();\n\tfloat length = sqrtf(length2);\n\tif (length - size > radius)\n\t\treturn radius + 1.0f;\n\tfloat min_x = object->mass.bbox.min[0];\n\tfloat min_y = object->mass.bbox.min[1];\n\tfloat min_z = object->mass.bbox.min[2];\n\tfloat max_x = object->mass.bbox.max[0];\n\tfloat max_y = object->mass.bbox.max[1];\n\tfloat max_z = object->mass.bbox.max[2];\n\tbool in_x = false, in_y = false, in_z = false;\n\tif (delta[0] >= min_x && delta[0] <= max_x)\n\t\tin_x = true;\n\tif (delta[1] >= min_y && delta[1] <= max_y)\n\t\tin_y = true;\n\tif (delta[2] >= min_z && delta[2] <= max_z)\n\t\tin_z = true;\n\tif (in_x && in_y && in_z)\n\t\treturn 0.0f;\n\tfloat x0 = delta[0] - min_x;\n\tfloat x1 = delta[0] - max_x;\n\tfloat y0 = delta[1] - min_y;\n\tfloat y1 = delta[1] - max_y;\n\tfloat z0 = delta[2] - min_z;\n\tfloat z1 = delta[2] - max_z;\n\tx0 *= x0;\n\tx1 *= x1;\n\ty0 *= y0;\n\ty1 *= y1;\n\tz0 *= z0;\n\tz1 *= z1;\n\tfloat best = x0;\n\tbest += y1;\n\tbest += z1;\n\tvec3_t corner(min_x, max_y, max_z);\n\tfloat dist = x1;\n\tdist += y1;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, min_z);\n\t}\n\tfloat t = vec3_dot(delta, corner) / length2;\n\tif (t > 1.0f)\n\t\treturn 0.0f;\n\treturn (1.0f - t) * length;\n}\n",
-     "float class_137000::sub_8bc30(vec3_t pos, object_e *object, float radius)\n{\n\tfloat size = object->mass.bsphere.radius;\n\tvec3_t delta;\n\tif (object->type & 2)\n\t\tdelta.subm(pos, ((class_137000 *)object)->vf_94(&size));\n\telse\n\t\tdelta.subm(pos, object->get_world_pos());\n\tfloat length2 = delta.length_squared();\n\tfloat length = sqrtf(length2);\n\tif (length - size > radius)\n\t\treturn radius + 1.0f;\n\tfloat min_x = object->mass.bbox.min[0];\n\tfloat min_y = object->mass.bbox.min[1];\n\tfloat min_z = object->mass.bbox.min[2];\n\tfloat max_x = object->mass.bbox.max[0];\n\tfloat max_y = object->mass.bbox.max[1];\n\tfloat max_z = object->mass.bbox.max[2];\n\tbool in_x = false, in_y = false, in_z = false;\n\tif (delta[0] >= min_x && delta[0] <= max_x)\n\t\tin_x = true;\n\tif (delta[1] >= min_y && delta[1] <= max_y)\n\t\tin_y = true;\n\tif (delta[2] >= min_z && delta[2] <= max_z)\n\t\tin_z = true;\n\tif (in_x && in_y && in_z)\n\t\treturn 0.0f;\n\tfloat x0 = delta[0] - min_x;\n\tfloat x1 = delta[0] - max_x;\n\tfloat y0 = delta[1] - min_y;\n\tfloat y1 = delta[1] - max_y;\n\tfloat z0 = delta[2] - min_z;\n\tfloat z1 = delta[2] - max_z;\n\tx0 *= x0;\n\tx1 *= x1;\n\ty0 *= y0;\n\ty1 *= y1;\n\tz0 *= z0;\n\tz1 *= z1;\n\tfloat best = x0;\n\tbest += y1;\n\tbest += z1;\n\tvec3_t corner(min_x, max_y, max_z);\n\tfloat dist = x1;\n\tdist += y1;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, min_z);\n\t}\n\tfloat t = vec3_dot(delta, corner) / length2;\n\tif (t > 1.0f)\n\t\treturn 0.0f;\n\treturn (float)((1.0 - t) * length);\n}\n"
+     "src/duke_base/classes/actor_base_e.cpp",
+     "float actor_base_e::get_blast_distance(vec3_t pos, object_e *object, float radius)\n{\n\tfloat size = object->mass.bsphere.radius;\n\tvec3_t delta;\n\tif (object->type & 2)\n\t\tdelta.subm(pos, ((actor_base_e *)object)->get_hit_sphere(&size));\n\telse\n\t\tdelta.subm(pos, object->get_world_pos());\n\tfloat length2 = delta.length_squared();\n\tfloat length = sqrtf(length2);\n\tif (length - size > radius)\n\t\treturn radius + 1.0f;\n\tfloat min_x = object->mass.bbox.min[0];\n\tfloat min_y = object->mass.bbox.min[1];\n\tfloat min_z = object->mass.bbox.min[2];\n\tfloat max_x = object->mass.bbox.max[0];\n\tfloat max_y = object->mass.bbox.max[1];\n\tfloat max_z = object->mass.bbox.max[2];\n\tbool in_x = false, in_y = false, in_z = false;\n\tif (delta[0] >= min_x && delta[0] <= max_x)\n\t\tin_x = true;\n\tif (delta[1] >= min_y && delta[1] <= max_y)\n\t\tin_y = true;\n\tif (delta[2] >= min_z && delta[2] <= max_z)\n\t\tin_z = true;\n\tif (in_x && in_y && in_z)\n\t\treturn 0.0f;\n\tfloat x0 = delta[0] - min_x;\n\tfloat x1 = delta[0] - max_x;\n\tfloat y0 = delta[1] - min_y;\n\tfloat y1 = delta[1] - max_y;\n\tfloat z0 = delta[2] - min_z;\n\tfloat z1 = delta[2] - max_z;\n\tx0 *= x0;\n\tx1 *= x1;\n\ty0 *= y0;\n\ty1 *= y1;\n\tz0 *= z0;\n\tz1 *= z1;\n\tfloat best = x0;\n\tbest += y1;\n\tbest += z1;\n\tvec3_t corner(min_x, max_y, max_z);\n\tfloat dist = x1;\n\tdist += y1;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, min_z);\n\t}\n\tfloat t = vec3_dot(delta, corner) / length2;\n\tif (t > 1.0f)\n\t\treturn 0.0f;\n\treturn (1.0f - t) * length;\n}\n",
+     "float actor_base_e::get_blast_distance(vec3_t pos, object_e *object, float radius)\n{\n\tfloat size = object->mass.bsphere.radius;\n\tvec3_t delta;\n\tif (object->type & 2)\n\t\tdelta.subm(pos, ((actor_base_e *)object)->get_hit_sphere(&size));\n\telse\n\t\tdelta.subm(pos, object->get_world_pos());\n\tfloat length2 = delta.length_squared();\n\tfloat length = sqrtf(length2);\n\tif (length - size > radius)\n\t\treturn radius + 1.0f;\n\tfloat min_x = object->mass.bbox.min[0];\n\tfloat min_y = object->mass.bbox.min[1];\n\tfloat min_z = object->mass.bbox.min[2];\n\tfloat max_x = object->mass.bbox.max[0];\n\tfloat max_y = object->mass.bbox.max[1];\n\tfloat max_z = object->mass.bbox.max[2];\n\tbool in_x = false, in_y = false, in_z = false;\n\tif (delta[0] >= min_x && delta[0] <= max_x)\n\t\tin_x = true;\n\tif (delta[1] >= min_y && delta[1] <= max_y)\n\t\tin_y = true;\n\tif (delta[2] >= min_z && delta[2] <= max_z)\n\t\tin_z = true;\n\tif (in_x && in_y && in_z)\n\t\treturn 0.0f;\n\tfloat x0 = delta[0] - min_x;\n\tfloat x1 = delta[0] - max_x;\n\tfloat y0 = delta[1] - min_y;\n\tfloat y1 = delta[1] - max_y;\n\tfloat z0 = delta[2] - min_z;\n\tfloat z1 = delta[2] - max_z;\n\tx0 *= x0;\n\tx1 *= x1;\n\ty0 *= y0;\n\ty1 *= y1;\n\tz0 *= z0;\n\tz1 *= z1;\n\tfloat best = x0;\n\tbest += y1;\n\tbest += z1;\n\tvec3_t corner(min_x, max_y, max_z);\n\tfloat dist = x1;\n\tdist += y1;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y1;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, max_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z1;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, max_z);\n\t}\n\tdist = x1;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(max_x, min_y, min_z);\n\t}\n\tdist = x0;\n\tdist += y0;\n\tdist += z0;\n\tif (dist < best) {\n\t\tbest = dist;\n\t\tcorner.set(min_x, min_y, min_z);\n\t}\n\tfloat t = vec3_dot(delta, corner) / length2;\n\tif (t > 1.0f)\n\t\treturn 0.0f;\n\treturn (float)((1.0 - t) * length);\n}\n"
     ],
     [
      "src/duke_base/classes/particles_e.cpp",
@@ -3888,17 +3888,17 @@
      "\t\t\t{\n\t\t\t\tfloat y_ = (float)(rand() % 720), x_ = (float)(rand() % 720);\n\t\t\t\td->spin.set(x_, y_, 0.0f);\n\t\t\t}"
     ],
     [
-     "src/duke_base/classes/class_12b838.cpp",
+     "src/duke_base/classes/monst_base_e.cpp",
      "\t\t\t\t\toffset = vec3_t(rand() % (range * 2) - range, rand() % (range * 2), rand() % (range * 2) - range);",
      "\t\t\t\t\t{\n\t\t\t\t\t\tfloat z_ = rand() % (range * 2) - range, y_ = rand() % (range * 2), x_ = rand() % (range * 2) - range;\n\t\t\t\t\t\toffset = vec3_t(x_, y_, z_);\n\t\t\t\t\t}"
     ],
     [
-     "src/duke_base/classes/class_132820.cpp",
+     "src/duke_base/classes/powerup_e.cpp",
      "\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, (float)(rand() % 20 + 30), (float)(rand() % 20));",
      "\t\t\t{\n\t\t\t\tfloat z_ = (float)(rand() % 20), y_ = (float)(rand() % 20 + 30);\n\t\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, y_, z_);\n\t\t\t}"
     ],
     [
-     "src/duke_base/classes/class_132820.cpp",
+     "src/duke_base/classes/powerup_e.cpp",
      "\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, -(float)(rand() % 20 + 30), (float)(rand() % 20));",
      "\t\t\t{\n\t\t\t\tfloat z_ = (float)(rand() % 20), y_ = -(float)(rand() % 20 + 30);\n\t\t\t\tmotes[i].sprite->pos = vec3_t(0.0f, y_, z_);\n\t\t\t}"
     ],
@@ -4189,7 +4189,7 @@
     [
      "src/duke_base/game_process.cpp",
      "void game_base_proc_t::cmd_pause()\n{\n",
-     "void game_base_proc_t::cmd_pause()\n{\n\tif (cmd_argc() > 1) {\n\t\tif (mode == 7 && !demo_file && world) {\n\t\t\tsub_e4a20(!maps_asleep);\n\t\t\tport_situation.paused = maps_asleep;\n\t\t}\n\t\treturn;\n\t}\n"
+     "void game_base_proc_t::cmd_pause()\n{\n\tif (cmd_argc() > 1) {\n\t\tif (mode == 7 && !demo_file && world) {\n\t\t\tset_maps_asleep(!maps_asleep);\n\t\t\tport_situation.paused = maps_asleep;\n\t\t}\n\t\treturn;\n\t}\n"
     ]
    ]
   },
@@ -4199,8 +4199,8 @@
    "edits": [
     [
      "src/include/game/gen/ui_hdl_options_controls_e.h",
-     "\t// One action of the player and its keys. The names of the structure and of all members are ours.\n\tstruct action_t {\t// size 0x61\n\t\tchar alias[16];\t// 0x0: name of the impulse\n\t\tchar title[16];\t// 0x10: name on the screen\n\t\tchar key[32];\t// 0x20\n\t\tchar joystick_key[32];\t// 0x40\n\t\tbool used;\t// 0x60\n\t};\n\taction_t actions[255];\t// 0x1d4\n\tint count;\t// 0x6274\n\tint first;\t// 0x6278: action in the first of the 12 lines\n\tint selected;\t// 0x627c: action that waits for its new key, -1: none\n\tdouble blink_time;\t// 0x6280\n\tint enter_count;\t// 0x6288: the first return comes from the selection itself\n\tchar unk_628c[4];\n\tui_hdl_options_controls_e();\n\tvirtual ~ui_hdl_options_controls_e();\n\tvirtual void handler();\n\tvirtual bool vf_64(int id, int message, void *data, void *extra);\n\tvirtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);\n\tvirtual void vf_70();\n\tint add_action(impulse_t *impulse);\t// 0xa5ed0\n\tvoid read_actions();\t// 0xa62f0\n\tvoid update_lines();\t// 0xa6340\n\tbool joystick_has_force(int joystick);\t// 0xa67b0\n\tvoid next_joystick();\t// 0xa67e0\n\tvoid set_key(unsigned short code);\t// 0xa6890\n",
-     "\t// port/game/ui_hdl_options_controls.cpp\n\tint page, rows, first;\t// first: number of what stands in the first of the 12 lines\n\tint asking;\t// the action that waits for its new key, -1: none\n\tint pads;\n\tdouble asked_time, said_time, blink_time;\n\tui_view_e *page_label;\n\tui_hdl_options_controls_e();\n\tvirtual ~ui_hdl_options_controls_e();\n\tvirtual void handler();\n\tvirtual bool vf_64(int id, int message, void *data, void *extra);\n\tvirtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);\n\tvirtual ui_view_e *vf_66(ui_view_e *view);\n\tvirtual ui_view_e *vf_67(ui_view_e *view);\n\tvirtual void vf_70();\n\tvirtual void vf_71();\n\tvoid show_page(int n);\n\tvoid next_page(int step);\n\tvoid remember();\n\tbool scroll(int lines);\n\tint selected_line();\n\tvoid say(const char *text);\n\tvoid get_row(int row, char *title, char *value, char *right);\n\tvoid do_row(int row, int step);\n\tvoid set_line(ui_view_e *view, const char *text, const char *right, bool bright);\n\tvoid update_lines();\n\tvoid ask(int row);\n\tvoid end_asking(const char *text);\n\tvoid clear(int row, int kind);\n\tbool joystick_has_force(int joystick);\n\tvoid next_joystick(int step);\n"
+     "\t// One action of the player and its keys. The names of the structure and of all members are ours.\n\tstruct action_t {\t// size 0x61\n\t\tchar alias[16];\t// 0x0: name of the impulse\n\t\tchar title[16];\t// 0x10: name on the screen\n\t\tchar key[32];\t// 0x20\n\t\tchar joystick_key[32];\t// 0x40\n\t\tbool used;\t// 0x60\n\t};\n\taction_t actions[255];\t// 0x1d4\n\tint count;\t// 0x6274\n\tint first;\t// 0x6278: action in the first of the 12 lines\n\tint selected;\t// 0x627c: action that waits for its new key, -1: none\n\tdouble blink_time;\t// 0x6280\n\tint enter_count;\t// 0x6288: the first return comes from the selection itself\n\tchar unk_628c[4];\n\tui_hdl_options_controls_e();\n\tvirtual ~ui_hdl_options_controls_e();\n\tvirtual void handler();\n\tvirtual bool handle_view_id_message(int id, int message, void *data, void *extra);\n\tvirtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);\n\tvirtual void on_window_show();\n\tint add_action(impulse_t *impulse);\t// 0xa5ed0\n\tvoid read_actions();\t// 0xa62f0\n\tvoid update_lines();\t// 0xa6340\n\tbool joystick_has_force(int joystick);\t// 0xa67b0\n\tvoid next_joystick();\t// 0xa67e0\n\tvoid set_key(unsigned short code);\t// 0xa6890\n",
+     "\t// port/game/ui_hdl_options_controls.cpp\n\tint page, rows, first;\t// first: number of what stands in the first of the 12 lines\n\tint asking;\t// the action that waits for its new key, -1: none\n\tint pads;\n\tdouble asked_time, said_time, blink_time;\n\tui_view_e *page_label;\n\tui_hdl_options_controls_e();\n\tvirtual ~ui_hdl_options_controls_e();\n\tvirtual void handler();\n\tvirtual bool handle_view_id_message(int id, int message, void *data, void *extra);\n\tvirtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);\n\tvirtual ui_view_e *choose_next_tab_view(ui_view_e *view);\n\tvirtual ui_view_e *choose_prev_tab_view(ui_view_e *view);\n\tvirtual void on_window_show();\n\tvirtual void on_window_hide();\n\tvoid show_page(int n);\n\tvoid next_page(int step);\n\tvoid remember();\n\tbool scroll(int lines);\n\tint selected_line();\n\tvoid say(const char *text);\n\tvoid get_row(int row, char *title, char *value, char *right);\n\tvoid do_row(int row, int step);\n\tvoid set_line(ui_view_e *view, const char *text, const char *right, bool bright);\n\tvoid update_lines();\n\tvoid ask(int row);\n\tvoid end_asking(const char *text);\n\tvoid clear(int row, int kind);\n\tbool joystick_has_force(int joystick);\n\tvoid next_joystick(int step);\n"
     ]
    ]
   },
@@ -4226,8 +4226,67 @@
     ],
     [
      "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
-     "\tui_handler_default_e::handler();\n\tsub_a3ed0(false);\n",
-     "\tui_handler_default_e::handler();\n\tif (count > 4 && window && window->is_visible()) {\n\t\tport_input->list_here(50.0f, 418.0f, 150.0f);\n\t\tint steps = port_input->list_steps();\n\t\tif (steps < 0 && first > 0 || steps > 0 && first < count - 4)\n\t\t\tvf_64(steps < 0 ? 3 : 4, 5, 0, 0);\n\t\telse if (steps)\n\t\t\tport_input->list_end();\n\t}\n\tsub_a3ed0(false);\n"
+     "\tui_handler_default_e::handler();\n\tupdate_save_pictures(false);\n",
+     "\tui_handler_default_e::handler();\n\tif (count > 4 && window && window->is_visible()) {\n\t\tport_input->list_here(50.0f, 418.0f, 150.0f);\n\t\tint steps = port_input->list_steps();\n\t\tif (steps < 0 && first > 0 || steps > 0 && first < count - 4)\n\t\t\thandle_view_id_message(steps < 0 ? 3 : 4, 5, 0, 0);\n\t\telse if (steps)\n\t\t\tport_input->list_end();\n\t}\n\tupdate_save_pictures(false);\n"
+    ]
+   ]
+  },
+  {
+   "why": "a crash of the original, only in levels of others (no level of the game has a mover_curve): the lengths are worked out for the pieces between the points, but a mover that goes around in a circle also asks for the piece from the last point back to the first. It gets its length, too",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/mover_curve_e.cpp",
+     "mem_sys_alloc((way_point_count - 1) * sizeof(float));\n\tfor (unsigned int i = 0; i < way_point_count - 1; i++) {",
+     "mem_sys_alloc(way_point_count * sizeof(float));\n\tfor (unsigned int i = 0; i < way_point_count; i++) {\n\t\tunsigned int after = i + 1 < way_point_count ? i + 1 : 0;"
+    ],
+    [
+     "src/duke_base/classes/mover_curve_e.cpp",
+     "\t\t\tto = way_curve[i + 1] - way_point[i + 1];\n\t\t\tsmooth_curve(way_point[i], from, way_point[i + 1], to, t, &pos, &tangent);",
+     "\t\t\tto = way_curve[after] - way_point[after];\n\t\t\tsmooth_curve(way_point[i], from, way_point[after], to, t, &pos, &tangent);"
+    ]
+   ]
+  },
+  {
+   "why": "a crash of the original in levels of others: parts of a moving thing that name each other as parents in a circle; the search notices it, sets the next one to 0 and then uses it",
+   "port_only": true,
+   "edits": [
+    [
+     "src/duke_base/classes/mover_sub_e.cpp",
+     "\t\t\t\tmover = next;\n\t\t\t\tmass.coll_matcher",
+     "\t\t\t\tmover = next;\n\t\t\t\tif (!next) {\n\t\t\t\t\tspawn_search_stop();\n\t\t\t\t\tbreak;\n\t\t\t\t}\n\t\t\t\tmass.coll_matcher"
+    ]
+   ]
+  },
+  {
+   "why": "imp_alias in a file of settings: the number behind the last action was let through after the message, and a name could be longer than its 16 letters. Both wrote over what lies behind",
+   "port_only": true,
+   "edits": [
+    [
+     "src/prism3d/impulse.cpp",
+     "\tif (i < 0 || i > IMPULSES)\n\t\terror(\"unknown impulse alias\");\n\tv_strncpy0(impulses[i].alias, argv[2], sizeof(impulses[i]));",
+     "\tif (i < 0 || i >= IMPULSES) {\n\t\terror(\"unknown impulse alias\");\n\t\treturn;\n\t}\n\tv_strncpy0(impulses[i].alias, argv[2], sizeof(impulses[i].alias));"
+    ]
+   ]
+  },
+  {
+   "why": "a model with a bone whose parent is the one behind the last bone, and an animation of a boss whose special word has exactly 64 letters: one place too far in both cases. Nothing in the game has them",
+   "port_only": true,
+   "edits": [
+    [
+     "src/granny/skeleton_reader.cpp",
+     "if (ParentIndex > Skeleton.GetBoneCount())",
+     "if (ParentIndex >= Skeleton.GetBoneCount())"
+    ],
+    [
+     "src/duke_base/classes/boss_queenroach_e.cpp",
+     "strlen(anim_def->get_value(\"special\", -1)) > 64",
+     "strlen(anim_def->get_value(\"special\", -1)) > 63"
+    ],
+    [
+     "src/duke_base/classes/boss_porkchopper_e.cpp",
+     "strlen(anim_def->get_value(\"special\", -1)) > 64",
+     "strlen(anim_def->get_value(\"special\", -1)) > 63"
     ]
    ]
   }

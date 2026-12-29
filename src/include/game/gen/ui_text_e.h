@@ -1,4 +1,4 @@
-// ui_text: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_text: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_TEXT_E_H
 #define GAME_UI_TEXT_E_H
 #include "game/gen/ui_view_e.h"
@@ -16,8 +16,8 @@ public:
 	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
-	virtual void vf_70();
-	virtual void vf_83(int flags);
+	virtual void draw_view();
+	virtual void on_view_changed(int flags);
 	static evalue_def_t evd_text;
 	static evalue_def_t *last_evalue_def() { return &evd_text; }
 };

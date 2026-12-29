@@ -248,7 +248,7 @@ The word `state FILE` of a script writes them for every frame, with the place in
 - *Random numbers*: `rand()` is the one of Visual C++ (`include/prelude.h`), 0 to 32767. That of other systems goes to 2147483647. The entity `rnd` compares with half of 32767 when its range is two values, so it nearly always gave the larger one there;
   the campaign has none with such a range, levels of others may. On Android something else in the process also drew numbers, so the debris flew in another way each time.
 - *Local variables that nobody has set*: small ones are 0 (`engine-flags` in `CMakeLists.txt`), a safety net. Where the original was seen to find something else that counts, the variable gets that value ([UNSET.md](UNSET.md)).
-  `spawner_entity_e::sub_b6450` turns the velocity of what it throws out by such an angle: next to 0 in the original, so the ego of `demo002` flies up; the optimiser of today left the calculation out, and it fell to the ground at once (seen on Windows and on the Pi).
+  `spawner_entity_e::launch_spawned_entity` turns the velocity of what it throws out by such an angle: next to 0 in the original, so the ego of `demo002` flies up; the optimiser of today left the calculation out, and it fell to the ground at once (seen on Windows and on the Pi).
 - *Members that no constructor sets*: the memory of a new object is 0 (`port_zeroed` in `include/prelude.h`), a safety net as well. `cloak_alpha` of the boss in `e06p03_a02` was the one that changed the random numbers; it has a value of its own now.
   With glibc `MALLOC_PERTURB_=255` fills new memory with 0 and `=128` with 0x7f: both must give the same states.
 - *The order of equal elements*: `qsort` is that of Microsoft's library (`platform/sort.cpp`, compared with `msvcrt.dll` by `run.py sort`), which exchanges two equal elements. Those of Linux and Android leave them. `actor_proj_bullet_e` sorts what a shot hits by whole units of
@@ -361,7 +361,7 @@ The window is not closed when another program comes to the front.
 
 **Render scale.** `r_scale` (percent, 25 to 200, kept in the settings) is the size of the picture of the world only. With another value than 100 the world has a buffer of its own; before the first text or picture of
 the 2D layer it is brought to full size, with its depth (`finish_world`), so menus, displays and text are always sharp. The entry "resolution" of the graphics menu sets it: 25, then 30 to 100 in steps of 10, on the PC
-also 150 and 200. Its label is changed when it is looked up (`game_module_t::sub_e8070`), in English for all languages.
+also 150 and 200. Its label is changed when it is looked up (`game_module_t::expand_localized_text`), in English for all languages.
 
 **Graphics menu.** Three more entries of the original would do nothing here and give their places to what the port has (agreed with the owner, 2026-12-26): DRIVER is WIDESCREEN VIEW (`r_widescreen`), RENDERER is VSYNC (`r_sync`),
 TEXTURE QUALITY is FRAME LIMIT (`r_maxfps`). The script of the page is that of the game; the handler puts a slider like that for gamma in the first line when the page opens (`port/functions/ui_hdl_options_graphics.cpp`).
@@ -369,7 +369,7 @@ The world behind the menu follows this slider; the setting itself changes only w
 They hold for textures with smaller copies (the world and the models); pictures of the 2D layer stay as they are. On Android VSYNC and FULLSCREEN are hidden: the app always covers the screen and the system never tears a picture.
 
 **Shape.** As in the original (owner's decision, 2026-12-26): `g_cam_fov` is the angle of the longer side of the screen. A wide screen shows the width of 4:3 and less above and below: a quarter less at 16:9.
-Versions 0.1 to 0.12 showed the whole 4:3 picture and more beside it. That changed the game: enemies wake when they are in view (`class_137378::draw`), the X-3000 kills all that are, and shots end at the sides of the view (`sub_e8540`).
+Versions 0.1 to 0.12 showed the whole 4:3 picture and more beside it. That changed the game: enemies wake when they are in view (`actor_game_fielder_e::draw`), the X-3000 kills all that are, and shots end at the sides of the view (`clip_ray_to_view_sides`).
 The 2D layer keeps its -1 to 1 for the 4:3 part. A picture from the left to the right edge of it (black, bars of films, console) goes on to the edges of the window (`rend_sub_bitmap`). The original stretches the 2D layer over the whole screen; the port does not. The big sign behind the main menu follows the 2D layer (`port_menu_angle`).
 `r_widescreen` (0 to 100, 0 as it comes) gives more on a wide screen: at 100 the whole height of 4:3 and more at the sides, between them a part of the way. `port_camera_angle` turns it into another angle for the three cameras,
 as if `g_cam_fov` were changed, so what the player sees, shots, and monsters that wake in view always agree. With 100 that is the rule of versions 0.1 to 0.12.
@@ -428,7 +428,7 @@ Size, strength, places and the rest of the settings are kept in `config.cfg`. No
 
 **Where Android's C library differs** (`include/crt_posix.h`, `prelude.h`): `src/` has Microsoft's numbers for the flags of `open` (0x101), so `_O_*` keep them and are translated at the call. Android has a
 `sincos` of its own, which the compiler calls for a pair of `sin` and `cos`; the engine's is renamed. SDL takes relative names from another folder than the C library, so `sdl_files.cpp` makes them absolute.
-New memory is often zero on Android and hardly ever on Windows: that brought out a wrong class in `actor_player_e::sub_7d1e0` (corrected in `src/`), with which no trigger of a level worked.
+New memory is often zero on Android and hardly ever on Windows: that brought out a wrong class in `actor_player_e::process_active_areas` (corrected in `src/`), with which no trigger of a level worked.
 
 ## Granny
 

@@ -1,4 +1,4 @@
-// ui_hdl_options_graphics: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_hdl_options_graphics: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HDL_OPTIONS_GRAPHICS_E_H
 #define GAME_UI_HDL_OPTIONS_GRAPHICS_E_H
 #include "game/gen/ui_handler_default_e.h"
@@ -31,8 +31,8 @@ public:
 	ui_hdl_options_graphics_e();
 	virtual ~ui_hdl_options_graphics_e();
 	virtual void handler();
-	virtual bool vf_64(int id, int message, void *data, void *extra);
-	virtual void vf_70();
+	virtual bool handle_view_id_message(int id, int message, void *data, void *extra);
+	virtual void on_window_show();
 	void update_device();	// 0xa77f0
 	void update_renderer();	// 0xa78e0
 	void update_fullscreen();	// 0xa7ab0

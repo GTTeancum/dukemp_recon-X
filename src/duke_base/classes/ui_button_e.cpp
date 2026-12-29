@@ -21,7 +21,7 @@ evalue_def_t ui_button_e::evd_type = { &ui_button_e::evd_commands, "type", 0, ""
 
 ui_button_e::ui_button_e()
 {
-	field_258 = 0;
+	button_type = 0;
 	n_pml_flags = 0;
 	s_pml_flags = 0;
 	s2_pml_flags = 0;
@@ -29,8 +29,8 @@ ui_button_e::ui_button_e()
 	p_pml_flags = 0;
 	type[0] = 0;
 	commands_count = 0;
-	field_254 = false;
-	field_304 = false;
+	pushed = false;
+	has_pml_bounds = false;
 	for (int i = 0; i < 5; i++) {
 		cached[i] = false;
 	}
@@ -51,10 +51,10 @@ ui_button_e::~ui_button_e()
 {
 }
 
-void ui_button_e::vf_70()
+void ui_button_e::draw_view()
 {
-	ui_view_e::vf_70();
-	if (!(window && window->field_20c) && !field_304 && !area_set) {
+	ui_view_e::draw_view();
+	if (!(window && window->field_20c) && !has_pml_bounds && !area_set) {
 		ui_set_pml_ref(this);
 		pml_set_bounds(&screen_coords);
 		rect_t bounds, other;
@@ -72,7 +72,7 @@ void ui_button_e::vf_70()
 		area.r = csystem_width(screen_area.width()) + area.l;
 		area.b = csystem_height(screen_area.b - screen_coords.b) + coords.b;
 		area.t = csystem_height(screen_area.height()) + area.b;
-		field_304 = true;
+		has_pml_bounds = true;
 	}
 	if (!is_visible()) {
 		return;
@@ -111,7 +111,7 @@ void ui_button_e::vf_70()
 		}
 	}
 	if (is_enabled()) {
-		if (field_254) {
+		if (pushed) {
 			if (type && is_selected() && s2_pml.get_text()[0]) {
 				pml_buffer_flush(&buffers[2], 0, 0);
 			} else {
@@ -136,36 +136,36 @@ void ui_button_e::handler()
 		s2_pml_flags &= ~4;
 		p_pml_flags &= ~4;
 		d_pml_flags &= ~4;
-		vf_83(0x10);
+		on_view_changed(0x10);
 	}
 }
 
-void ui_button_e::vf_78(ui_event_t *event)
+void ui_button_e::handle_ui_event(ui_event_t *event)
 {
-	ui_view_e::vf_78(event);
+	ui_view_e::handle_ui_event(event);
 	if (window && window->field_20c) {
 		return;
 	}
 	if (!is_selected()) {
 		return;
 	}
-	if (field_258 == 1) {
+	if (button_type == 1) {
 		if (ui_get_ctrlcallback()(event) & 1) {
-			vf_86();
+			press_button();
 			event->type = UIE_NONE;
 		}
-	} else if (field_258 == 2) {
+	} else if (button_type == 2) {
 		if (ui_get_ctrlcallback()(event) & 1) {
-			vf_86();
+			press_button();
 			event->type = UIE_NONE;
 		}
-	} else if (field_258 == 0) {
+	} else if (button_type == 0) {
 		if (ui_get_ctrlcallback()(event) & 1) {
-			vf_85(true);
+			set_pushed(true);
 			event->type = UIE_NONE;
 		}
 		if (ui_get_ctrlcallback()(event) & 2) {
-			vf_86();
+			press_button();
 			event->type = UIE_NONE;
 		}
 	}
@@ -175,32 +175,32 @@ void ui_button_e::init()
 {
 	ui_view_e::init();
 	if (!stricmp(type, "check")) {
-		field_258 = 1;
+		button_type = 1;
 	} else if (!stricmp(type, "radio")) {
-		field_258 = 2;
+		button_type = 2;
 	}
 }
 
-bool ui_button_e::vf_84()
+bool ui_button_e::is_pushed()
 {
-	return field_254;
+	return pushed;
 }
 
-bool ui_button_e::vf_85(bool on)
+bool ui_button_e::set_pushed(bool on)
 {
-	bool old = field_254;
-	field_254 = on;
-	if (field_258 == 2 && owner && on) {
+	bool old = pushed;
+	pushed = on;
+	if (button_type == 2 && owner && on) {
 		for (entity_base_t *e = owner->child_list; e; e = e->next_in_context) {
 			if (e != this && (e->type_user & 2)) {
-				((ui_button_e *)e)->vf_85(false);
+				((ui_button_e *)e)->set_pushed(false);
 			}
 		}
 	}
 	return old;
 }
 
-void ui_button_e::vf_87(int index, const char *command)
+void ui_button_e::set_button_command(int index, const char *command)
 {
 	if (index < 0) {
 		for (int i = 0; i < 16; i++) {
@@ -211,61 +211,61 @@ void ui_button_e::vf_87(int index, const char *command)
 	}
 }
 
-bool ui_button_e::vf_72(const char *command)
+bool ui_button_e::run_view_command(const char *command)
 {
-	bool handled = ui_view_e::vf_72(command);
+	bool handled = ui_view_e::run_view_command(command);
 	if (handled) {
 		return handled;
 	}
 	arg_t args;
 	args.separate(command, ' ', -1, true, false);
 	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "push")) {
-		vf_85(v_atoi(args.argv[2]) != 0);
+		set_pushed(v_atoi(args.argv[2]) != 0);
 		return true;
 	}
 	if ((args.argc == 3 || args.argc == 4) && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_cmd")) {
-		vf_87(v_atoi(args.argv[2]), args.argv[3]);
+		set_button_command(v_atoi(args.argv[2]), args.argv[3]);
 		return true;
 	}
 	if (args.argc == 2 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "press")) {
-		vf_86();
+		press_button();
 		return true;
 	}
 	return false;
 }
 
-void ui_button_e::vf_86()
+void ui_button_e::press_button()
 {
-	if (field_258 == 1) {
-		vf_85(!vf_84());
-	} else if (field_258 == 2) {
-		vf_85(true);
+	if (button_type == 1) {
+		set_pushed(!is_pushed());
+	} else if (button_type == 2) {
+		set_pushed(true);
 	} else {
-		vf_85(false);
+		set_pushed(false);
 	}
-	vf_80(this, 5, 0, 0);
+	dispatch_view_message(this, 5, 0, 0);
 	for (int i = 0; !(window && window->field_20c) && i < 16 && commands[i].get_text()[0]; i++) {
-		vf_72(commands[i].get_text());
+		run_view_command(commands[i].get_text());
 	}
 }
 
-void ui_button_e::vf_83(int flags)
+void ui_button_e::on_view_changed(int flags)
 {
 	if (flags & 0x1d) {
-		field_304 = false;
+		has_pml_bounds = false;
 	}
 	if (flags & 0x11) {
 		for (int i = 0; i < 5; i++) {
 			cached[i] = false;
 		}
 	}
-	ui_view_e::vf_83(flags);
+	ui_view_e::on_view_changed(flags);
 }
 
-bool ui_button_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
+bool ui_button_e::dispatch_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
-	if (message == 1 && !field_258) {
-		vf_85(0);
+	if (message == 1 && !button_type) {
+		set_pushed(0);
 	}
-	return ui_view_e::vf_80(view, message, data, extra);
+	return ui_view_e::dispatch_view_message(view, message, data, extra);
 }

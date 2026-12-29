@@ -30,7 +30,7 @@ ui_light_e::~ui_light_e()
 void ui_light_e::init()
 {
 	ui_view_e::init();
-	light = (light_e *)game_module->sub_e9120(process_get("__ui_proc"), "plain_light", 0);
+	light = (light_e *)game_module->spawn_unsaved_entity(process_get("__ui_proc"), "plain_light", 0);
 	if (light) {
 		light->mass.r_position = position;
 		light->mass.color = color;
@@ -39,7 +39,7 @@ void ui_light_e::init()
 	}
 }
 
-void ui_light_e::vf_70()
+void ui_light_e::draw_view()
 {
 	if (light) {
 		vec3_t camera;

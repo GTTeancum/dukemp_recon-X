@@ -1,4 +1,4 @@
-// map_change: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// map_change: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MAP_CHANGE_E_H
 #define GAME_MAP_CHANGE_E_H
 #include "game/gen/area_waypoint_e.h"
@@ -14,13 +14,13 @@ public:
 	int fade_style;	// 0xbe0
 	bool loading_message;	// 0xbe4
 	pin_t force_change;	// 0xbe8
-	int field_c50;	// 0xc50
-	entity_proc_t *field_c54;	// 0xc54
-	bool field_c58;	// 0xc58
-	actor_player_e *field_c5c;	// 0xc5c
-	int field_c60;	// 0xc60
-	float field_c64;	// 0xc64
-	int field_c68;	// 0xc68
+	int change_stage;	// 0xc50
+	entity_proc_t *destination_server;	// 0xc54
+	bool change_armed;	// 0xc58
+	actor_player_e *departing_player;	// 0xc5c
+	int fade_state;	// 0xc60
+	float fade_start_time;	// 0xc64
+	int arrival_wait_frames;	// 0xc68
 	map_change_e();
 	virtual ~map_change_e();
 	virtual evalue_def_t *get_evalue_root() { return &evd_loading_message; }
@@ -29,8 +29,8 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void net_recv_update(bool);
-	virtual void vf_111(actor_player_e *player);
-	void sub_9ad00();
+	virtual void handle_actor(actor_player_e *player);
+	void advance_map_change();	// 0x9ad00
 	static evalue_def_t evd_rotation, evd_target_map, evd_target_dest, evd_change_type, evd_fade_style, evd_loading_message;
 	static evalue_def_t *last_evalue_def() { return &evd_loading_message; }
 };

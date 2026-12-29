@@ -1,11 +1,11 @@
-// script_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// script_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_SCRIPT_ENTITY_E_H
 #define GAME_SCRIPT_ENTITY_E_H
 #include "game/game.h"
 
 extern const char *classname_script_entity;
 
-class class_137000;
+class actor_base_e;
 class utility_track_e;
 
 // Running command of a script; all names ours.
@@ -29,7 +29,7 @@ public:
 	vec3_t *pointlist;	// 0xa18
 	int pointlist_count;	// 0xa1c
 	dstring_t *entity_name;	// 0xa20
-	class_137000 **entities;	// 0xa24
+	actor_base_e **entities;	// 0xa24
 	int entity_name_count;	// 0xa28
 	int *target_type;	// 0xa2c
 	int target_type_count;	// 0xa30
@@ -87,7 +87,7 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	void sub_b40f0();
+	void request_script_start();	// 0xb40f0
 	void send_skip();	// 0xb4110
 	void run_script();	// 0xb4140: starts and ends commands
 	void move_entities();	// 0xb4a60

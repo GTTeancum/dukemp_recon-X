@@ -1,11 +1,11 @@
-// waves_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// waves_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_WAVES_LIGHT_E_H
 #define GAME_WAVES_LIGHT_E_H
 #include "game/game.h"
 
 class waves_light_e : public light_e {	// size 0xb04
 public:
-	float field_a80;	// 0xa80
+	float wave_phase;	// 0xa80
 	float speed;	// 0xa84
 	float wave_size_x;	// 0xa88
 	float wave_size_y;	// 0xa8c

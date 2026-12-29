@@ -1,4 +1,4 @@
-// strobe_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// strobe_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_STROBE_LIGHT_E_H
 #define GAME_STROBE_LIGHT_E_H
 #include "game/game.h"
@@ -8,8 +8,8 @@ public:
 	float on_value;	// 0xa80
 	float off_value;	// 0xa84
 	float frequency;	// 0xa88
-	float field_a8c;	// 0xa8c, time in the current phase
-	bool field_a90;	// 0xa90
+	float phase_time;	// 0xa8c, time in the current phase
+	bool on_phase;	// 0xa90
 	char unk_a91[3];
 	float period;	// 0xa94, 1 / frequency
 	bool start_on;	// 0xa98

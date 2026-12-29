@@ -16,7 +16,7 @@ static const char *enum_rot_type[] = { "Linear", (const char *)0, "Smooth", (con
 static vec3_t rot_begin_default(0.0f, 0.0f, 0.0f);
 static vec3_t rot_end_default(0.0f, 0.0f, 0.0f);
 
-evalue_def_t seesaw_e::evd_rot_begin = { class_145ea0::last_evalue_def(), "rot_begin", 0, &rot_begin_default, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(seesaw_e, rot_begin), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t seesaw_e::evd_rot_begin = { map_object_e::last_evalue_def(), "rot_begin", 0, &rot_begin_default, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(seesaw_e, rot_begin), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t seesaw_e::evd_rot_end = { &seesaw_e::evd_rot_begin, "rot_end", 0, &rot_end_default, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(seesaw_e, rot_end), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t seesaw_e::evd_cycle_time = { &seesaw_e::evd_rot_end, "cycle_time", 0, &def_cycle_time, ET_REAL, 0x0, 4, -1, offsetof(seesaw_e, cycle_time), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t seesaw_e::evd_rot_type = { &seesaw_e::evd_cycle_time, "rot_type", 0, &def_rot_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(seesaw_e, rot_type), -1, -1, 0, ME_INT, (void *)enum_rot_type };
@@ -68,7 +68,7 @@ seesaw_e::~seesaw_e()
 
 void seesaw_e::pre_init()
 {
-	class_145ea0::pre_init();
+	map_object_e::pre_init();
 	vec3_lerp(&rot_middle, &rot_begin, &rot_end, 0.5f);
 	active.receive(sid, uid, start_active);
 }
@@ -134,7 +134,7 @@ void seesaw_e::arrived()
 
 void seesaw_e::handler()
 {
-	class_145ea0::handler();
+	map_object_e::handler();
 	if (from && to) {
 		if (!cycling.value)
 			cycling.send(sid, uid, 1);

@@ -1,12 +1,12 @@
-// wave_effector: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// wave_effector: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_WAVE_EFFECTOR_E_H
 #define GAME_WAVE_EFFECTOR_E_H
-#include "game/gen/class_145ea0.h"
+#include "game/gen/map_object_e.h"
 #include "game/wave_set.h"
 
 extern const char *classname_wave_effector;
 
-class wave_effector_e : public class_145ea0 {	// size 0xd00
+class wave_effector_e : public map_object_e {	// size 0xd00
 public:
 	float *wave_amplitude;	// 0xb08
 	int wave_count;	// 0xb0c

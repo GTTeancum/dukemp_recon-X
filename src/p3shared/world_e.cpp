@@ -24,7 +24,7 @@ world_e::world_e()
 	lightmap_item = 0;
 	visible_item = 0;
 	unk_a20 = 0;
-	unk_a28 = 0;
+	texture_item = 0;
 	mesh_item = 0;
 	box_item = 0;
 	mass.physics = true;

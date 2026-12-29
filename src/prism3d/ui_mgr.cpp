@@ -236,7 +236,7 @@ void ui_mgr_t::command()
 		if (args.argc >= 3) {
 			float x = v_atof(args.argv[1]);
 			float y = v_atof(args.argv[2]);
-			w->vf_88(w->from_x(x), w->from_y(y));
+			w->set_window_offset(w->from_x(x), w->from_y(y));
 		}
 		wshow(w, false);
 	} else if (!_stricmp(what, "h")) {
@@ -269,7 +269,7 @@ void ui_mgr_t::command()
 		if (args.argc >= 3) {
 			float x = v_atof(args.argv[1]);
 			float y = v_atof(args.argv[2]);
-			w->vf_88(w->from_x(x), w->from_y(y));
+			w->set_window_offset(w->from_x(x), w->from_y(y));
 		}
 		wshow(w, false);
 	} else if (!_stricmp(what, "c")) {
@@ -278,7 +278,7 @@ void ui_mgr_t::command()
 		else {
 			ui_window_e *w = wget(wclass, name, false);
 			if (w)
-				w->vf_72(parameters);
+				w->run_view_command(parameters);
 		}
 	}
 }
@@ -357,27 +357,27 @@ void ui_mgr_t::handler()
 	while ((ev = get_event()) != 0) {
 		for (i = 0; i < phigh && ev->type; i++) {
 			if (panel[i] && panel[i]->is_visible() && ev->type == UIE_POINTER && !ev->pointer.button)
-				panel[i]->vf_88(ev->pointer.x + 1.0f, ev->pointer.y - 1.0f);
+				panel[i]->set_window_offset(ev->pointer.x + 1.0f, ev->pointer.y - 1.0f);
 		}
 		if (ev->type != UIE_KEY && ev->type != UIE_JOY) {
 			bool taken = false;
 			for (node = shown.get_first(); node && ev->type; node = node->next) {
 				ui_window_e *w = (ui_window_e *)node->ptr;
 				if (ev->type == UIE_POINTER && !taken)
-					w->vf_78(ev);
+					w->handle_ui_event(ev);
 				if (w->mouse_view)
 					taken = true;
-				if (w->field_208 & UIW_MODAL)
+				if (w->window_flags & UIW_MODAL)
 					break;
 			}
 		} else {
 			for (node = shown.get_first(); node && ev->type; node = node->next) {
 				ui_window_e *w = (ui_window_e *)node->ptr;
-				if (w->field_208 & UIW_KEY_WATCHER)
-					w->vf_78(ev);
+				if (w->window_flags & UIW_KEY_WATCHER)
+					w->handle_ui_event(ev);
 			}
 			if (focused)
-				focused->vf_78(ev);
+				focused->handle_ui_event(ev);
 		}
 	}
 
@@ -387,15 +387,15 @@ void ui_mgr_t::handler()
 			wshow(splash, false);
 			hide = true;
 		}
-		splash->vf_70();
+		splash->draw_view();
 		if (hide)
 			whide(splash);
 	} else {
 		for (node = shown.get_last(); node; node = node->prev)
-			((ui_window_e *)node->ptr)->vf_70();
+			((ui_window_e *)node->ptr)->draw_view();
 		for (i = 0; i < phigh; i++) {
 			if (panel[i] && panel[i]->is_visible())
-				panel[i]->vf_70();
+				panel[i]->draw_view();
 		}
 	}
 }
@@ -422,7 +422,7 @@ void ui_mgr_t::pinsert(int i, ui_window_e *w)
 	ev.pointer.button = 0;
 	premove(i);
 	w->refs++;
-	w->vf_78(&ev);
+	w->handle_ui_event(&ev);
 	panel[i] = w;
 	if (i >= phigh)
 		phigh = i + 1;
@@ -436,7 +436,7 @@ ui_window_e *ui_mgr_t::winsert_ptr(const char *wclass, const char *name, int fla
 	if (wclass)
 		ui_window_e::evd_wclass.set(w, &ui_window_e::evd_wclass, 0, wclass);
 	w->set_handler(handler);
-	w->field_208 = flags;
+	w->window_flags = flags;
 	w->set_active(false);
 	link_hidden(w);
 	return w;
@@ -493,9 +493,9 @@ void ui_mgr_t::whide(ui_window_e *w)
 	if (w->is_visible()) {
 		shown.remove_pos(shown.find_ptr(w, 0));
 		link_hidden(w);
-		if (!(w->field_208 & UIW_NO_LOCK))
+		if (!(w->window_flags & UIW_NO_LOCK))
 			unlock_keys();
-		w->vf_77(0);
+		w->set_visible(0);
 		if (w == focused) {
 			w = 0;
 			if (shown.get_count()) {
@@ -504,8 +504,8 @@ void ui_mgr_t::whide(ui_window_e *w)
 				do {
 					next = (ui_window_e *)node->ptr;
 					node = node->next;
-				} while ((next->field_208 & UIW_NO_FOCUS) && node);
-				if (!(next->field_208 & UIW_NO_FOCUS))
+				} while ((next->window_flags & UIW_NO_FOCUS) && node);
+				if (!(next->window_flags & UIW_NO_FOCUS))
 					w = next;
 			}
 			wfocus(w);
@@ -515,7 +515,7 @@ void ui_mgr_t::whide(ui_window_e *w)
 
 static inline bool is_topmost(const vptrlist_t::node_t *n)
 {
-	return n && (((ui_window_e *)n->ptr)->field_208 & UIW_TOPMOST);
+	return n && (((ui_window_e *)n->ptr)->window_flags & UIW_TOPMOST);
 }
 
 void ui_mgr_t::link_hidden(ui_window_e *w)
@@ -527,22 +527,22 @@ void ui_mgr_t::link_shown(ui_window_e *w, bool bottom)
 {
 	vptrlist_t::node_t *node;
 
-	if (!(w->field_208 & UIW_BOTTOMMOST) && !bottom) {
+	if (!(w->window_flags & UIW_BOTTOMMOST) && !bottom) {
 		bool focus = true;
 		node = shown.get_first();
 		while (is_topmost(node)) {
-			focus &= (((ui_window_e *)node->ptr)->field_208 & UIW_NO_FOCUS) != 0;
+			focus &= (((ui_window_e *)node->ptr)->window_flags & UIW_NO_FOCUS) != 0;
 			node = node->next;
 		}
 		if (node)
 			shown.insert(node, w);
 		else
 			shown.append(w);
-		if (focus && !(w->field_208 & UIW_NO_FOCUS))
+		if (focus && !(w->window_flags & UIW_NO_FOCUS))
 			wfocus(w);
 	} else {
 		for (node = shown.get_last(); node; node = node->prev) {
-			if (!(((ui_window_e *)node->ptr)->field_208 & UIW_BOTTOMMOST)) {
+			if (!(((ui_window_e *)node->ptr)->window_flags & UIW_BOTTOMMOST)) {
 				shown.append(node, w);
 				return;
 			}
@@ -556,11 +556,11 @@ void ui_mgr_t::wfocus(ui_window_e *w)
 	if (focused != w) {
 		if (focused) {
 			focused->set_selected_view(0);
-			focused->vf_80(focused, UIN_UNFOCUS, 0, 0);
+			focused->dispatch_view_message(focused, UIN_UNFOCUS, 0, 0);
 		}
 		focused = w;
 		if (w)
-			w->vf_80(w, UIN_FOCUS, 0, 0);
+			w->dispatch_view_message(w, UIN_FOCUS, 0, 0);
 	}
 }
 
@@ -576,7 +576,7 @@ void ui_mgr_t::wshow(ui_window_e *w, bool bottom)
 		}
 		hidden.remove_pos(hidden.find_ptr(w, 0));
 		link_shown(w, bottom);
-		if (!(w->field_208 & UIW_NO_LOCK))
+		if (!(w->window_flags & UIW_NO_LOCK))
 			lock_keys();
 		ui_event_t ev;
 		ev.type = UIE_POINTER;
@@ -584,8 +584,8 @@ void ui_mgr_t::wshow(ui_window_e *w, bool bottom)
 		ev.pointer.down = false;
 		inp_cursor_info(&ev.pointer.x, &ev.pointer.y);
 		w->set_active(true);
-		w->vf_78(&ev);
-		w->vf_77(1);
+		w->handle_ui_event(&ev);
+		w->set_visible(1);
 	}
 }
 
@@ -599,7 +599,7 @@ void ui_mgr_t::worder(ui_window_e *w, bool bottom)
 		ev.pointer.button = 0;
 		ev.pointer.down = false;
 		inp_cursor_info(&ev.pointer.x, &ev.pointer.y);
-		w->vf_78(&ev);
+		w->handle_ui_event(&ev);
 	}
 }
 
@@ -750,9 +750,9 @@ void ui_mgr_t::print_list(vptrlist_t *list)
 		ui_window_e *w = (ui_window_e *)node->ptr;
 		message(" %-21s%-20s  %-1c%-1c     %-1s%-1s%-1s%-1s%-1s%-1s  %-15s",
 			w->name, w->wclass, w->is_active() ? 'A' : 'a', w->is_visible() ? 'V' : 'v',
-			w->field_208 & UIW_MODAL ? "m" : ".", w->field_208 & UIW_VIEW ? "v" : ".", w->field_208 & UIW_NO_LOCK ? "l" : ".",
-			w->field_208 & UIW_TOPMOST ? "t" : w->field_208 & UIW_BOTTOMMOST ? "b" : ".",
-			w->field_208 & UIW_NO_FOCUS ? "f" : ".", w->field_208 & UIW_KEY_WATCHER ? "k" : ".",
+			w->window_flags & UIW_MODAL ? "m" : ".", w->window_flags & UIW_VIEW ? "v" : ".", w->window_flags & UIW_NO_LOCK ? "l" : ".",
+			w->window_flags & UIW_TOPMOST ? "t" : w->window_flags & UIW_BOTTOMMOST ? "b" : ".",
+			w->window_flags & UIW_NO_FOCUS ? "f" : ".", w->window_flags & UIW_KEY_WATCHER ? "k" : ".",
 			w->handler_entity ? w->handler_entity->get_classname() : "[no handler]");
 	}
 }

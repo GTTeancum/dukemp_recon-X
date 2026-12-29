@@ -53,7 +53,7 @@ colldesc_t::colldesc_t()
 	direction.reset();
 	field_30 = 0;
 	material_idx = 0;
-	field_34 = false;
+	is_forward_contact = false;
 	trace_from.reset();
 	trace_to.reset();
 	speed = 0;

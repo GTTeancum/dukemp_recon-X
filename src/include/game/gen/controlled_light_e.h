@@ -1,4 +1,4 @@
-// controlled_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// controlled_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_CONTROLLED_LIGHT_E_H
 #define GAME_CONTROLLED_LIGHT_E_H
 #include "game/game.h"

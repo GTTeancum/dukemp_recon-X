@@ -2080,7 +2080,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x163040"
 },
-"?evd_always_awake@class_12b838@@2Uevalue_def_t@@A": {
+"?evd_always_awake@monst_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x15d390"
 },
@@ -2096,7 +2096,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16bdb8"
 },
-"?evd_ambient@class_134af0@@2Uevalue_def_t@@A": {
+"?evd_ambient@actor_exploder_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x161a30"
 },
@@ -2160,7 +2160,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17e190"
 },
-"?evd_area_start_active@class_1379c8@@2Uevalue_def_t@@A": {
+"?evd_area_start_active@area_active_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x181f90"
 },
@@ -2292,7 +2292,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x166680"
 },
-"?evd_camera_trans@class_138490@@2Uevalue_def_t@@A": {
+"?evd_camera_trans@game_track_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1820c8"
 },
@@ -2400,7 +2400,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17bfd0"
 },
-"?evd_contents@class_134af0@@2Uevalue_def_t@@A": {
+"?evd_contents@actor_exploder_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x181b20"
 },
@@ -3168,7 +3168,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16c8b0"
 },
-"?evd_morph_target_level@class_12c940@@2Uevalue_def_t@@A": {
+"?evd_morph_target_level@monst_shrunk_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17f840"
 },
@@ -3340,7 +3340,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16d488"
 },
-"?evd_outside_lit@class_145ea0@@2Uevalue_def_t@@A": {
+"?evd_outside_lit@map_object_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x186ae8"
 },
@@ -3416,7 +3416,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16a7b0"
 },
-"?evd_path_point@class_12b838@@2Uevalue_def_t@@A": {
+"?evd_path_point@monst_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x15d510"
 },
@@ -3428,7 +3428,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1790b0"
 },
-"?evd_path_type@class_12b838@@2Uevalue_def_t@@A": {
+"?evd_path_type@monst_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x15d450"
 },
@@ -3492,7 +3492,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17e0a0"
 },
-"?evd_position@class_14af50@@2Uevalue_def_t@@A": {
+"?evd_position@portal_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x187ab8"
 },
@@ -3680,11 +3680,11 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17f468"
 },
-"?evd_rotation@class_12b838@@2Uevalue_def_t@@A": {
+"?evd_rotation@monst_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x17f738"
 },
-"?evd_rotation@class_134af0@@2Uevalue_def_t@@A": {
+"?evd_rotation@actor_exploder_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x161970"
 },
@@ -3832,7 +3832,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x179bc8"
 },
-"?evd_scheme_type@class_134af0@@2Uevalue_def_t@@A": {
+"?evd_scheme_type@actor_exploder_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x1619d0"
 },
@@ -4020,7 +4020,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16c6d0"
 },
-"?evd_spawnscript@class_12b838@@2Uevalue_def_t@@A": {
+"?evd_spawnscript@monst_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x15d4b0"
 },
@@ -4028,7 +4028,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x16c850"
 },
-"?evd_specify_path@class_12b838@@2Uevalue_def_t@@A": {
+"?evd_specify_path@monst_base_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x15d3f0"
 },
@@ -4116,7 +4116,7 @@
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x183280"
 },
-"?evd_start_active@class_1402d0@@2Uevalue_def_t@@A": {
+"?evd_start_active@camera_shake_e@@2Uevalue_def_t@@A": {
 "evidence": "record name string; class by get_evalue_root() and registration",
 "rva": "0x183750"
 },

@@ -3,7 +3,7 @@
 #include "game/game_types.h"
 #include "game/gen/actor_player_e.h"
 #include "game/player_states.h"
-#include "game/gen/class_138490.h"
+#include "game/gen/game_track_base_e.h"
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"
 #include "p3/p3_asm.h"
@@ -44,8 +44,8 @@ input_history_t::input_history_t()
 {
 	side = 0;
 	up = 0;
-	sub_8a650();
-	sub_8a510(true, true);
+	refresh_offset_cvars();
+	reset_history(true, true);
 }
 
 input_history_t::~input_history_t()
@@ -54,7 +54,7 @@ input_history_t::~input_history_t()
 	mem_sys_free(up);
 }
 
-void input_history_t::sub_8a510(bool resize, bool all)
+void input_history_t::reset_history(bool resize, bool all)
 {
 	if (resize && offset_vars[OFF_WINDOW].value > 0.0f) {
 		mem_sys_free(side);
@@ -91,7 +91,7 @@ void input_history_t::sub_8a510(bool resize, bool all)
 	frames = 0;
 }
 
-void input_history_t::sub_8a650()
+void input_history_t::refresh_offset_cvars()
 {
 	bool resize = false;
 	int i;
@@ -108,23 +108,23 @@ void input_history_t::sub_8a650()
 		}
 	}
 	if (resize)
-		sub_8a510(true, true);
+		reset_history(true, true);
 }
 
-void input_history_t::sub_8a700(actor_player_e *p)
+void input_history_t::update_camera_offset(actor_player_e *p)
 {
 	double now = (float)p->server->loc_time;
 	double dt = p->server->loc_tdelta;
-	unsigned int input = p->field_e00;
+	unsigned int input = p->input_bits;
 	vec3_t dir(0.0f, 0.0f, 0.0f);
 	float max_speed = offset_vars[OFF_HSPEED].value;
 	float dead_zone = offset_vars[OFF_HTOL].value;
 	float direction = 0.0f;
 	float target = 0.0f;
-	sub_8a650();
-	sub_8ac10(p, &dir);
+	refresh_offset_cvars();
+	orient_camera_offset(p, &dir);
 	if (!frames)
-		sub_8a510(false, false);
+		reset_history(false, false);
 	if (input & PI_LEFT)
 		left_time = now;
 	if (input & PI_RIGHT)
@@ -175,13 +175,13 @@ void input_history_t::sub_8a700(actor_player_e *p)
 			speed = -max_speed;
 		if (speed > max_speed)
 			speed = max_speed;
-		if (p->field_b7c)
+		if (p->state_id)
 			offset[0] += speed * dt;
 		if (offset[0] < -50.0f)
 			offset[0] = -50.0f;
 		if (offset[0] > 50.0f)
 			offset[0] = 50.0f;
-		if (p->field_b20 && !p->field_b20->vf_121(p)) {
+		if (p->current_track && !p->current_track->allows_camera_offset(p)) {
 			if (offset[0] > 0.0f)
 				target = offset[0] - max_speed * 2.0f * dt;
 			else if (offset[0] < 0.0f)
@@ -191,45 +191,45 @@ void input_history_t::sub_8a700(actor_player_e *p)
 			else
 				offset[0] = target;
 		}
-	} else if (p->field_b7c) {
-		if (p->field_e00 & PI_DOWN)
+	} else if (p->state_id) {
+		if (p->input_bits & PI_DOWN)
 			wanted[1] = -320.0f;
-		if (p->field_e00 & PI_UP)
+		if (p->input_bits & PI_UP)
 			wanted[1] = 320.0f;
-		if (p->field_e00 & PI_LEFT)
+		if (p->input_bits & PI_LEFT)
 			wanted[0] = -200.0f;
-		if (p->field_e00 & PI_RIGHT)
+		if (p->input_bits & PI_RIGHT)
 			wanted[0] = 200.0f;
 	}
-	wanted[1] += sub_8af30();
-	game_module->sub_e8ab0(&view, view, wanted, old_wanted, 4.0f, 0.1f, 1.0f, (float)p->server->loc_tdelta);
+	wanted[1] += average_vertical_offset();
+	game_module->apply_camera_spring(&view, view, wanted, old_wanted, 4.0f, 0.1f, 1.0f, (float)p->server->loc_tdelta);
 	old_wanted = wanted;
 	frames++;
 }
 
-void input_history_t::sub_8ab90(actor_player_e *p, double dt, vec3_t *offset_out, camera_shot_t *shot)
+void input_history_t::get_camera_offset(actor_player_e *p, double dt, vec3_t *offset_out, camera_shot_t *shot)
 {
 	if (offset_out) {
 		*offset_out = offset + view;
-		sub_8ac10(p, offset_out);
-		if (p->field_b7c == 4) {
+		orient_camera_offset(p, offset_out);
+		if (p->state_id == 4) {
 			offset_out->set(0.0f, 0.0f, 0.0f);
 			p->field_b54 = 0;
 		}
 	}
 }
 
-void input_history_t::sub_8ac10(actor_player_e *p, vec3_t *offset)
+void input_history_t::orient_camera_offset(actor_player_e *p, vec3_t *offset)
 {
 	int back = 0;
 	int turned = 0;
 	double now = (float)p->server->loc_time;
-	vec3_t dir = p->field_e40;
+	vec3_t dir = p->move_velocity;
 	dir.rotate_yaw_rad(DEG2RAD(-p->mass.c_rotation[1]));
-	if (p->field_b20) {
+	if (p->current_track) {
 		vec3_t rotation;
-		back = p->field_b20->vf_114(p, &rotation);
-		turned = p->field_b20->vf_115(p);
+		back = p->current_track->get_track_angles(p, &rotation);
+		turned = p->current_track->is_facing_track_forward(p);
 	}
 	if (back) {
 		offset->rotate_yaw_rad(DEG2RAD(90.0f));
@@ -267,7 +267,7 @@ void input_history_t::add(entity_t *owner, float value)
 	}
 }
 
-float input_history_t::sub_8af30()
+float input_history_t::average_vertical_offset()
 {
 	float sum = 0.0f;
 	for (int i = 0; i < 32; i++)

@@ -194,7 +194,7 @@ inline unsigned long rgba_clamp(unsigned int r, unsigned int g, unsigned int b, 
 	return __min(a, 255) << 24 | rgb_clamp(r, g, b);
 }
 
-void particles_e::vf_95(vec3_t, float dt)
+void particles_e::update_particles(vec3_t, float dt)
 {
 	bool bounded = true;
 	if (!(bounds.length_squared() > 0.001))
@@ -297,7 +297,7 @@ void particles_e::handler()
 	} else if (on_spawn.value) {
 		on_spawn.send(sid, uid, 0);
 	}
-	vf_95(get_world_pos(), dt);
+	update_particles(get_world_pos(), dt);
 }
 
 // The base value plus the value of the graph at this time

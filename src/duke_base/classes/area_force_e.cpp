@@ -27,7 +27,7 @@ static const int def_force_type = 0;
 static const char *enum_force_type[] = { "Direct Movement", (const char *)0, "Natural Force", (const char *)1, 0 };
 static vec3_t def_direction(0.0f, 0.0f, 0.0f);
 
-evalue_def_t area_force_e::evd_direction = { class_1379c8::last_evalue_def(), "direction", 0, &def_direction, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(area_force_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t area_force_e::evd_direction = { area_active_e::last_evalue_def(), "direction", 0, &def_direction, ET_ANGLEPOINT, 0x40, sizeof(vec3_t), -1, offsetof(area_force_e, mass.c_rotation), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t area_force_e::evd_power = { &area_force_e::evd_direction, "power", 0, &def_power, ET_INT, 0x0, sizeof(int), -1, offsetof(area_force_e, power), -1, -1, 0, ME_INT, 0 };
 evalue_def_t area_force_e::evd_force_type = { &area_force_e::evd_power, "force_type", 0, &def_force_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_force_e, force_type), -1, -1, 0, ME_INT, (void *)enum_force_type };
 evalue_def_t area_force_e::evd_ground_factor = { &area_force_e::evd_force_type, "ground_factor", 0, &def_ground_factor, ET_INT, 0x0, sizeof(int), -1, offsetof(area_force_e, ground_factor), -1, -1, 0, ME_INT, 0 };
@@ -266,7 +266,7 @@ void area_force_e::push_object(object_e *object)
 {
 	float strength = (float)power;
 	float factor = 1.0f;
-	if (vf_110(object)) {
+	if (overlaps_entity(object)) {
 		if (object->type_user & 4) {
 			factor = ((actor_mover_e *)object)->on_ground ? ground_factor * 0.01f : air_factor * 0.01f;
 		}
@@ -314,12 +314,12 @@ void area_force_e::limit_force(vec3_t *force, object_e *object)
 {
 	if ((object->type & 2) && (object->type_user & 0x100)) {
 		actor_player_e *player = (actor_player_e *)object;
-		if (player->field_b7c == 10) {
+		if (player->state_id == 10) {
 			*force = vec3_t(0.0f, 0.0f, 0.0f);
 		}
-		if (player->field_b7c == 8 || player->field_b7c == 9) {
+		if (player->state_id == 8 || player->state_id == 9) {
 			(*force)[1] = (*force)[1] < 0.0f ? 0.0f : (*force)[1];
 		}
-		player->sub_7e370(force);
+		player->release_edge_on_lift(force);
 	}
 }

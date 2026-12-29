@@ -5,7 +5,7 @@
 #include "granny/section.h"
 
 struct section_0506_data {                                       // 0x44 bytes
-	uint32 field_0;                                              // 0x00
+	uint32 parent_index;                                              // 0x00
 	real32 Position[3];                                          // 0x04
 	real32 Rotation[4];                                          // 0x10
 	real32 Scale[9];                                             // 0x20

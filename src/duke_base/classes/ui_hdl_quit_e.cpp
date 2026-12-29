@@ -15,7 +15,7 @@ void ui_hdl_quit_e::handler()
 	ui_handler_default_e::handler();
 }
 
-bool ui_hdl_quit_e::vf_75()
+bool ui_hdl_quit_e::use_horizontal_tab_keys()
 {
 	return true;
 }
@@ -28,24 +28,24 @@ ui_hdl_quit_e::~ui_hdl_quit_e()
 {
 }
 
-void ui_hdl_quit_e::vf_70()
+void ui_hdl_quit_e::on_window_show()
 {
 	char name[256] = { 0 };
 	char str[256];
 
-	ui_handler_default_e::vf_70();
-	ui_text_e *question = (ui_text_e *)window->vf_74(4);
+	ui_handler_default_e::on_window_show();
+	ui_text_e *question = (ui_text_e *)window->find_view_by_id(4);
 	if (question) {
 		sprintf(name, "@@q%03d@@", rand() % 10 + 1);
 		sprintf(str, "<FONT FACE=main_buttons.font><CENTER>%s</CENTER></FONT>", name);
 		question->text = str;
-		question->vf_83(1);
+		question->on_view_changed(1);
 	}
 }
 
-bool ui_hdl_quit_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_quit_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (message == 5) {
 		switch (id) {
 		case 2:
@@ -62,20 +62,20 @@ bool ui_hdl_quit_e::vf_64(int id, int message, void *data, void *extra)
 	}
 }
 
-bool ui_hdl_quit_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_hdl_quit_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_65(view, message, data, extra);
+	ui_handler_default_e::handle_view_message(view, message, data, extra);
 	if (message == 10) {
 		unsigned short code = *(unsigned short *)data;
 		const char *key = inp_trigger(code)->key;
 		if (!strcmp(key, "y") || !strcmp(key, "Y")) {
-			if (field_f4) {
-				snd_play(field_f4);
+			if (click_sound) {
+				snd_play(click_sound);
 			}
 			cmd_execute("quit");
 		} else if (!strcmp(key, "n") || !strcmp(key, "N")) {
-			if (field_f4) {
-				snd_play(field_f4);
+			if (click_sound) {
+				snd_play(click_sound);
 			}
 			cmd_execute("escape");
 		}

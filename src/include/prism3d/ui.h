@@ -10,7 +10,7 @@
 #include "game/gen/ui_window_e.h"
 #include "game/gen/ui_handler_e.h"
 
-// ui_window_e::field_208, the letters behind the command `ui'
+// ui_window_e::window_flags, the letters behind the command `ui'
 enum {
 	UIW_MODAL = 0x01,        // m
 	UIW_VIEW = 0x02,         // v: hides the pointer
@@ -73,8 +73,8 @@ public:
 	void set_splash(ui_window_e *w);
 	void special(const char *cmd, const char *parameters);
 	void print_list(vptrlist_t *list);
-	void pshow(int i) { panel[i]->vf_77(1); }
-	void phide(int i) { panel[i]->vf_77(0); }
+	void pshow(int i) { panel[i]->set_visible(1); }
+	void phide(int i) { panel[i]->set_visible(0); }
 
 	int phigh;               // 0x3d8
 	vptrlist_t shown;        // 0x3dc

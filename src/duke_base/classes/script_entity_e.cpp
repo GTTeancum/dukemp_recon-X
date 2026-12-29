@@ -155,13 +155,13 @@ void script_entity_e::init()
 	current = 0;
 	start_time = 0.0f;
 	command = 0;
-	entities = (class_137000 **)mem_sys_alloc(entity_name_count * sizeof(class_137000 *));
-	memset(entities, 0, entity_name_count * sizeof(class_137000 *));
+	entities = (actor_base_e **)mem_sys_alloc(entity_name_count * sizeof(actor_base_e *));
+	memset(entities, 0, entity_name_count * sizeof(actor_base_e *));
 	int i;
 	for (i = 0; i < entity_name_count; i++) {
 		if (entity_name[i].get_text()[0]) {
 			spawn_search("s=%d?t=%d?n=%s", sid, 2, entity_name[i]);
-			entities[i] = (class_137000 *)spawn_search_get();
+			entities[i] = (actor_base_e *)spawn_search_get();
 			spawn_search_stop();
 		}
 	}
@@ -194,7 +194,7 @@ void script_entity_e::destroy()
 		game_module->letterbox_count--;
 		finished.send(sid, uid, 1);
 		if (letterbox)
-			game_module->sub_e7d70();
+			game_module->hide_letterbox();
 	}
 	mem_sys_free(animations);
 	animations = 0;
@@ -224,7 +224,7 @@ void script_entity_e::handler()
 			playing = true;
 			game_module->letterbox_count++;
 			if (letterbox)
-				game_module->sub_e7d00();
+				game_module->show_letterbox();
 			if (skipable)
 				game_module->game->skipable_script = this;
 		}
@@ -235,7 +235,7 @@ void script_entity_e::handler()
 	}
 }
 
-void script_entity_e::sub_b40f0()
+void script_entity_e::request_script_start()
 {
 	pending = started = true;
 	handler();
@@ -263,7 +263,7 @@ void script_entity_e::run_script()
 	while (current < entity_name_count) {
 		if (!entities[current] && entity_name[current].get_text()[0]) {
 			spawn_search("s=%d?t=%d?n=%s", sid, 2, entity_name[current]);
-			entities[current] = (class_137000 *)spawn_search_get();
+			entities[current] = (actor_base_e *)spawn_search_get();
 			spawn_search_stop();
 			if (!entities[current] && entity_name[current].get_text()[0]) {
 				message("script target entity \"%s\" not found.", entity_name[current]);
@@ -310,7 +310,7 @@ void script_entity_e::run_script()
 		if (trigger_value[current] == 0)
 			command->triggered = true;
 		if (entities[current] && entities[current]->type_user & 0x200)
-			game_module->game->sub_e55d0(entities[current]);
+			game_module->game->set_view_object(entities[current]);
 		if (target_type[current] && entities[current]) {
 			if (target_type[current] == 2) {
 				entities[current]->mass.r_position = tracks[current]->route_point[0];
@@ -320,14 +320,14 @@ void script_entity_e::run_script()
 				command->start_pos = entities[current]->mass.r_position;
 				if (target_time[current] <= 0.0f) {
 					if (ground_count > current && ground[current])
-						entities[current]->vf_105(&entities[current]->mass.r_position, pointlist[target_point[current]]);
+						entities[current]->find_ground_position(&entities[current]->mass.r_position, pointlist[target_point[current]]);
 					else
 						entities[current]->mass.r_position = pointlist[target_point[current]];
 					entities[current]->mass.c_rotation = target_orient[current];
 					command->finished = true;
 				} else {
 					if (ground_count > current && ground[current])
-						entities[current]->vf_105(&entities[current]->mass.c_rotation, pointlist[target_point[current]]);
+						entities[current]->find_ground_position(&entities[current]->mass.c_rotation, pointlist[target_point[current]]);
 					else
 						entities[current]->mass.c_rotation = pointlist[target_point[current]];
 					entities[current]->mass.c_rotation -= entities[current]->mass.r_position;
@@ -355,8 +355,8 @@ void script_entity_e::run_script()
 				skmod_set_anim_parm(model->model_inst, command->anim, 8, 0.0);
 				skmod_set_anim_parm(model->model_inst, command->anim, 4, 1.0);
 			}
-			if (!entities[current]->field_a14)
-				entities[current]->vf_95();
+			if (!entities[current]->is_suspended)
+				entities[current]->suspend_gameplay();
 		}
 		current++;
 	}
@@ -367,12 +367,12 @@ done:
 			game_module->game->skipable_script = 0;
 		game_module->letterbox_count--;
 		for (int i = 0; i < entity_name_count; i++) {
-			if (entities[i] && entities[i]->field_a14)
-				entities[i]->vf_96();
+			if (entities[i] && entities[i]->is_suspended)
+				entities[i]->resume_gameplay();
 		}
 		finished.send(sid, uid, 1);
 		if (letterbox && wm_get_object(0) && wm_get_object(0)->server == server)
-			game_module->sub_e7d70();
+			game_module->hide_letterbox();
 		if (always_play) {
 			pending = false;
 			playing = false;
@@ -390,7 +390,7 @@ void script_entity_e::move_entities()
 		int index = running->index;
 		if (!running->finished) {
 			bool skipped = false;
-			if (entities[index] == (class_137000 *)game_module->sub_e70e0(server) && (entity_t *)game_module->sub_e70e0(server) == wm_get_input(0)) {
+			if (entities[index] == (actor_base_e *)game_module->find_actor_camera(server) && (entity_t *)game_module->find_actor_camera(server) == wm_get_input(0)) {
 				skipped = true;
 				running->finished = true;
 			}
@@ -408,7 +408,7 @@ void script_entity_e::move_entities()
 				}
 				pos.lerp(running->start_pos, pointlist[target_point[index]], t);
 				if (ground_count > index && ground[index])
-					entities[index]->vf_105(&pos, pos);
+					entities[index]->find_ground_position(&pos, pos);
 				if (!skipped) {
 					if (entities[index]->mass.physics) {
 						entities[index]->set_delta(pos - entities[index]->get_world_pos());
@@ -418,7 +418,7 @@ void script_entity_e::move_entities()
 					}
 				}
 			} else if (target_type[index] == 2 && !skipped) {
-				running->finished = tracks[index]->sub_b7c90(entities[index], &running->track_point, &running->track_time, &running->track_step, 0x61, &running->track_speed, 0) ? false : true;
+				running->finished = tracks[index]->move_along_track(entities[index], &running->track_point, &running->track_time, &running->track_step, 0x61, &running->track_speed, 0) ? false : true;
 			}
 		}
 		if (!running->triggered && trigger_delay[index] + running->start < get_time()) {
@@ -431,7 +431,7 @@ void script_entity_e::move_entities()
 void script_entity_e::draw(const vec3_t &view)
 {
 	entity_t::draw(view);
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		for (int i = 1; i < pointlist_count; i++) {
 			rend_set_projection_type(PM_FRUSTUM);
 			rend_line_plain(0xffffffff, pointlist[i], pointlist[i - 1]);

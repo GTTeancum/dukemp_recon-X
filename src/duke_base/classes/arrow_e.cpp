@@ -13,7 +13,7 @@ static int arrow_count;
 
 arrow_e *create_arrow(entity_proc_t *server, vec3_t pos, float rotation, bool on_ground, vec3_t ground_pos, float ground_yaw)
 {
-	arrow_e *arrow = (arrow_e *)game_module->sub_e9120(server, classname_arrow, 0);
+	arrow_e *arrow = (arrow_e *)game_module->spawn_unsaved_entity(server, classname_arrow, 0);
 	if (arrow) {
 		sprintf(arrow->name, "arrow%02d", arrow_count++);
 		arrow->sprite.pos = pos;

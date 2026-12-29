@@ -74,9 +74,9 @@ actor_weap_pcannon_e::~actor_weap_pcannon_e()
 {
 }
 
-void actor_weap_pcannon_e::vf_140(const char *key, def_obj_t *def)
+void actor_weap_pcannon_e::read_weapon_property(const char *key, def_obj_t *def)
 {
-	class_131598::vf_140(key, def);
+	actor_weap_muzzle_light_e::read_weapon_property(key, def);
 	if (strcmp("proj_damage", key) == 0) {
 		proj_damage = def->get_real(key, -1);
 	} else if (strcmp("proj_min_damage", key) == 0) {
@@ -108,7 +108,7 @@ void actor_weap_pcannon_e::vf_140(const char *key, def_obj_t *def)
 
 void actor_weap_pcannon_e::init()
 {
-	class_131598::init();
+	actor_weap_muzzle_light_e::init();
 	if (snd_new) {
 		dryfire = snd_new("sounds/e05/weap/pc_dryfire.ogg", 0, (entity_proc_t *)-1);
 		charge_sound = snd_new("sounds/e05/weap/pc_charge.ogg", 0, (entity_proc_t *)-1);
@@ -116,18 +116,18 @@ void actor_weap_pcannon_e::init()
 		attack_sound = snd_new("sounds/e05/weap/pc_attack.ogg", 0, (entity_proc_t *)-1);
 	}
 	weapon_anims.add_ref();
-	vf_144(&weapon_anims, "pcannon_anims");
-	sub_51110("pcannon_desc");
+	load_weapon_anims(&weapon_anims, "pcannon_anims");
+	load_weapon_properties("pcannon_desc");
 	open_anim = skmod_load_animation("models/e05/weap/pcannon_open.grn");
 	closed_anim = skmod_load_animation("models/e05/weap/pcannon_closed.grn");
 	opening_anim = skmod_load_animation("models/e05/weap/pcannon_opening.grn");
 	closing_anim = skmod_load_animation("models/e05/weap/pcannon_closing.grn");
-	srv_kill(server, game_module->sub_e90e0(server, "scripts/proj/plasma.sc", 0));
+	srv_kill(server, game_module->spawn_unsaved_script(server, "scripts/proj/plasma.sc", 0));
 }
 
 void actor_weap_pcannon_e::destroy()
 {
-	class_131598::destroy();
+	actor_weap_muzzle_light_e::destroy();
 	if (dryfire)
 		snd_delete(dryfire);
 	dryfire = 0;
@@ -158,10 +158,10 @@ void actor_weap_pcannon_e::destroy()
 void actor_weap_pcannon_e::c_handler()
 {
 	if (owner) {
-		sub_587f0();
-		sub_550a0();
+		update_unholster();
+		update_holster();
 		run_ladder();
-		class_131598::c_handler();
+		actor_weap_muzzle_light_e::c_handler();
 		if (state == 6) {
 			draw_enabled = true;
 		}
@@ -169,7 +169,7 @@ void actor_weap_pcannon_e::c_handler()
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x550a0).
-void actor_weap_pcannon_e::sub_550a0()
+void actor_weap_pcannon_e::update_holster()
 {
 	if (state != WPS_IDLE && state != WPS_ATTACKING) {
 		if (state == WPS_HOLSTERING && anim_done == true) {
@@ -177,7 +177,7 @@ void actor_weap_pcannon_e::sub_550a0()
 			status &= ~WPF_DRAWN;
 		}
 	} else if (!(command & WPF_DRAWN)) {
-		if (vf_135(WPS_HOLSTERING)) {
+		if (play_weapon_anim(WPS_HOLSTERING)) {
 			state = WPS_HOLSTERING;
 		}
 	}
@@ -185,7 +185,7 @@ void actor_weap_pcannon_e::sub_550a0()
 
 void actor_weap_pcannon_e::pre_draw()
 {
-	class_131598::pre_draw();
+	actor_weap_muzzle_light_e::pre_draw();
 	run();
 }
 
@@ -207,33 +207,33 @@ void actor_weap_pcannon_e::run_ladder()
 		if (state == WPS_IDLE) {
 			if (idle_kind >= 0 && idle_kind <= 2) {
 				if (kind != idle_kind)
-					vf_135(WPS_ATTACKING, variant);
+					play_weapon_anim(WPS_ATTACKING, variant);
 				else if (anim_done == true)
-					vf_138();
+					pause_weapon_anim();
 			} else {
-				vf_135(WPS_ATTACKING, variant);
+				play_weapon_anim(WPS_ATTACKING, variant);
 			}
 			idle_kind = kind;
 		}
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
-		vf_139(0.1f, true);
+		fade_weapon_anim(0.1f, true);
 	}
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x587f0).
-void actor_weap_pcannon_e::sub_587f0()
+void actor_weap_pcannon_e::update_unholster()
 {
 	if (!state) {
 		if (WPF_DRAWN & command) {
-			if (vf_135(WPS_UNHOLSTERING)) {
+			if (play_weapon_anim(WPS_UNHOLSTERING)) {
 				draw_enabled = true;
 				state = WPS_UNHOLSTERING;
 				status |= WPF_DRAWN;
 			}
 		}
 	} else if (state == WPS_UNHOLSTERING && anim_done == true) {
-		vf_135(WPS_IDLE);
+		play_weapon_anim(WPS_IDLE);
 		state = WPS_IDLE;
 	}
 }
@@ -248,8 +248,8 @@ void actor_weap_pcannon_e::run()
 	now = get_time();
 	cooldown = __max(0.0f, cooldown - (float)server->loc_tdelta);
 	float idle_time = now - last_shot;
-	vf_133(&pos, offset);
-	vf_132(&dir);
+	transform_weapon_point(&pos, offset);
+	get_aim_direction(&dir);
 	pos += dir * charge * PROJ_DISTANCE;
 	status &= ~WPF_FIRE;
 	if (cooldown <= 0.0f && owner && command & WPF_FIRE && owner->type & 2 && owner->type_user & 0x10) {
@@ -260,7 +260,7 @@ void actor_weap_pcannon_e::run()
 		charge_time += (float)server->loc_tdelta;
 		wanted_charge = __min(1.0f, charge_time / CHARGE_TIME) - charge;
 		if (charge < ammo_charge) {
-			int got = ((class_137378 *)owner)->vf_137(weapon_ammo[weapon], (int)proj_ammo_min);
+			int got = ((actor_game_fielder_e *)owner)->consume_ammo(weapon_ammo[weapon], (int)proj_ammo_min);
 			if (got == proj_ammo_min)
 				charge = __max(wanted_charge, ammo_charge);
 			else
@@ -270,7 +270,7 @@ void actor_weap_pcannon_e::run()
 				wanted_charge -= ammo_charge;
 				rounds++;
 			}
-			int got = ((class_137378 *)owner)->vf_137(weapon_ammo[weapon], rounds);
+			int got = ((actor_game_fielder_e *)owner)->consume_ammo(weapon_ammo[weapon], rounds);
 			if (got)
 				charge += got * ammo_charge;
 		}
@@ -279,8 +279,8 @@ void actor_weap_pcannon_e::run()
 				snd_position(dryfire, get_world_pos());
 				snd_play(dryfire);
 			}
-			game_module->sub_e89a0(0.0f, 2000.0f, 0.05f);
-			vf_129();
+			game_module->apply_joystick_force(0.0f, 2000.0f, 0.05f);
+			request_weapon_switch();
 			fire = true;
 			wanted_charge = 0.0f;
 		}
@@ -312,23 +312,23 @@ void actor_weap_pcannon_e::run()
 				shake.rotate_yaw_rad(DEG2RAD((float)(rand() % 360)));
 				float force = charge * 15000.0f;
 				shake *= force;
-				game_module->sub_e89a0(shake[0], shake[2], 0.01f);
+				game_module->apply_joystick_force(shake[0], shake[2], 0.01f);
 				next_shake = time + 0.01f;
 			}
 			float damage = (proj_damage - proj_min_damage) * charge + proj_min_damage;
 			if (game_module->state->stats.power[2] > 0.0f)
-				ball->vf_131("proj_damage", damage * power_scale);
+				ball->set_projectile_property("proj_damage", damage * power_scale);
 			else
-				ball->vf_131("proj_damage", damage);
-			ball->vf_131("scale", __max(0.1f, damage / proj_damage));
+				ball->set_projectile_property("proj_damage", damage);
+			ball->set_projectile_property("scale", __max(0.1f, damage / proj_damage));
 			if (ball->sound)
 				snd_volume(ball->sound, __max(0.3f, damage / proj_damage));
 			if (charge_time > CHARGE_TIME * 0.5f)
-				ball->vf_131("finger_total", (int)(charge_time * 3.0f));
+				ball->set_projectile_property("finger_total", (int)(charge_time * 3.0f));
 			else
-				ball->vf_131("finger_total", 0.0f);
-			ball->sub_39000((entity_t *)owner, 0.2f, true, true);
-			ball->sub_39000(this, 0.2f, true, true);
+				ball->set_projectile_property("finger_total", 0.0f);
+			ball->ignore_contact((entity_t *)owner, 0.2f, true, true);
+			ball->ignore_contact(this, 0.2f, true, true);
 			run_charge_anim();
 			if (open_anim && chamber_data != open_anim && (!chamber_anim || skmod_anim_finished(model_inst, chamber_anim))) {
 				if (chamber_anim)
@@ -346,10 +346,10 @@ void actor_weap_pcannon_e::run()
 		status |= WPF_FIRE;
 		if (anim_done == true) {
 			if (!(idle_time > idle_delay) && command & WPF_DRAWN) {
-				vf_138();
+				pause_weapon_anim();
 			} else {
 				if (!pose.ladder)
-					vf_139(0.1f, true);
+					fade_weapon_anim(0.1f, true);
 				state = WPS_IDLE;
 			}
 		}
@@ -406,36 +406,36 @@ void actor_weap_pcannon_e::launch(const vec3_t &pos, const vec3_t &dir)
 	ball = (actor_proj_plasma_e *)projectiles.list.get_ptr(projectiles.pos);
 	if (owner && owner->type & 2 && owner->type_user & 0x100) {
 		vec3_t recoil;
-		((actor_player_e *)owner)->sub_7efc0(&recoil);
-		game_module->sub_e89a0((charge < 0.3f ? 0.3f : charge) * recoil[0] * 15000.0f, recoil[1] * (charge < 0.3f ? 0.3f : charge) * 15000.0f, 0.05f);
+		((actor_player_e *)owner)->get_recoil_dir(&recoil);
+		game_module->apply_joystick_force((charge < 0.3f ? 0.3f : charge) * recoil[0] * 15000.0f, recoil[1] * (charge < 0.3f ? 0.3f : charge) * 15000.0f, 0.05f);
 	}
-	c_item_t *model = vf_142();
+	c_item_t *model = get_anim_model();
 	if (model && cur_anim)
 		skmod_set_anim_parm(model, cur_anim, 4, 1.0);
-	ball->vf_133(0);
-	ball->vf_131("destroy_time", (float)server->loc_time + 5.0f);
+	ball->set_launch_weapon(0);
+	ball->set_projectile_property("destroy_time", (float)server->loc_time + 5.0f);
 	ball->exploded = false;
 	if (discharged) {
 		if (discharge_sound)
 			snd_play(discharge_sound);
 		if (owner && owner->type & 2) {
 			vec3_t force(0.0f, 0.0f, 0.0f);
-			((class_137000 *)owner)->vf_102(7, (float)((game_module->state->difficulty + 1) * 5), force, this, this);
+			((actor_base_e *)owner)->take_damage(7, (float)((game_module->state->difficulty + 1) * 5), force, this, this);
 		}
 		srv_kill(server, ball);
 		if (projectiles.list.get_count())
 			projectiles.list.remove_first();
-		actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (debris) {
 			if (strcmp("actor_debris", debris->get_classname()) == 0) {
-				debris->sub_655b0("sparks");
-				debris->sub_65780("force_multiplier", 1.5f);
-				debris->sub_65780("amount_min", 15.0f);
-				debris->sub_65780("amount_max", 20.0f);
-				debris->sub_65780("scale_min", 0.4f);
-				debris->sub_65780("scale_max", 0.6f);
-				debris->sub_65780("flare_deg", 360.0f);
-				debris->sub_66250("shaders/particles/spark.shd");
+				debris->set_debris_type("sparks");
+				debris->set_debris_value("force_multiplier", 1.5f);
+				debris->set_debris_value("amount_min", 15.0f);
+				debris->set_debris_value("amount_max", 20.0f);
+				debris->set_debris_value("scale_min", 0.4f);
+				debris->set_debris_value("scale_max", 0.6f);
+				debris->set_debris_value("flare_deg", 360.0f);
+				debris->set_particle_shader("shaders/particles/spark.shd");
 				debris->particles.oriented = true;
 				debris->mass.r_position = ball->get_world_pos();
 			}
@@ -464,7 +464,7 @@ void actor_weap_pcannon_e::launch(const vec3_t &pos, const vec3_t &dir)
 	}
 	if (charge_sound && snd_playing(charge_sound))
 		snd_stop(charge_sound);
-	vf_135(WPS_ATTACKING, variant);
+	play_weapon_anim(WPS_ATTACKING, variant);
 	charge = 0.0f;
 	wanted_charge = 0.0f;
 	charge_time = 0.0f;
@@ -472,7 +472,7 @@ void actor_weap_pcannon_e::launch(const vec3_t &pos, const vec3_t &dir)
 	state = WPS_ATTACKING;
 }
 
-void actor_weap_pcannon_e::vf_133(vec3_t *out, const vec3_t &offset)
+void actor_weap_pcannon_e::transform_weapon_point(vec3_t *out, const vec3_t &offset)
 {
 	if (model_inst) {
 		int bone = skmod_get_bone_index(model_inst, "fire");
@@ -491,13 +491,13 @@ actor_proj_plasma_e *actor_weap_pcannon_e::new_projectile()
 	vec3_t offset(0.0f, 0.0f, 0.0f);
 	vec3_t pos, dir;
 
-	vf_133(&pos, offset);
-	vf_132(&dir);
+	transform_weapon_point(&pos, offset);
+	get_aim_direction(&dir);
 	actor_proj_plasma_e *ball = (actor_proj_plasma_e *)srv_spawn_script(server, "scripts/proj/plasma.sc", 0);
 	if (ball && ball->type & 2 && ball->type_user & 0x400) {
 		ball->mass.r_position = pos;
-		ball->sub_39980(sub_510f0());
-		sub_51000(ball);
+		ball->set_shooter(get_wielder());
+		track_projectile(ball);
 		if (ball->get_classname() == classname_actor_proj_plasma)
 			ball->exploded = true;
 	}
@@ -506,24 +506,24 @@ actor_proj_plasma_e *actor_weap_pcannon_e::new_projectile()
 
 void actor_weap_pcannon_e::draw(const vec3_t &camera)
 {
-	class_131598::draw(camera);
+	actor_weap_muzzle_light_e::draw(camera);
 	projectiles.pos = projectiles.list.get_first();
 	if (projectiles.pos) {
 		actor_proj_plasma_e *ball = (actor_proj_plasma_e *)projectiles.list.get_ptr(projectiles.pos);
 		if (ball) {
 			vec3_t offset(0.0f, 0.0f, 0.0f);
 			vec3_t pos, dir;
-			vf_133(&pos, offset);
-			vf_132(&dir);
+			transform_weapon_point(&pos, offset);
+			get_aim_direction(&dir);
 			ball->mass.r_position = pos + dir * charge * PROJ_DISTANCE;
 			ball->set_transforms_dirty();
 			if (ball->get_classname() == classname_actor_proj_plasma)
-				ball->sub_4e680();
+				ball->draw_plasma_ball();
 		}
 	}
 }
 
-void actor_weap_pcannon_e::vf_128()
+void actor_weap_pcannon_e::precache_weapon_assets()
 {
 	precache_sound("sounds/e01/weap/ge_dryfire.ogg", 0);
 	precache_sound("sounds/e05/weap/pc_dryfire.ogg", 0);
@@ -534,7 +534,7 @@ void actor_weap_pcannon_e::vf_128()
 
 void actor_weap_pcannon_e::get_launch_velocity(vec3_t *velocity, const vec3_t &dir)
 {
-	sub_516b0(velocity);
+	get_wielder_velocity(velocity);
 	if (velocity->length_squared() < 1.0f) {
 		velocity->set(0.0f, 0.0f, 0.0f);
 		return;
@@ -569,9 +569,9 @@ void actor_weap_pcannon_e::run_charge_anim()
 	}
 	if (cur_charge_anim != variant || anim_done) {
 		cur_charge_anim = variant;
-		vf_135(WPS_ATTACKING, variant);
+		play_weapon_anim(WPS_ATTACKING, variant);
 	}
-	c_item_t *model = vf_142();
+	c_item_t *model = get_anim_model();
 	if (model && cur_anim)
 		skmod_set_anim_parm(model, cur_anim, 4, charge);
 }

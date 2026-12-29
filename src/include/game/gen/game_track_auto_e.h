@@ -1,4 +1,4 @@
-// game_track_auto: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// game_track_auto: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_GAME_TRACK_AUTO_E_H
 #define GAME_GAME_TRACK_AUTO_E_H
 #include "game/gen/game_track_e.h"
@@ -21,8 +21,8 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual int vf_112();
-	virtual bool vf_122(class_137378 *object, float *a2, float *a3, bool *a4);
+	virtual int get_track_type();
+	virtual bool can_enter_track(actor_game_fielder_e *object, float *a2, float *a3, bool *a4);
 	static evalue_def_t evd_auto_type, evd_hint_arrow, evd_arrow_dist_start, evd_arrow_dist_end;
 	static evalue_def_t *last_evalue_def() { return &evd_arrow_dist_end; }
 };

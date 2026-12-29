@@ -41,13 +41,13 @@ void ui_text_e::handler()
 	ui_view_e::handler();
 	if (text_flags & 4) {
 		text_flags &= ~4;
-		vf_83(0x10);
+		on_view_changed(0x10);
 	}
 }
 
-void ui_text_e::vf_70()
+void ui_text_e::draw_view()
 {
-	ui_view_e::vf_70();
+	ui_view_e::draw_view();
 	if (is_visible()) {
 		if (dynamic_csystem || !cached[0]) {
 			ui_set_pml_ref(this);
@@ -60,12 +60,12 @@ void ui_text_e::vf_70()
 	}
 }
 
-void ui_text_e::vf_83(int flags)
+void ui_text_e::on_view_changed(int flags)
 {
 	if (flags & 17) {
 		for (int i = 0; i < 1; i++) {
 			cached[i] = false;
 		}
 	}
-	ui_view_e::vf_83(flags);
+	ui_view_e::on_view_changed(flags);
 }

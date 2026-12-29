@@ -1,11 +1,11 @@
 // security_camera: layout and slots recovered by tools/classgen.py; the names that no value record has are ours.
 #ifndef GAME_SECURITY_CAMERA_E_H
 #define GAME_SECURITY_CAMERA_E_H
-#include "game/gen/class_137000.h"
+#include "game/gen/actor_base_e.h"
 
 extern const char *classname_security_camera;
 
-class security_camera_e : public class_137000 {	// size 0xb94
+class security_camera_e : public actor_base_e {	// size 0xb94
 public:
 	pin_t active;	// 0xa64
 	pin_t any_key;	// 0xacc

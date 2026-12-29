@@ -1,4 +1,4 @@
-// ui_group: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_group: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_GROUP_E_H
 #define GAME_UI_GROUP_E_H
 #include "game/gen/ui_view_e.h"
@@ -14,12 +14,12 @@ public:
 	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname();
 	virtual void handler();
-	virtual void vf_70();
-	virtual bool vf_72(const char *command);
-	virtual ui_view_e *vf_74(int view_id);
-	virtual ui_view_e *vf_75(const char *view_name);
-	virtual void vf_78(ui_event_t *event);
-	virtual void vf_83(int what);
+	virtual void draw_view();
+	virtual bool run_view_command(const char *command);
+	virtual ui_view_e *find_view_by_id(int view_id);
+	virtual ui_view_e *find_view_by_name(const char *view_name);
+	virtual void handle_ui_event(ui_event_t *event);
+	virtual void on_view_changed(int what);
 	virtual void insert(ui_view_e *view, ui_view_e *before);	// slot 84
 	virtual void remove(ui_view_e *view);	// slot 85
 	virtual bool move(ui_view_e *view, bool back);	// slot 86

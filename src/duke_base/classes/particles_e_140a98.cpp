@@ -22,12 +22,12 @@ void particles_e_140a98::handler()
 	float old_spawn_max = spawn_max;
 	float old_rate_min = rate_min;
 	float old_rate_max = rate_max;
-	spawn_min = (int)V_MAX(1.0f, game_module->sub_e7f40() * spawn_min);
+	spawn_min = (int)V_MAX(1.0f, game_module->get_effects_scale() * spawn_min);
 	if (spawn_max > -1)
-		spawn_max = (int)V_MAX(1.0f, game_module->sub_e7f40() * spawn_max);
-	rate_min *= game_module->sub_e7f40();
+		spawn_max = (int)V_MAX(1.0f, game_module->get_effects_scale() * spawn_max);
+	rate_min *= game_module->get_effects_scale();
 	if (rate_max > -1.0f)
-		rate_max *= game_module->sub_e7f40();
+		rate_max *= game_module->get_effects_scale();
 	particles_e::handler();
 	spawn_min = (int)old_spawn_min;
 	spawn_max = (int)old_spawn_max;

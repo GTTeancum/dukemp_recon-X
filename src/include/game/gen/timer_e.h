@@ -1,4 +1,4 @@
-// timer: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// timer: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_TIMER_E_H
 #define GAME_TIMER_E_H
 #include "game/game.h"
@@ -8,7 +8,7 @@ public:
 	pin_t active;	// 0xe4
 	pin_t signal;	// 0x14c
 	pin_t curr_time;	// 0x1b4
-	float field_21c;	// 0x21c
+	float time_remaining;	// 0x21c
 	bool start_running;	// 0x220
 	float period;	// 0x224
 	bool trigger_once;	// 0x228

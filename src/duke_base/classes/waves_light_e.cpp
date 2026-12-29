@@ -41,7 +41,7 @@ waves_light_e::waves_light_e()
 	start_on = true;
 	regp(&activate, "activate");
 	activate.assign(PA_input);
-	field_a80 = 0.0f;
+	wave_phase = 0.0f;
 }
 
 waves_light_e::~waves_light_e()
@@ -93,7 +93,7 @@ void waves_light_e::update(r_proto_t *const proto, hbmp_t *bitmap, hbmp_t *light
 		float amplitude = (max - min) * 0.5f;
 		for (unsigned int y = 0; y < rows; y++) {
 			for (unsigned int x = 0; x < width; x++) {
-				*p++ = (int)((sin((sqrt_rgh(u * u + v * v) + field_a80) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;
+				*p++ = (int)((sin((sqrt_rgh(u * u + v * v) + wave_phase) * 6.2831855f) * amplitude + min) * mass.scale) >> 8;
 				u += du;
 			}
 			u = u_start;
@@ -121,9 +121,9 @@ void waves_light_e::handler()
 	if (activate.value) {
 		change++;
 		if (wave_out)
-			field_a80 -= delta * speed;
+			wave_phase -= delta * speed;
 		else
-			field_a80 += delta * speed;
+			wave_phase += delta * speed;
 	}
 }
 
@@ -132,7 +132,7 @@ void waves_light_e::store_user_state(void *file)
 	entity_t::store_user_state(file);
 	char value = activate.value;
 	vfs_write(file, &value, 1);
-	vfs_write(file, &field_a80, 4);
+	vfs_write(file, &wave_phase, 4);
 }
 
 void waves_light_e::restore_user_state(void *file)
@@ -141,5 +141,5 @@ void waves_light_e::restore_user_state(void *file)
 	char value;
 	vfs_read(file, &value, 1);
 	activate.value = value;
-	vfs_read(file, &field_a80, 4);
+	vfs_read(file, &wave_phase, 4);
 }

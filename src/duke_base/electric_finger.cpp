@@ -28,7 +28,7 @@ electric_finger_t::electric_finger_t()
 	colors = 0;
 	for (int i = 0; i < 5; i++) {
 		ignored[i].used = false;
-		ignored[i].field_d = false;
+		ignored[i].is_permanent = false;
 	}
 	fixed_end = false;
 	width = 9.0f;
@@ -233,7 +233,7 @@ void electric_finger_t::find_target(const vec3_t &rotation)
 			}
 			if (object) {
 				game_module_t *game = game_module;
-				game->sub_e7780(object, &normal);
+				game->get_collision_plane_normal(object, &normal);
 				normals += normal;
 				found++;
 				vec3_t delta = hit - from;
@@ -265,7 +265,7 @@ void electric_finger_t::find_target(const vec3_t &rotation)
 			}
 			if (object) {
 				game_module_t *game = game_module;
-				game->sub_e7780(object, &normal);
+				game->get_collision_plane_normal(object, &normal);
 				normals += normal;
 				found++;
 				vec3_t delta = hit - from;
@@ -297,7 +297,7 @@ void electric_finger_t::find_target(const vec3_t &rotation)
 			}
 			if (object) {
 				game_module_t *game = game_module;
-				game->sub_e7780(object, &normal);
+				game->get_collision_plane_normal(object, &normal);
 				normals += normal;
 				found++;
 				vec3_t delta = hit - from;
@@ -329,7 +329,7 @@ void electric_finger_t::find_target(const vec3_t &rotation)
 			}
 			if (object) {
 				game_module_t *game = game_module;
-				game->sub_e7780(object, &normal);
+				game->get_collision_plane_normal(object, &normal);
 				normals += normal;
 				found++;
 				vec3_t delta = hit - from;
@@ -361,7 +361,7 @@ void electric_finger_t::find_target(const vec3_t &rotation)
 			}
 			if (object) {
 				game_module_t *game = game_module;
-				game->sub_e7780(object, &normal);
+				game->get_collision_plane_normal(object, &normal);
 				normals += normal;
 				found++;
 				vec3_t delta = hit - from;
@@ -393,7 +393,7 @@ void electric_finger_t::find_target(const vec3_t &rotation)
 			}
 			if (object) {
 				game_module_t *game = game_module;
-				game->sub_e7780(object, &normal);
+				game->get_collision_plane_normal(object, &normal);
 				normals += normal;
 				found++;
 				vec3_t delta = hit - from;
@@ -504,11 +504,11 @@ void electric_finger_t::draw_bolt()
 void electric_finger_t::age_ignored()
 {
 	for (int i = 0; i < 5; i++) {
-		if (ignored[i].used && !ignored[i].field_d) {
+		if (ignored[i].used && !ignored[i].is_permanent) {
 			ignored[i].time -= frame_time;
-			if (ignored[i].time <= 0.0f && !ignored[i].field_c)
+			if (ignored[i].time <= 0.0f && !ignored[i].keep_next_update)
 				ignored[i].used = false;
-			ignored[i].field_c = false;
+			ignored[i].keep_next_update = false;
 		}
 	}
 }
@@ -535,8 +535,8 @@ void electric_finger_t::ignore(entity_t *entity, float time, bool keep, bool for
 				ignored[i].used = true;
 				ignored[i].time = time;
 				ignored[i].entity = entity;
-				ignored[i].field_c = keep;
-				ignored[i].field_d = forever;
+				ignored[i].keep_next_update = keep;
+				ignored[i].is_permanent = forever;
 				return;
 			}
 		}

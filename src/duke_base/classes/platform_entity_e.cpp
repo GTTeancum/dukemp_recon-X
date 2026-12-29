@@ -24,7 +24,7 @@ static const bool def_disappear = true;
 static const bool def_start_active = true;
 static const bool def_outside_lit = true;
 
-evalue_def_t platform_entity_e::evd_start_active = { class_145ea0::last_evalue_def(), "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(platform_entity_e, start_active), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t platform_entity_e::evd_start_active = { map_object_e::last_evalue_def(), "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(platform_entity_e, start_active), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t platform_entity_e::evd_destroy_time = { &platform_entity_e::evd_start_active, "destroy_time", 0, &def_destroy_time, ET_REAL, 0x0, 4, -1, offsetof(platform_entity_e, destroy_time), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t platform_entity_e::evd_fade_to = { &platform_entity_e::evd_destroy_time, "fade_to", 0, &def_fade_to, ET_INT, 0x0, sizeof(int), -1, offsetof(platform_entity_e, fade_to), -1, -1, 0, ME_INT, 0 };
 evalue_def_t platform_entity_e::evd_drop = { &platform_entity_e::evd_fade_to, "drop", 0, &def_drop, ET_BOOL, 0x0, 1, -1, offsetof(platform_entity_e, drop_), -1, -1, 0, ME_BOOL, 0 };
@@ -77,7 +77,7 @@ void platform_entity_e::init()
 
 void platform_entity_e::handler()
 {
-	class_145ea0::handler();
+	map_object_e::handler();
 	switch (state) {
 	case PLATFORM_BREAKING: {
 		double t = get_time() - state_time;
@@ -221,7 +221,7 @@ void platform_entity_e::drop()
 	double t = get_time() - state_time;
 	float gravity = -2500.0f;
 	float time = 0.5f;
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	if (settings) {
 		time = 0.5f / (settings->gravity_scale * 0.01f);
 		gravity = settings->gravity_scale * -25.0f;

@@ -1,4 +1,4 @@
-// lightning_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// lightning_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_LIGHTNING_LIGHT_E_H
 #define GAME_LIGHTNING_LIGHT_E_H
 #include "game/game.h"
@@ -17,14 +17,14 @@ public:
 	bool start_on;	// 0xaa4
 	pin_t activate;	// 0xaa8
 	pin_t flashing;	// 0xb10
-	float field_b78;	// 0xb78
-	float field_b7c;	// 0xb7c
-	float field_b80;	// 0xb80
-	float field_b84;	// 0xb84
-	float field_b88;	// 0xb88, pause after a flash
-	int field_b8c;	// 0xb8c, flashes left
-	bool field_b90;	// 0xb90
-	bool field_b91;	// 0xb91
+	float burst_elapsed;	// 0xb78
+	float burst_interval;	// 0xb7c
+	float flash_elapsed;	// 0xb80
+	float gap_elapsed;	// 0xb84
+	float flash_gap;	// 0xb88, pause after a flash
+	int flashes_left;	// 0xb8c, flashes left
+	bool flash_on;	// 0xb90
+	bool burst_active;	// 0xb91
 	lightning_light_e();
 	virtual ~lightning_light_e();
 	virtual evalue_def_t *get_evalue_root();

@@ -29,7 +29,7 @@ actor_proj_homing_fragment_e::~actor_proj_homing_fragment_e()
 void actor_proj_homing_fragment_e::init()
 {
 	actor_proj_prpg_e::init();
-	vf_98(vec3_t(5.0f, 5.0f, 5.0f));
+	set_dimensions(vec3_t(5.0f, 5.0f, 5.0f));
 	mass.coll_matcher.reset_rules(true);
 	mass.stop_matcher.reset_rules(true);
 	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
@@ -44,13 +44,13 @@ void actor_proj_homing_fragment_e::init()
 }
 
 // Another projectile does not destroy it.
-void actor_proj_homing_fragment_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void actor_proj_homing_fragment_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (type == 3)
 		return;
 	if (source && (source->type & 2) && (source->type_user & 0x400000))
 		return;
-	vf_136(get_world_pos());
+	detonate_at(get_world_pos());
 }
 
 // Flies to the player; the turn costs speed, and a slow fragment explodes.
@@ -65,15 +65,15 @@ void actor_proj_homing_fragment_e::c_handler()
 	}
 	vec3_t target, velocity;
 	vec3_t offset(0.0f, 0.0f, 0.0f);
-	if (game_module->sub_e7060(server))
-		target = game_module->sub_e7060(server)->get_world_pos();
+	if (game_module->get_local_player(server))
+		target = game_module->get_local_player(server)->get_world_pos();
 	vec3_t dir = target - get_world_pos();
-	sub_42cc0(mass.position_velocity, dir, fragment_turn_rate, dt);
+	steer_velocity(mass.position_velocity, dir, fragment_turn_rate, dt);
 	velocity = mass.position_velocity;
 	velocity.normalize();
 	mass.position_velocity -= velocity * 100.0f * (float)server->loc_tdelta;
 	if (!exploded && (float)sqrt(mass.position_velocity.length_squared()) < 50.0f)
-		vf_136(mass.r_position);
+		detonate_at(mass.r_position);
 	mass.c_rotation = mass.position_velocity;
 	mass.c_rotation.normalize();
 	cartes_2_ypr(&mass.c_rotation, mass.c_rotation);
@@ -81,7 +81,7 @@ void actor_proj_homing_fragment_e::c_handler()
 }
 
 // Turns a velocity toward a direction by at most rate degrees per second.
-void actor_proj_homing_fragment_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, float rate, float dt)
+void actor_proj_homing_fragment_e::steer_velocity(vec3_t &velocity, const vec3_t &direction, float rate, float dt)
 {
 	vec3_t turn(0.0f, 0.0f, 0.0f);
 	vec3_t rotation;
@@ -92,7 +92,7 @@ void actor_proj_homing_fragment_e::sub_42cc0(vec3_t &velocity, const vec3_t &dir
 	to = direction;
 	to.rotate_delta(rotation);
 	cartes_2_ypr(&to, to);
-	sub_491c0(to);
+	wrap_yaw_pitch(to);
 	if (to[0] < 0.0f)
 		turn[0] = V_MAX(to[0], -rate);
 	else
@@ -130,7 +130,7 @@ void actor_proj_homing_fragment_e::destroy()
 void actor_proj_homing_fragment_e::draw(const vec3_t &camera)
 {
 	actor_proj_prpg_e::draw(camera);
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		matrix_t m;
 		m.unify();
 		m.translate(get_world_pos());
@@ -141,7 +141,7 @@ void actor_proj_homing_fragment_e::draw(const vec3_t &camera)
 	}
 }
 
-void actor_proj_homing_fragment_e::sub_491c0(vec3_t &ypr)
+void actor_proj_homing_fragment_e::wrap_yaw_pitch(vec3_t &ypr)
 {
 	ypr[0] = (float)fmod(ypr[0], 360.0f);
 	ypr[1] = (float)fmod(ypr[1], 360.0f);

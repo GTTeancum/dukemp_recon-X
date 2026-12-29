@@ -3,7 +3,7 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/weapon_anims.h"
-#include "game/gen/class_130c50.h"
+#include "game/gen/actor_weapon_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_pbomb_e.h"
@@ -62,9 +62,9 @@ void actor_weap_pbomb_e::destroy()
 	weapon_anims.release();
 }
 
-void actor_weap_pbomb_e::vf_140(const char *key, def_obj_t *def)
+void actor_weap_pbomb_e::read_weapon_property(const char *key, def_obj_t *def)
 {
-	class_131108::vf_140(key, def);
+	class_131108::read_weapon_property(key, def);
 	if (stricmp("idle_delay", key) == 0) {
 		idle_delay = def->get_real(key, -1);
 	} else if (stricmp("anim_class", key) == 0) {
@@ -116,9 +116,9 @@ void actor_weap_pbomb_e::init()
 {
 	class_131108::init();
 	weapon_anims.add_ref();
-	vf_144(&weapon_anims, "pbomb_anims");
-	sub_51110("pbomb_desc");
-	srv_kill(server, game_module->sub_e90e0(server, "scripts/proj/pbomb.sc", "pipe-bomb"));
+	load_weapon_anims(&weapon_anims, "pbomb_anims");
+	load_weapon_properties("pbomb_desc");
+	srv_kill(server, game_module->spawn_unsaved_script(server, "scripts/proj/pbomb.sc", "pipe-bomb"));
 }
 
 void actor_weap_pbomb_e::c_handler()
@@ -126,14 +126,14 @@ void actor_weap_pbomb_e::c_handler()
 	run_throw();
 	class_131108::c_handler();
 	run_draw();
-	sub_550a0();
+	update_holster();
 	run_ladder();
 	throw_bomb();
 	spawn_search("s=%d?t=%d?Y=%d", sid, 1, 0x400);
 	entity_t *entity = spawn_search_get();
 	while (entity) {
 		if (entity->get_classname() == classname_actor_proj_pbomb)
-			sub_51000((class_12d858 *)entity);
+			track_projectile((actor_proj_damage_e *)entity);
 		entity = spawn_search_get();
 	}
 	spawn_search_stop();
@@ -142,7 +142,7 @@ void actor_weap_pbomb_e::c_handler()
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x550a0).
-void actor_weap_pbomb_e::sub_550a0()
+void actor_weap_pbomb_e::update_holster()
 {
 	if (state != WPS_IDLE && state != WPS_ATTACKING) {
 		if (state == WPS_HOLSTERING && anim_done == true) {
@@ -150,7 +150,7 @@ void actor_weap_pbomb_e::sub_550a0()
 			status &= ~WPF_DRAWN;
 		}
 	} else if (!(command & WPF_DRAWN)) {
-		if (vf_135(WPS_HOLSTERING)) {
+		if (play_weapon_anim(WPS_HOLSTERING)) {
 			state = WPS_HOLSTERING;
 		}
 	}
@@ -163,7 +163,7 @@ void actor_weap_pbomb_e::pre_draw()
 
 void actor_weap_pbomb_e::check_ammo()
 {
-	if (owner && owner->type & 2 && owner->type_user & 0x10 && ((actor_player_e *)owner)->vf_138(weapon_ammo[weapon]) >= 1) {
+	if (owner && owner->type & 2 && owner->type_user & 0x10 && ((actor_player_e *)owner)->get_ammo_count(weapon_ammo[weapon]) >= 1) {
 		empty = false;
 		draw_enabled = true;
 	}
@@ -187,18 +187,18 @@ void actor_weap_pbomb_e::run_ladder()
 		if (state == WPS_IDLE) {
 			if (idle_kind >= 0 && idle_kind <= 2) {
 				if (kind != idle_kind)
-					vf_135(WPS_ATTACKING, variant);
+					play_weapon_anim(WPS_ATTACKING, variant);
 				else if (anim_done == true)
-					vf_138();
+					pause_weapon_anim();
 			} else {
-				vf_135(WPS_ATTACKING, variant);
+				play_weapon_anim(WPS_ATTACKING, variant);
 			}
 			idle_kind = kind;
 		}
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
 		if (!empty)
-			vf_139(0.1f, true);
+			fade_weapon_anim(0.1f, true);
 	}
 }
 
@@ -206,13 +206,13 @@ void actor_weap_pbomb_e::run_draw()
 {
 	if (state == WPS_NONE) {
 		if (command & WPF_DRAWN) {
-			if (vf_135(WPS_UNHOLSTERING)) {
+			if (play_weapon_anim(WPS_UNHOLSTERING)) {
 				state = WPS_UNHOLSTERING;
 				status |= WPF_DRAWN;
 			}
 		}
 	} else if (state == WPS_UNHOLSTERING && anim_done == true) {
-		vf_135(WPS_IDLE);
+		play_weapon_anim(WPS_IDLE);
 		state = WPS_IDLE;
 	}
 }
@@ -231,8 +231,8 @@ void actor_weap_pbomb_e::run_throw()
 		throw_state = 0;
 	} else if (state != WPS_ATTACKING && player) {
 		if (!(old_command & WPF_FIRE)) {
-			if (command & WPF_FIRE && player->field_c10 != 4)
-				hit = player->sub_7f090();
+			if (command & WPF_FIRE && player->main_anim_state != 4)
+				hit = player->detonate_pipebombs();
 			if (!pose.crouched && hit) {
 				projectiles.list.remove_all();
 				projectiles.pos = 0;
@@ -241,22 +241,22 @@ void actor_weap_pbomb_e::run_throw()
 		}
 		if (projectiles.list.get_count() >= 8) {
 			if (!(command & WPF_FIRE) && next_weapon > -1)
-				player->vf_144(next_weapon);
+				player->request_weapon(next_weapon);
 			return;
 		}
 		if (state == WPS_IDLE && throw_state < 2) {
-			class_137378 *thrower = (class_137378 *)owner;
+			actor_game_fielder_e *thrower = (actor_game_fielder_e *)owner;
 			throw_state = 1;
 			if (!thrower)
 				return;
 			if (thrower->type & 2 && thrower->type_user & 0x10) {
-				if (!thrower->vf_138(weapon_ammo[weapon])) {
+				if (!thrower->get_ammo_count(weapon_ammo[weapon])) {
 					draw_enabled = false;
 					empty = true;
 					if (!projectiles.list.get_count())
-						vf_129();
+						request_weapon_switch();
 				}
-				if (!thrower->vf_137(weapon_ammo[weapon], 1))
+				if (!thrower->consume_ammo(weapon_ammo[weapon], 1))
 					return;
 			}
 			int variant;
@@ -264,8 +264,8 @@ void actor_weap_pbomb_e::run_throw()
 			get_throw(&variant, &launch, &return_visible);
 			state = WPS_ATTACKING;
 			status |= WPF_FIRE;
-			vf_135(WPS_ATTACKING, variant);
-			sub_50f50(launch, 0);
+			play_weapon_anim(WPS_ATTACKING, variant);
+			start_weapon_timer(launch, 0);
 			last_shot = now;
 			throw_pose = pose;
 			anim_done = false;
@@ -274,13 +274,13 @@ void actor_weap_pbomb_e::run_throw()
 	if (state == WPS_ATTACKING && anim_done == true) {
 		if (next_weapon > -1 && (!(old_command & WPF_FIRE) || !(command & WPF_FIRE))) {
 			if (player)
-				player->vf_144(next_weapon);
+				player->request_weapon(next_weapon);
 			next_weapon = -1;
 		} else if (delta > idle_delay || !(command & WPF_DRAWN)) {
 			if (pose.ladder != true)
-				vf_139(0.1f, true);
+				fade_weapon_anim(0.1f, true);
 		} else {
-			vf_138();
+			pause_weapon_anim();
 			return;
 		}
 		state = WPS_IDLE;
@@ -330,10 +330,10 @@ void actor_weap_pbomb_e::throw_bomb()
 		if (throw_state <= 1 && projectiles.list.get_count() < 8) {
 			vec3_t offset(0.0f, 0.0f, 0.0f);
 			vec3_t dir, pos;
-			class_12da78 *bomb = (class_12da78 *)srv_spawn_script(server, "scripts/proj/pbomb.sc", "pipe-bomb");
+			actor_projectile_e *bomb = (actor_projectile_e *)srv_spawn_script(server, "scripts/proj/pbomb.sc", "pipe-bomb");
 			if (bomb) {
-				vf_132(&dir);
-				vf_133(&pos, offset);
+				get_aim_direction(&dir);
+				transform_weapon_point(&pos, offset);
 				if (bomb->type & 2 && bomb->type_user & 0x400) {
 					game_state_t *game = game_module->state;
 					if (game->stats.power[2] > 0.0f)
@@ -367,10 +367,10 @@ void actor_weap_pbomb_e::throw_bomb()
 					if (!throw_pose.crouched) {
 						if (throw_pose.up == true) {
 							vec3_t velocity;
-							sub_516b0(&velocity);
+							get_wielder_velocity(&velocity);
 							velocity += dir * (float)(rand() % 40 + 580);
 							velocity.rotate_delta(vec3_t((float)(rand() % 20 - 10), 0.0f, 0.0f));
-							bomb->vf_134(velocity);
+							bomb->launch_with_velocity(velocity);
 						} else {
 							vec3_t up(0.0f, 0.0f, 1.0f);
 							vec3_t rotation(45.0f, 0.0f, 0.0f);
@@ -378,30 +378,30 @@ void actor_weap_pbomb_e::throw_bomb()
 							cartes_2_ypr(&rotation, dir);
 							up.rotate(rotation);
 							vec3_t velocity;
-							sub_516b0(&velocity);
+							get_wielder_velocity(&velocity);
 							velocity += up * (float)(rand() % 40 + 330);
 							velocity.rotate_delta(vec3_t((float)(rand() % 20 - 10), 0.0f, 0.0f));
-							bomb->vf_134(velocity);
+							bomb->launch_with_velocity(velocity);
 						}
 					} else {
-						bomb->vf_134(dir);
+						bomb->launch_with_velocity(dir);
 					}
-					bomb->sub_39000((entity_t *)owner, 1.1f, true, false);
-					bomb->sub_39980(sub_510f0());
+					bomb->ignore_contact((entity_t *)owner, 1.1f, true, false);
+					bomb->set_shooter(get_wielder());
 				}
 			}
 			draw_enabled = false;
-			sub_50f50(return_visible, 1);
+			start_weapon_timer(return_visible, 1);
 		}
 	}
 }
 
-void actor_weap_pbomb_e::vf_133(vec3_t *out, const vec3_t &offset)
+void actor_weap_pbomb_e::transform_weapon_point(vec3_t *out, const vec3_t &offset)
 {
 	if (model_inst) {
 		int bone = skmod_get_bone_index(model_inst, "weapon");
 		if (bone == -1) {
-			class_131108::vf_133(out, offset);
+			class_131108::transform_weapon_point(out, offset);
 			return;
 		}
 		matrix_t m;
@@ -428,7 +428,7 @@ void actor_weap_pbomb_e::vf_133(vec3_t *out, const vec3_t &offset)
 	}
 }
 
-void actor_weap_pbomb_e::vf_131(int id)
+void actor_weap_pbomb_e::on_weapon_timer(int id)
 {
 	switch (id) {
 	case 0:
@@ -441,10 +441,10 @@ void actor_weap_pbomb_e::vf_131(int id)
 	}
 }
 
-void actor_weap_pbomb_e::vf_128()
+void actor_weap_pbomb_e::precache_weapon_assets()
 {
 	precache_sound("sounds/e01/explo/pipe-explode.ogg", 0);
-	entity_t *effect = game_module->sub_e9120(server, classname_explo_effect1, 0);
+	entity_t *effect = game_module->spawn_unsaved_entity(server, classname_explo_effect1, 0);
 	if (effect) {
 		effect->init();
 		srv_kill(server, effect);

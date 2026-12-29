@@ -4,7 +4,7 @@
 #include "game/gen/ui_input_alphanum_e.h"
 #include "game/gen/game_module_t.h"
 
-void ui_input_alphanum_e::vf_78(ui_event_t *event)
+void ui_input_alphanum_e::handle_ui_event(ui_event_t *event)
 {
 	if (event->type == UIE_KEY) {
 		if (!event->key.down) {
@@ -30,18 +30,18 @@ void ui_input_alphanum_e::vf_78(ui_event_t *event)
 		case 0xd0:	// down
 		case 0xd2:	// insert
 		case 0xd3:	// delete
-			ui_inputline_e::vf_78(event);
+			ui_inputline_e::handle_ui_event(event);
 			break;
 		default:
 			if (isalnum((char)event->key.ch) || event->key.ch == ' ') {
-				ui_inputline_e::vf_78(event);
+				ui_inputline_e::handle_ui_event(event);
 			} else {
 				event->type = UIE_NONE;
 			}
 			break;
 		}
 	} else {
-		ui_inputline_e::vf_78(event);
+		ui_inputline_e::handle_ui_event(event);
 	}
 }
 

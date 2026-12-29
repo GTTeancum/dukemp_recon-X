@@ -1,4 +1,4 @@
-// breakable_adv: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// breakable_adv: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BREAKABLE_ADV_E_H
 #define GAME_BREAKABLE_ADV_E_H
 #include "game/gen/breakable_e.h"
@@ -37,7 +37,7 @@ public:
 	virtual void init();
 	virtual void destroy();
 	virtual void damage(object_e *, float);
-	virtual void vf_111();
+	virtual void break_object();
 	void init_info();	// 0xba8c0
 	void spawn_debris();	// 0xbaf00
 	virtual evalue_def_t *get_evalue_root() { return &evd_boss_damage; }

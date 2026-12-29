@@ -90,7 +90,7 @@ real64 controller::GetTime() const
 	return Time;
 }
 
-controller::controller(void *New0, void *New4) : field_0(New0), field_4(New4), Time(0), Last(0)
+controller::controller(void *New0, void *New4) : mesh_collection(New0), animation_collection(New4), Time(0), Last(0)
 {
 	owned_pointer<cas::animation_affector> Affector(true, false, new cas::null_affector);
 	Last = Affectors.Append(Affector);

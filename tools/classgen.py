@@ -57,7 +57,7 @@ PLAIN = {0x1869dc: ('game_module_t', 'game_module')}                            
 
 # STRONG: the areas test type_user & 0x100 of the argument and then call slots 146/147 and set 0x10fa, which of the classes with that flag
 # only actor_player (149 slots, 0x1120 bytes) has; 0xe7060 returns the entity with the same flag
-SLOTARG = {('class_1379c8', 110): ['entity_t *'], ('class_1379c8', 111): ['actor_player_e *']}
+SLOTARG = {('area_active_e', 110): ['entity_t *'], ('area_active_e', 111): ['actor_player_e *']}
 RETURNS = {0xe7060: 'actor_player_e *'}
 
 

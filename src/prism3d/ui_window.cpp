@@ -10,7 +10,7 @@ evalue_def_t ui_window_e::evd_wclass = { ui_group_e::last_evalue_def(), "wclass"
 void ui_window_e::set_handler(const char *cls)
 {
 	if (handler_entity) {
-		vf_80(this, UIN_DETACH, 0, 0);
+		dispatch_view_message(this, UIN_DETACH, 0, 0);
 		handler_entity->set_window(0);
 		handler_entity->refs--;
 		srv_kill((entity_proc_t *)process_get("__ui_proc"), handler_entity);
@@ -21,7 +21,7 @@ void ui_window_e::set_handler(const char *cls)
 		if (handler_entity) {
 			handler_entity->refs++;
 			handler_entity->set_window(this);
-			vf_80(this, UIN_ATTACH, 0, 0);
+			dispatch_view_message(this, UIN_ATTACH, 0, 0);
 		}
 	}
 }

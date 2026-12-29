@@ -1,4 +1,4 @@
-// and_4: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// and_4: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_AND_4_E_H
 #define GAME_AND_4_E_H
 #include "game/game.h"

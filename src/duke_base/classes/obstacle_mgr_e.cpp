@@ -109,15 +109,15 @@ void obstacle_mgr_e::c_handler()
 			breakable_obstacle_e *breakable = (breakable_obstacle_e *)object;
 			moving.append(breakable);
 			breakable->track = track;
-			breakable->field_10f0 = 0;
-			breakable->field_10f8 = 0.0f;
+			breakable->track_point = 0;
+			breakable->track_time = 0.0f;
 			breakable->mass.physics = true;
 		} else {
 			obstacle_e *obstacle = (obstacle_e *)object;
 			moving.append(obstacle);
 			obstacle->track = track;
-			obstacle->field_15b0 = 0;
-			obstacle->field_15b8 = 0.0f;
+			obstacle->track_point = 0;
+			obstacle->track_elapsed = 0.0f;
 			obstacle->draw_enabled = true;
 			obstacle->mass.physics = true;
 		}
@@ -127,12 +127,12 @@ void obstacle_mgr_e::c_handler()
 		if ((object->type & 0x200000) && (object->type_user & 0x4000)) {
 			breakable_obstacle_e *breakable = (breakable_obstacle_e *)object;
 			if (breakable->track) {
-				if (!breakable->track->sub_b7c90(breakable, &breakable->field_10f0, &breakable->field_10f8, &breakable->field_10f4, track_flags, &breakable->speed, &breakable->velocity)) {
+				if (!breakable->track->move_along_track(breakable, &breakable->track_point, &breakable->track_time, &breakable->track_step, track_flags, &breakable->speed, &breakable->velocity)) {
 					if (breakable->track->next_track && (track_flags & 0x80)) {
 						breakable->track = breakable->track->next_track;
 						breakable->mass.r_position = breakable->track->route_point[0];
-						breakable->field_10f0 = 0;
-						breakable->field_10f8 = 0.0f;
+						breakable->track_point = 0;
+						breakable->track_time = 0.0f;
 						breakable->set_transforms_dirty();
 					} else {
 						breakable->mass.physics = false;
@@ -147,12 +147,12 @@ void obstacle_mgr_e::c_handler()
 		} else {
 			obstacle_e *obstacle = (obstacle_e *)object;
 			if (obstacle->track) {
-				if (!obstacle->track->sub_b7c90(obstacle, &obstacle->field_15b0, &obstacle->field_15b8, &obstacle->field_15b4, track_flags, &obstacle->speed, &obstacle->field_15bc)) {
+				if (!obstacle->track->move_along_track(obstacle, &obstacle->track_point, &obstacle->track_elapsed, &obstacle->route_point_step, track_flags, &obstacle->speed, &obstacle->track_velocity)) {
 					if (obstacle->track->next_track && (track_flags & 0x80)) {
 						obstacle->track = obstacle->track->next_track;
 						obstacle->mass.r_position = obstacle->track->route_point[0];
-						obstacle->field_15b0 = 0;
-						obstacle->field_15b8 = 0.0f;
+						obstacle->track_point = 0;
+						obstacle->track_elapsed = 0.0f;
 						obstacle->set_transforms_dirty();
 					} else {
 						obstacle->draw_enabled = false;
@@ -171,7 +171,7 @@ void obstacle_mgr_e::c_handler()
 	}
 }
 
-void obstacle_mgr_e::vf_94(object_e *obstacle)
+void obstacle_mgr_e::remove_moving_obstacle(object_e *obstacle)
 {
 	moving.remove_ptr_try(obstacle);
 }

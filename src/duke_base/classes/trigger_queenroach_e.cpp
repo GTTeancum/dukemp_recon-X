@@ -37,12 +37,12 @@ trigger_queenroach_e::~trigger_queenroach_e()
 void trigger_queenroach_e::handler()
 {
 	if (active.changed && active.value) {
-		sub_18d90();
+		trigger_boss();
 		active.changed = 0;
 	}
 }
 
-void trigger_queenroach_e::sub_18d90()
+void trigger_queenroach_e::trigger_boss()
 {
 	spawn_search("s=%d?t=%d?Y=%d", sid, 2, 0x4000);
 	entity_t *boss = spawn_search_get();

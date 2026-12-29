@@ -83,67 +83,67 @@ ui_hdl_hud_e::~ui_hdl_hud_e()
 {
 }
 
-void ui_hdl_hud_e::vf_70()
+void ui_hdl_hud_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 }
 
-void ui_hdl_hud_e::vf_68()
+void ui_hdl_hud_e::on_window_attach()
 {
-	ui_handler_default_e::vf_68();
+	ui_handler_default_e::on_window_attach();
 	hud = cvar_get("g_hud");
 	if (hud && window) {
 		if (atoi(hud->value)) {
-			sub_a2840(true);
+			set_hud_children_visible(true);
 		} else {
-			sub_a2840(false);
+			set_hud_children_visible(false);
 		}
 		hud->changed = true;
 	}
 	if (!texts[1].get_length()) {
 		int i;
 		for (i = 0; i < 256; i++) {
-			ui_text_e *view = (ui_text_e *)window->vf_74(i);
+			ui_text_e *view = (ui_text_e *)window->find_view_by_id(i);
 			if (view) {
 				texts[i] = view->text;
 				places[i] = view->coords;
 			}
 		}
 		for (i = 0; i < 32; i++) {
-			ui_view_e *view = window->vf_74(300 + i);
+			ui_view_e *view = window->find_view_by_id(300 + i);
 			if (view) {
 				frame_places[i] = view->coords;
 			}
 		}
 	}
-	ui_view_e *view = window->vf_74(6);
+	ui_view_e *view = window->find_view_by_id(6);
 	if (view) {
 		ammo_width = (int)view->coords.r - (int)view->coords.l;
 	}
-	view = window->vf_74(220);
+	view = window->find_view_by_id(220);
 	if (view) {
 		power_width = (int)view->coords.r - (int)view->coords.l;
 	}
 }
 
-void ui_hdl_hud_e::sub_a12e0(const char *text, int line)
+void ui_hdl_hud_e::set_map_info_line(const char *text, int line)
 {
 	char str[1024];
-	ui_text_e *view = (ui_text_e *)window->vf_74(1000 + line);
+	ui_text_e *view = (ui_text_e *)window->find_view_by_id(1000 + line);
 	if (view) {
 		sprintf(str, "<RIGHT>%s</RIGHT>", text);
 		view->text = str;
-		view->vf_83(1);
+		view->on_view_changed(1);
 	}
 }
 
-void ui_hdl_hud_e::sub_a1350()
+void ui_hdl_hud_e::clear_map_info()
 {
 	ui_text_e *view;
 	int i = 0;
-	while ((view = (ui_text_e *)window->vf_74(1000 + i++)) != 0) {
+	while ((view = (ui_text_e *)window->find_view_by_id(1000 + i++)) != 0) {
 		view->text = "";
-		view->vf_83(1);
+		view->on_view_changed(1);
 	}
 }
 
@@ -155,7 +155,7 @@ void ui_hdl_hud_e::handler()
 	char str[1024] = { 0 };
 	char icon[1024] = { 0 };
 	bool weapons_changed = false;
-	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
+	def_pool_t *pool = game_module->get_def_pool(DEF_PLAYER);
 	ui_text_e *view;
 	float level;
 	const char *shader;
@@ -165,12 +165,12 @@ void ui_hdl_hud_e::handler()
 	ui_window_e *letterbox = ui_wget("system_03", "letterbox", 0);
 	if (letterbox) {
 		ui_hdl_letterbox_e *letterbox_handler = (ui_hdl_letterbox_e *)letterbox->handler_entity;
-		ui_view_e *border = window->vf_74(12345);
+		ui_view_e *border = window->find_view_by_id(12345);
 		if (border) {
 			if (letterbox_handler->state) {
-				border->vf_77(false);
+				border->set_visible(false);
 			} else {
-				border->vf_77(true);
+				border->set_visible(true);
 			}
 		}
 	}
@@ -180,72 +180,72 @@ void ui_hdl_hud_e::handler()
 	}
 
 	i = 0;
-	while ((view = (ui_text_e *)window->vf_74(1000 + i++)) != 0) {
-		view->vf_77(map_info);
+	while ((view = (ui_text_e *)window->find_view_by_id(1000 + i++)) != 0) {
+		view->set_visible(map_info);
 	}
 
 	if (hud && window && hud->changed) {
 		if (atoi(hud->value)) {
-			sub_a2840(true);
+			set_hud_children_visible(true);
 		} else {
-			sub_a2840(false);
+			set_hud_children_visible(false);
 		}
 		for (i = 0; i < 32; i++) {
-			view = (ui_text_e *)window->vf_74(300 + i);
+			view = (ui_text_e *)window->find_view_by_id(300 + i);
 			if (view) {
 				if (atoi(hud->value) == 1) {
-					view->vf_77(true);
+					view->set_visible(true);
 					view->coords = frame_places[i];
 				} else if (atoi(hud->value) == 2) {
-					view->vf_77(false);
+					view->set_visible(false);
 					for (int *place = small_places; place[0] > 0; place += 2) {
 						if (300 + i == place[0]) {
 							if (place[1] >= 0) {
 								view->coords.l = (float)place[1];
 							}
-							view->vf_77(true);
+							view->set_visible(true);
 						}
 					}
 				}
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 		}
 		for (int *large = large_ids; *large > 0; large++) {
-			view = (ui_text_e *)window->vf_74(*large);
+			view = (ui_text_e *)window->find_view_by_id(*large);
 			if (view) {
 				if (atoi(hud->value) == 1) {
-					view->vf_77(true);
+					view->set_visible(true);
 				} else {
-					view->vf_77(false);
+					view->set_visible(false);
 				}
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 		}
-		stats->field_14a = true;
+		stats->refresh_hud = true;
 		hud->changed = false;
 	}
 
 	if (!stats) {
 		return;
 	}
-	if (game_module->get_game()->field_534 == 0xff) {
-		game_module->sub_e8e80((float)server->loc_tdelta);
+	if (game_module->get_game()->map_entry_step == 0xff) {
+		game_module->update_hud_messages((float)server->loc_tdelta);
 	}
 
-	if (stats->field_14a) {
+	if (stats->refresh_hud) {
 		boss_bar = 0;
-	} else if (stats->field_14c > 0) {
+	} else if (stats->boss_bar_max > 0) {
 		boss_bar = V_MIN(1.0f, boss_bar + (float)server->loc_tdelta * 0.75f);
 	} else {
 		boss_bar = V_MAX(0.0f, boss_bar - (float)server->loc_tdelta * 0.5f);
 	}
-	if (stats->field_14a || stats->field_14c != shown.field_14c || stats->field_154 != shown.field_154 || boss_bar != shown_boss_bar) {
-		ui_view_e *frame = window->vf_74(301);
+	if (stats->refresh_hud || stats->boss_bar_max != shown.boss_bar_max || stats->boss_bar_value != shown.boss_bar_value || boss_bar != shown_boss_bar) {
+		ui_view_e *frame = window->find_view_by_id(301);
 		if (frame) {
-			view = (ui_text_e *)window->vf_74(210);
+			view = (ui_text_e *)window->find_view_by_id(210);
 			if (view) {
 				unsigned int color = 0xff0000ff;
-				level = V_MAX(0.0f, V_MIN(1.0f, (float)stats->field_154 / stats->field_14c));
+				level = V_MAX(0.0f, V_MIN(1.0f, (float)stats->boss_bar_value / stats->boss_bar_max));
 				if (level > 0.33333f) {
 					color = 0xff00ffff;
 				}
@@ -256,40 +256,40 @@ void ui_hdl_hud_e::handler()
 				sprintf(str, texts[210].get_text(), color);
 				view->text = str;
 				if (level > 0.0f) {
-					view->vf_77(true);
+					view->set_visible(true);
 				} else {
-					view->vf_77(false);
+					view->set_visible(false);
 				}
 				view->coords.r = width * level + view->coords.l;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 			frame->coords.b = frame_places[1].b * boss_bar;
 			frame->coords.t = frame->coords.b - (frame_places[1].b - frame_places[1].t);
-			frame->vf_83(1);
+			frame->on_view_changed(1);
 			shown_boss_bar = boss_bar;
 		}
-		view = (ui_text_e *)window->vf_74(209);
+		view = (ui_text_e *)window->find_view_by_id(209);
 		if (view) {
-			if (stats->field_150) {
-				sprintf(str, texts[209].get_text(), 0xffffffff, stats->field_150);
+			if (stats->boss_bar_icon) {
+				sprintf(str, texts[209].get_text(), 0xffffffff, stats->boss_bar_icon);
 				view->text = str;
-				view->vf_83(1);
-				view->vf_77(true);
+				view->on_view_changed(1);
+				view->set_visible(true);
 			} else {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
 		}
-		shown.field_14c = stats->field_14c;
-		shown.field_154 = stats->field_154;
+		shown.boss_bar_max = stats->boss_bar_max;
+		shown.boss_bar_value = stats->boss_bar_value;
 	}
-	view = (ui_text_e *)window->vf_74(310);
+	view = (ui_text_e *)window->find_view_by_id(310);
 	if (view) {
 		view->coords.t = frame_places[1].b * boss_bar + frame_places[10].t;
 	}
 
 	vptrlist_t::node_t *node = game_module->messages.get_first();
 	for (i = 0; i < 4; i++) {
-		view = (ui_text_e *)window->vf_74(215 + i);
+		view = (ui_text_e *)window->find_view_by_id(215 + i);
 		if (view) {
 			hud_message_t *message = 0;
 			if (node) {
@@ -298,60 +298,60 @@ void ui_hdl_hud_e::handler()
 			}
 			if (message && !game_module->get_game()->paused) {
 				float level = V_MIN(1.0f, message->time < 0.0f ? 1.0f : message->time);
-				unsigned int color = sub_a28d0(0x00ffcc99, 0xffffcc99, level);
+				unsigned int color = blend_color(0x00ffcc99, 0xffffcc99, level);
 				sprintf(str, texts[215 + i].get_text(), color, message->text);
 				view->text = str;
-				view->vf_83(1);
-				view->vf_77(true);
+				view->on_view_changed(1);
+				view->set_visible(true);
 			} else {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
 		}
 	}
 
-	if (stats->field_14a) {
-		view = (ui_text_e *)window->vf_74(70);
+	if (stats->refresh_hud) {
+		view = (ui_text_e *)window->find_view_by_id(70);
 		if (view) {
 			int episode = 0;
 			int part = 0;
 			if (game_module->get_game()->world) {
-				episode = game_module->sub_e9240(game_module->get_game()->world, &part, 0);
+				episode = game_module->get_world_episode(game_module->get_game()->world, &part, 0);
 			}
 			sprintf(icon, "<COLOR VALUE=%08X>E%dP%d", 0xff5eb6e0, episode + 1, part + 1);
 			sprintf(str, texts[70].get_text(), icon);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 	}
 
-	if (stats->field_14a || stats->nukes != shown.nukes) {
-		view = (ui_text_e *)window->vf_74(10);
+	if (stats->refresh_hud || stats->nukes != shown.nukes) {
+		view = (ui_text_e *)window->find_view_by_id(10);
 		if (view) {
 			unsigned int color = stats->counted_nukes > 0.0f ? 0xff00ff00 : 0xff5eb6e0;
 			sprintf(str, texts[10].get_text(), color, (int)stats->nukes);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 		shown.nukes = stats->nukes;
 	}
 
-	if (stats->field_14a || stats->bombs != shown.bombs) {
-		view = (ui_text_e *)window->vf_74(60);
+	if (stats->refresh_hud || stats->bombs != shown.bombs) {
+		view = (ui_text_e *)window->find_view_by_id(60);
 		if (view) {
 			if (stats->bombs > 0.0f) {
-				view->vf_77(true);
+				view->set_visible(true);
 			} else {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
 		}
 		shown.bombs = stats->bombs;
 	}
 
-	if (stats->field_14a || stats->keys[0] != shown.keys[0] || stats->keys[1] != shown.keys[1] || stats->keys[2] != shown.keys[2]) {
+	if (stats->refresh_hud || stats->keys[0] != shown.keys[0] || stats->keys[1] != shown.keys[1] || stats->keys[2] != shown.keys[2]) {
 		const char *key_icons[3] = { "ui/shd_hud/key01.shd", "ui/shd_hud/key02.shd", "ui/shd_hud/key03.shd" };
 		int part;
 		int key;
-		game_module->sub_e9240(game_module->get_game()->world, &part, 0);
+		game_module->get_world_episode(game_module->get_game()->world, &part, 0);
 		switch (part) {
 		case 0:
 			key = 1;
@@ -363,31 +363,31 @@ void ui_hdl_hud_e::handler()
 			key = 2;
 			break;
 		}
-		view = (ui_text_e *)window->vf_74(65);
+		view = (ui_text_e *)window->find_view_by_id(65);
 		if (view) {
 			if (stats->keys[key] > 0) {
-				view->vf_77(true);
+				view->set_visible(true);
 			} else {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
 			sprintf(str, texts[65].get_text(), key_icons[key]);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 		memcpy(shown.keys, stats->keys, sizeof(shown.keys));
 	}
 
 	for (i = 0; i < 8; i++) {
-		if (stats->field_14a || stats->have_weapon[i] != shown.have_weapon[i]) {
+		if (stats->refresh_hud || stats->have_weapon[i] != shown.have_weapon[i]) {
 			weapons_changed = true;
 			shown.have_weapon[i] = stats->have_weapon[i];
 		}
 	}
-	if (stats->field_14a || stats->weapon != shown.weapon || stats->power[2] > 0.0f) {
+	if (stats->refresh_hud || stats->weapon != shown.weapon || stats->power[2] > 0.0f) {
 		shown.weapon = stats->weapon;
 		shown.field_148 = stats->field_148;
 		weapons_changed = true;
-		view = (ui_text_e *)window->vf_74(11);
+		view = (ui_text_e *)window->find_view_by_id(11);
 		if (view) {
 			def_obj_t *def = pool->find("weap", stats->weapon);
 			if (def) {
@@ -401,11 +401,11 @@ void ui_hdl_hud_e::handler()
 				} else if (stats->power[2] < 10.0f) {
 					rate = berserk_rate * 2.0f;
 				}
-				color = sub_a28d0(0xffffffff, 0xff0000ff, ((float)sin(get_time() * rate) + 1.0f) * 0.5f);
+				color = blend_color(0xffffffff, 0xff0000ff, ((float)sin(get_time() * rate) + 1.0f) * 0.5f);
 			}
 			sprintf(str, texts[11].get_text(), color, icon);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 		if (stats->power[2] > 0.0f) {
 			shown.weapon = -1;
@@ -413,7 +413,7 @@ void ui_hdl_hud_e::handler()
 	}
 	if (weapons_changed) {
 		for (i = 0; i < 8; i++) {
-			view = (ui_text_e *)window->vf_74(50 + i);
+			view = (ui_text_e *)window->find_view_by_id(50 + i);
 			if (view) {
 				unsigned int color;
 				bool missing;
@@ -426,16 +426,16 @@ void ui_hdl_hud_e::handler()
 				}
 				sprintf(str, texts[50 + i].get_text(), missing, color, i + 1);
 				view->text = str;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 		}
 	}
 
 	for (i = 0; i < 3; i++) {
 		bool missing = false;
-		if (stats->field_14a || shown.ammo[i] != stats->ammo[i] || weapons_changed) {
+		if (stats->refresh_hud || shown.ammo[i] != stats->ammo[i] || weapons_changed) {
 			unsigned int bar_color;
-			if (!sub_a2890(i)) {
+			if (!has_weapon_for_ammo(i)) {
 				bar_color = 0x44ffffff;
 				missing = true;
 			} else if (weapon_ammo[stats->weapon] == i) {
@@ -445,50 +445,50 @@ void ui_hdl_hud_e::handler()
 				ammo_color = 0xff5eb6e0;
 				bar_color = stats->ammo[i] <= low_ammo * stats->max_ammo[i] ? 0x940000cc : 0x945eb6e0;
 			}
-			view = (ui_text_e *)window->vf_74(3 + i);
+			view = (ui_text_e *)window->find_view_by_id(3 + i);
 			if (view) {
 				sprintf(str, texts[3 + i].get_text(), missing, ammo_color, stats->ammo[i]);
 				view->text = str;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
-			view = (ui_text_e *)window->vf_74(6 + i);
+			view = (ui_text_e *)window->find_view_by_id(6 + i);
 			if (view) {
 				level = V_MIN(1.0f, stats->ammo[i] / stats->max_ammo[i]);
 				if (level == 0.0f) {
 					width = 0;
-					view->vf_77(false);
+					view->set_visible(false);
 				} else {
 					width = __min(ammo_width, ((int)(ammo_width * level) + 4) & ~3);
-					view->vf_77(true);
+					view->set_visible(true);
 				}
 				sprintf(str, texts[6 + i].get_text(), bar_color);
 				view->text = str;
 				view->coords.l = view->coords.r - width;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 		}
 		shown.ammo[i] = stats->ammo[i];
 	}
 
-	if (stats->field_14a || stats->health != shown.health || stats->health >= 400) {
-		view = (ui_text_e *)window->vf_74(2);
+	if (stats->refresh_hud || stats->health != shown.health || stats->health >= 400) {
+		view = (ui_text_e *)window->find_view_by_id(2);
 		if (view) {
 			unsigned int color;
 			if (stats->health <= 25) {
 				color = 0xff0000cc;
 			} else if (stats->health >= 400) {
-				color = sub_a28d0(0xff00ff00, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
+				color = blend_color(0xff00ff00, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
 			} else {
 				color = stats->health >= 250 ? 0xff00ff00 : 0xff5eb6e0;
 			}
 			sprintf(str, texts[2].get_text(), color, stats->health < 0 ? 0 : stats->health);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 		shown.health = stats->health;
 	}
 
-	if (stats->field_14a || stats->power[1] != shown.power[1]) {
+	if (stats->refresh_hud || stats->power[1] != shown.power[1]) {
 		shader = "ui/shd_hud/forcefield.shd";
 		unsigned int color;
 		if (stats->power[1] > 10.0f) {
@@ -497,16 +497,16 @@ void ui_hdl_hud_e::handler()
 			color = 0xffffffff;
 			shader = "ui/shd_hud/forcefield_disabled.shd";
 		} else {
-			color = sub_a28d0(0xffffffff, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
+			color = blend_color(0xffffffff, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
 		}
-		view = (ui_text_e *)window->vf_74(15);
+		view = (ui_text_e *)window->find_view_by_id(15);
 		if (view) {
 			sprintf(str, texts[15].get_text(), color, shader);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 	}
-	if (stats->field_14a || stats->power[0] != shown.power[0]) {
+	if (stats->refresh_hud || stats->power[0] != shown.power[0]) {
 		shader = "ui/shd_hud/jetpack.shd";
 		unsigned int color;
 		if (stats->power[0] > 10.0f) {
@@ -515,60 +515,60 @@ void ui_hdl_hud_e::handler()
 			color = 0xffffffff;
 			shader = "ui/shd_hud/jetpack_disabled.shd";
 		} else {
-			color = sub_a28d0(0xffffffff, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
+			color = blend_color(0xffffffff, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
 		}
-		view = (ui_text_e *)window->vf_74(16);
+		view = (ui_text_e *)window->find_view_by_id(16);
 		if (view) {
 			sprintf(str, texts[16].get_text(), color, shader);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 	}
 
 	for (i = 0; i < 3; i++) {
-		if (stats->field_14a || shown.power[i] != stats->power[i]) {
+		if (stats->refresh_hud || shown.power[i] != stats->power[i]) {
 			shader = power_shaders[i][0];
 			unsigned int color = 0xff5eb6e0;
 			if (stats->power[i] <= 0.0f) {
 				shader = power_shaders[i][1];
 				color = 0xffffffff;
 			} else if (power_max[i] * 0.33f > stats->power[i]) {
-				color = sub_a28d0(0xffffffff, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
+				color = blend_color(0xffffffff, 0xff5eb6e0, ((float)sin(get_time() * blink_rate) + 1.0f) * 0.5f);
 			}
-			view = (ui_text_e *)window->vf_74(220 + i + 3);
+			view = (ui_text_e *)window->find_view_by_id(220 + i + 3);
 			if (view) {
 				sprintf(str, texts[223 + i].get_text(), color, shader);
 				view->text = str;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
-			view = (ui_text_e *)window->vf_74(220 + i);
+			view = (ui_text_e *)window->find_view_by_id(220 + i);
 			if (view) {
 				level = V_MIN(1.0f, stats->power[i] / power_max[i]);
 				if (level == 0.0f) {
 					width = 0;
-					view->vf_77(false);
+					view->set_visible(false);
 				} else {
 					width = __min(power_width, ((int)(power_width * level) + 4) & ~3);
-					view->vf_77(true);
+					view->set_visible(true);
 				}
 				sprintf(str, texts[6 + i].get_text(), level > 0.33f ? 0x945eb6e0 : 0x940000cc);
 				view->text = str;
 				view->coords.r = view->coords.l + width;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 		}
 		shown.power[i] = stats->power[i];
 	}
-	stats->field_14a = false;
+	stats->refresh_hud = false;
 }
 
-void ui_hdl_hud_e::sub_a2840(bool on)
+void ui_hdl_hud_e::set_hud_children_visible(bool on)
 {
 	if (window) {
 		ui_view_e *last = window->get_last_child();
 		ui_view_e *view = last;
 		while (view) {
-			view->vf_77(on);
+			view->set_visible(on);
 			view = window->get_prev_child(view);
 			if (view == last) {
 				break;
@@ -577,7 +577,7 @@ void ui_hdl_hud_e::sub_a2840(bool on)
 	}
 }
 
-bool ui_hdl_hud_e::sub_a2890(int ammo)
+bool ui_hdl_hud_e::has_weapon_for_ammo(int ammo)
 {
 	player_stats_t *stats = &game_module->state->stats;
 	for (int i = 0; i < 8; i++) {
@@ -588,7 +588,7 @@ bool ui_hdl_hud_e::sub_a2890(int ammo)
 	return false;
 }
 
-unsigned int ui_hdl_hud_e::sub_a28d0(unsigned int from, unsigned int to, float t)
+unsigned int ui_hdl_hud_e::blend_color(unsigned int from, unsigned int to, float t)
 {
 	unsigned int masks[4] = { 0xff000000, 0x00ff0000, 0x0000ff00, 0x000000ff };
 	int shifts[4] = { 24, 16, 8, 0 };

@@ -7,7 +7,7 @@ static vec3_t def_z_axis(0.0f, 0.0f, 1.0f);
 static vec3_t def_y_axis(0.0f, 1.0f, 0.0f);
 static vec3_t def_x_axis(1.0f, 0.0f, 0.0f);
 
-evalue_def_t portal_e::evd_z_axis = { class_14af50::last_evalue_def(), "z_axis", 0, &def_z_axis, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_e, z_axis), -1, -1, 0, ME_POINT, 0 };
+evalue_def_t portal_e::evd_z_axis = { portal_base_e::last_evalue_def(), "z_axis", 0, &def_z_axis, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_e, z_axis), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t portal_e::evd_y_axis = { &portal_e::evd_z_axis, "y_axis", 0, &def_y_axis, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_e, y_axis), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t portal_e::evd_x_axis = { &portal_e::evd_y_axis, "x_axis", 0, &def_x_axis, ET_POINT, 0x0, sizeof(vec3_t), -1, offsetof(portal_e, x_axis), -1, -1, 0, ME_POINT, 0 };
 evalue_def_t portal_e::evd_world_name = { &portal_e::evd_x_axis, "world_name", 0, "", ET_STRING, 0x0, 1024, -1, offsetof(portal_e, world_name), -1, -1, 0, ME_STRING, 0 };

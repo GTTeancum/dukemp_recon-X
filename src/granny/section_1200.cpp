@@ -22,7 +22,7 @@ uint32 section_1202::Get0() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_0;
+		Result = Data->bone_object_index;
 	}
 	return Result;
 }
@@ -31,7 +31,7 @@ uint32 section_1202::Get8() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_8;
+		Result = Data->motion_encoding;
 	}
 	return Result;
 }
@@ -101,7 +101,7 @@ uint32 section_1204::Get0() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_0;
+		Result = Data->bone_object_index;
 	}
 	return Result;
 }
@@ -110,7 +110,7 @@ uint32 section_1204::Get8() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_8;
+		Result = Data->motion_encoding;
 	}
 	return Result;
 }

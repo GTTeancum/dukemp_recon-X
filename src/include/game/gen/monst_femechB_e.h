@@ -1,4 +1,4 @@
-// monst_femechB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monst_femechB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONST_FEMECHB_E_H
 #define GAME_MONST_FEMECHB_E_H
 #include "game/gen/monst_femech3_e.h"

@@ -13,7 +13,7 @@ static const int def_falloff_dist = 0;
 static const int def_ground_factor = 100;
 static const int def_air_factor = 100;
 
-evalue_def_t area_resist_e::evd_resistance = { class_1379c8::last_evalue_def(), "resistance", 0, &def_resistance, ET_INT, 0x0, sizeof(int), -1, offsetof(area_resist_e, resistance), -1, -1, 0, ME_INT, 0 };
+evalue_def_t area_resist_e::evd_resistance = { area_active_e::last_evalue_def(), "resistance", 0, &def_resistance, ET_INT, 0x0, sizeof(int), -1, offsetof(area_resist_e, resistance), -1, -1, 0, ME_INT, 0 };
 evalue_def_t area_resist_e::evd_ground_factor = { &area_resist_e::evd_resistance, "ground_factor", 0, &def_ground_factor, ET_INT, 0x0, sizeof(int), -1, offsetof(area_resist_e, ground_factor), -1, -1, 0, ME_INT, 0 };
 evalue_def_t area_resist_e::evd_air_factor = { &area_resist_e::evd_ground_factor, "air_factor", 0, &def_air_factor, ET_INT, 0x0, sizeof(int), -1, offsetof(area_resist_e, air_factor), -1, -1, 0, ME_INT, 0 };
 evalue_def_t area_resist_e::evd_falloff_dist = { &area_resist_e::evd_air_factor, "falloff_dist", 0, &def_falloff_dist, ET_INT, 0x0, sizeof(int), -1, offsetof(area_resist_e, falloff_dist), -1, -1, 0, ME_INT, 0 };
@@ -34,11 +34,11 @@ area_resist_e::~area_resist_e()
 {
 }
 
-void area_resist_e::vf_111(actor_player_e *player)
+void area_resist_e::handle_actor(actor_player_e *player)
 {
 	float falloff = 1.0f;
 	float factor = 1.0f;
-	if (area_active.value && vf_110(player)) {
+	if (area_active.value && overlaps_entity(player)) {
 		if ((player->type & 2) && (player->type_user & 4))
 			factor = player->on_ground ? ground_factor * 0.01f : air_factor * 0.01f;
 		bool has_falloff = falloff_dist > 0;

@@ -21,13 +21,13 @@ Added later on demand: size, transparency and position of the controls; gamepads
 
 ## What is shown when
 
-`field_b7c` of `actor_player_e` is the number of the state; each state is a class `player_state_N_t` in `src/duke_base/classes/player_state_N.cpp`. All of this is read from the source of `src/`; names of states are ours.
+`state_id` of `actor_player_e` is the number of the state; each state is a class `player_state_N_t` in `src/duke_base/classes/player_state_N.cpp`. All of this is read from the source of `src/`; names of states are ours.
 
 | Situation | Known from | Shown |
 |---|---|---|
 | On the ground, in the air | state 3 (kicks: 14, 15) | pad, jump, fire, kick; no kick while crouching |
-| Pipe bombs | weapon 1 owned and `vf_138(weapon_ammo[1]) > 0`, or bombs lie in the level | + pipe bomb |
-| Another weapon to choose | `have_weapon`, and `ammo` for one shot (rule of `actor_player_e::sub_7e280`) | + one weapon button: tap or right = next, left = the one before, up = list with a fixed place for each |
+| Pipe bombs | weapon 1 owned and `get_ammo_count(weapon_ammo[1]) > 0`, or bombs lie in the level | + pipe bomb |
+| Another weapon to choose | `have_weapon`, and `ammo` for one shot (rule of `actor_player_e::cycle_weapon`) | + one weapon button: tap or right = next, left = the one before, up = list with a fixed place for each |
 | Ladder | state 6 | pad, jump, fire |
 | Monkey bars | state 10 | pad, jump, fire |
 | Hanging on an edge | state 8 | pad, jump |
@@ -38,19 +38,19 @@ Added later on demand: size, transparency and position of the controls; gamepads
 | Looks at a babe, caught by a gator | states 1, 2 | menu button only |
 | The game is paused | `port_situation.paused` | menu button; "continue", or a tap anywhere |
 | Menu, dialog | bindings of the game off (`inp_game_keys`) | the finger is the pointer; in the menu also the button for the places, and over a game (`over_game`) the menu button in its corner: it goes back as Escape does, from a page to the menu and from there to the game |
-| Film, loading, death | state 0, `field_a14`, `health`, `field_534` of the game process | nothing, or one button: skip when `skipable_script` is set, continue when a view waits for a key |
+| Film, loading, death | state 0, `is_suspended`, `health`, `map_entry_step` of the game process | nothing, or one button: skip when `skipable_script` is set, continue when a view waits for a key |
 | Looking around | 0.6 s without an action in the states 3, 6, 8, 10 | + small eye; held, the directions turn the camera |
 
 Pipe bomb and weapon are shown in the states 3 to 17 but 9, because `actor_player_e::c_handler` reads their impulses itself, whatever the state.
 
 ## What the source says
 
-**Impulses.** `actor_player_e::process_input` turns the impulses 0x65 to 0x70 into the bits of `field_e00` (enum `player_input_t`); `field_e04` has those of the frame before.
+**Impulses.** `actor_player_e::process_input` turns the impulses 0x65 to 0x70 into the bits of `input_bits` (enum `player_input_t`); `old_input_bits` has those of the frame before.
 
-| State | reads (`vf_16`, `think`) |
+| State | reads (`update_controls`, `think`) |
 |---|---|
 | 0, 1, 2, 14, 15 | nothing; 14 and 15 return to 3 after the kick |
-| 3 | left, right, up, down; jump (new press; again in the air); fire; kick (new press, not when crouched, `field_c10 == 4`; from a run the sliding kick) |
+| 3 | left, right, up, down; jump (new press; again in the air); fire; kick (new press, not when crouched, `main_anim_state == 4`; from a run the sliding kick) |
 | 4, 5, 7, 9 | nothing |
 | 6 | up, down; left and right turn, or let go; fire while he does not climb; jump. No kick |
 | 8 | up climbs, down lets go, jump, left and right away from the edge let go. No fire, no kick |
@@ -60,18 +60,18 @@ Pipe bomb and weapon are shown in the states 3 to 17 but 9, because `actor_playe
 | 13 | up, down, left, right, fire. No jump, no kick |
 | 16, 17 (cheats) | directions, fire; 17 also jump |
 
-**Areas.** `player_state_3_t::vf_18` goes through the entities around the player. All that waits for him waits for **up**; there is no impulse "use" ("Activate / Use" is the text for up in the menu of the controls).
+**Areas.** `player_state_3_t::check_interactions` goes through the entities around the player. All that waits for him waits for **up**; there is no impulse "use" ("Activate / Use" is the text for up in the menu of the controls).
 
 | What | Condition |
 |---|---|
-| Switch, `area_switch_e` with `vf_115()` | a new press of up. Types 4 to 7 act by themselves |
+| Switch, `area_switch_e` with `can_press()` | a new press of up. Types 4 to 7 act by themselves |
 | Teleporter, `area_teleport_e` with `effect_type` 0 | a new press of up, on the ground. The others act by themselves |
-| Track into the picture, `game_track_auto_e::vf_122` | a new press of up on the ground, or of down when it leads to the camera |
+| Track into the picture, `game_track_auto_e::can_enter_track` | a new press of up on the ground, or of down when it leads to the camera |
 | Lock and babe, `activated_item_e` | up, on the ground, nearer than 60 |
-| Ladder, `area_ladder_e::sub_9a460` | up while the head is in the area; a new press of down when the ladder is below. While he falls, some hold him by themselves |
+| Ladder, `area_ladder_e::can_grab_ladder` | up while the head is in the area; a new press of down when the ladder is below. While he falls, some hold him by themselves |
 | Door, `slide_door_e`, `hinged_door_e` | no key: switches and areas move them |
 
-To ask without a change: `player_state_3_t::sub_86970`, the question of the game for its green hint arrows, for all but ladders; for a ladder `vf_110`, `inside` and `sub_9a360`. They only read, and bring cached matrices up to date as the game itself does.
+To ask without a change: `player_state_3_t::can_show_use_hint`, the question of the game for its green hint arrows, for all but ladders; for a ladder `overlaps_entity`, `inside` and `is_above_ladder_bottom`. They only read, and bring cached matrices up to date as the game itself does.
 "use" and the pad share the impulse up. When the thumb already holds up, "use" lets it go for one frame of the game, because most of these want a new press.
 
 **Aiming.** `player_state_t::get_fire_dir` knows only the way Duke looks and straight up (up held); crouched he shoots lower. There are no diagonals, so the pad is enough.
@@ -79,10 +79,10 @@ To ask without a change: `player_state_3_t::sub_86970`, the question of the game
 **Where the plan was wrong**
 
 - Doors wait for nothing; what looked like a door is a track into the picture. There is one "use" for all.
-- `ammo[1]` alone does not decide about the pipe bomb: with none left the same impulse explodes those that lie around (`sub_7f090`).
+- `ammo[1]` alone does not decide about the pipe bomb: with none left the same impulse explodes those that lie around (`detonate_pipebombs`).
 - Kick does nothing on ladders, bars, edges, ropes and with the jetpack, fire nothing on an edge, jump nothing on the ropes.
 - Weapon and pipe bomb work in states in which Duke cannot fire.
-- "Skip" exists for one film only: `script_entity_e::skipable` is set in the level `e01_intro` alone. Death continues by itself (`field_e0c`), loading too.
+- "Skip" exists for one film only: `script_entity_e::skipable` is set in the level `e01_intro` alone. Death continues by itself (`respawn_countdown`), loading too.
 - Some views do wait for a key while the bindings are on, so that a finger is no pointer there: the story in `e01_intro` ("press any key", `ui_hdl_security_cam_e`) and cameras with `manual_release` that take the control away
   (`security_camera_e::c_handler`). They get the button "continue"; when nothing else is offered a tap anywhere does the same.
 - The results of a part and the story after them (`ui_hdl_part_end_e`) wait for a key in the same way, and are not a view of a camera: the first plan missed them, and no finger could leave them. They have the same button and the same tap.

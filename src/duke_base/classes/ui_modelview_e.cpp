@@ -21,28 +21,28 @@ ui_modelview_e::ui_modelview_e()
 	}
 	type_user |= 0x80;
 	skins_count = 0;
-	field_4a8 = 0;
-	field_4ac = 0;
+	model_instance = 0;
+	skin_index = 0;
 }
 
 ui_modelview_e::~ui_modelview_e()
 {
-	sub_11d350();
+	release_model();
 }
 
-void ui_modelview_e::sub_11d350()
+void ui_modelview_e::release_model()
 {
-	if (field_4a8) {
-		pmd_free(field_4a8);
-		field_4a8 = 0;
+	if (model_instance) {
+		pmd_free(model_instance);
+		model_instance = 0;
 	}
 }
 
-void ui_modelview_e::vf_85(const char *name)
+void ui_modelview_e::set_model(const char *name)
 {
-	sub_11d350();
+	release_model();
 	evd_model.set(this, &evd_model, 0, name);
-	field_4a8 = pmd_alloc(model, skins[field_4ac]);
+	model_instance = pmd_alloc(model, skins[skin_index]);
 }
 
 evalue_def_t *ui_modelview_e::get_evalue_root()
@@ -55,7 +55,7 @@ const char *ui_modelview_e::get_classname()
 	return "ui_modelview";
 }
 
-void ui_modelview_e::vf_86(int index, const char *skin)
+void ui_modelview_e::set_skin(int index, const char *skin)
 {
 	if (index < 0) {
 		for (int i = 0; i < 10; i++) {
@@ -66,35 +66,35 @@ void ui_modelview_e::vf_86(int index, const char *skin)
 	}
 }
 
-int ui_modelview_e::vf_87(int skin)
+int ui_modelview_e::change_skin(int skin)
 {
-	int old = field_4ac;
-	field_4ac = skin;
+	int old = skin_index;
+	skin_index = skin;
 	if (model[0]) {
-		vf_85(model);
+		set_model(model);
 	}
 	return old;
 }
 
-void ui_modelview_e::vf_84(const char *anim_name)
+void ui_modelview_e::play_animation(const char *anim_name)
 {
-	if (field_4a8) {
-		pmd_play_idx(field_4a8, pmd_find_anim_name(field_4a8, anim_name), 1);
+	if (model_instance) {
+		pmd_play_idx(model_instance, pmd_find_anim_name(model_instance, anim_name), 1);
 	}
 }
 
 void ui_modelview_e::init()
 {
 	if (model[0]) {
-		vf_85(model);
+		set_model(model);
 	}
 }
 
-void ui_modelview_e::vf_70()
+void ui_modelview_e::draw_view()
 {
-	ui_view_e::vf_70();
+	ui_view_e::draw_view();
 	axial_t axis;
-	if (is_visible() && field_4a8) {
+	if (is_visible() && model_instance) {
 		rect_t area_px;
 		get_screen_coords(&area_px);
 		vec3_t position(0.0f, 0.0f, 80.0f);
@@ -110,7 +110,7 @@ void ui_modelview_e::vf_70()
 		rend_clear(2, 0);
 		
 		rend_mult(&axis.matrix, &axis.inverse);
-		pmd_draw(field_4a8);
+		pmd_draw(model_instance);
 		rend_cache_flush();
 		rend_viewport_pop();
 		rend_projection_pop();
@@ -122,33 +122,33 @@ void ui_modelview_e::vf_70()
 void ui_modelview_e::handler()
 {
 	ui_view_e::handler();
-	if (field_4a8) {
-		pmd_update_time(field_4a8, server->loc_tdelta);
+	if (model_instance) {
+		pmd_update_time(model_instance, server->loc_tdelta);
 	}
 }
 
-bool ui_modelview_e::vf_72(const char *command)
+bool ui_modelview_e::run_view_command(const char *command)
 {
-	bool handled = ui_view_e::vf_72(command);
+	bool handled = ui_view_e::run_view_command(command);
 	if (handled) {
 		return handled;
 	}
 	arg_t args;
 	args.separate(command, ' ', -1, true, false);
 	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_animation")) {
-		vf_84(args.argv[2]);
+		play_animation(args.argv[2]);
 		return true;
 	}
 	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_model")) {
-		vf_85(args.argv[2]);
+		set_model(args.argv[2]);
 		return true;
 	}
 	if (args.argc == 3 && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "change_skin")) {
-		vf_87(v_atoi(args.argv[2]));
+		change_skin(v_atoi(args.argv[2]));
 		return true;
 	}
 	if ((args.argc == 3 || args.argc == 4) && (!stricmp(args.argv[0], name) || get_id() == v_atoi(args.argv[0])) && !stricmp(args.argv[1], "set_skin")) {
-		vf_86(v_atoi(args.argv[2]), args.argv[3]);
+		set_skin(v_atoi(args.argv[2]), args.argv[3]);
 		return true;
 	}
 	return false;

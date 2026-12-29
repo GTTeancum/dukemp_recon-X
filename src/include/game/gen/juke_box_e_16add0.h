@@ -1,4 +1,4 @@
-// juke_box: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// juke_box: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_JUKE_BOX_E_16ADD0_H
 #define GAME_JUKE_BOX_E_16ADD0_H
 #include "game/gen/juke_box_e_178668.h"

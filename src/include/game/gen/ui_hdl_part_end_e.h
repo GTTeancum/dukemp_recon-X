@@ -1,4 +1,4 @@
-// ui_hdl_part_end: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_hdl_part_end: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HDL_PART_END_E_H
 #define GAME_UI_HDL_PART_END_E_H
 #include "game/gen/ui_handler_default_e.h"
@@ -42,19 +42,19 @@ public:
 	ui_hdl_part_end_e();
 	virtual ~ui_hdl_part_end_e();
 	virtual void handler();
-	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);
-	virtual void vf_68();
-	virtual void vf_69();
-	virtual void vf_70();
-	virtual void vf_76();	// slot 76
-	virtual void vf_77();	// slot 77
-	virtual void vf_78();	// slot 78
-	virtual void vf_79();	// slot 79
-	virtual void vf_80(const char *story);	// slot 80
-	virtual void vf_81(const player_stats_t *s);	// slot 81
-	virtual void vf_82(float seconds);	// slot 82
-	virtual void vf_83(end_part_e *sender);	// slot 83
-	virtual int vf_84(int episode, int part, def_obj_t *def, int step, int ticks);	// slot 84
+	virtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual void on_window_attach();
+	virtual void on_window_detach();
+	virtual void on_window_show();
+	virtual void start_results_count();	// slot 76
+	virtual void award_completion_bonuses();	// slot 77
+	virtual void show_part_story();	// slot 78
+	virtual void advance_part_end();	// slot 79
+	virtual void set_story_text(const char *story);	// slot 80
+	virtual void set_player_stats(const player_stats_t *s);	// slot 81
+	virtual void set_count_delay(float seconds);	// slot 82
+	virtual void cancel_part_end(end_part_e *sender);	// slot 83
+	virtual int update_results_count(int episode, int part, def_obj_t *def, int step, int ticks);	// slot 84
 };
 
 #endif

@@ -79,12 +79,12 @@ struct snd_element_t {  // size 0x80 (the node allocator is set to 0x88)
 	float rate;                 // 0x40
 	float occlusion;            // 0x44
 	float obstruction;          // 0x48
-	int unk_4c;
+	int sample_rate;
 	room_type_t room_type;      // 0x50
 	int tag;                    // 0x54
-	float unk_58;
+	float priofactor;
 	int unk_5c;
-	char unk_60[0x20];
+	char device_playback_state[0x20];
 };
 
 P3_EXPORT snd_element_t *snd_new(const char *name, unsigned int flags, int tag);

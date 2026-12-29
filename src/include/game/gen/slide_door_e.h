@@ -1,9 +1,9 @@
-// slide_door: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// slide_door: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_SLIDE_DOOR_E_H
 #define GAME_SLIDE_DOOR_E_H
-#include "game/gen/class_145ea0.h"
+#include "game/gen/map_object_e.h"
 
-class slide_door_e : public class_145ea0 {	// size 0xf0c
+class slide_door_e : public map_object_e {	// size 0xf0c
 public:
 	bool start_open;	// 0xb08
 	bool powered_mode;	// 0xb09

@@ -22,19 +22,19 @@ struct decal_params_t {	// size 0x30
 	float height;	// 0x8
 	unsigned long color_1;	// 0xc
 	unsigned long color_2;	// 0x10
-	float field_14;	// 0x14
+	float max_surface_angle;	// 0x14
 	vec3_t up;	// 0x18
-	float field_24;	// 0x24
+	float projection_depth_scale;	// 0x24
 	int no_decal_count;	// 0x28
-	int *no_decal_materials;	// 0x2c, see game_module_t::sub_e7850
+	int *no_decal_materials;	// 0x2c, see game_module_t::get_no_decal_materials
 	decal_params_t()
 	{
 		rotation = 0.0f;
 		width = height = 1.0f;
 		color_1 = color_2 = 0xffffffff;
-		field_14 = 180.0f;
+		max_surface_angle = 180.0f;
 		up.set(0.0f, 1.0f, 0.0f);
-		field_24 = 1.0f;
+		projection_depth_scale = 1.0f;
 		no_decal_count = 0;
 	}
 };
@@ -44,11 +44,11 @@ struct touch_ignore_t {	// size 0x10
 	bool used;	// 0x0
 	float time;	// 0x4
 	entity_t *entity;	// 0x8
-	bool field_c;	// 0xc, the entry survives the next frame
-	bool field_d;	// 0xd, the entry stays for ever
+	bool keep_next_update;	// 0xc, the entry survives the next frame
+	bool is_permanent;	// 0xd, the entry stays for ever
 };
 
-// Description of a pickup: the record that the virtual function 143 of class_132820 returns.
+// Description of a pickup: the record that the virtual function 143 of powerup_e returns.
 struct pickup_desc_t {	// size 0xe1
 	unsigned char check;	// 0x0, of the name
 	char name[32];	// 0x1
@@ -89,13 +89,13 @@ public:
 	int frames;	// 0x11c
 	input_history_t();	// 0x8a490
 	virtual ~input_history_t();	// vtable 0x136e34, slot 0
-	void sub_8a510(bool resize, bool all);
-	void sub_8a650();
-	void sub_8a700(actor_player_e *p);
-	void sub_8ab90(actor_player_e *p, double dt, vec3_t *offset_out, camera_shot_t *shot);
-	void sub_8ac10(actor_player_e *p, vec3_t *offset);
+	void reset_history(bool resize, bool all);	// 0x8a510
+	void refresh_offset_cvars();	// 0x8a650
+	void update_camera_offset(actor_player_e *p);	// 0x8a700
+	void get_camera_offset(actor_player_e *p, double dt, vec3_t *offset_out, camera_shot_t *shot);	// 0x8ab90
+	void orient_camera_offset(actor_player_e *p, vec3_t *offset);	// 0x8ac10
 	void add(entity_t *owner, float value);
-	float sub_8af30();
+	float average_vertical_offset();	// 0x8af30
 };
 
 // Particle of the engine class particle_e, see src/p3shared/particle_e.cpp
@@ -113,13 +113,13 @@ public:
 	particle_t *prev;	// 0x34
 };
 
-// What hurts an entity: argument of the virtual function 101 of class_137000.
-class class_137000;
+// What hurts an entity: argument of the virtual function 101 of actor_base_e.
+class actor_base_e;
 struct damage_source_t {	// size 0x28
 	vec3_t velocity;	// 0x0
 	vec3_t pos;	// 0xc
 	object_e *inflictor;	// 0x18
-	class_137000 *attacker;	// 0x1c
+	actor_base_e *attacker;	// 0x1c
 	bool blast;	// 0x20
 	float radius;	// 0x24
 };

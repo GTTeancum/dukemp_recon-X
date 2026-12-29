@@ -1,4 +1,4 @@
-// boss_queenroach: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// boss_queenroach: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BOSS_QUEENROACH_E_H
 #define GAME_BOSS_QUEENROACH_E_H
 #include "game/gen/actor_mover_e.h"
@@ -129,7 +129,7 @@ public:
 	snd_element_t *swipe_hit_sound;	// 0x1a4c
 	boss_queenroach_e();
 	virtual ~boss_queenroach_e();
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_puss.sc"; }
+	virtual const char *get_damage_effect_script(float *) { return "scripts/particles/damage_puss.sc"; }
 	virtual evalue_def_t *get_evalue_root() { return &evd_rotation; }
 	virtual const char *get_classname() { return classname_boss_queenroach; }
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
@@ -142,12 +142,12 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void touch(colldesc_t *);
-	virtual vec3_t vf_94(float *radius);
-	virtual void vf_95();
-	virtual void vf_96();
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual vec3_t get_hit_sphere(float *radius);
+	virtual void suspend_gameplay();
+	virtual void resume_gameplay();
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual void load_model();
-	virtual void vf_131(double elapsed);	// slot 131
+	virtual void update_phase_animations(double elapsed);	// slot 131
 	void start_anim(int n)	// 0xda60
 	{
 		anims[n].anim = skmod_add_animation(anims[n].model, anims[n].data);

@@ -1,4 +1,4 @@
-// boss_mechnukem: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// boss_mechnukem: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BOSS_MECHNUKEM_E_H
 #define GAME_BOSS_MECHNUKEM_E_H
 #include "game/gen/actor_mover_e.h"
@@ -40,7 +40,7 @@ public:
 	virtual void pre_draw();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual const char *vf_103(float *) { return "scripts/particles/damage_sparks.sc"; }
+	virtual const char *get_damage_effect_script(float *) { return "scripts/particles/damage_sparks.sc"; }
 	virtual void load_model();
 	void start_idle();	// 0x1790
 	void start_attack();	// 0x1800

@@ -1,4 +1,4 @@
-// boss_porkchopper: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// boss_porkchopper: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BOSS_PORKCHOPPER_E_H
 #define GAME_BOSS_PORKCHOPPER_E_H
 #include "game/gen/actor_mover_e.h"
@@ -14,7 +14,7 @@ class lens_flare_e;
 class particle_jetwash_e;
 class spawner_entity_e;
 class utility_track_e;
-class class_129cd8;
+class monst_pigoid_e;
 class actor_debris_e;
 class particles_e;
 
@@ -71,7 +71,7 @@ public:
 	int track_point;	// 0x1444
 	int track_step;	// 0x1448
 	vec3_t start;	// 0x144c
-	bool field_1458;	// 0x1458
+	bool on_entry_track;	// 0x1458
 	bool jetwash_on;	// 0x1459
 	bool started;	// 0x145a, saved
 	float health;	// 0x145c
@@ -101,14 +101,14 @@ public:
 	bool wing_flash;	// 0x14b1
 	bool engine_flash;	// 0x14b2
 	float wing_lost_health;	// 0x14b4
-	bool field_14b8;	// 0x14b8
-	bool field_14b9;	// 0x14b9
-	bool field_14ba;	// 0x14ba
-	bool field_14bb;	// 0x14bb
+	bool dropping_riders;	// 0x14b8
+	bool ammo_rider_dropped;	// 0x14b9
+	bool extra_rider_dropped;	// 0x14ba
+	bool pig_fall_sound_started;	// 0x14bb
 	int drop_pig_num;	// 0x14bc
-	int field_14c0;	// 0x14c0
+	int half_drop_count;	// 0x14c0
 	int rider_count;	// 0x14c4
-	vptrlist_t riders;	// 0x14c8, of class_129cd8
+	vptrlist_t riders;	// 0x14c8, of monst_pigoid_e
 	int rocket_num;	// 0x14dc
 	int rocket_num2;	// 0x14e0
 	int rockets;	// 0x14e4
@@ -125,8 +125,8 @@ public:
 	float rocket_spacing;	// 0x1518
 	int seat_count;	// 0x151c
 	int *seat_bones;	// 0x1520
-	bool field_1524;	// 0x1524
-	bool field_1525;	// 0x1525
+	bool ladder_unfurled;	// 0x1524
+	bool phase_three_started;	// 0x1525
 	float lean;	// 0x1528
 	float lean_wanted;	// 0x152c
 	float vulcan_damage;	// 0x1530
@@ -159,7 +159,7 @@ public:
 	vec3_t muzzle_dir;	// 0x15a0
 	actor_player_e *player;	// 0x15ac
 	spawner_entity_e *spawner;	// 0x15b0
-	class_129cd8 *field_15b4;	// 0x15b4
+	monst_pigoid_e *pig_fall_sound_source;	// 0x15b4
 	boss_porkchopper_child_e *vulcan;	// 0x15b8
 	boss_porkchopper_child_e *wing;	// 0x15bc
 	boss_porkchopper_child_e *engine;	// 0x15c0
@@ -268,11 +268,11 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void build_camera_matrices(matrix_t *, matrix_t *);
 	virtual void touch(colldesc_t *);
-	virtual vec3_t vf_100();
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual const char *vf_103(float *);
+	virtual vec3_t get_world_velocity();
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual const char *get_damage_effect_script(float *);
 	virtual void load_model();
-	virtual void vf_131(matrix_t *m);	// slot 131, looks along the track
+	virtual void build_track_matrix(matrix_t *m);	// slot 131, looks along the track
 	void set_flash(bool on_wing, bool on_engine);	// 0x8c10
 	void animate(double elapsed);	// 0x9a80
 	void fly_in(double elapsed);	// 0xa840
@@ -280,7 +280,7 @@ public:
 	void leave(double elapsed);	// 0xc4c0
 	void aim_vulcan();	// 0xcab0
 	void fire_rocket(bool aim, bool from_above, int n, bool last);	// 0xd5e0
-	void sub_db90(int new_state, char *track_name);
+	void enter_flight_phase(int new_state, char *track_name);	// 0xdb90
 	void trace_jetwash();	// 0x101b0
 	void set_villain(int state);	// 0x10370
 	void set_door(bool open);	// 0x10690

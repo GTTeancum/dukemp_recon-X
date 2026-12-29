@@ -8,12 +8,12 @@ public:
     char def_text[64];  // 0x20
     int type;  // 0x60: 0 integer, 1 float, 2 string (initialised variables of the plugins)
     bool (*callback)(cvar_t *, const char *);  // 0x64: checks a new value
-    bool unk_68;
+    bool archive;
     bool read_only;  // 0x69: value points to memory of the program
-    bool unk_6a;
-    int unk_6c;
+    bool is_cheat;
+    int hash;
     bool changed;  // 0x70
-    bool unk_71;
+    bool shadow;
     char text[66];  // 0x72
     const char *value;  // 0xb4
     const char *def_value;  // 0xb8

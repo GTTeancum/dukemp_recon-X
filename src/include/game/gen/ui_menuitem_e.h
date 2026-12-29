@@ -1,4 +1,4 @@
-// ui_menuitem: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_menuitem: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_MENUITEM_E_H
 #define GAME_UI_MENUITEM_E_H
 #include "game/gen/ui_view_e.h"
@@ -16,7 +16,7 @@ public:
 	unsigned char s_pml_flags;	// 0x236
 	unsigned char d_pml_flags;	// 0x237
 	int commands_count;	// 0x238
-	bool field_23c;	// 0x23c
+	bool has_pml_bounds;	// 0x23c
 	bool cached[3];	// 0x23d
 	pml_buffer_t buffers[3];	// 0x240
 	ui_menuitem_e();
@@ -24,12 +24,12 @@ public:
 	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname();
 	virtual void handler();
-	virtual void vf_70();
-	virtual bool vf_72(const char *command);
-	virtual void vf_78(ui_event_t *event);
-	virtual void vf_83(int flags);
-	virtual void vf_84(int index, const char *command);	// slot 84
-	virtual void vf_85();	// slot 85
+	virtual void draw_view();
+	virtual bool run_view_command(const char *command);
+	virtual void handle_ui_event(ui_event_t *event);
+	virtual void on_view_changed(int flags);
+	virtual void set_item_command(int index, const char *command);	// slot 84
+	virtual void press_item();	// slot 85
 	static evalue_def_t evd_n_pml, evd_s_pml, evd_d_pml, evd_text, evd_commands;
 	static evalue_def_t *last_evalue_def() { return &evd_commands; }
 };

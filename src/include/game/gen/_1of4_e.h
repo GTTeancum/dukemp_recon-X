@@ -1,4 +1,4 @@
-// 1of4: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// 1of4: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME__1OF4_E_H
 #define GAME__1OF4_E_H
 #include "game/game.h"
@@ -10,7 +10,7 @@ public:
 	pin_t output1;	// 0x1b4
 	pin_t output2;	// 0x21c
 	pin_t output3;	// 0x284
-	int field_2ec;	// 0x2ec
+	int last_input;	// 0x2ec
 	_1of4_e();
 	virtual ~_1of4_e();
 	virtual const char *get_classname();

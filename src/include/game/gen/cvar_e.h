@@ -1,4 +1,4 @@
-// cvar: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// cvar: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_CVAR_E_H
 #define GAME_CVAR_E_H
 #include "game/game.h"

@@ -10,9 +10,9 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_bullet_e.h"
 #include "game/gen/actor_proj_pc_rocket_e.h"
-#include "game/gen/class_129cd8.h"
-#include "game/gen/class_132820.h"
-#include "game/gen/class_138490.h"
+#include "game/gen/monst_pigoid_e.h"
+#include "game/gen/powerup_e.h"
+#include "game/gen/game_track_base_e.h"
 #include "game/gen/free_light_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/juke_box_e_16add0.h"
@@ -78,7 +78,7 @@ boss_porkchopper_e::boss_porkchopper_e()
 	voice_swipe_drop_ammo = 0;
 	voice_lose_him = 0;
 	voice_vulcan_repaired = 0;
-	field_15b4 = 0;
+	pig_fall_sound_source = 0;
 	voice_rocket_broken = 0;
 	voice_unstoppable = 0;
 	cgd_sound = 0;
@@ -141,13 +141,13 @@ boss_porkchopper_e::~boss_porkchopper_e()
 void boss_porkchopper_e::init()
 {
 	int i;
-	if (game_module->sub_e6d10(DEF_BOSSES) && (def = game_module->sub_e6d10(DEF_BOSSES)->find(get_default_name(), -1)) != 0) {
+	if (game_module->get_def_pool(DEF_BOSSES) && (def = game_module->get_def_pool(DEF_BOSSES)->find(get_default_name(), -1)) != 0) {
 		seat_count = def->get_int("ladder_bones", -1);
 		if (seat_bones)
 			free(seat_bones);
 		seat_bones = (int *)malloc(seat_count * sizeof(int));
-		field_1524 = false;
-		field_1525 = false;
+		ladder_unfurled = false;
+		phase_three_started = false;
 		lean_wanted = 0.0f;
 		lean = 0.0f;
 		start = mass.r_position;
@@ -190,7 +190,7 @@ void boss_porkchopper_e::init()
 		villain_shooting = false;
 		villain_shot = false;
 		rocket_spacing = game_module->get_state()->difficulty < 2 ? 700.0f : 500.0f;
-		field_14bb = false;
+		pig_fall_sound_started = false;
 		duke_near_time = 0.0f;
 		villain_hit_time = 0.0f;
 		villain_end_time = 0.0f;
@@ -213,14 +213,14 @@ void boss_porkchopper_e::init()
 		rocket_damage = def->get_real("rocket_damage", game_module->get_state()->difficulty);
 		rocket_latency = def->get_real("rocket_latency", -1);
 		// Load the model of the rockets now.
-		entity_t *rocket = game_module->sub_e90e0(server, "scripts/proj/pc_rocket.sc", "pc_rocket");
+		entity_t *rocket = game_module->spawn_unsaved_script(server, "scripts/proj/pc_rocket.sc", "pc_rocket");
 		if (rocket)
 			srv_kill(server, rocket);
 		vulcan_damage = def->get_real("vulcan_damage", game_module->get_state()->difficulty);
 		vulcan_max_health = vulcan_health = def->get_real("vulcan_health", game_module->get_state()->difficulty);
 		vulcan_lost_time = 0.0f;
 		vulcan_revive_time = def->get_real("vulcan_revive_time", game_module->get_state()->difficulty);
-		vulcan = (boss_porkchopper_child_e *)game_module->sub_e9120(server, classname_boss_porkchopper_child, 0);
+		vulcan = (boss_porkchopper_child_e *)game_module->spawn_unsaved_entity(server, classname_boss_porkchopper_child, 0);
 		vulcan->set_name("porkchopper_vulcan");
 		vulcan->parent = this;
 		vulcan->init();
@@ -243,11 +243,11 @@ void boss_porkchopper_e::init()
 		vulcan_freeze_time = def->get_real("vulcan_freeze_time", game_module->get_state()->difficulty);
 		vulcan_rps = def->get_real("vulcan_rps", -1);
 		vulcan_shot_time = 1.0f / vulcan_rps;
-		wing = (boss_porkchopper_child_e *)game_module->sub_e9120(server, classname_boss_porkchopper_child, 0);
+		wing = (boss_porkchopper_child_e *)game_module->spawn_unsaved_entity(server, classname_boss_porkchopper_child, 0);
 		wing->set_name("porkchopper_wing");
 		wing->parent = this;
 		wing->init();
-		engine = (boss_porkchopper_child_e *)game_module->sub_e9120(server, classname_boss_porkchopper_child, 0);
+		engine = (boss_porkchopper_child_e *)game_module->spawn_unsaved_entity(server, classname_boss_porkchopper_child, 0);
 		engine->set_name("porkchopper_engine");
 		engine->parent = this;
 		engine->init();
@@ -342,28 +342,28 @@ void boss_porkchopper_e::init()
 			spawner->chopper = this;
 			spawner->init();
 		}
-		field_14b9 = false;
-		field_14ba = false;
-		field_14b8 = false;
+		ammo_rider_dropped = false;
+		extra_rider_dropped = false;
+		dropping_riders = false;
 		drop_pig_num = def->get_int("drop_pig_num", game_module->get_state()->difficulty);
-		field_14c0 = drop_pig_num / 2;
+		half_drop_count = drop_pig_num / 2;
 		rider_count = drop_pig_num + drop_pig_num / 2;
-		vf_98(def->get_point("dimensions", -1));
-		vulcan->vf_98(def->get_point("dimensions", -1));
-		wing->vf_98(def->get_point("dimensions", -1));
-		engine->vf_98(def->get_point("dimensions", -1));
-		own_track = (utility_track_e *)game_module->sub_e9120(server, "utility_track", 0);
+		set_dimensions(def->get_point("dimensions", -1));
+		vulcan->set_dimensions(def->get_point("dimensions", -1));
+		wing->set_dimensions(def->get_point("dimensions", -1));
+		engine->set_dimensions(def->get_point("dimensions", -1));
+		own_track = (utility_track_e *)game_module->spawn_unsaved_entity(server, "utility_track", 0);
 		own_track->set_value_size("route_point", 6);
 		own_track->set_value_size("route_dir", 6);
 		own_track->set_value_size("route_orient", 6);
 		own_track->set_value_size("route_speed", 6);
 		own_track->init();
-		jetwash = (particle_jetwash_e *)game_module->sub_e9120(server, classname_particle_jetwash, 0);
+		jetwash = (particle_jetwash_e *)game_module->spawn_unsaved_entity(server, classname_particle_jetwash, 0);
 		jetwash->set_value("name", "pc_rotor_debri");
 		jetwash->set_value("bitmap", "shaders/particles/porkchopper_wash.shd");
 		jetwash->init();
 		jetwash->large = true;
-		spotlight_flare = (lens_flare_e *)game_module->sub_e9120(server, classname_lens_flare, 0);
+		spotlight_flare = (lens_flare_e *)game_module->spawn_unsaved_entity(server, classname_lens_flare, 0);
 		spotlight_flare->shader_count = 3;
 		spotlight_flare->shader = (char *)mem_sys_alloc(spotlight_flare->shader_count * 64);
 		strcpy(spotlight_flare->shader, "shaders/effects/lensflare_01.shd");
@@ -376,7 +376,7 @@ void boss_porkchopper_e::init()
 		get_bone_world_pos(&spotlight_flare->mass.r_position, def->get_value("bone_spot_light", -1));
 		spotlight_flare->set_transforms_dirty();
 		spotlight_flare->radius = 10.0f;
-		spotlight = (free_light_e *)game_module->sub_e9120(server, "free_light", 0);
+		spotlight = (free_light_e *)game_module->spawn_unsaved_entity(server, "free_light", 0);
 		if (spotlight) {
 			spotlight->mass.light_envelope = 1;
 			spotlight->mass.distance = 250.0f;
@@ -400,7 +400,7 @@ void boss_porkchopper_e::init()
 			}
 		}
 		vulcan_shot = false;
-		shells = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		shells = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (shells) {
 			shells->number_of_uses = 0;
 			shells->type = 3;
@@ -410,28 +410,28 @@ void boss_porkchopper_e::init()
 			shells->force_multiplier = 2.0f;
 			shells->amount_min = 1;
 			shells->amount_max = 1;
-			shells->field_c0c = 1.0f;
-			shells->field_c10 = 1.0f;
+			shells->scale_min = 1.0f;
+			shells->scale_max = 1.0f;
 			shells->flare_degree = 0.0f;
-			shells->field_c18 = 3;
+			shells->collision_override = 3;
 			shells->particles.sprite_width = 0.3f;
 			shells->particles.sprite_height = 0.1f;
 		}
-		sparks = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		sparks = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (sparks) {
 			sparks->number_of_uses = 0;
 			sparks->type = 2;
 			sparks->auto_reset = true;
 			sparks->start_active = false;
 			sparks->init();
-			sparks->sub_65780("force_multiplier", 1.0f);
-			sparks->sub_65780("amount_min", 1.0f);
-			sparks->sub_65780("amount_max", 1.0f);
-			sparks->sub_65780("scale_min", 2.0f);
-			sparks->sub_65780("scale_max", 2.0f);
-			sparks->sub_65780("flare_deg", 10.0f);
+			sparks->set_debris_value("force_multiplier", 1.0f);
+			sparks->set_debris_value("amount_min", 1.0f);
+			sparks->set_debris_value("amount_max", 1.0f);
+			sparks->set_debris_value("scale_min", 2.0f);
+			sparks->set_debris_value("scale_max", 2.0f);
+			sparks->set_debris_value("flare_deg", 10.0f);
 		}
-		muzzle_light = (free_light_e *)game_module->sub_e9120(server, "free_light", 0);
+		muzzle_light = (free_light_e *)game_module->spawn_unsaved_entity(server, "free_light", 0);
 		if (muzzle_light) {
 			muzzle_light->mass.enlight_object = true;
 			muzzle_light->mass.cast_shadow = false;
@@ -787,9 +787,9 @@ void boss_porkchopper_e::destroy()
 	actor_model_e::destroy();
 }
 
-void boss_porkchopper_e::vf_102(int, float, const vec3_t &, object_e *, entity_t *)
+void boss_porkchopper_e::take_damage(int, float, const vec3_t &, object_e *, entity_t *)
 {
-	if (vulcan_state == 2 && field_14b8 && vulnerable) {
+	if (vulcan_state == 2 && dropping_riders && vulnerable) {
 		vulcan_freeze_end = (float)server->loc_time + vulcan_freeze_time;
 		// the bolt starts at a bone of the child, so the child stands in for the helicopter for a moment
 		vulcan->parent = (boss_porkchopper_e *)vulcan;
@@ -819,11 +819,11 @@ void boss_porkchopper_e::s_handler()
 void boss_porkchopper_e::c_handler()
 {
 	actor_mover_e::c_handler();
-	player = game_module->sub_e7060(server);
+	player = game_module->get_local_player(server);
 	if (!player)
 		return;
 	if (spawner)
-		spawner->track = player->field_b20;
+		spawner->track = player->current_track;
 	double elapsed = server->loc_tdelta;
 	switch (vulcan_state) {
 	case CHOPPER_FLY_IN:
@@ -837,11 +837,11 @@ void boss_porkchopper_e::c_handler()
 		break;
 	case CHOPPER_WAIT:
 		if (started) {
-			sub_db90(CHOPPER_FIGHT, "trk_phase1");
+			enter_flight_phase(CHOPPER_FIGHT, "trk_phase1");
 			villain_taunted = true;
-			game_module->sub_e7d70();
-			game_module->sub_e7f10((int)(health - wing_lost_health), "ui/shd_hud/pc_ico_wing.shd", 0);
-			game_module->sub_e7f30((int)(health - wing_lost_health));
+			game_module->hide_letterbox();
+			game_module->set_boss_bar((int)(health - wing_lost_health), "ui/shd_hud/pc_ico_wing.shd", 0);
+			game_module->set_boss_bar_value((int)(health - wing_lost_health));
 			set_flash(true, false);
 			spawn_search("s=%d?t=%d?n=%s", sid, 0x200000, "juke_box2");
 			juke_box_e_16add0 *juke_box = (juke_box_e_16add0 *)spawn_search_get();
@@ -906,14 +906,14 @@ void boss_porkchopper_e::animate(double)
 		start_anim(CHOPPER_ANIM_FLY);
 	skmod_set_anim_parm(anims[CHOPPER_ANIM_IDLE].model, anims[CHOPPER_ANIM_IDLE].anim, 4, health_part);
 	skmod_set_anim_parm(anims[CHOPPER_ANIM_FLY].model, anims[CHOPPER_ANIM_FLY].anim, 4, 1.0f - health_part);
-	if (field_1525) {
+	if (phase_three_started) {
 		if (!anims[CHOPPER_ANIM_6].active)
 			start_anim(CHOPPER_ANIM_6);
 		if (!anims[CHOPPER_ANIM_7].active)
 			start_anim(CHOPPER_ANIM_7);
 		skmod_set_anim_parm(anims[CHOPPER_ANIM_6].model, anims[CHOPPER_ANIM_6].anim, 4, 1.0f - __max(0.0f, lean));
 		skmod_set_anim_parm(anims[CHOPPER_ANIM_7].model, anims[CHOPPER_ANIM_7].anim, 4, __max(0.0f, lean));
-	} else if (field_1524) {
+	} else if (ladder_unfurled) {
 		if (!anims[CHOPPER_ANIM_LEAN_LEFT].active)
 			start_anim(CHOPPER_ANIM_LEAN_LEFT);
 		if (!anims[CHOPPER_ANIM_LEAN_RIGHT].active)
@@ -924,7 +924,7 @@ void boss_porkchopper_e::animate(double)
 		skmod_set_anim_parm(anims[CHOPPER_ANIM_LEAN_RIGHT].model, anims[CHOPPER_ANIM_LEAN_RIGHT].anim, 4, -__min(0.0f, lean));
 		skmod_set_anim_parm(anims[CHOPPER_ANIM_LEAN_NONE].model, anims[CHOPPER_ANIM_LEAN_NONE].anim, 4, 1.0 - fabs(lean));
 	}
-	if (!field_1524) {
+	if (!ladder_unfurled) {
 		if (anims[CHOPPER_ANIM_LEAN_LEFT].active) {
 			skmod_remove_anim(anims[CHOPPER_ANIM_LEAN_LEFT].model, anims[CHOPPER_ANIM_LEAN_LEFT].anim);
 			anims[CHOPPER_ANIM_LEAN_LEFT].active = false;
@@ -967,7 +967,7 @@ void boss_porkchopper_e::animate(double)
 					impulse[0] = 0.0f;
 					impulse[1] = -100.0f;
 					impulse[2] = 0.0f;
-					player->vf_102(1, 20.0f, impulse, this, this);
+					player->take_damage(1, 20.0f, impulse, this, this);
 				}
 			}
 		} else if (villain_end_time == 0.0f) {
@@ -1001,7 +1001,7 @@ void boss_porkchopper_e::play_damage_anim(float)
 void boss_porkchopper_e::fly_in(double)
 {
 	snd_position(idle_sound, get_world_pos());
-	if (!track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
+	if (!track->move_along_track(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
 		mass.r_position = start;
 		set_transforms_dirty();
 		vulcan_state = CHOPPER_WAIT;
@@ -1039,20 +1039,20 @@ void boss_porkchopper_e::fight(double)
 	matrix_t view;
 	const vec3_t &position = get_world_pos();
 	snd_position(idle_sound, position);
-	if (field_1458) {
-		if (!track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
-			field_1458 = false;
+	if (on_entry_track) {
+		if (!track->move_along_track(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
+			on_entry_track = false;
 			track = track->next_track;
 			track_point = 0;
 			track_time = 0.0f;
 			track_step = 1;
 			rockets_fired = 0;
 			actor_debris_e *debris = parts[PART_WING].debris;
-			debris->field_bed = true;
+			debris->update_enabled = true;
 			vulnerable = true;
 			set_flash(true, false);
-			game_module->sub_e7f10((int)(health - wing_lost_health), "ui/shd_hud/pc_ico_wing.shd", 0);
-			game_module->sub_e7f30((int)(health - wing_lost_health));
+			game_module->set_boss_bar((int)(health - wing_lost_health), "ui/shd_hud/pc_ico_wing.shd", 0);
+			game_module->set_boss_bar_value((int)(health - wing_lost_health));
 			set_villain(3);
 		}
 		if (track_point == 2 && rockets_fired == 0) {
@@ -1071,15 +1071,15 @@ void boss_porkchopper_e::fight(double)
 			rocket_damage = damage;
 			rocket_speed = speed;
 		}
-	} else if (!field_14b8 && drop_pig_num != 0 && !field_1525) {
-		track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x64, &track_speed, &track_dir);
+	} else if (!dropping_riders && drop_pig_num != 0 && !phase_three_started) {
+		track->move_along_track(this, &track_point, &track_time, &track_step, 0x64, &track_speed, &track_dir);
 		if (health <= wing_lost_health) {
-			field_14b8 = true;
+			dropping_riders = true;
 			vulnerable = false;
 			set_flash(false, false);
-			game_module->sub_e7f10(0, 0, 0);
+			game_module->set_boss_bar(0, 0, 0);
 			snd_play(voice_rocket_broken);
-			vf_131(&view);
+			build_track_matrix(&view);
 			own_track->destroy();
 			own_track->route_point[0] = get_world_pos();
 			own_track->route_dir[0] = own_track->route_point[0];
@@ -1139,8 +1139,8 @@ void boss_porkchopper_e::fight(double)
 				snd_play(voice_taunt2);
 		}
 	} else if (drop_pig_num != 0) {
-		if (!field_1524) {
-			own_track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir);
+		if (!ladder_unfurled) {
+			own_track->move_along_track(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir);
 			if (anims[CHOPPER_ANIM_DAMAGE].active) {
 				if (skmod_anim_finished(anims[CHOPPER_ANIM_DAMAGE].model, anims[CHOPPER_ANIM_DAMAGE].anim)) {
 					skmod_remove_anim(anims[CHOPPER_ANIM_DAMAGE].model, anims[CHOPPER_ANIM_DAMAGE].anim);
@@ -1154,9 +1154,9 @@ void boss_porkchopper_e::fight(double)
 			} else if (skmod_anim_finished(anims[CHOPPER_ANIM_LADDER].model, anims[CHOPPER_ANIM_LADDER].anim)) {
 				skmod_remove_anim(anims[CHOPPER_ANIM_LADDER].model, anims[CHOPPER_ANIM_LADDER].anim);
 				anims[CHOPPER_ANIM_LADDER].active = false;
-				field_1524 = true;
+				ladder_unfurled = true;
 				track = track->next_track;
-				vf_131(&view);
+				build_track_matrix(&view);
 				own_track->destroy();
 				own_track->route_point[0] = get_world_pos();
 				own_track->route_dir[0] = own_track->route_point[0];
@@ -1188,7 +1188,7 @@ void boss_porkchopper_e::fight(double)
 				track_time = 0.0f;
 				track_step = 1;
 			}
-		} else if (!own_track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
+		} else if (!own_track->move_along_track(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
 			if (own_track->route_point_count == 3) {
 				own_track->destroy();
 				own_track->route_point_count = 6;
@@ -1208,11 +1208,11 @@ void boss_porkchopper_e::fight(double)
 					parts[PART_WING].smoke = 0;
 				}
 				actor_debris_e *debris = parts[PART_GUN].debris;
-				debris->field_bed = true;
-				spawner->track = player->field_b20;
+				debris->update_enabled = true;
+				spawner->track = player->current_track;
 				set_villain(4);
-				game_module->sub_e7f10(rider_count, "ui/shd_hud/pc_ico_pig.shd", 1);
-				game_module->sub_e7f30(rider_count);
+				game_module->set_boss_bar(rider_count, "ui/shd_hud/pc_ico_pig.shd", 1);
+				game_module->set_boss_bar_value(rider_count);
 			} else {
 				own_track->destroy();
 			}
@@ -1220,8 +1220,8 @@ void boss_porkchopper_e::fight(double)
 			int target = get_world_pos().dist_squared(track->route_point[0]) < get_world_pos().dist_squared(track->route_point[1]) ? 1 : 0;
 			vec3_t from = get_world_pos();
 			vec3_t way = track->route_point[target] - from;
-			vf_131(&view);
-			if (drop_pig_num > field_14c0) {
+			build_track_matrix(&view);
+			if (drop_pig_num > half_drop_count) {
 				int r = rand() & 31;
 				float part = r * 0.01f;
 				part += 0.34f;
@@ -1291,24 +1291,24 @@ void boss_porkchopper_e::fight(double)
 				track_time = 0.0f;
 				track_step = 1;
 			}
-			field_14b9 = false;
-			field_14ba = false;
-		} else if ((drop_pig_num > field_14c0 && !field_14b9 && track_point == 2)
-			|| (drop_pig_num <= field_14c0 && !field_14ba && track_point == 1)
-			|| (drop_pig_num <= field_14c0 && !field_14b9 && track_point == 3)) {
+			ammo_rider_dropped = false;
+			extra_rider_dropped = false;
+		} else if ((drop_pig_num > half_drop_count && !ammo_rider_dropped && track_point == 2)
+			|| (drop_pig_num <= half_drop_count && !extra_rider_dropped && track_point == 1)
+			|| (drop_pig_num <= half_drop_count && !ammo_rider_dropped && track_point == 3)) {
 			if (!anims[CHOPPER_ANIM_DOOR_OPEN].active && !anims[CHOPPER_ANIM_DOOR_CLOSE].active) {
 				set_door(true);
-				if (!field_14ba)
+				if (!extra_rider_dropped)
 					vulcan_fire = true;
-				if (!field_14ba && drop_pig_num <= field_14c0) {
-					field_14ba = true;
+				if (!extra_rider_dropped && drop_pig_num <= half_drop_count) {
+					extra_rider_dropped = true;
 					spawner->set_value_size("monst_spawnscr", 0);
 					snd_play(rand() & 1 ? voice_go_go_go : voice_get_him);
 				} else {
-					field_14b9 = true;
+					ammo_rider_dropped = true;
 					drop_pig_num--;
 					if (drop_pig_num == 0) {
-						field_14b8 = false;
+						dropping_riders = false;
 						vulcan_vulnerable = false;
 					} else {
 						snd_play(rand() & 1 ? voice_go_go_go : voice_get_him);
@@ -1316,7 +1316,7 @@ void boss_porkchopper_e::fight(double)
 					spawner->set_value_size("monst_spawnscr", 1);
 					spawner->set_value("monst_spawnscr", "scripts/pwrup/lbullet.sc");
 				}
-				spawner->sub_b5f70();
+				spawner->spawn_from_scripts();
 			}
 		} else if (door_opened != 0.0f && door_opened < get_time()) {
 			set_door(false);
@@ -1325,7 +1325,7 @@ void boss_porkchopper_e::fight(double)
 		}
 	} else {
 		vulcan_fire = false;
-		sub_db90(CHOPPER_LEAVE, track->end_link_name);
+		enter_flight_phase(CHOPPER_LEAVE, track->end_link_name);
 	}
 }
 
@@ -1333,8 +1333,8 @@ void boss_porkchopper_e::leave(double)
 {
 	if (health <= 0.0f) {
 		if (vulnerable) {
-			game_module->sub_e7060(server)->sub_792f0(GIVE_HEALTH, 0, 100, true, false);
-			game_module->sub_e7f10(0, 0, 0);
+			game_module->get_local_player(server)->send_give_event(GIVE_HEALTH, 0, 100, true, false);
+			game_module->set_boss_bar(0, 0, 0);
 			dead.send(sid, uid, 1);
 			vulnerable = false;
 			set_flash(false, false);
@@ -1355,48 +1355,48 @@ void boss_porkchopper_e::leave(double)
 		snd_stop(sound == damage_idle_sound ? idle_sound : damage_idle_sound);
 		snd_play(sound);
 	}
-	if (field_1458) {
+	if (on_entry_track) {
 		mass.physics = 0;
-		if (!field_14bb && !field_15b4 && riders.get_count() > 0) {
+		if (!pig_fall_sound_started && !pig_fall_sound_source && riders.get_count() > 0) {
 			snd_play(pig_fall_sound);
 			snd_play(voice_unstoppable);
-			field_15b4 = (class_129cd8 *)riders.get_ptr(riders.get_last());
-			field_14bb = true;
+			pig_fall_sound_source = (monst_pigoid_e *)riders.get_ptr(riders.get_last());
+			pig_fall_sound_started = true;
 		}
-		if (field_15b4)
-			snd_position(pig_fall_sound, field_15b4->get_world_pos());
+		if (pig_fall_sound_source)
+			snd_position(pig_fall_sound, pig_fall_sound_source->get_world_pos());
 		if (riders.get_count() <= 0)
-			game_module->sub_e7f10(0, 0, 0);
-		if (track_point == 4 && !field_1525) {
+			game_module->set_boss_bar(0, 0, 0);
+		if (track_point == 4 && !phase_three_started) {
 			if (door_opened != 0.0f && door_opened < get_time())
 				set_door(false);
 			if (riders.get_count() <= 0) {
-				field_1525 = true;
+				phase_three_started = true;
 				speed_max = def->get_real("fast_speed_hb", -1);
 				speed_min = def->get_real("slow_speed_hb", -1);
 				track_time = 0.0f;
 				spawn_search("s=%d?t=%d?n=%s", sid, 0x200000, "script_phase3");
 				script_entity_e *script = (script_entity_e *)spawn_search_get();
 				spawn_search_stop();
-				script->sub_b40f0();
+				script->request_script_start();
 			}
-		} else if (!track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
+		} else if (!track->move_along_track(this, &track_point, &track_time, &track_step, 0x70, &track_speed, &track_dir)) {
 			mass.physics = 1;
 			track_point = 0;
 			track_time = 0.0f;
 			track_step = 1;
-			field_1458 = false;
+			on_entry_track = false;
 			vulnerable = true;
 			set_flash(false, true);
-			game_module->sub_e7f10((int)health, "ui/shd_hud/pc_ico_eng.shd", 0);
-			game_module->sub_e7f30((int)health);
+			game_module->set_boss_bar((int)health, "ui/shd_hud/pc_ico_eng.shd", 0);
+			game_module->set_boss_bar_value((int)health);
 			vulcan_vulnerable = true;
 			vulcan_spinup = (float)server->loc_time;
-			parts[PART_ENGINE].debris->field_bed = true;
-			parts[PART_ENGINE_AUX1].debris->field_bed = true;
-			parts[PART_ENGINE_AUX3].debris->field_bed = true;
-			parts[PART_PIGDROP].debris->field_bed = true;
-			parts[PART_ENGINE_AUX2].debris->field_bed = true;
+			parts[PART_ENGINE].debris->update_enabled = true;
+			parts[PART_ENGINE_AUX1].debris->update_enabled = true;
+			parts[PART_ENGINE_AUX3].debris->update_enabled = true;
+			parts[PART_PIGDROP].debris->update_enabled = true;
+			parts[PART_ENGINE_AUX2].debris->update_enabled = true;
 			spawn_search("s=%d?t=%d?Y=%d?n=%s", sid, 0x200000, 0x80, track->end_link_name);
 			track = (utility_track_e *)spawn_search_get();
 			spawn_search_stop();
@@ -1404,7 +1404,7 @@ void boss_porkchopper_e::leave(double)
 		}
 	} else {
 		int old_point = track_point;
-		track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x64, &track_speed, &track_dir);
+		track->move_along_track(this, &track_point, &track_time, &track_step, 0x64, &track_speed, &track_dir);
 		if (old_point != track_point && (track_point == 3 || track_point == 7 || track_point == 11))
 			snd_play(voice_lose_him);
 		if (!villain_shooting && track_point != 3 && track_point != 7 && track_point != 11 && player) {
@@ -1435,7 +1435,7 @@ void boss_porkchopper_e::aim_vulcan()
 	vulcan_shot = false;
 	float elapsed = (float)server->loc_tdelta;
 	float now = (float)server->loc_time;
-	if (parts[PART_GUN].debris && parts[PART_GUN].debris->field_bed) {
+	if (parts[PART_GUN].debris && parts[PART_GUN].debris->update_enabled) {
 		get_bone_world_pos(&parts[PART_GUN].debris->mass.r_position, bone_vulcan_spawn);
 		parts[PART_GUN].smoke->mass.r_position = parts[PART_GUN].debris->mass.r_position;
 		parts[PART_GUN].smoke->set_transforms_dirty();
@@ -1515,7 +1515,7 @@ void boss_porkchopper_e::aim_vulcan()
 			}
 			int shots = (int)floor((now - vulcan_last_shot) / vulcan_shot_time);
 			for (int i = 0; i < shots; i++) {
-				actor_proj_bullet_e *bullet = (actor_proj_bullet_e *)game_module->sub_e9120(server, classname_actor_proj_bullet, 0);
+				actor_proj_bullet_e *bullet = (actor_proj_bullet_e *)game_module->spawn_unsaved_entity(server, classname_actor_proj_bullet, 0);
 				if (bullet) {
 					bullet->init();
 					get_bone_world_pos(&muzzle, bone_bullet_spawn);
@@ -1531,11 +1531,11 @@ void boss_porkchopper_e::aim_vulcan()
 					bullet->mass.coll_matcher.deny_superset(2, 0x20, false);
 					bullet->mass.stop_matcher.deny_superset(2, 0x200000, false);
 					bullet->mass.coll_matcher.deny_superset(2, 0x200000, false);
-					bullet->sub_39000(this, 0.2f, true, false);
-					bullet->sub_39000(vulcan, 0.2f, true, false);
-					bullet->vf_131("proj_damage", vulcan_damage);
-					bullet->sub_39980(this);
-					bullet->field_bcc = 1.5f;
+					bullet->ignore_contact(this, 0.2f, true, false);
+					bullet->ignore_contact(vulcan, 0.2f, true, false);
+					bullet->set_projectile_property("proj_damage", vulcan_damage);
+					bullet->set_shooter(this);
+					bullet->hits_remaining = 1.5f;
 					bullet->expire_time = 0.0f;
 					vulcan_shot = true;
 					muzzle_light_time = now + 0.05f;
@@ -1544,8 +1544,8 @@ void boss_porkchopper_e::aim_vulcan()
 					if (shells) {
 						shells->activate.send(sid, uid, 1);
 						shells->mass.r_position = muzzle;
-						shells->field_c20 = 0.0f;
-						shells->sub_662c0(-1080.0f, 1080.0f);
+						shells->casing_rotation = 0.0f;
+						shells->set_spin_range(-1080.0f, 1080.0f);
 						shells->set_transforms_dirty();
 					}
 					if (sparks) {
@@ -1586,7 +1586,7 @@ void boss_porkchopper_e::aim_vulcan()
 
 void boss_porkchopper_e::fire_rocket(bool aim, bool from_above, int n, bool last)
 {
-	actor_proj_pc_rocket_e *rocket = (actor_proj_pc_rocket_e *)game_module->sub_e90e0(server, "scripts/proj/pc_rocket.sc", "pc_rocket");
+	actor_proj_pc_rocket_e *rocket = (actor_proj_pc_rocket_e *)game_module->spawn_unsaved_script(server, "scripts/proj/pc_rocket.sc", "pc_rocket");
 	if (rocket && (rocket->type & 2) && (rocket->type_user & 0x400)) {
 		get_bone_world_pos(&rocket->mass.r_position, bone_wing_spawn);
 		if (from_above) {
@@ -1594,25 +1594,25 @@ void boss_porkchopper_e::fire_rocket(bool aim, bool from_above, int n, bool last
 				float side = (float)(rand() & 63);
 				rocket_target = player->get_world_pos() + vec3_t(side, 1000.0f, 0.0f);
 				rocket_target[0] -= (rockets >> 1) * rocket_spacing;
-				player->field_b20->vf_123(&rocket_target);
+				player->current_track->project_point_to_track(&rocket_target);
 				rocket_fall_time = (float)server->loc_time + 3.0f;
 			}
 			vec3_t top = rocket->mass.r_position + vec3_t(0.0f, 1000.0f, 0.0f);
 			vec3_t dir(0.0f, 1.0f, 0.0f);
 			const vec3_t &offset = rocket_offsets[n];
 			vec3_t target = rocket_target + offset;
-			player->field_b20->vf_123(&target);
-			rocket->sub_4c3f0(top, target, rocket_fall_time, rocket_speed * 0.75f);
+			player->current_track->project_point_to_track(&target);
+			rocket->schedule_descent(top, target, rocket_fall_time, rocket_speed * 0.75f);
 			cartes_2_ypr(&rocket->mass.c_rotation, dir);
 			rocket->apply_acceleration(dir * rocket_speed);
 		} else {
 			if (aim) {
 				rocket_target = player->get_world_pos();
 				if (player->type & 2) {
-					player->vf_105(&rocket_target, rocket_target);
-					rocket_target[0] = rocket_target[0] + player->vf_100()[0];
+					player->find_ground_position(&rocket_target, rocket_target);
+					rocket_target[0] = rocket_target[0] + player->get_world_velocity()[0];
 					rocket_target[1] -= player->mass.dimensions[1] - player->mass.dimensions_yred;
-					rocket_target[2] += player->vf_100()[2];
+					rocket_target[2] += player->get_world_velocity()[2];
 				}
 				rocket_target -= rocket->mass.r_position;
 				rocket_target = rocket_target.normalize_fast();
@@ -1621,10 +1621,10 @@ void boss_porkchopper_e::fire_rocket(bool aim, bool from_above, int n, bool last
 			rocket->apply_acceleration(rocket_target * rocket_speed);
 		}
 		rocket->set_transforms_dirty();
-		rocket->sub_39000(this, 2.0f, true, false);
-		rocket->sub_39000(engine, 2.0f, true, false);
-		rocket->sub_39000(wing, 2.0f, true, false);
-		rocket->sub_39000(vulcan, 2.0f, true, false);
+		rocket->ignore_contact(this, 2.0f, true, false);
+		rocket->ignore_contact(engine, 2.0f, true, false);
+		rocket->ignore_contact(wing, 2.0f, true, false);
+		rocket->ignore_contact(vulcan, 2.0f, true, false);
 		rocket->damage_radius = rocket_radius;
 		rocket->damage = rocket_damage;
 		rocket->last = last;
@@ -1634,16 +1634,16 @@ void boss_porkchopper_e::fire_rocket(bool aim, bool from_above, int n, bool last
 	}
 }
 
-void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
+void boss_porkchopper_e::enter_flight_phase(int new_state, char *track_name)
 {
-	float rate_min = game_module->sub_e8030() == 0 ? 25.0f : game_module->sub_e8030() == 1 ? 35.0f : 50.0f;
-	float rate_max = game_module->sub_e8030() == 0 ? 30.0f : game_module->sub_e8030() == 1 ? 40.0f : 60.0f;
-	int spawn_min = game_module->sub_e8030() == 0 ? 2 : game_module->sub_e8030() == 1 ? 3 : 5;
-	int spawn_max = game_module->sub_e8030() == 0 ? 3 : game_module->sub_e8030() == 1 ? 4 : 6;
-	int scale_min = game_module->sub_e8030() == 0 ? 400 : game_module->sub_e8030() == 1 ? 300 : 200;
-	int scale_max = game_module->sub_e8030() == 0 ? 500 : game_module->sub_e8030() == 1 ? 400 : 300;
-	float radius = game_module->sub_e8030() == 0 ? 120.0f : game_module->sub_e8030() == 1 ? 110.0f : 100.0f;
-	int max_particles = game_module->sub_e8030() == 0 ? 75 : game_module->sub_e8030() == 1 ? 95 : 120;
+	float rate_min = game_module->get_effects_level() == 0 ? 25.0f : game_module->get_effects_level() == 1 ? 35.0f : 50.0f;
+	float rate_max = game_module->get_effects_level() == 0 ? 30.0f : game_module->get_effects_level() == 1 ? 40.0f : 60.0f;
+	int spawn_min = game_module->get_effects_level() == 0 ? 2 : game_module->get_effects_level() == 1 ? 3 : 5;
+	int spawn_max = game_module->get_effects_level() == 0 ? 3 : game_module->get_effects_level() == 1 ? 4 : 6;
+	int scale_min = game_module->get_effects_level() == 0 ? 400 : game_module->get_effects_level() == 1 ? 300 : 200;
+	int scale_max = game_module->get_effects_level() == 0 ? 500 : game_module->get_effects_level() == 1 ? 400 : 300;
+	float radius = game_module->get_effects_level() == 0 ? 120.0f : game_module->get_effects_level() == 1 ? 110.0f : 100.0f;
+	int max_particles = game_module->get_effects_level() == 0 ? 75 : game_module->get_effects_level() == 1 ? 95 : 120;
 	switch (new_state) {
 	case CHOPPER_WAIT:
 		mass.r_position = start;
@@ -1701,23 +1701,23 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			speed_min = def->get_real("slow_speed_rb", -1);
 			snd_position(idle_sound, get_world_pos());
 			snd_play(idle_sound);
-			parts[PART_WING].debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-			parts[PART_WING].debris->field_bed = false;
-			parts[PART_WING].debris->sub_655b0("metal");
-			parts[PART_WING].debris->sub_65780("force_multiplier", 3.0f);
-			parts[PART_WING].debris->sub_65780("amount_min", 5.0f);
-			parts[PART_WING].debris->sub_65780("amount_max", 10.0f);
-			parts[PART_WING].debris->sub_65780("scale_min", 0.8f);
-			parts[PART_WING].debris->sub_65780("scale_max", 1.2f);
-			parts[PART_WING].debris->sub_65780("flare_deg", 360.0f);
+			parts[PART_WING].debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+			parts[PART_WING].debris->update_enabled = false;
+			parts[PART_WING].debris->set_debris_type("metal");
+			parts[PART_WING].debris->set_debris_value("force_multiplier", 3.0f);
+			parts[PART_WING].debris->set_debris_value("amount_min", 5.0f);
+			parts[PART_WING].debris->set_debris_value("amount_max", 10.0f);
+			parts[PART_WING].debris->set_debris_value("scale_min", 0.8f);
+			parts[PART_WING].debris->set_debris_value("scale_max", 1.2f);
+			parts[PART_WING].debris->set_debris_value("flare_deg", 360.0f);
 			parts[PART_WING].debris->auto_reset = true;
 			parts[PART_WING].debris->number_of_uses = 0;
-			parts[PART_WING].debris->field_c1c = true;
+			parts[PART_WING].debris->spawn_offscreen = true;
 			strcpy(parts[PART_WING].debris->name, "pc wing debri");
 			parts[PART_WING].debris->init();
 			parts[PART_WING].debris->activate.reset();
 			parts[PART_WING].debris->start_active = false;
-			parts[PART_WING].smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+			parts[PART_WING].smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 			parts[PART_WING].smoke->rate_min = rate_min;
 			parts[PART_WING].smoke->rate_max = rate_max;
 			parts[PART_WING].smoke->spawn_min = spawn_min;
@@ -1742,23 +1742,23 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			parts[PART_WING].smoke->init();
 			parts[PART_WING].smoke->rate_max = 0.0f;
 			parts[PART_WING].smoke->rate_min = 0.0f;
-			parts[PART_GUN].debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-			parts[PART_GUN].debris->field_bed = false;
-			parts[PART_GUN].debris->sub_655b0("metal");
-			parts[PART_GUN].debris->sub_65780("force_multiplier", 3.0f);
-			parts[PART_GUN].debris->sub_65780("amount_min", 5.0f);
-			parts[PART_GUN].debris->sub_65780("amount_max", 10.0f);
-			parts[PART_GUN].debris->sub_65780("scale_min", 0.8f);
-			parts[PART_GUN].debris->sub_65780("scale_max", 1.2f);
-			parts[PART_GUN].debris->sub_65780("flare_deg", 360.0f);
+			parts[PART_GUN].debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+			parts[PART_GUN].debris->update_enabled = false;
+			parts[PART_GUN].debris->set_debris_type("metal");
+			parts[PART_GUN].debris->set_debris_value("force_multiplier", 3.0f);
+			parts[PART_GUN].debris->set_debris_value("amount_min", 5.0f);
+			parts[PART_GUN].debris->set_debris_value("amount_max", 10.0f);
+			parts[PART_GUN].debris->set_debris_value("scale_min", 0.8f);
+			parts[PART_GUN].debris->set_debris_value("scale_max", 1.2f);
+			parts[PART_GUN].debris->set_debris_value("flare_deg", 360.0f);
 			parts[PART_GUN].debris->auto_reset = true;
 			parts[PART_GUN].debris->number_of_uses = 0;
-			parts[PART_GUN].debris->field_c1c = true;
+			parts[PART_GUN].debris->spawn_offscreen = true;
 			strcpy(parts[PART_GUN].debris->name, "pc vulcan debri");
 			parts[PART_GUN].debris->init();
 			parts[PART_GUN].debris->activate.reset();
 			parts[PART_GUN].debris->start_active = false;
-			parts[PART_GUN].smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+			parts[PART_GUN].smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 			parts[PART_GUN].smoke->rate_min = rate_min;
 			parts[PART_GUN].smoke->rate_max = rate_max;
 			parts[PART_GUN].smoke->spawn_min = spawn_min;
@@ -1784,13 +1784,13 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			parts[PART_GUN].smoke->rate_max = 0.0f;
 			parts[PART_GUN].smoke->rate_min = 0.0f;
 			if (!started) {
-				field_1458 = true;
+				on_entry_track = true;
 				started = true;
 				vulnerable = false;
 			} else {
-				field_1458 = false;
+				on_entry_track = false;
 				vulnerable = true;
-				parts[PART_WING].debris->field_bed = true;
+				parts[PART_WING].debris->update_enabled = true;
 			}
 			set_villain(4);
 		}
@@ -1809,31 +1809,31 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			track->route_point[0] = get_world_pos();
 			delta -= track->route_point[0];
 			track->route_dir[0] -= delta;
-			track->route_length[0] = track->vf_94(0, 1);
+			track->route_length[0] = track->sample_section(0, 1);
 			track->route_orient[0] = mass.c_rotation;
 			track->orient[0].set_ypr(track->route_orient[0]);
 			track_point = 0;
 			track_time = 0.0f;
 			track_step = 1;
-			field_1458 = true;
+			on_entry_track = true;
 			vulnerable = false;
-			parts[PART_ENGINE].debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-			parts[PART_ENGINE].debris->field_bed = false;
-			parts[PART_ENGINE].debris->sub_655b0("metal");
-			parts[PART_ENGINE].debris->sub_65780("force_multiplier", 3.0f);
-			parts[PART_ENGINE].debris->sub_65780("amount_min", 5.0f);
-			parts[PART_ENGINE].debris->sub_65780("amount_max", 10.0f);
-			parts[PART_ENGINE].debris->sub_65780("scale_min", 0.8f);
-			parts[PART_ENGINE].debris->sub_65780("scale_max", 1.2f);
-			parts[PART_ENGINE].debris->sub_65780("flare_deg", 360.0f);
+			parts[PART_ENGINE].debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+			parts[PART_ENGINE].debris->update_enabled = false;
+			parts[PART_ENGINE].debris->set_debris_type("metal");
+			parts[PART_ENGINE].debris->set_debris_value("force_multiplier", 3.0f);
+			parts[PART_ENGINE].debris->set_debris_value("amount_min", 5.0f);
+			parts[PART_ENGINE].debris->set_debris_value("amount_max", 10.0f);
+			parts[PART_ENGINE].debris->set_debris_value("scale_min", 0.8f);
+			parts[PART_ENGINE].debris->set_debris_value("scale_max", 1.2f);
+			parts[PART_ENGINE].debris->set_debris_value("flare_deg", 360.0f);
 			parts[PART_ENGINE].debris->auto_reset = true;
 			parts[PART_ENGINE].debris->number_of_uses = 0;
-			parts[PART_ENGINE].debris->field_c1c = true;
+			parts[PART_ENGINE].debris->spawn_offscreen = true;
 			strcpy(parts[PART_ENGINE].debris->name, "pc engine debri");
 			parts[PART_ENGINE].debris->init();
 			parts[PART_ENGINE].debris->activate.reset();
 			parts[PART_ENGINE].debris->start_active = false;
-			parts[PART_ENGINE].smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+			parts[PART_ENGINE].smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 			parts[PART_ENGINE].smoke->rate_min = rate_min;
 			parts[PART_ENGINE].smoke->rate_max = rate_max;
 			parts[PART_ENGINE].smoke->spawn_min = spawn_min;
@@ -1858,23 +1858,23 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			parts[PART_ENGINE].smoke->init();
 			parts[PART_ENGINE].smoke->rate_max = 0.0f;
 			parts[PART_ENGINE].smoke->rate_min = 0.0f;
-			parts[PART_ENGINE_AUX1].debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-			parts[PART_ENGINE_AUX1].debris->field_bed = false;
-			parts[PART_ENGINE_AUX1].debris->sub_655b0("metal");
-			parts[PART_ENGINE_AUX1].debris->sub_65780("force_multiplier", 3.0f);
-			parts[PART_ENGINE_AUX1].debris->sub_65780("amount_min", 5.0f);
-			parts[PART_ENGINE_AUX1].debris->sub_65780("amount_max", 10.0f);
-			parts[PART_ENGINE_AUX1].debris->sub_65780("scale_min", 0.8f);
-			parts[PART_ENGINE_AUX1].debris->sub_65780("scale_max", 1.2f);
-			parts[PART_ENGINE_AUX1].debris->sub_65780("flare_deg", 360.0f);
+			parts[PART_ENGINE_AUX1].debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+			parts[PART_ENGINE_AUX1].debris->update_enabled = false;
+			parts[PART_ENGINE_AUX1].debris->set_debris_type("metal");
+			parts[PART_ENGINE_AUX1].debris->set_debris_value("force_multiplier", 3.0f);
+			parts[PART_ENGINE_AUX1].debris->set_debris_value("amount_min", 5.0f);
+			parts[PART_ENGINE_AUX1].debris->set_debris_value("amount_max", 10.0f);
+			parts[PART_ENGINE_AUX1].debris->set_debris_value("scale_min", 0.8f);
+			parts[PART_ENGINE_AUX1].debris->set_debris_value("scale_max", 1.2f);
+			parts[PART_ENGINE_AUX1].debris->set_debris_value("flare_deg", 360.0f);
 			parts[PART_ENGINE_AUX1].debris->auto_reset = true;
 			parts[PART_ENGINE_AUX1].debris->number_of_uses = 0;
-			parts[PART_ENGINE_AUX1].debris->field_c1c = true;
+			parts[PART_ENGINE_AUX1].debris->spawn_offscreen = true;
 			strcpy(parts[PART_ENGINE_AUX1].debris->name, "pc rearstab debri");
 			parts[PART_ENGINE_AUX1].debris->init();
 			parts[PART_ENGINE_AUX1].debris->activate.reset();
 			parts[PART_ENGINE_AUX1].debris->start_active = false;
-			parts[PART_ENGINE_AUX1].smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+			parts[PART_ENGINE_AUX1].smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 			parts[PART_ENGINE_AUX1].smoke->rate_min = rate_min;
 			parts[PART_ENGINE_AUX1].smoke->rate_max = rate_max;
 			parts[PART_ENGINE_AUX1].smoke->spawn_min = spawn_min;
@@ -1899,23 +1899,23 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			parts[PART_ENGINE_AUX1].smoke->init();
 			parts[PART_ENGINE_AUX1].smoke->rate_max = 0.0f;
 			parts[PART_ENGINE_AUX1].smoke->rate_min = 0.0f;
-			parts[PART_ENGINE_AUX3].debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-			parts[PART_ENGINE_AUX3].debris->field_bed = false;
-			parts[PART_ENGINE_AUX3].debris->sub_655b0("metal");
-			parts[PART_ENGINE_AUX3].debris->sub_65780("force_multiplier", 3.0f);
-			parts[PART_ENGINE_AUX3].debris->sub_65780("amount_min", 5.0f);
-			parts[PART_ENGINE_AUX3].debris->sub_65780("amount_max", 10.0f);
-			parts[PART_ENGINE_AUX3].debris->sub_65780("scale_min", 0.8f);
-			parts[PART_ENGINE_AUX3].debris->sub_65780("scale_max", 1.2f);
-			parts[PART_ENGINE_AUX3].debris->sub_65780("flare_deg", 360.0f);
+			parts[PART_ENGINE_AUX3].debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+			parts[PART_ENGINE_AUX3].debris->update_enabled = false;
+			parts[PART_ENGINE_AUX3].debris->set_debris_type("metal");
+			parts[PART_ENGINE_AUX3].debris->set_debris_value("force_multiplier", 3.0f);
+			parts[PART_ENGINE_AUX3].debris->set_debris_value("amount_min", 5.0f);
+			parts[PART_ENGINE_AUX3].debris->set_debris_value("amount_max", 10.0f);
+			parts[PART_ENGINE_AUX3].debris->set_debris_value("scale_min", 0.8f);
+			parts[PART_ENGINE_AUX3].debris->set_debris_value("scale_max", 1.2f);
+			parts[PART_ENGINE_AUX3].debris->set_debris_value("flare_deg", 360.0f);
 			parts[PART_ENGINE_AUX3].debris->auto_reset = true;
 			parts[PART_ENGINE_AUX3].debris->number_of_uses = 0;
-			parts[PART_ENGINE_AUX3].debris->field_c1c = true;
+			parts[PART_ENGINE_AUX3].debris->spawn_offscreen = true;
 			strcpy(parts[PART_ENGINE_AUX3].debris->name, "pc fuselage debri");
 			parts[PART_ENGINE_AUX3].debris->init();
 			parts[PART_ENGINE_AUX3].debris->activate.reset();
 			parts[PART_ENGINE_AUX3].debris->start_active = false;
-			parts[PART_ENGINE_AUX3].smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+			parts[PART_ENGINE_AUX3].smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 			parts[PART_ENGINE_AUX3].smoke->rate_min = rate_min;
 			parts[PART_ENGINE_AUX3].smoke->rate_max = rate_max;
 			parts[PART_ENGINE_AUX3].smoke->spawn_min = spawn_min;
@@ -1940,23 +1940,23 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			parts[PART_ENGINE_AUX3].smoke->init();
 			parts[PART_ENGINE_AUX3].smoke->rate_max = 0.0f;
 			parts[PART_ENGINE_AUX3].smoke->rate_min = 0.0f;
-			parts[PART_PIGDROP].debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-			parts[PART_PIGDROP].debris->field_bed = false;
-			parts[PART_PIGDROP].debris->sub_655b0("metal");
-			parts[PART_PIGDROP].debris->sub_65780("force_multiplier", 3.0f);
-			parts[PART_PIGDROP].debris->sub_65780("amount_min", 5.0f);
-			parts[PART_PIGDROP].debris->sub_65780("amount_max", 10.0f);
-			parts[PART_PIGDROP].debris->sub_65780("scale_min", 0.8f);
-			parts[PART_PIGDROP].debris->sub_65780("scale_max", 1.2f);
-			parts[PART_PIGDROP].debris->sub_65780("flare_deg", 360.0f);
+			parts[PART_PIGDROP].debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+			parts[PART_PIGDROP].debris->update_enabled = false;
+			parts[PART_PIGDROP].debris->set_debris_type("metal");
+			parts[PART_PIGDROP].debris->set_debris_value("force_multiplier", 3.0f);
+			parts[PART_PIGDROP].debris->set_debris_value("amount_min", 5.0f);
+			parts[PART_PIGDROP].debris->set_debris_value("amount_max", 10.0f);
+			parts[PART_PIGDROP].debris->set_debris_value("scale_min", 0.8f);
+			parts[PART_PIGDROP].debris->set_debris_value("scale_max", 1.2f);
+			parts[PART_PIGDROP].debris->set_debris_value("flare_deg", 360.0f);
 			parts[PART_PIGDROP].debris->auto_reset = true;
 			parts[PART_PIGDROP].debris->number_of_uses = 0;
-			parts[PART_PIGDROP].debris->field_c1c = true;
+			parts[PART_PIGDROP].debris->spawn_offscreen = true;
 			strcpy(parts[PART_PIGDROP].debris->name, "pc fuselage debri");
 			parts[PART_PIGDROP].debris->init();
 			parts[PART_PIGDROP].debris->activate.reset();
 			parts[PART_PIGDROP].debris->start_active = false;
-			parts[PART_PIGDROP].smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+			parts[PART_PIGDROP].smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 			parts[PART_PIGDROP].smoke->rate_min = rate_min;
 			parts[PART_PIGDROP].smoke->rate_max = rate_max;
 			parts[PART_PIGDROP].smoke->spawn_min = spawn_min;
@@ -1981,23 +1981,23 @@ void boss_porkchopper_e::sub_db90(int new_state, char *track_name)
 			parts[PART_PIGDROP].smoke->init();
 			parts[PART_PIGDROP].smoke->rate_max = 0.0f;
 			parts[PART_PIGDROP].smoke->rate_min = 0.0f;
-			parts[PART_ENGINE_AUX2].debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
-			parts[PART_ENGINE_AUX2].debris->field_bed = false;
-			parts[PART_ENGINE_AUX2].debris->sub_655b0("glass");
-			parts[PART_ENGINE_AUX2].debris->sub_65780("force_multiplier", 3.0f);
-			parts[PART_ENGINE_AUX2].debris->sub_65780("amount_min", 5.0f);
-			parts[PART_ENGINE_AUX2].debris->sub_65780("amount_max", 10.0f);
-			parts[PART_ENGINE_AUX2].debris->sub_65780("scale_min", 0.8f);
-			parts[PART_ENGINE_AUX2].debris->sub_65780("scale_max", 1.2f);
-			parts[PART_ENGINE_AUX2].debris->sub_65780("flare_deg", 360.0f);
+			parts[PART_ENGINE_AUX2].debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
+			parts[PART_ENGINE_AUX2].debris->update_enabled = false;
+			parts[PART_ENGINE_AUX2].debris->set_debris_type("glass");
+			parts[PART_ENGINE_AUX2].debris->set_debris_value("force_multiplier", 3.0f);
+			parts[PART_ENGINE_AUX2].debris->set_debris_value("amount_min", 5.0f);
+			parts[PART_ENGINE_AUX2].debris->set_debris_value("amount_max", 10.0f);
+			parts[PART_ENGINE_AUX2].debris->set_debris_value("scale_min", 0.8f);
+			parts[PART_ENGINE_AUX2].debris->set_debris_value("scale_max", 1.2f);
+			parts[PART_ENGINE_AUX2].debris->set_debris_value("flare_deg", 360.0f);
 			parts[PART_ENGINE_AUX2].debris->auto_reset = true;
 			parts[PART_ENGINE_AUX2].debris->number_of_uses = 0;
-			parts[PART_ENGINE_AUX2].debris->field_c1c = true;
+			parts[PART_ENGINE_AUX2].debris->spawn_offscreen = true;
 			strcpy(parts[PART_ENGINE_AUX2].debris->name, "pc windshield debri");
 			parts[PART_ENGINE_AUX2].debris->init();
 			parts[PART_ENGINE_AUX2].debris->activate.reset();
 			parts[PART_ENGINE_AUX2].debris->start_active = false;
-			parts[PART_ENGINE_AUX2].smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+			parts[PART_ENGINE_AUX2].smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 			parts[PART_ENGINE_AUX2].smoke->rate_min = rate_min;
 			parts[PART_ENGINE_AUX2].smoke->rate_max = rate_max;
 			parts[PART_ENGINE_AUX2].smoke->spawn_min = spawn_min;
@@ -2033,8 +2033,8 @@ void boss_porkchopper_e::pre_draw()
 	entity_t::pre_draw();
 	if (connect_duke.changed && connect_duke.value) {
 		connect_duke.changed = 0;
-		player->field_bd8 = this;
-		player->sub_775d0(13);
+		player->porkchopper = this;
+		player->set_state(13);
 		player->update_transforms();
 	}
 	if (spotlight_flare && spotlight) {
@@ -2042,7 +2042,7 @@ void boss_porkchopper_e::pre_draw()
 			get_bone_world_pos(&spotlight_flare->mass.r_position, def->get_value("bone_spot_light", -1));
 			spotlight_flare->mass.c_rotation = mass.c_rotation;
 			spotlight_flare->set_transforms_dirty();
-			if (game_module->sub_e8030() == 2) {
+			if (game_module->get_effects_level() == 2) {
 				vec3_t dir;
 				ypr_2_cartes(&dir, spotlight_flare->mass.c_rotation);
 				spotlight->mass.r_position = spotlight_flare->mass.r_position;
@@ -2058,37 +2058,37 @@ void boss_porkchopper_e::pre_draw()
 			spotlight->activate.send(sid, uid, 0);
 		}
 	}
-	if (parts[PART_WING].debris && parts[PART_WING].debris->field_bed) {
+	if (parts[PART_WING].debris && parts[PART_WING].debris->update_enabled) {
 		get_bone_world_pos(&parts[PART_WING].debris->mass.r_position, bone_wing_spawn);
 		parts[PART_WING].smoke->mass.r_position = parts[PART_WING].debris->mass.r_position;
 		parts[PART_WING].smoke->set_transforms_dirty();
 		parts[PART_WING].debris->set_transforms_dirty();
 	}
-	if (parts[PART_ENGINE].debris && parts[PART_ENGINE].debris->field_bed) {
+	if (parts[PART_ENGINE].debris && parts[PART_ENGINE].debris->update_enabled) {
 		get_bone_world_pos(&parts[PART_ENGINE].debris->mass.r_position, bone_engine_spawn);
 		parts[PART_ENGINE].smoke->mass.r_position = parts[PART_ENGINE].debris->mass.r_position;
 		parts[PART_ENGINE].smoke->set_transforms_dirty();
 		parts[PART_ENGINE].debris->set_transforms_dirty();
 	}
-	if (parts[PART_ENGINE_AUX1].debris && parts[PART_ENGINE_AUX1].debris->field_bed) {
+	if (parts[PART_ENGINE_AUX1].debris && parts[PART_ENGINE_AUX1].debris->update_enabled) {
 		get_bone_world_pos(&parts[PART_ENGINE_AUX1].debris->mass.r_position, bone_rear_stab_spawn);
 		parts[PART_ENGINE_AUX1].smoke->mass.r_position = parts[PART_ENGINE_AUX1].debris->mass.r_position;
 		parts[PART_ENGINE_AUX1].smoke->set_transforms_dirty();
 		parts[PART_ENGINE_AUX1].debris->set_transforms_dirty();
 	}
-	if (parts[PART_ENGINE_AUX3].debris && parts[PART_ENGINE_AUX3].debris->field_bed) {
+	if (parts[PART_ENGINE_AUX3].debris && parts[PART_ENGINE_AUX3].debris->update_enabled) {
 		get_bone_world_pos(&parts[PART_ENGINE_AUX3].debris->mass.r_position, bone_fuselage_rear_spawn);
 		parts[PART_ENGINE_AUX3].smoke->mass.r_position = parts[PART_ENGINE_AUX3].debris->mass.r_position;
 		parts[PART_ENGINE_AUX3].smoke->set_transforms_dirty();
 		parts[PART_ENGINE_AUX3].debris->set_transforms_dirty();
 	}
-	if (parts[PART_PIGDROP].debris && parts[PART_PIGDROP].debris->field_bed) {
+	if (parts[PART_PIGDROP].debris && parts[PART_PIGDROP].debris->update_enabled) {
 		get_bone_world_pos(&parts[PART_PIGDROP].debris->mass.r_position, bone_fuselage_front_spawn);
 		parts[PART_PIGDROP].smoke->mass.r_position = parts[PART_PIGDROP].debris->mass.r_position;
 		parts[PART_PIGDROP].smoke->set_transforms_dirty();
 		parts[PART_PIGDROP].debris->set_transforms_dirty();
 	}
-	if (parts[PART_ENGINE_AUX2].debris && parts[PART_ENGINE_AUX2].debris->field_bed) {
+	if (parts[PART_ENGINE_AUX2].debris && parts[PART_ENGINE_AUX2].debris->update_enabled) {
 		get_bone_world_pos(&parts[PART_ENGINE_AUX2].debris->mass.r_position, bone_windshield_spawn);
 		parts[PART_ENGINE_AUX2].smoke->mass.r_position = parts[PART_ENGINE_AUX2].debris->mass.r_position;
 		parts[PART_ENGINE_AUX2].smoke->set_transforms_dirty();
@@ -2161,7 +2161,7 @@ void boss_porkchopper_e::draw(const vec3_t &camera)
 		skmod_draw(flare_model);
 		rend_pop();
 	}
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		rend_set_projection_type(PM_FRUSTUM);
 		for (i = 0; i < seat_count - 1; i++) {
 			vec3_t from, to;
@@ -2173,12 +2173,12 @@ void boss_porkchopper_e::draw(const vec3_t &camera)
 	}
 }
 
-vec3_t boss_porkchopper_e::vf_100()
+vec3_t boss_porkchopper_e::get_world_velocity()
 {
 	return track_dir;
 }
 
-void boss_porkchopper_e::vf_131(matrix_t *m)
+void boss_porkchopper_e::build_track_matrix(matrix_t *m)
 {
 	vec3_t rotation;
 	if (track_dir.length_squared() > 0.0001f) {
@@ -2214,7 +2214,7 @@ void boss_porkchopper_e::build_camera_matrices(matrix_t *matrix, matrix_t *inver
 	look += mass.r_position;
 	look = look - eye;
 	cartes_2_ypr(&look, look);
-	game_module->sub_e8fc0(server, &shake, &turn, &roll);
+	game_module->get_camera_shake(server, &shake, &turn, &roll);
 	axial.unify();
 	axial.translate(eye + shake);
 	axial.rotate(look + turn);
@@ -2296,7 +2296,7 @@ void boss_porkchopper_e::set_villain(int state)
 		skmod_set_part_visible_by_name(villain, "villianx_laser", true);
 		{
 			actor_player_e *duke = player;
-			if ((rand() & 3) && duke->field_111c->ammo[0] < (int)duke->field_111c->max_ammo[0])
+			if ((rand() & 3) && duke->live_stats->ammo[0] < (int)duke->live_stats->max_ammo[0])
 				drop_ammo(vec3_t(0.0f, 0.0f, 0.0f), 5.0f, true);
 			else
 				snd_play(rand() & 1 ? voice_swipe1 : voice_swipe2);
@@ -2348,12 +2348,12 @@ void boss_porkchopper_e::drop_ammo(vec3_t position, float duration, bool from_do
 {
 	if (!from_door && drops.get_count() >= 3)
 		return;
-	class_132820 *ammo = (class_132820 *)srv_spawn_script(server, "scripts/pwrup/lbullet.sc", 0);
+	powerup_e *ammo = (powerup_e *)srv_spawn_script(server, "scripts/pwrup/lbullet.sc", 0);
 	if (ammo) {
 		if (!from_door) {
 			ammo->mass.r_position = position;
 			if (ammo->type_user & 0x10)
-				ammo->field_b38 = mass.r_position;
+				ammo->last_track_origin = mass.r_position;
 			if (ammo->type_user & 4) {
 				ammo->apply_acceleration(vec3_t(0.0f, 750.0f, 0.0f));
 				ammo->gravity_disabled = false;
@@ -2365,7 +2365,7 @@ void boss_porkchopper_e::drop_ammo(vec3_t position, float duration, bool from_do
 			mass.axial.matrix.mult_vector(&offset);
 			ammo->mass.r_position += offset;
 			if (ammo->type_user & 0x10)
-				ammo->field_b38 = mass.r_position;
+				ammo->last_track_origin = mass.r_position;
 			if (ammo->type_user & 4) {
 				vec3_t velocity(0.0f, -50.0f, 0.0f);
 				velocity.rotate(mass.c_rotation);
@@ -2373,7 +2373,7 @@ void boss_porkchopper_e::drop_ammo(vec3_t position, float duration, bool from_do
 				ammo->gravity_disabled = false;
 				ammo->mass.steady = false;
 			}
-			ammo->vf_98(vec3_t(ammo->mass.dimensions[0] * 2.0f, ammo->mass.dimensions[1], ammo->mass.dimensions[2] * 2.0f));
+			ammo->set_dimensions(vec3_t(ammo->mass.dimensions[0] * 2.0f, ammo->mass.dimensions[1], ammo->mass.dimensions[2] * 2.0f));
 			snd_play(voice_swipe_drop_ammo);
 		}
 		sprintf(ammo->name, "pcr_drp-%s", ammo->get_classname());
@@ -2388,7 +2388,7 @@ void boss_porkchopper_e::drop_ammo(vec3_t position, float duration, bool from_do
 		sprintf(pin_name, "ammo_picked_up%i", drop_number++);
 		regp(drop->picked_up, pin_name);
 		sprintf(pin_name, "%s.%s", name, drop->picked_up->name);
-		((class_132820 *)drop->object)->picked_up_pin.connect(pin_name);
+		((powerup_e *)drop->object)->picked_up_pin.connect(pin_name);
 		drop->picked_up->reset();
 		drops.append(drop);
 		if (drops.get_count() > 3) {
@@ -2401,7 +2401,7 @@ void boss_porkchopper_e::drop_ammo(vec3_t position, float duration, bool from_do
 	}
 }
 
-const char *boss_porkchopper_e::vf_103(float *)
+const char *boss_porkchopper_e::get_damage_effect_script(float *)
 {
 	return "scripts/particles/damage_sparks.sc";
 }

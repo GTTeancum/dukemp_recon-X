@@ -1,7 +1,7 @@
 // Names: see the header.
 #include "game/menu_command.h"
 #include "game/gen/mover_adv_e.h"
-#include "game/gen/class_137000.h"
+#include "game/gen/actor_base_e.h"
 #include "pmd/engine_inline.h"
 #include "game/game_types.h"
 #include "p3/if_ci.h"
@@ -154,16 +154,16 @@ void mover_adv_e::update_sound(snd_element_t **element, int point)
 	}
 }
 
-void mover_adv_e::vf_118(int point)
+void mover_adv_e::on_waypoint_change(int point)
 {
-	mover_e::vf_118(point);
+	mover_e::on_waypoint_change(point);
 	if (((mover_adv_e *)path)->way_sound_count > (unsigned int)point && ((mover_adv_e *)path)->way_sound[point][0])
 		snd_play(way_elements[point]);
 }
 
-void mover_adv_e::vf_116()
+void mover_adv_e::advance_waypoint()
 {
-	mover_e::vf_116();
+	mover_e::advance_waypoint();
 }
 
 void mover_adv_e::touch(colldesc_t *desc)
@@ -171,10 +171,10 @@ void mover_adv_e::touch(colldesc_t *desc)
 	object_e::touch(desc);
 	if (desc && desc->entity && desc->entity->type & 2)
 		touch_time = (float)server->loc_time;
-	if (damage_type == 1 || (damage_type == 0 && desc->field_34)) {
+	if (damage_type == 1 || (damage_type == 0 && desc->is_forward_contact)) {
 		float amount = (float)damage_;
 		if (damage_ > 0 && desc->entity->type & 2)
-			((class_137000 *)desc->entity)->vf_102(2, amount, velocity, this, this);
+			((actor_base_e *)desc->entity)->take_damage(2, amount, velocity, this, this);
 	}
 }
 

@@ -1,11 +1,11 @@
-// monst_securitymech2: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monst_securitymech2: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONST_SECURITYMECH2_E_H
 #define GAME_MONST_SECURITYMECH2_E_H
-#include "game/gen/class_12b4d8.h"
+#include "game/gen/monst_securitymech_e.h"
 
 extern const char *classname_monst_securitymech2;
 
-class monst_securitymech2_e : public class_12b4d8 {	// size 0xf68
+class monst_securitymech2_e : public monst_securitymech_e {	// size 0xf68
 public:
 	float burst_delay;	// 0xf60
 	int shots;	// 0xf64
@@ -14,7 +14,7 @@ public:
 	virtual void init();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_186();
+	virtual void launch_ranged_attack();
 };
 
 #endif

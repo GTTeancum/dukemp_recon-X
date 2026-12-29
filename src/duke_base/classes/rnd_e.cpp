@@ -18,7 +18,7 @@ rnd_e::rnd_e()
 	trigger.set_type(PT_analog);
 	min_range = 0;
 	max_range = 1;
-	field_1b4 = false;
+	roll_pending = false;
 }
 
 rnd_e::~rnd_e()
@@ -38,10 +38,10 @@ const char *rnd_e::get_classname()
 void rnd_e::handler()
 {
 	if (trigger.changed) {
-		field_1b4 = trigger.value != 0;
+		roll_pending = trigger.value != 0;
 		trigger.reset();
 	}
-	if (field_1b4) {
+	if (roll_pending) {
 		int value = min_range;
 		if (max_range - value == 1) {
 			if (rand() > 0x3fff)
@@ -52,7 +52,7 @@ void rnd_e::handler()
 			value += (int)floor(sys_rand() * ((max_range - min_range) + 0.99999f));
 		output.send(sid, uid, value);
 	}
-	field_1b4 = false;
+	roll_pending = false;
 }
 
 void rnd_e::store_user_state(void *file)
@@ -61,7 +61,7 @@ void rnd_e::store_user_state(void *file)
 	vfs_write(file, &value, 1);
 	value = output.value;
 	vfs_write(file, &value, 1);
-	value = field_1b4;
+	value = roll_pending;
 	vfs_write(file, &value, 1);
 }
 
@@ -73,7 +73,7 @@ void rnd_e::restore_user_state(void *file)
 	vfs_read(file, &value, 1);
 	output.value = value;
 	vfs_read(file, &value, 1);
-	field_1b4 = value;
+	roll_pending = value;
 }
 
 void rnd_e::system()

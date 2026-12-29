@@ -5,7 +5,7 @@
 #include "game/gen/actor_proj_gray_e.h"
 #include "game/gen/actor_proj_fm_bolt_e.h"
 #include "game/gen/actor_weap_gray_e.h"
-#include "game/gen/class_12b838.h"
+#include "game/gen/monst_base_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/game_state.h"
 #include "game/alloc_array.h"
@@ -83,7 +83,7 @@ actor_proj_gray_e::~actor_proj_gray_e()
 
 void actor_proj_gray_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	for (int i = 0; i < 2; i++) {
 		if (ray_shaders[i])
 			ci_dec_refs(ray_shaders[i]);
@@ -103,7 +103,7 @@ void actor_proj_gray_e::destroy()
 
 void actor_proj_gray_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	float time = (float)server->loc_time;
 	spawn_time = time;
 	mass.physics = false;
@@ -210,22 +210,22 @@ void actor_proj_gray_e::init_meshes()
 
 void actor_proj_gray_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	particles.origin = get_world_pos();
 	particles.radius_squared = 100.0f;
 	particles.update(server);
 }
 
-void actor_proj_gray_e::vf_137()
+void actor_proj_gray_e::emit_idle_drops()
 {
-	if (active != true && weapon && weapon->field_cac && rand() % 20 == 0) {
+	if (active != true && weapon && weapon->allow_muzzle_drips && rand() % 20 == 0) {
 		float time = (float)server->loc_time;
 		if (time < next_particle)
 			return;
 		next_particle = time + 0.1f;
 		vec3_t pos;
 		vec3_t velocity;
-		weapon->sub_56910(&pos, &velocity);
+		weapon->get_drip_launch(&pos, &velocity);
 		psys_particle_t *p = particles.add_particle();
 		if (!p)
 			return;
@@ -250,20 +250,20 @@ void actor_proj_gray_e::vf_137()
 	}
 }
 
-// The contacts of phys_collide_history. Existence and names of the helpers are inferred: the number of symbols decides the order of a sum in vf_136.
+// The contacts of phys_collide_history. Existence and names of the helpers are inferred: the number of symbols decides the order of a sum in trace_beam.
 static inline vdatalist_t::node_t *next_contact(vdatalist_t *history, vdatalist_t::node_t *node) { return history->get_next(node); }
 static inline colldesc_t *get_contact(vdatalist_t::node_t *node) { return (colldesc_t *)vdatalist_t::get_data(node); }
 
-void actor_proj_gray_e::vf_136()
+void actor_proj_gray_e::trace_beam()
 {
 	vec3_t hit;
 	if (active && weapon) {
-		weapon->sub_56710();
+		weapon->update_beam_aim();
 		active_changed = false;
-		ray_end = field_bec;
+		ray_end = beam_direction;
 		vec3_t dir = ray_end.normalize();
 		ray_end *= max_length;
-		ray_start = field_be0;
+		ray_start = trace_origin;
 		ray_end += ray_start;
 		mass.coll_matcher.reset_rules(true);
 		mass.stop_matcher.reset_rules(true);
@@ -277,9 +277,9 @@ void actor_proj_gray_e::vf_136()
 		mass.stop_matcher.deny_superset(2, 0x100, false);
 		mass.stop_matcher.deny_superset(0x100, 0x10000, false);
 		mass.stop_matcher.deny_superset(0x100, 0x20000, false);
-		sub_38fc0(&mass.coll_matcher);
-		sub_38fc0(&mass.stop_matcher);
-		entity_base_t *shooter = sub_39920();
+		apply_ignored_contacts(&mass.coll_matcher);
+		apply_ignored_contacts(&mass.stop_matcher);
+		entity_base_t *shooter = find_shooter_shield();
 		if (shooter) {
 			mass.coll_matcher.deny_ptr(shooter);
 			mass.stop_matcher.deny_ptr(shooter);
@@ -303,11 +303,11 @@ void actor_proj_gray_e::vf_136()
 			if (!entity)
 				return;
 			if (!(entity->type & 0x100) || !(entity->type & 0x400)) {
-				class_137000 *owner = sub_398a0();
+				actor_base_e *owner = get_damage_attacker();
 				if (owner && (owner->type & 2) && (hit - ray_start).length() < 20.0f) {
 					vec3_t zero(0.0f, 0.0f, 0.0f);
 					game_state_t *state = game_module->state;
-					owner->vf_102(4, (float)((state->difficulty + 1) * 5), zero, this, sub_398a0());
+					owner->take_damage(4, (float)((state->difficulty + 1) * 5), zero, this, get_damage_attacker());
 				}
 			}
 			while (entity) {
@@ -321,7 +321,7 @@ void actor_proj_gray_e::vf_136()
 					entity = desc->entity;
 					continue;
 				}
-				if (sub_39860(entity) == true) {
+				if (is_contact_ignored(entity) == true) {
 					node = next_contact(history, node);
 					if (!node)
 						break;
@@ -350,7 +350,7 @@ void actor_proj_gray_e::vf_136()
 				float time = (float)get_time();
 				if ((target->type & 2) && time >= next_damage_time) {
 					next_damage_time = damage_interval + time;
-					((class_137000 *)target)->vf_102(4, damage_interval * damage, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
+					((actor_base_e *)target)->take_damage(4, damage_interval * damage, vec3_t(0.0f, 0.0f, 0.0f), this, get_damage_attacker());
 					shock(target);
 					if (hit_sound) {
 						snd_position(hit_sound, ((object_e *)target)->get_world_pos());
@@ -365,7 +365,7 @@ void actor_proj_gray_e::vf_136()
 					psys_particle_t *p = particles.add_particle();
 					if (p) {
 						vec3_t back = ray_start - ray_end;
-						vec3_t pos = field_bd4 + field_bec * back.length();
+						vec3_t pos = muzzle_origin + beam_direction * back.length();
 						back.normalize();
 						p->pos = pos + back;
 						p->velocity[0] = -dir[0];
@@ -395,8 +395,8 @@ void actor_proj_gray_e::draw(const vec3_t &camera)
 {
 	matrix_t matrix;
 	matrix_t ray_matrix;
-	vf_136();
-	vf_137();
+	trace_beam();
+	emit_idle_drops();
 	particles.draw(camera, true);
 	if (active && active_changed != true) {
 		float time = (float)server->loc_time;
@@ -407,7 +407,7 @@ void actor_proj_gray_e::draw(const vec3_t &camera)
 			psys_particle_t *p = particles.add_particle();
 			if (p) {
 				p->pos = ray_start;
-				p->velocity = field_bec;
+				p->velocity = beam_direction;
 				vec3_t dir(0.0f, 0.0f, 1.0f);
 				vec3_t turn((float)(rand() % 21) - 10.0f, (float)(rand() % 21) - 10.0f, 0.0f);
 				dir.rotate(turn);
@@ -426,7 +426,7 @@ void actor_proj_gray_e::draw(const vec3_t &camera)
 				p->is_trail = 0;
 			}
 		}
-		if (game_module->sub_e6eb0()) {
+		if (game_module->get_debug_level()) {
 			matrix.unify();
 			rend_set_projection_type((projection_mode_t)1);
 			rend_push_mult(&matrix, &matrix);
@@ -436,7 +436,7 @@ void actor_proj_gray_e::draw(const vec3_t &camera)
 		if (!ray_shaders)
 			return;
 		ray_matrix.unify();
-		ray_matrix.translate(field_bd4);
+		ray_matrix.translate(muzzle_origin);
 		vec3_t angles;
 		angles = ray_end - ray_start;
 		float length = angles.length();
@@ -503,10 +503,10 @@ void actor_proj_gray_e::draw(const vec3_t &camera)
 
 void actor_proj_gray_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(desc);
+	actor_projectile_e::touch(desc);
 }
 
-void actor_proj_gray_e::sub_42770(bool on)
+void actor_proj_gray_e::set_beam_active(bool on)
 {
 	active = on;
 	active_changed = true;
@@ -514,14 +514,14 @@ void actor_proj_gray_e::sub_42770(bool on)
 
 void actor_proj_gray_e::shock(entity_t *target)
 {
-	actor_proj_fm_bolt_e *bolt = (actor_proj_fm_bolt_e *)game_module->sub_e9120(server, classname_actor_proj_fm_bolt, 0);
+	actor_proj_fm_bolt_e *bolt = (actor_proj_fm_bolt_e *)game_module->spawn_unsaved_entity(server, classname_actor_proj_fm_bolt, 0);
 	bolt->finger_shader_name.set("shaders/particles/proj_gray.shd");
 	bolt->flash_shader_name.set("shaders/particles/glopptest.shd");
 	bolt->spark_shader_name.set("shaders/particles/spark.shd");
 	bolt->sparks_enabled = false;
-	if ((target->type & 2) && (target->type_user & 0x20) && (((class_12b838 *)target)->flags.explodes))
+	if ((target->type & 2) && (target->type_user & 0x20) && (((monst_base_e *)target)->flags.explodes))
 		bolt->sparks_enabled = true;
-	bolt->field_1314 = 2.0f;
+	bolt->removal_countdown = 2.0f;
 	bolt->target_time = 2.0f;
 	bolt->init();
 	bolt->mass.r_position = ((object_e *)target)->get_world_pos();

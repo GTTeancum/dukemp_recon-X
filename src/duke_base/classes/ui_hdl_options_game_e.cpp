@@ -27,13 +27,13 @@ ui_hdl_options_game_e::~ui_hdl_options_game_e()
 {
 }
 
-bool ui_hdl_options_game_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_options_game_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (id == 31) {
-		ui_inputline_e *line = (ui_inputline_e *)window->vf_74(31);
+		ui_inputline_e *line = (ui_inputline_e *)window->find_view_by_id(31);
 		if (line) {
-			ui_view_e *button = window->vf_74(30);
+			ui_view_e *button = window->find_view_by_id(30);
 			if (button) {
 				if (strlen(cvar_get("g_gore_pass")->value) == 0 || !stricmp(line->get_text(), cvar_get("g_gore_pass")->value)) {
 					button->set_active(true);
@@ -83,53 +83,53 @@ bool ui_hdl_options_game_e::vf_64(int id, int message, void *data, void *extra)
 	return false;
 }
 
-void ui_hdl_options_game_e::vf_70()
+void ui_hdl_options_game_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
-	ui_slider_e *slider = (ui_slider_e *)window->vf_74(10);
+	ui_handler_default_e::on_window_show();
+	ui_slider_e *slider = (ui_slider_e *)window->find_view_by_id(10);
 	if (slider) {
 		sfx_volume = (float)atof(cvar_get("s_sfx_volume")->get_value());
 		int volume = (int)(sfx_volume * 10.0f);
-		slider->vf_86(10);
-		slider->vf_85(0);
-		slider->vf_84(volume);
-		slider->vf_83(1);
+		slider->set_max(10);
+		slider->set_min(0);
+		slider->set_slider_value(volume);
+		slider->on_view_changed(1);
 	}
-	slider = (ui_slider_e *)window->vf_74(20);
+	slider = (ui_slider_e *)window->find_view_by_id(20);
 	if (slider) {
 		music_volume = (float)atof(cvar_get("s_music_volume")->get_value());
 		int volume = (int)(music_volume * 10.0f);
-		slider->vf_86(10);
-		slider->vf_85(0);
-		slider->vf_84(volume);
-		slider->vf_83(1);
+		slider->set_max(10);
+		slider->set_min(0);
+		slider->set_slider_value(volume);
+		slider->on_view_changed(1);
 	}
-	ui_view_e *button = window->vf_74(30);
+	ui_view_e *button = window->find_view_by_id(30);
 	if (button) {
 		gore = v_atoi(cvar_get("g_gore")->get_value());
 		if (!gore && strlen(cvar_get("g_gore_pass")->value)) {
 			button->set_active(false);
 		}
-		ui_inputline_e *line = (ui_inputline_e *)window->vf_74(31);
+		ui_inputline_e *line = (ui_inputline_e *)window->find_view_by_id(31);
 		if (line) {
 			line->set_input("");
 			line->set_cursor(0, false);
-			line->vf_83(1);
+			line->on_view_changed(1);
 		}
 	}
-	if (window->vf_74(50)) {
+	if (window->find_view_by_id(50)) {
 		demo = v_atoi(cvar_get("g_demo")->get_value());
 	}
-	if (window->vf_74(60)) {
+	if (window->find_view_by_id(60)) {
 		hud = v_atoi(cvar_get("g_hud")->get_value());
 	}
-	if (window->vf_74(40)) {
+	if (window->find_view_by_id(40)) {
 		hints = v_atoi(cvar_get("g_hint_level")->get_value());
 	}
-	if (window->vf_74(70)) {
+	if (window->find_view_by_id(70)) {
 		zoom_toggle = v_atoi(cvar_get("g_zoom_type")->get_value());
 	}
-	if (window->vf_74(80)) {
+	if (window->find_view_by_id(80)) {
 		autoswitch = v_atoi(cvar_get("g_autoswitch")->get_value());
 	}
 	update_texts();
@@ -149,7 +149,7 @@ void ui_hdl_options_game_e::set_text(int id, int on, const char *on_text, const 
 {
 	char normal[1024], selected[1024], disabled[1024];
 
-	ui_button_e *button = (ui_button_e *)window->vf_74(id);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(id);
 	if (button) {
 		if (on) {
 			sprintf(normal, "<FONT FACE=main_buttons.font XSCALE=0.5 YSCALE=0.5>%s</FONT>", on_text);
@@ -163,7 +163,7 @@ void ui_hdl_options_game_e::set_text(int id, int on, const char *on_text, const 
 		button->s_pml = normal;
 		button->s2_pml = selected;
 		button->d_pml = disabled;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
 }
 
@@ -172,15 +172,15 @@ void ui_hdl_options_game_e::set_volumes()
 	cvar_t *cvar;
 	char str[64];
 
-	ui_slider_e *slider = (ui_slider_e *)window->vf_74(10);
+	ui_slider_e *slider = (ui_slider_e *)window->find_view_by_id(10);
 	if (slider) {
-		sprintf(str, "%f", slider->vf_87() * 0.1f);
+		sprintf(str, "%f", slider->get_slider_value() * 0.1f);
 		cvar = cvar_get("s_sfx_volume");
 		cvar->set(str);
 	}
-	slider = (ui_slider_e *)window->vf_74(20);
+	slider = (ui_slider_e *)window->find_view_by_id(20);
 	if (slider) {
-		sprintf(str, "%f", slider->vf_87() * 0.1f);
+		sprintf(str, "%f", slider->get_slider_value() * 0.1f);
 		cvar = cvar_get("s_music_volume");
 		cvar->set(str);
 	}
@@ -200,7 +200,7 @@ void ui_hdl_options_game_e::accept()
 	cvar = cvar_get("g_autoswitch");
 	cvar->set(autoswitch ? "1" : "0");
 	if (v_atoi(cvar_get("g_gore")->value) != gore) {
-		ui_inputline_e *line = (ui_inputline_e *)window->vf_74(31);
+		ui_inputline_e *line = (ui_inputline_e *)window->find_view_by_id(31);
 		if (!gore && line) {
 			cvar_get("g_gore")->set("0");
 			cvar_get("g_gore_pass")->set(line->get_text());

@@ -1,4 +1,4 @@
-// actor_weap_pbomb: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_weap_pbomb: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_WEAP_PBOMB_E_H
 #define GAME_ACTOR_WEAP_PBOMB_E_H
 #include "game/gen/class_131108.h"
@@ -45,14 +45,14 @@ public:
 	virtual const char *get_classname() { return classname_actor_weap_pbomb; }
 	virtual const char *get_default_name() { return classname_actor_weap_pbomb; }
 	virtual void c_handler();
-	void sub_550a0();	// a copy in every weapon
+	void update_holster();	// 0x550a0: a copy in every weapon
 	virtual void init();
 	virtual void destroy();
 	virtual void pre_draw();
-	virtual void vf_128();
-	virtual void vf_131(int event);
-	virtual void vf_133(vec3_t *out, const vec3_t &offset);
-	virtual void vf_140(const char *key, def_obj_t *def);
+	virtual void precache_weapon_assets();
+	virtual void on_weapon_timer(int event);
+	virtual void transform_weapon_point(vec3_t *out, const vec3_t &offset);
+	virtual void read_weapon_property(const char *key, def_obj_t *def);
 	void check_ammo();
 	void run_ladder();
 	void run_draw();

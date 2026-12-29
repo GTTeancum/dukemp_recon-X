@@ -25,15 +25,15 @@ void actor_proj_qr_acid_e::destroy()
 
 void actor_proj_qr_acid_e::init()
 {
-	field_1044 = false;
+	dropped_ammo = false;
 	actor_proj_glopp_e::init();
 }
 
 void actor_proj_qr_acid_e::c_handler()
 {
 	actor_proj_glopp_e::c_handler();
-	if (queen && first && !field_1044 && get_radius(first) > 20.0f) {
-		field_1044 = true;
+	if (queen && first && !dropped_ammo && get_radius(first) > 20.0f) {
+		dropped_ammo = true;
 		queen->drop_ammo(get_world_pos() + vec3_t(0.0f, 30.0f, 0.0f), 15.0f);
 	}
 }

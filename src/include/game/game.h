@@ -16,17 +16,17 @@ public:
 	int unk_cc[2];
 	int sid;	// 0xd4: number of the server, the `s=' of a search (use in 0xe70e0)
 	void *unk_d8[3];	// members up to world: prism3d/entity_proc.h and srv.h
-	vptrlist_t unk_e4[33];
-	bmem_manager unk_378;
-	vdatalist_t unk_38c;
-	bmem_manager unk_39c;
-	vptrlist_t unk_3b0[2];
-	float unk_3d8;
-	void *unk_3dc;
+	vptrlist_t entity_lists[33];
+	bmem_manager data_mm;
+	vdatalist_t data_list;
+	bmem_manager list_mm;
+	vptrlist_t root_and_active_lists[2];
+	float frame_time;
+	void *file;
 	world_e *world;	// 0x3e0: the map of the server (stored at 0xee2c8); name ours
 	bmem_manager object_mm;	// 0x3e4: nodes of the lists of objects of the sectors (use in 0xed7b2); name ours
-	char unk_3f8[128];
-	unsigned char field_478_0 : 1;	// 0x478: cleared for the world behind a skylink (0x113855)
+	char map[128];
+	unsigned char announced : 1;	// 0x478: cleared for the world behind a skylink (0x113855)
 };
 
 // Existence and name inferred: the time goes through the FPU in 0x1b700, 0xc1870, 0xc4c30, where the member itself is copied in two words.

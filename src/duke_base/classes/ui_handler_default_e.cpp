@@ -11,9 +11,9 @@ const char *classname_ui_handler_default = "ui_handler_default";
 
 ui_handler_default_e::ui_handler_default_e()
 {
-	field_fc = 0;
-	field_100 = 0;
-	field_104 = 0;
+	silent_click_count = 0;
+	accept_sound_count = 0;
+	refuse_sound_count = 0;
 	clock = 0;
 	tooltip_view = -1;
 }
@@ -24,7 +24,7 @@ void ui_handler_default_e::handler()
 	ui_handler_e::handler();
 	clock += tdelta;
 	if (tooltip_view >= 0 && clock - tooltip_time >= 1.0f) {
-		ui_view_e *view = window->vf_74(tooltip_view);
+		ui_view_e *view = window->find_view_by_id(tooltip_view);
 		if (view && view->tooltip[0]) {
 			char text[128];
 			v_snprintf(text, sizeof(text), "<CENTER><FONT FACE=arial.font XSCALE=0.55 YSCALE=0.55 SPACING=1.5 TYPE=5>\\0%s</FONT></CENTER>", view->tooltip);
@@ -37,13 +37,13 @@ void ui_handler_default_e::handler()
 	}
 }
 
-void ui_handler_default_e::vf_70()
+void ui_handler_default_e::on_window_show()
 {
 	ui_handler_e::init();
-	game_module->field_85 = vf_75();
+	game_module->use_horizontal_menu_navigation = use_horizontal_tab_keys();
 }
 
-void ui_handler_default_e::vf_71()
+void ui_handler_default_e::on_window_hide()
 {
 	tooltip_view = -1;
 	entity_base_t *tip = (entity_base_t *)ui_pget(1);
@@ -52,16 +52,16 @@ void ui_handler_default_e::vf_71()
 	}
 }
 
-bool ui_handler_default_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_handler_default_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_e::vf_65(view, message, data, extra);
-	if (view && view->id > 0 && message == 56 && field_f8 && (view->type_user & 0x26)) {
-		snd_play(field_f8);
+	ui_handler_e::handle_view_message(view, message, data, extra);
+	if (view && view->id > 0 && message == 56 && mouseover_sound && (view->type_user & 0x26)) {
+		snd_play(mouseover_sound);
 	}
 	return false;
 }
 
-bool ui_handler_default_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_handler_default_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
 	if (message == 0) {
 		tooltip_view = id;
@@ -80,58 +80,58 @@ bool ui_handler_default_e::vf_64(int id, int message, void *data, void *extra)
 		bool accept = false;
 		bool refuse = false;
 		unsigned int i;
-		for (i = 0; i < field_fc; i++) {
-			if (field_108[i] == id) {
+		for (i = 0; i < silent_click_count; i++) {
+			if (silent_click_ids[i] == id) {
 				silent = true;
 				break;
 			}
 		}
-		for (i = 0; i < field_100; i++) {
-			if (field_148[i] == id) {
+		for (i = 0; i < accept_sound_count; i++) {
+			if (accept_sound_ids[i] == id) {
 				accept = true;
 				break;
 			}
 		}
-		for (i = 0; i < field_104; i++) {
-			if (field_188[i] == id) {
+		for (i = 0; i < refuse_sound_count; i++) {
+			if (refuse_sound_ids[i] == id) {
 				refuse = true;
 				break;
 			}
 		}
-		if (!silent && field_f4) {
-			snd_play(field_f4);
+		if (!silent && click_sound) {
+			snd_play(click_sound);
 		}
-		if (accept && field_f0) {
-			snd_play(field_f0);
+		if (accept && accept_sound) {
+			snd_play(accept_sound);
 		}
-		if (refuse && field_ec) {
-			snd_play(field_ec);
+		if (refuse && refuse_sound) {
+			snd_play(refuse_sound);
 		}
 	}
 	return false;
 }
 
-void ui_handler_default_e::vf_68()
+void ui_handler_default_e::on_window_attach()
 {
-	field_ec = snd_new("sounds/ui/int_nono.ogg", 0, (entity_proc_t *)-1);
-	field_f0 = snd_new("sounds/ui/int_accept.ogg", 0, (entity_proc_t *)-1);
-	field_f4 = snd_new("sounds/ui/int_click.ogg", 0, (entity_proc_t *)-1);
-	field_f8 = snd_new("sounds/ui/int_mouseover.ogg", 0, (entity_proc_t *)-1);
+	refuse_sound = snd_new("sounds/ui/int_nono.ogg", 0, (entity_proc_t *)-1);
+	accept_sound = snd_new("sounds/ui/int_accept.ogg", 0, (entity_proc_t *)-1);
+	click_sound = snd_new("sounds/ui/int_click.ogg", 0, (entity_proc_t *)-1);
+	mouseover_sound = snd_new("sounds/ui/int_mouseover.ogg", 0, (entity_proc_t *)-1);
 }
 
-void ui_handler_default_e::vf_69()
+void ui_handler_default_e::on_window_detach()
 {
-	if (field_ec) {
-		snd_delete(field_ec);
+	if (refuse_sound) {
+		snd_delete(refuse_sound);
 	}
-	if (field_f0) {
-		snd_delete(field_f0);
+	if (accept_sound) {
+		snd_delete(accept_sound);
 	}
-	if (field_f4) {
-		snd_delete(field_f4);
+	if (click_sound) {
+		snd_delete(click_sound);
 	}
-	if (field_f8) {
-		snd_delete(field_f8);
+	if (mouseover_sound) {
+		snd_delete(mouseover_sound);
 	}
 }
 

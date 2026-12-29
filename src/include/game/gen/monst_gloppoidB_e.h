@@ -1,4 +1,4 @@
-// monst_gloppoidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monst_gloppoidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONST_GLOPPOIDB_E_H
 #define GAME_MONST_GLOPPOIDB_E_H
 #include "game/gen/monst_gloppoid3_e.h"

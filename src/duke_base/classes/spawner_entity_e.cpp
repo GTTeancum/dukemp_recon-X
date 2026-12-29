@@ -5,8 +5,8 @@
 #include "game/gen/spawner_entity_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_teleffect_e.h"
-#include "game/gen/class_129cd8.h"
-#include "game/gen/class_138490.h"
+#include "game/gen/monst_pigoid_e.h"
+#include "game/gen/game_track_base_e.h"
 #include "p3/p3_system.h"
 #include "p3/p3_asm.h"
 #include <math.h>
@@ -72,7 +72,7 @@ void spawner_entity_e::init()
 	object_e::init();
 	active.send(sid, uid, spawn_on_start);
 	range = (mass.r_position - spawn_dest).length();
-	game_module->sub_e7e00(this, &gravity);
+	game_module->get_gravity_force(this, &gravity);
 	if (spawn_type == 1)
 		flight_time = sqrt_rgh(range * 2.0f / (float)fabs(gravity[1] / mass.weight)) * 2.0f;
 	else
@@ -89,7 +89,7 @@ void spawner_entity_e::init()
 			srv_kill(server, entity);
 	}
 	if (teleport && !teleffect) {
-		teleffect = (actor_teleffect_e *)game_module->sub_e9120(server, classname_actor_teleffect, 0);
+		teleffect = (actor_teleffect_e *)game_module->spawn_unsaved_entity(server, classname_actor_teleffect, 0);
 		teleffect->init();
 	}
 }
@@ -112,7 +112,7 @@ void spawner_entity_e::s_handler()
 	if (active.changed) {
 		active.reset();
 		if (active.value) {
-			sub_b5f70();
+			spawn_from_scripts();
 		}
 	}
 }
@@ -125,10 +125,10 @@ void spawner_entity_e::c_handler()
 		mass.r_position = spawn_parent->get_world_pos() + offset.rotatem(spawn_offset, spawn_parent->mass.c_rotation);
 		set_transforms_dirty();
 	}
-	vf_94();
+	update_spawned_entities();
 }
 
-void spawner_entity_e::vf_94()
+void spawner_entity_e::update_spawned_entities()
 {
 	float t = 1.0f;
 	vptrlist_t::node_t *node, *next;
@@ -144,20 +144,20 @@ void spawner_entity_e::vf_94()
 				entity_t *entity = spawn_search_get();
 				if (entity) {
 					info->entity = (object_e *)entity;
-					sub_b62b0(info);
+					prepare_spawned_entity(info);
 				}
 				spawn_search_stop();
 			} else {
 				message("WARNING: unable to connect to spawned entity [id:FFFFFFFF]");
 			}
 		} else if (info->state == 2) {
-			if (teleffect && teleffect->sub_749b0()) {
+			if (teleffect && teleffect->is_effect_finished()) {
 				info->entity->mass.physics = true;
-				sub_b6450(info);
+				launch_spawned_entity(info);
 			}
 		} else {
 			vec3_t pos, tangents[2], dir;
-			sub_b69d0(&tangents[0], &tangents[1]);
+			get_flight_tangents(&tangents[0], &tangents[1]);
 			if (spawn_type == 1) {
 				t = __min(1.0f, info->time / flight_time);
 				vec3_lerp(&pos, &mass.r_position, &spawn_dest, t);
@@ -174,20 +174,20 @@ void spawner_entity_e::vf_94()
 			}
 			if (t >= 1.0f) {
 				if (info->entity->type_user & 0x10) {
-					((class_137378 *)info->entity)->field_b20 = 0;
-					((class_137378 *)info->entity)->field_b1c = true;
+					((actor_game_fielder_e *)info->entity)->current_track = 0;
+					((actor_game_fielder_e *)info->entity)->track_enabled = true;
 					if (spawn_type != 1 && spawn_type != 2)
-						((class_137378 *)info->entity)->field_b38 = info->entity->get_world_pos();
+						((actor_game_fielder_e *)info->entity)->last_track_origin = info->entity->get_world_pos();
 					else
-						((class_137378 *)info->entity)->field_b38 = spawn_dest;
+						((actor_game_fielder_e *)info->entity)->last_track_origin = spawn_dest;
 				}
-				sub_b66e0(info);
+				finish_spawning(info);
 			}
 		}
 	}
 }
 
-void spawner_entity_e::sub_b5f70()
+void spawner_entity_e::spawn_from_scripts()
 {
 	if (server->flags & 8) {
 		for (int i = 0; i < spawnscript_count; i++) {
@@ -205,7 +205,7 @@ void spawner_entity_e::sub_b5f70()
 				if (entity->type & 2 && entity->type_user & 2)
 					((actor_model_e *)entity)->draw_enabled = false;
 				if (entity->type & 2 && entity->type_user & 0x20) {
-					class_12b838 *monst = (class_12b838 *)entity;
+					monst_base_e *monst = (monst_base_e *)entity;
 					if (monst_spawnscr_count) {
 						monst->set_value_size("spawnscript", monst->spawnscript_count + monst_spawnscr_count);
 						// the counter of the outer loop is used here too
@@ -258,7 +258,7 @@ void spawner_entity_e::net_recv_update(bool a1)
 	}
 }
 
-void spawner_entity_e::sub_b62b0(spawned_t *info)
+void spawner_entity_e::prepare_spawned_entity(spawned_t *info)
 {
 	if (info->entity && info->entity->type & 2) {
 		info->entity->refs++;
@@ -269,63 +269,63 @@ void spawner_entity_e::sub_b62b0(spawned_t *info)
 		cartes_2_ypr(&info->entity->mass.c_rotation, info->entity->mass.c_rotation);
 		info->entity->set_transforms_dirty();
 		if (info->entity->type & 2)
-			((class_137000 *)info->entity)->vf_95();
+			((actor_base_e *)info->entity)->suspend_gameplay();
 		if (info->entity->type & 2 && info->entity->type_user & 0x20)
-			((class_12b838 *)info->entity)->vf_198();
+			((monst_base_e *)info->entity)->reset_animation();
 		if (teleport && teleffect && info->entity->type & 2 && info->entity->type_user & 2) {
 			teleffect->mass.r_position = info->entity->get_world_pos();
 			teleffect->mass.c_rotation = info->entity->mass.c_rotation;
-			teleffect->sub_748a0(((actor_model_e *)info->entity)->model_inst, true);
+			teleffect->start_effect(((actor_model_e *)info->entity)->model_inst, true);
 			info->state = 2;
 		} else {
-			sub_b6450(info);
+			launch_spawned_entity(info);
 		}
 	}
 }
 
-void spawner_entity_e::sub_b6450(spawned_t *info)
+void spawner_entity_e::launch_spawned_entity(spawned_t *info)
 {
 	vec3_t velocity;
 	if (info && info->entity) {
 		if (info->entity->type & 2 && info->entity->type_user & 2)
 			((actor_model_e *)info->entity)->draw_enabled = true;
 		if (spawn_type == 3) {
-			class_137378 *object = (class_137378 *)info->entity;
+			actor_game_fielder_e *object = (actor_game_fielder_e *)info->entity;
 			if (object->type & 2 && object->type_user & 0x10) {
 				vec3_t dir;
-				object->field_b1c = true;
-				object->vf_140();
+				object->track_enabled = true;
+				object->update_track();
 				velocity.set(0.0f, 750.0f, 0.0f);
 				if (spawnscript_count > 1)
 					velocity.rotate(vec3_t((float)info->index / spawnscript_count * 40.0f - 20.0f, 0.0f, 0.0f));
-				if (object->field_b20)
-					object->field_b20->vf_114(object, &dir);
+				if (object->current_track)
+					object->current_track->get_track_angles(object, &dir);
 				velocity.rotate_yaw(dir[1]);
 				object->apply_acceleration(velocity);
 			}
-			sub_b66e0(info);
+			finish_spawning(info);
 		} else if (spawn_type == 0) {
 			velocity = spawn_dir - mass.r_position;
 			velocity.normalize();
 			velocity *= spawn_speed;
 			if (info->entity->type & 2 && info->entity->type_user & 4)
 				((actor_mover_e *)info->entity)->apply_acceleration(velocity);
-			sub_b66e0(info);
+			finish_spawning(info);
 		} else {
 			if (info->entity->type & 2 && info->entity->type_user & 0x10)
-				((class_137378 *)info->entity)->field_b1c = false;
+				((actor_game_fielder_e *)info->entity)->track_enabled = false;
 			info->time = 0.0f;
 			info->state = 1;
 		}
 	}
 }
 
-void spawner_entity_e::sub_b66e0(spawned_t *info)
+void spawner_entity_e::finish_spawning(spawned_t *info)
 {
 	if (info && info->entity) {
 		info->entity->refs--;
 		if (info->entity->type & 2)
-			((class_137000 *)info->entity)->vf_96();
+			((actor_base_e *)info->entity)->resume_gameplay();
 		if (spawn_type == 3) {
 			if (info->entity->type & 2 && info->entity->type_user & 4) {
 				((actor_mover_e *)info->entity)->gravity_disabled = false;
@@ -333,20 +333,20 @@ void spawner_entity_e::sub_b66e0(spawned_t *info)
 			}
 		} else if (spawn_type == 0) {
 			if (info->entity->type & 2 && info->entity->type_user & 0x10)
-				((class_137378 *)info->entity)->field_b1c = true;
+				((actor_game_fielder_e *)info->entity)->track_enabled = true;
 			if (info->entity->type & 2 && !(info->entity->type_user & 0x20))
 				((actor_mover_e *)info->entity)->gravity_disabled = false;
 			info->entity->mass.steady = false;
 		}
-		class_12b838 *monst = (class_12b838 *)info->entity;
+		monst_base_e *monst = (monst_base_e *)info->entity;
 		if (monst->type & 2 && monst->type_user & 0x20) {
 			monst->home = monst->mass.r_position;
-			monst->vf_182(info->entity->mass.r_position);
+			monst->set_destination(info->entity->mass.r_position);
 			monst->next_state_time = monst->get_time();
-			monst->field_b71 = true;
-			monst->field_b20 = 0;
+			monst->is_view_active = true;
+			monst->current_track = 0;
 			if (chopper && monst->monst_type == 5)
-				((class_129cd8 *)monst)->sub_25ff0(chopper);
+				((monst_pigoid_e *)monst)->board_chopper(chopper);
 			spawn_search("s=%d?t=%d", sid, 2);
 			object_e *other = (object_e *)spawn_search_get();
 			while (other && monst->health > 0.0f) {
@@ -357,7 +357,7 @@ void spawner_entity_e::sub_b66e0(spawned_t *info)
 					other->mass.bbox.transform(&monst->mass.axial.matrix);
 					if (other->mass.bbox.intersect_trans(&monst->mass.bbox) || other->mass.bbox.overlap_trans(&monst->mass.bbox)
 							|| monst->mass.bbox.intersect_trans(&other->mass.bbox) || monst->mass.bbox.overlap_trans(&other->mass.bbox))
-						monst->vf_102(0, 100000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, other);
+						monst->take_damage(0, 100000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, other);
 				}
 				other = (object_e *)spawn_search_get();
 			}
@@ -370,7 +370,7 @@ void spawner_entity_e::sub_b66e0(spawned_t *info)
 	}
 }
 
-void spawner_entity_e::sub_b69d0(vec3_t *start, vec3_t *end)
+void spawner_entity_e::get_flight_tangents(vec3_t *start, vec3_t *end)
 {
 	vec3_t tangents[2], point;
 	tangents[0] = spawn_dir - mass.r_position;
@@ -407,7 +407,7 @@ int spawner_entity_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, e
 	int count = 0;
 	if (spawn_type == 2 && (state == DSE_SELECTED || state == DSE_GHOST)) {
 		vec3_t tangents[2], dir;
-		sub_b69d0(&tangents[0], &tangents[1]);
+		get_flight_tangents(&tangents[0], &tangents[1]);
 		const vec3_t &dest = spawn_dest;
 		const vec3_t &pos = mass.r_position;
 		vec3_t *point = points;
@@ -468,7 +468,7 @@ void spawner_entity_e::restore_user_state(void *file)
 			mem_sys_free(info);
 		} else {
 			spawned.append(info);
-			sub_b62b0(info);
+			prepare_spawned_entity(info);
 		}
 		vfs_read(file, &uid, 4);
 	}

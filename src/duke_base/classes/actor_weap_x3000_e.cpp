@@ -6,7 +6,7 @@
 #include "game/effects.h"
 #include "game/electric_finger.h"
 #include "game/model_effect.h"
-#include "game/gen/class_12b838.h"
+#include "game/gen/monst_base_e.h"
 #include "game/gen/game_module_t.h"
 #include "p3/if_rend.h"
 #include "p3/p3_defs.h"
@@ -45,13 +45,13 @@ actor_weap_x3000_e::~actor_weap_x3000_e()
 
 void actor_weap_x3000_e::init()
 {
-	class_131598::init();
+	actor_weap_muzzle_light_e::init();
 	fire_sound = snd_new("sounds/e08/weap/x3000_fire.ogg", 0, (entity_proc_t *)-1);
 	idle_sound = snd_new("sounds/e08/weap/x3000_idle.ogg", 0, (entity_proc_t *)-1);
 	loop_sound = snd_new("sounds/e08/weap/x3000_loop.ogg", 4, (entity_proc_t *)-1);
 	weapon_anims.add_ref();
-	vf_144(&weapon_anims, "x3000_anims");
-	sub_51110("x3000_desc");
+	load_weapon_anims(&weapon_anims, "x3000_anims");
+	load_weapon_properties("x3000_desc");
 	if (model_inst) {
 		effect_skin_t *skin = (effect_skin_t *)((c_item_t *)model_inst)->get_mem_fix();
 		effects = (electric_effect_t **)mem_sys_alloc(skmod_get_part_count(model_inst) * sizeof(electric_effect_t *));
@@ -104,17 +104,17 @@ void actor_weap_x3000_e::destroy()
 	if (loop_sound)
 		snd_delete(loop_sound);
 	loop_sound = 0;
-	class_131598::destroy();
+	actor_weap_muzzle_light_e::destroy();
 }
 
-void actor_weap_x3000_e::vf_140(const char *key, def_obj_t *def)
+void actor_weap_x3000_e::read_weapon_property(const char *key, def_obj_t *def)
 {
-	class_130c50::vf_140(key, def);
+	actor_weapon_e::read_weapon_property(key, def);
 }
 
 void actor_weap_x3000_e::c_handler()
 {
-	class_131598::c_handler();
+	actor_weap_muzzle_light_e::c_handler();
 	if (owner) {
 		if (loop_sound && !snd_playing(loop_sound))
 			snd_play(loop_sound);
@@ -157,17 +157,17 @@ void actor_weap_x3000_e::run_ladder()
 		if (state == WPS_IDLE) {
 			if (idle_kind >= 0 && idle_kind <= 2) {
 				if (kind != idle_kind)
-					vf_135(WPS_ATTACKING, variant);
+					play_weapon_anim(WPS_ATTACKING, variant);
 				else if (anim_done == true)
-					vf_138();
+					pause_weapon_anim();
 			} else {
-				vf_135(WPS_ATTACKING, variant);
+				play_weapon_anim(WPS_ATTACKING, variant);
 			}
 			idle_kind = kind;
 		}
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
-		vf_139(0.1f, true);
+		fade_weapon_anim(0.1f, true);
 	}
 }
 
@@ -193,16 +193,16 @@ void actor_weap_x3000_e::run_attack()
 		} else if (pose.crouched == true) {
 			variant = crouch_attack_anim;
 		}
-		vf_135(WPS_ATTACKING, variant);
+		play_weapon_anim(WPS_ATTACKING, variant);
 		fire();
 	} else {
 		last_shot = now;
 		if (anim_done == true && state == WPS_ATTACKING) {
 			state = WPS_NONE;
 			if (!(idle_time > idle_delay) && command & WPF_DRAWN)
-				vf_138();
+				pause_weapon_anim();
 			else if (!pose.ladder)
-				vf_139(0.1f, true);
+				fade_weapon_anim(0.1f, true);
 		}
 	}
 }
@@ -215,12 +215,12 @@ void actor_weap_x3000_e::fire()
 	vec3_t top;
 	vec3_t offset(0.0f, 0.0f, 0.0f);
 
-	vf_134(&pos, offset);
+	transform_flash_point(&pos, offset);
 	spawn_search("s=%d?t=%d?g=%d", sid, 2, 0x20);
-	for (class_12b838 *monster = (class_12b838 *)spawn_search_get(); monster; monster = (class_12b838 *)spawn_search_get()) {
+	for (monst_base_e *monster = (monst_base_e *)spawn_search_get(); monster; monster = (monst_base_e *)spawn_search_get()) {
 		if (monster->model_enabled && monster->health > 0.0f) {
 			hit = true;
-			monster->vf_102(0, 1000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, (entity_t *)owner);
+			monster->take_damage(0, 1000.0f, vec3_t(0.0f, 0.0f, 0.0f), this, (entity_t *)owner);
 			add_finger(pos, monster->get_world_pos());
 		}
 	}
@@ -239,7 +239,7 @@ void actor_weap_x3000_e::add_finger(vec3_t start, vec3_t end)
 	vec3_t pos;
 	vec3_t offset(0.0f, 0.0f, 0.0f);
 
-	vf_134(&pos, offset);
+	transform_flash_point(&pos, offset);
 	while (node)
 		node = fingers->get_next(node);
 	electric_finger_t *finger = new electric_finger_t;
@@ -260,7 +260,7 @@ void actor_weap_x3000_e::run_fingers()
 	vec3_t offset(0.0f, 0.0f, 0.0f);
 	bool active = false;
 
-	vf_134(&pos, offset);
+	transform_flash_point(&pos, offset);
 	while (node) {
 		electric_finger_t *finger = (electric_finger_t *)fingers->get_ptr(node);
 		node = fingers->get_next(node);
@@ -277,7 +277,7 @@ void actor_weap_x3000_e::run_fingers()
 			shake *= 10000.0f;
 		else
 			shake *= 1500.0f;
-		game_module->sub_e89a0(shake[0], shake[2], 0.01f);
+		game_module->apply_joystick_force(shake[0], shake[2], 0.01f);
 		next_shake = (float)server->loc_time + 0.01f;
 	}
 }
@@ -320,7 +320,7 @@ void actor_weap_x3000_e::draw_effects(const vec3_t &camera)
 void actor_weap_x3000_e::draw(const vec3_t &camera)
 {
 	update_transforms();
-	class_131598::draw(camera);
+	actor_weap_muzzle_light_e::draw(camera);
 	draw_fingers();
 	if (draw_enabled) {
 		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
@@ -329,6 +329,6 @@ void actor_weap_x3000_e::draw(const vec3_t &camera)
 	}
 }
 
-void actor_weap_x3000_e::vf_128()
+void actor_weap_x3000_e::precache_weapon_assets()
 {
 }

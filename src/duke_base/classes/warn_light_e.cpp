@@ -32,7 +32,7 @@ warn_light_e::warn_light_e()
 	speed = def_speed;
 	clockwise = true;
 	mass.separate_map = 1;
-	field_a94 = 0;
+	beam_angle = 0;
 	start_on = true;
 	regp(&activate, "activate");
 	activate.assign(PA_input);
@@ -142,11 +142,11 @@ void warn_light_e::handler()
 	light_e::handler();
 	if (activate.value) {
 		if (clockwise)
-			field_a94 += delta * speed;
+			beam_angle += delta * speed;
 		else
-			field_a94 -= delta * speed;
-		float angle = fmod(field_a94, 360.0);
-		field_a94 = angle;
+			beam_angle -= delta * speed;
+		float angle = fmod(beam_angle, 360.0);
+		beam_angle = angle;
 		change++;
 		switch (rot_axis) {
 		case 0: {
@@ -199,15 +199,15 @@ void warn_light_e::luminate(unsigned long *out, const unsigned long *in, const v
 		vec3_t v;
 		switch (rot_axis) {
 		case 0:
-			q.set(vec3_t(1.0f, 0.0f, 0.0f), field_a94);
+			q.set(vec3_t(1.0f, 0.0f, 0.0f), beam_angle);
 			dir = q.get_cartes();
 			break;
 		case 1:
-			q.set(vec3_t(0.0f, 1.0f, 0.0f), field_a94);
+			q.set(vec3_t(0.0f, 1.0f, 0.0f), beam_angle);
 			dir = q.get_cartes();
 			break;
 		case 2:
-			q.set(vec3_t(0.0f, 0.0f, 1.0f), field_a94);
+			q.set(vec3_t(0.0f, 0.0f, 1.0f), beam_angle);
 			v = vec3_t(1.0f, 0.0f, 0.0f);
 			q.get_matrix(&m);
 			mult_vector_matrixf(&dir, &v, &m, 1, sizeof(vec3_t), sizeof(vec3_t));
@@ -260,7 +260,7 @@ void warn_light_e::store_user_state(void *file)
 	entity_t::store_user_state(file);
 	char value = activate.value;
 	vfs_write(file, &value, 1);
-	vfs_write(file, &field_a94, 4);
+	vfs_write(file, &beam_angle, 4);
 	vfs_write(file, &direction[0], 4);
 	vfs_write(file, &direction[1], 4);
 	vfs_write(file, &direction[2], 4);
@@ -272,7 +272,7 @@ void warn_light_e::restore_user_state(void *file)
 	char value;
 	vfs_read(file, &value, 1);
 	activate.value = value;
-	vfs_read(file, &field_a94, 4);
+	vfs_read(file, &beam_angle, 4);
 	vfs_read(file, &direction[0], 4);
 	vfs_read(file, &direction[1], 4);
 	vfs_read(file, &direction[2], 4);

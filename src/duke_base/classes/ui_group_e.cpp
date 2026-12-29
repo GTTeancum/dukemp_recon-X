@@ -48,7 +48,7 @@ void ui_group_e::insert(ui_view_e *view, ui_view_e *before)
 		add_child(view);
 	}
 	view->window = window;
-	view->vf_83(3);
+	view->on_view_changed(3);
 	if (window)
 		window->add_tab(view);
 }
@@ -108,18 +108,18 @@ bool ui_group_e::move(ui_view_e *view, bool back)
 	return true;
 }
 
-void ui_group_e::vf_70()
+void ui_group_e::draw_view()
 {
-	ui_view_e::vf_70();
+	ui_view_e::draw_view();
 	if (is_visible()) {
-		ui_view_e::vf_70();
+		ui_view_e::draw_view();
 		ui_view_e *last = get_last_child();
 		ui_view_e *view = last;
 		if (clip)
 			pml_scissor(&screen_coords);
 		if (last) {
 			do {
-				view->vf_70();
+				view->draw_view();
 				view = get_prev_child(view);
 			} while (view != last);
 		}
@@ -128,11 +128,11 @@ void ui_group_e::vf_70()
 	}
 }
 
-bool ui_group_e::vf_72(const char *command)
+bool ui_group_e::run_view_command(const char *command)
 {
-	bool done = ui_view_e::vf_72(command);
+	bool done = ui_view_e::run_view_command(command);
 	for (ui_view_e *view = (ui_view_e *)child_list; !done && view; view = (ui_view_e *)view->next_in_context)
-		done = view->vf_72(command);
+		done = view->run_view_command(command);
 	return done;
 }
 
@@ -143,26 +143,26 @@ void ui_group_e::handler()
 		view->handler();
 }
 
-void ui_group_e::vf_83(int what)
+void ui_group_e::on_view_changed(int what)
 {
 	int child_what = what & ~0x10;
 	if (child_what) {
 		for (ui_view_e *view = (ui_view_e *)child_list; view; view = (ui_view_e *)view->next_in_context)
-			view->vf_83(child_what);
+			view->on_view_changed(child_what);
 	}
-	ui_view_e::vf_83(what);
+	ui_view_e::on_view_changed(what);
 }
 
-void ui_group_e::vf_78(ui_event_t *event)
+void ui_group_e::handle_ui_event(ui_event_t *event)
 {
 	if (is_enabled()) {
-		ui_view_e::vf_78(event);
+		ui_view_e::handle_ui_event(event);
 		ui_view_e *last = get_last_child();
 		ui_view_e *view = last;
 		if (last) {
 			do {
 				if (view->is_enabled())
-					view->vf_78(event);
+					view->handle_ui_event(event);
 				view = get_prev_child(view);
 			} while (event->type != UIE_NONE && view != last);
 		}
@@ -198,14 +198,14 @@ ui_view_e *ui_group_e::get_first_child()
 	return (ui_view_e *)child_list;
 }
 
-ui_view_e *ui_group_e::vf_75(const char *view_name)
+ui_view_e *ui_group_e::find_view_by_name(const char *view_name)
 {
-	ui_view_e *found = ui_view_e::vf_75(view_name);
+	ui_view_e *found = ui_view_e::find_view_by_name(view_name);
 	if (!found) {
 		ui_view_e *last = get_last_child();
 		ui_view_e *view = last;
 		while (view) {
-			found = view->vf_75(view_name);
+			found = view->find_view_by_name(view_name);
 			if (found)
 				break;
 			view = get_prev_child(view);
@@ -216,14 +216,14 @@ ui_view_e *ui_group_e::vf_75(const char *view_name)
 	return found;
 }
 
-ui_view_e *ui_group_e::vf_74(int view_id)
+ui_view_e *ui_group_e::find_view_by_id(int view_id)
 {
-	ui_view_e *found = ui_view_e::vf_74(view_id);
+	ui_view_e *found = ui_view_e::find_view_by_id(view_id);
 	if (!found) {
 		ui_view_e *last = get_last_child();
 		ui_view_e *view = last;
 		while (view) {
-			found = view->vf_74(view_id);
+			found = view->find_view_by_id(view_id);
 			if (found)
 				break;
 			view = get_prev_child(view);

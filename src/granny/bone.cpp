@@ -36,7 +36,7 @@ void bone::ChangeBasis(vector3 const &Move, matrix3 const &Matrix)
 	::ChangeBasis(Move.E, Matrix[0], InverseMatrix[0], Rest.Position.E, Rest.Rotation.E, Rest.Scale[0]);
 }
 
-bone::bone() : field_c(0), field_10(Zero), FirstChild(0), NextSibling(0), ParentIndex(0)
+bone::bone() : radius(0), box_extent(Zero), FirstChild(0), NextSibling(0), ParentIndex(0)
 {
 	Parent = 0;
 	Convert(CurrentMatrix, Current);

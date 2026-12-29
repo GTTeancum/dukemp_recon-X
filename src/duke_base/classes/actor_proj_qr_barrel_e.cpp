@@ -20,7 +20,7 @@ void actor_proj_qr_barrel_e::init()
 	mass.dimensions[0] = 50.0f;
 	mass.dimensions[1] = 50.0f;
 	mass.dimensions[2] = 50.0f;
-	field_c44 = false;
+	held = false;
 }
 
 actor_proj_qr_barrel_e::~actor_proj_qr_barrel_e()
@@ -30,32 +30,32 @@ actor_proj_qr_barrel_e::~actor_proj_qr_barrel_e()
 // The linker folded this copy with actor_proj_pbomb_e::destroy (0x4fe60).
 void actor_proj_qr_barrel_e::destroy()
 {
-	class_12da78::destroy();
-	if (field_c38) {
-		snd_delete(field_c38);
+	actor_projectile_e::destroy();
+	if (bounce_sound) {
+		snd_delete(bounce_sound);
 	}
-	field_c38 = 0;
+	bounce_sound = 0;
 }
 
 void actor_proj_qr_barrel_e::c_handler()
 {
-	class_12da78::c_handler();
-	if (field_bfc == true) {
-		sub_4b220();
+	actor_projectile_e::c_handler();
+	if (detonation_pending == true) {
+		detonate();
 	}
 }
 
 void actor_proj_qr_barrel_e::touch(colldesc_t *desc)
 {
-	if (!field_c44) {
+	if (!held) {
 		actor_proj_pbomb_e::touch(desc);
-		vf_132();
+		trigger_detonation();
 	}
 }
 
 void actor_proj_qr_barrel_e::physics()
 {
-	if (!field_c44) {
+	if (!held) {
 		actor_proj_pbomb_e::physics();
 	}
 }

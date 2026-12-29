@@ -1,11 +1,11 @@
-// fader_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// fader_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_FADER_ENTITY_E_H
 #define GAME_FADER_ENTITY_E_H
-#include "game/gen/class_145ea0.h"
+#include "game/gen/map_object_e.h"
 
 extern const char *classname_fader_entity;
 
-class fader_entity_e : public class_145ea0 {	// size 0xb8c
+class fader_entity_e : public map_object_e {	// size 0xb8c
 public:
 	float fade_time;	// 0xb08
 	int min_trans;	// 0xb0c

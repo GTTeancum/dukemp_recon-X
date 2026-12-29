@@ -14,28 +14,28 @@
 #include "game/gen/ui_hdl_part_end_e.h"
 #include "game/gen/ui_window_e.h"
 
-// Whether the entity waits for the player to use it. sub_86970 is the question of the game for its hint arrows; it knows neither the
-// ladders nor the condition that some of them want him to stand on the ground. For those see player_state_3_t::vf_18 and area_ladder_e::sub_9a460.
+// Whether the entity waits for the player to use it. can_show_use_hint is the question of the game for its hint arrows; it knows neither the
+// ladders nor the condition that some of them want him to stand on the ground. For those see player_state_3_t::check_interactions and area_ladder_e::can_grab_ladder.
 static bool touch_usable(actor_player_e *p, entity_t *e, port_use_t *use)
 {
-	if (((player_state_3_t *)p->states[3])->sub_86970(p, e)) {
+	if (((player_state_3_t *)p->states[3])->can_show_use_hint(p, e)) {
 		bool area_switch = (e->type & 0x20) && (e->type_user & 0x20);
 		*use = (e->type & 0x20) && !area_switch ? PU_WAY : PU_HAND;
 		return area_switch || p->on_ground;
 	}
-	if ((e->type & 0x20) && (e->type_user & 0x40) && !(e->type_user & 0x20) && ((class_1379c8 *)e)->area_active.value && ((class_1379c8 *)e)->vf_110(p)) {
+	if ((e->type & 0x20) && (e->type_user & 0x40) && !(e->type_user & 0x20) && ((area_active_e *)e)->area_active.value && ((area_active_e *)e)->overlaps_entity(p)) {
 		area_ladder_e *ladder = (area_ladder_e *)e;
 		bool below_top = false;
 		*use = PU_LADDER_UP;
 		if (ladder->inside(p->get_world_pos() + vec3_t(0.0f, p->mass.dimensions[1], 0.0f)))
 			return true;
 		*use = PU_LADDER_DOWN;
-		return ladder->sub_9a360(p, &below_top) && below_top;
+		return ladder->is_above_ladder_bottom(p, &below_top) && below_top;
 	}
 	return false;
 }
 
-static bool touch_bombs_lie(actor_player_e *p)  // sub_7f090 of the player explodes them
+static bool touch_bombs_lie(actor_player_e *p)  // detonate_pipebombs of the player explodes them
 {
 	bool found = false;
 	spawn_search("s=%d?t=%d?Y=%d", p->sid, 1, 0x400);
@@ -78,7 +78,7 @@ static void touch_situation(game_base_proc_t *game)
 	}
 	s.paused = s.paused && game->maps_asleep;
 	if (s.paused) {
-		game_module->sub_e8da0("PAUSED", 1.0f);  // a message fades in its last second, so this one does when the game goes on
+		game_module->show_hud_message("PAUSED", 1.0f);  // a message fades in its last second, so this one does when the game goes on
 		s.offer = PO_GO | PO_MENU;
 		return;
 	}
@@ -88,14 +88,14 @@ static void touch_situation(game_base_proc_t *game)
 		s.offer = ((ui_hdl_part_end_e *)results->handler_entity)->state >= 2 ? PO_GO : 0;  // before that they are not on the screen yet
 		return;
 	}
-	if (!p || !p->field_111c || p->server != game->world || game->maps_asleep || game->field_534 != 0xff) {
+	if (!p || !p->live_stats || p->server != game->world || game->maps_asleep || game->map_entry_step != 0xff) {
 		s.offer = 0;
 		return;
 	}
-	s.state = p->field_b7c;
-	bool acts = !p->field_a14 && p->field_111c->health > 0;
+	s.state = p->state_id;
+	bool acts = !p->is_suspended && p->live_stats->health > 0;
 	if (acts) {
-		switch (p->field_b7c) {
+		switch (p->state_id) {
 		case 1: case 2:
 			offer = PO_MENU;
 			break;
@@ -119,38 +119,38 @@ static void touch_situation(game_base_proc_t *game)
 			offer = PO_PAD | PO_FIRE;
 			break;
 		}
-		if (p->field_b7c == 3 && p->field_c10 == 4)  // crouches
+		if (p->state_id == 3 && p->main_anim_state == 4)  // crouches
 			offer &= ~PO_KICK;
 	}
 	if (offer & PO_PAD) {
 		offer |= PO_MENU;
-		if (p->field_b7c == 3) {
-			spawn_search("s=%d?g=%d", p->sid, 0xe1);  // as player_state_3_t::vf_18
+		if (p->state_id == 3) {
+			spawn_search("s=%d?g=%d", p->sid, 0xe1);  // as player_state_3_t::check_interactions
 			for (e = spawn_search_get(); e && !(offer & PO_USE); e = spawn_search_get())
 				if (touch_usable(p, e, &s.use))
 					offer |= PO_USE;
 			spawn_search_stop();
-		} else if (p->field_b7c == 11 && p->field_bc8 && (p->field_bc8->type & 0x20) && !((area_switch_e *)p->field_bc8)->switch_type) {
+		} else if (p->state_id == 11 && p->use_target && (p->use_target->type & 0x20) && !((area_switch_e *)p->use_target)->switch_type) {
 			offer |= PO_USE;  // the only switch that is held
 			s.use = PU_HAND;
 		}
-		if (p->field_b7c != 9) {
-			const player_stats_t *stats = p->field_111c;
-			s.weapon = p->field_df4 ? p->field_df4->weapon : stats->weapon;
+		if (p->state_id != 9) {
+			const player_stats_t *stats = p->live_stats;
+			s.weapon = p->pending_weapon ? p->pending_weapon->weapon : stats->weapon;
 			for (int i = 0; i < 8; i++)
 				if (stats->have_weapon[i] && stats->ammo[weapon_ammo[i]] >= weapon_shot_ammo[i])
 					s.weapons |= 1 << i;
 			if (s.weapons & ~(1 << s.weapon))
 				offer |= PO_WEAPON;
-			if ((stats->have_weapon[1] && p->vf_138(weapon_ammo[1]) > 0) || touch_bombs_lie(p))
+			if ((stats->have_weapon[1] && p->get_ammo_count(weapon_ammo[1]) > 0) || touch_bombs_lie(p))
 				offer |= PO_BOMB;
 		}
 		// While the button is held the directions turn the camera and move nobody.
-		if (p->field_e00 & ~(PI_LOOK | (p->field_e00 & PI_LOOK ? PI_LEFT | PI_RIGHT | PI_UP | PI_DOWN : 0)))
+		if (p->input_bits & ~(PI_LOOK | (p->input_bits & PI_LOOK ? PI_LEFT | PI_RIGHT | PI_UP | PI_DOWN : 0)))
 			still = 0.0f;
 		else
 			still += p->server->loc_tdelta;
-		if (still > 0.6f && (p->field_b7c == 3 || p->field_b7c == 6 || p->field_b7c == 8 || p->field_b7c == 10))
+		if (still > 0.6f && (p->state_id == 3 || p->state_id == 6 || p->state_id == 8 || p->state_id == 10))
 			offer |= PO_LOOK;
 	} else if (!offer) {
 		e = wm_get_object(0);
@@ -158,7 +158,7 @@ static void touch_situation(game_base_proc_t *game)
 		// The views that a key ends: with a window that says "press any key" (ui_hdl_security_cam_e), or by an impulse (security_camera_e::c_handler).
 		bool window = view && view->overlay && view->overlay_any_key && ui_wget("securitycam", 0, 1);
 		s.skip = !window && game->skipable_script;
-		if (window || s.skip || (view && view->manual_release && !p->field_a14))
+		if (window || s.skip || (view && view->manual_release && !p->is_suspended))
 			offer |= PO_GO;
 	}
 	s.offer = offer;

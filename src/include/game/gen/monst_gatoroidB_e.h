@@ -1,4 +1,4 @@
-// monst_gatoroidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monst_gatoroidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONST_GATOROIDB_E_H
 #define GAME_MONST_GATOROIDB_E_H
 #include "game/gen/monst_gatoroid3_e.h"
@@ -16,9 +16,9 @@ public:
 	virtual void s_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_189();
-	virtual void vf_191(int type, float damage, const vec3_t &dir, int how, entity_t *who);
-	virtual void vf_194(bool gib);
+	virtual void drop_items();
+	virtual void apply_damage_event(int type, float damage, const vec3_t &dir, int how, entity_t *who);
+	virtual void gib_body(bool gib);
 };
 
 #endif

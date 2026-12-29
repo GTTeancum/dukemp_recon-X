@@ -75,7 +75,7 @@ actor_proj_glopp_e::~actor_proj_glopp_e()
 
 void actor_proj_glopp_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	sounds.release();
 	if (halo_shader)
 		ci_dec_refs(halo_shader);
@@ -108,8 +108,8 @@ void actor_proj_glopp_e::destroy()
 	light = 0;
 	particles.release();
 	if (type == 1) {
-		if (game_module->sub_e6cf0(server))
-			game_module->sub_e6cf0(server)->set_target(this, false);
+		if (game_module->get_ai_server(server))
+			game_module->get_ai_server(server)->set_target(this, false);
 	}
 }
 
@@ -123,7 +123,7 @@ void actor_proj_glopp_e::alloc_globs(int count)
 
 void actor_proj_glopp_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	mass.coll_matcher.reset_rules(true);
 	mass.stop_matcher.reset_rules(false);
 	mass.coll_matcher.deny_superset(2, 0x1000, false);
@@ -144,19 +144,19 @@ void actor_proj_glopp_e::init()
 	halo_shader = mm_precache("shaders/effects/glopp_glow.shd");
 	shadow_shader = mm_precache("shaders/effects/glopp_glow.shd");
 	gravity.set(0.0f, -800.0f, 0.0f);
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	if (settings)
 		gravity *= settings->gravity_scale * 0.01f;
 	alloc_globs(amount);
 	psys_mesh_t *mesh = &meshes[0];
 	mesh->used = true;
-	mesh->item = sub_3e3e0("shaders/effects/glopp_blob.shd", "models/e01/proj/glopp.grn");
+	mesh->item = load_particle_mesh("shaders/effects/glopp_blob.shd", "models/e01/proj/glopp.grn");
 	mesh->min_size = 1.0f;
 	mesh->max_size = 1.0f;
 	mesh->min_count = amount;
 	mesh->max_count = amount;
 	copy_meshes();
-	flashlight_e *flash = (flashlight_e *)game_module->sub_e9120(server, classname_flashlight, 0);
+	flashlight_e *flash = (flashlight_e *)game_module->spawn_unsaved_entity(server, classname_flashlight, 0);
 	if (flash) {
 		flash->mass.distance = 75.0f;
 		flash->mass.cast_shadow = 0;
@@ -176,17 +176,17 @@ void actor_proj_glopp_e::init()
 	particles.alloc(100, 0);
 	particles.gravity.set(0.0f, -350.0f, 0.0f);
 	if (type == 1)
-		game_module->sub_e6cf0(server)->set_target(this, true);
+		game_module->get_ai_server(server)->set_target(this, true);
 }
 
-c_item_t *actor_mover_e::sub_3e3e0(const char *shader, const char *path)
+c_item_t *actor_mover_e::load_particle_mesh(const char *shader, const char *path)
 {
 	return skmod_alloc(path, &shader, 1);
 }
 
 void actor_proj_glopp_e::apply_acceleration(const vec3_t &acceleration)
 {
-	class_12d858::apply_acceleration(acceleration);
+	actor_proj_damage_e::apply_acceleration(acceleration);
 	max_speed = min_speed = acceleration.length();
 }
 
@@ -204,7 +204,7 @@ void actor_proj_glopp_e::spawn_globs()
 		if (!meshes[i].used)
 			continue;
 		float number = rand() % (meshes[i].max_count - meshes[i].min_count + 1) + meshes[i].min_count;
-		int count = (int)(game_module->sub_e7f40() * number);
+		int count = (int)(game_module->get_effects_scale() * number);
 		if (!count)
 			count = 1;
 		c_item_t *model = meshes[i].item;
@@ -247,7 +247,7 @@ void actor_proj_glopp_e::spawn_globs()
 
 void actor_proj_glopp_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	if (spawn_pending == true) {
 		spawn_pending = false;
 		spawn_globs();
@@ -283,7 +283,7 @@ void actor_proj_glopp_e::c_handler()
 	}
 }
 
-void actor_proj_glopp_e::sub_3e940(vec3_t position)
+void actor_proj_glopp_e::move_glopp(vec3_t position)
 {
 	glopp_glob_t *glob = first;
 	mass.r_position = position;
@@ -309,19 +309,19 @@ void actor_proj_glopp_e::finish()
 void actor_proj_glopp_e::splash(const glopp_glob_t *glob, int min_count, int max_count)
 {
 	if (!done) {
-		actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (debris) {
-			debris->sub_655b0("glopp particles");
-			debris->sub_65780("force_multiplier", 3.0f);
-			debris->sub_65780("amount_min", (float)min_count);
-			debris->sub_65780("amount_max", (float)max_count);
-			debris->sub_65780("scale_min", 0.8f);
-			debris->sub_65780("scale_max", 1.3f);
-			debris->sub_65780("flare_deg", 45.0f);
-			debris->sub_65780("use_box", 1.0f);
-			debris->sub_65780("box_size_x", glob->size[0]);
-			debris->sub_65780("box_size_y", glob->size[1]);
-			debris->sub_65780("box_size_z", glob->size[2]);
+			debris->set_debris_type("glopp particles");
+			debris->set_debris_value("force_multiplier", 3.0f);
+			debris->set_debris_value("amount_min", (float)min_count);
+			debris->set_debris_value("amount_max", (float)max_count);
+			debris->set_debris_value("scale_min", 0.8f);
+			debris->set_debris_value("scale_max", 1.3f);
+			debris->set_debris_value("flare_deg", 45.0f);
+			debris->set_debris_value("use_box", 1.0f);
+			debris->set_debris_value("box_size_x", glob->size[0]);
+			debris->set_debris_value("box_size_y", glob->size[1]);
+			debris->set_debris_value("box_size_z", glob->size[2]);
 			debris->mass.r_position = glob->position + vec3_t(0.0f, 20.0f, 0.0f);
 			debris->mass.c_rotation = glob->velocity;
 			debris->mass.c_rotation.negate();
@@ -437,7 +437,7 @@ void actor_proj_glopp_e::find_ground(glopp_glob_t *glob)
 	direction = end - start;	// never used. Assumption: only a dead store and the inlining show that a vector expression stood here
 	const colldesc_t *desc = phys_ray_test(server, start, end, &coll, &stop);
 	if (desc && desc->entity) {
-		game_module->sub_e7780((object_e *)desc->entity, &normal);
+		game_module->get_collision_plane_normal((object_e *)desc->entity, &normal);
 		vec3_t to = desc->local_pos - start;
 		if (to.length() < 40.0f) {
 			float distance = to.length();	// never used; the original calls length a second time and drops the result
@@ -661,7 +661,7 @@ void actor_proj_glopp_e::damage_touching(const glopp_glob_t *glob)
 {
 	float radius = get_radius(glob);
 	spawn_search("s=%d?t=%d", sid, 2);
-	class_137000 *victim = (class_137000 *)spawn_search_get();
+	actor_base_e *victim = (actor_base_e *)spawn_search_get();
 	while (victim) {
 		if (victim->mass.physics
 			&& glob->position[1] - 5.0f <= victim->get_world_pos()[1] + victim->mass.dimensions[1]
@@ -670,9 +670,9 @@ void actor_proj_glopp_e::damage_touching(const glopp_glob_t *glob)
 			float dx = pos[0] - glob->position[0];
 			float dz = pos[2] - glob->position[2];
 			if ((float)sqrt(dx * dx + dz * dz) <= radius + victim->mass.dimensions[0])
-				victim->vf_102(3, damage, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
+				victim->take_damage(3, damage, vec3_t(0.0f, 0.0f, 0.0f), this, get_damage_attacker());
 		}
-		victim = (class_137000 *)spawn_search_get();
+		victim = (actor_base_e *)spawn_search_get();
 	}
 	spawn_search_stop();
 }
@@ -785,7 +785,7 @@ bool actor_proj_glopp_e::hit_glob(glopp_glob_t *glob, const colldesc_t *desc)
 	if (desc->entity->type & 2) {
 		if (glob->state <= GLOPP_ACTIVE) {
 			glob->state = GLOPP_WAIT;
-			((class_137000 *)desc->entity)->vf_102(3, damage, vec3_t(0.0f, 0.0f, 0.0f), this, sub_398a0());
+			((actor_base_e *)desc->entity)->take_damage(3, damage, vec3_t(0.0f, 0.0f, 0.0f), this, get_damage_attacker());
 		}
 		if (type == 2) {
 			if (replicate > 0)
@@ -924,8 +924,8 @@ void actor_proj_glopp_e::shape_glob(glopp_glob_t *glob)
 		glob->touching = false;
 	else
 		glob->touch_time -= frame_time;
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
+	apply_ignored_contacts(&mass.coll_matcher);
+	apply_ignored_contacts(&mass.stop_matcher);
 	find_ground(glob);
 }
 
@@ -1005,7 +1005,7 @@ void actor_proj_glopp_e::splatter(const glopp_glob_t *glob, int count)
 	}
 }
 
-void actor_proj_glopp_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void actor_proj_glopp_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (first && type == 9 && damage > 20.0f && get_radius(first) > 30.0f)
 		disperse();
@@ -1014,7 +1014,7 @@ void actor_proj_glopp_e::vf_102(int type, float damage, const vec3_t &direction,
 void actor_proj_glopp_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_12d858::store_user_state(file);
+	actor_proj_damage_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 	vfs_write(file, &first, 4);
 	if (first) {
@@ -1026,7 +1026,7 @@ void actor_proj_glopp_e::restore_user_state(void *file)
 {
 	int version;
 	int have_glob;
-	class_12d858::restore_user_state(file);
+	actor_proj_damage_e::restore_user_state(file);
 	vfs_read(file, &version, 4);
 	vfs_read(file, &have_glob, 4);
 	if (have_glob) {

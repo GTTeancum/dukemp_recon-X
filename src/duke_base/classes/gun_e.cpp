@@ -23,7 +23,7 @@ gun_e::gun_e()
 {
 	gun_type = def_gun_type;
 	pwrup_animation = 0;
-	vf_98(vec3_t(32.0f, 32.0f, 32.0f));
+	set_dimensions(vec3_t(32.0f, 32.0f, 32.0f));
 	type_user |= 0x8000000;
 }
 
@@ -44,7 +44,7 @@ void gun_e::init()
 	char animation[256];
 
 	pickup_desc_t *desc = get_desc();	// not used, but the call is in the original
-	class_137378::init();
+	actor_game_fielder_e::init();
 	sprintf(model, "models/%s.grn", get_model_name());
 	sprintf(skin, "models/%s.shd", get_model_name());
 	sprintf(animation, "models/%s_pwrup.grn", get_model_name());
@@ -79,7 +79,7 @@ void gun_e::init()
 
 void gun_e::destroy()
 {
-	class_132820::destroy();
+	powerup_e::destroy();
 	if (pwrup_animation) {
 		skmod_unload_animation(pwrup_animation);
 	}
@@ -88,9 +88,9 @@ void gun_e::destroy()
 
 int gun_e::pick_up(actor_player_e *player)
 {
-	if (player->field_111c)
-		player->sub_792f0(GIVE_WEAPON, gun_type, 1, true, true);
-	return class_132820::pick_up(player);
+	if (player->live_stats)
+		player->send_give_event(GIVE_WEAPON, gun_type, 1, true, true);
+	return powerup_e::pick_up(player);
 }
 
 const char *gun_e::get_model_name()
@@ -116,7 +116,7 @@ const char *gun_e::get_model_name()
 void gun_e::precache()
 {
 	int weapon = -1;
-	def_pool_t *pool = game_module->sub_e6d10(DEF_PLAYER);
+	def_pool_t *pool = game_module->get_def_pool(DEF_PLAYER);
 	if (pool) {
 		switch (gun_type) {
 		case 0:

@@ -68,20 +68,20 @@ player_give_e::~player_give_e()
 
 void player_give_e::c_handler()
 {
-	actor_player_e *player = game_module->sub_e7060(0);
+	actor_player_e *player = game_module->get_local_player(0);
 	entity_t::c_handler();
 	if (trigger.changed) {
 		trigger.reset();
 		if (trigger.value && max_triggers > 0 && player) {
 			switch (game_module->state->difficulty) {
 			default:
-				player->sub_792f0(statistic, index, amount_normal, true, true);
+				player->send_give_event(statistic, index, amount_normal, true, true);
 				break;
 			case 2:
-				player->sub_792f0(statistic, index, amount_hard, true, true);
+				player->send_give_event(statistic, index, amount_hard, true, true);
 				break;
 			case 0:
-				player->sub_792f0(statistic, index, amount_easy, true, true);
+				player->send_give_event(statistic, index, amount_easy, true, true);
 				break;
 			}
 			max_triggers--;

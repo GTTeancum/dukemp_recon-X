@@ -46,7 +46,7 @@ actor_jetpack_e::actor_jetpack_e()
 	wash_visible = false;
 	light = 0;
 	mass.physics = 0;
-	vf_98(vec3_t(20.0f, 48.0f, 20.0f));
+	set_dimensions(vec3_t(20.0f, 48.0f, 20.0f));
 	have_pre_draw = true;
 	next_flicker = 0.0f;
 	dust = 0;
@@ -96,12 +96,12 @@ void actor_jetpack_e::init()
 		for (int i = 0; i < skmod_get_part_count(wash); i++)
 			skmod_set_shader_by_name(wash, "shaders/effects/jetpack_wash.shd", i);
 	}
-	dust = (particle_jetwash_e *)game_module->sub_e9120(server, classname_particle_jetwash, "jet_debri");
+	dust = (particle_jetwash_e *)game_module->spawn_unsaved_entity(server, classname_particle_jetwash, "jet_debri");
 	if (dust) {
 		dust->set_value("bitmap", "shaders/particles/debri01.shd");
 		dust->init();
 	}
-	smoke = (particles_e *)game_module->sub_e9120(server, particles_classname, "jet_smoke");
+	smoke = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, "jet_smoke");
 	if (smoke) {
 		smoke->set_value("max_particles", "75");
 		smoke->set_value("max_particles", "75");
@@ -120,7 +120,7 @@ void actor_jetpack_e::init()
 		(&smoke->active)->receive(sid, uid, false);
 		smoke->init();
 	}
-	light = (free_light_e *)game_module->sub_e90e0(server, "scripts/proj/free_light.sc", 0);
+	light = (free_light_e *)game_module->spawn_unsaved_script(server, "scripts/proj/free_light.sc", 0);
 	if (light) {
 		light->mass.distance = 1.0f;
 		light->mass.color.set(60.0f, 160.0f, 200.0f);
@@ -136,9 +136,9 @@ void actor_jetpack_e::init()
 void actor_jetpack_e::destroy()
 {
 	if (owner && (owner->type & 2) && (owner->type_user & 0x100)) {
-		if (((actor_player_e *)owner)->field_df8) {
+		if (((actor_player_e *)owner)->jetpack_actor) {
 			detach();
-			((actor_player_e *)owner)->field_df8 = 0;
+			((actor_player_e *)owner)->jetpack_actor = 0;
 		}
 	}
 	for (int i = 0; i < 3; i++) {
@@ -258,7 +258,7 @@ void actor_jetpack_e::c_handler()
 	if (owner && (owner->type & 2) && (owner->type_user & 0x100)) {
 		actor_player_e *player = (actor_player_e *)owner;
 		if (!harness) {
-			harness = (actor_model_e *)game_module->sub_e9120(server, classname_actor_model, "jetpack_harness");
+			harness = (actor_model_e *)game_module->spawn_unsaved_entity(server, classname_actor_model, "jetpack_harness");
 			if (harness) {
 				harness->set_value("model_path", "models/e01/powerups/jetpack_harness.grn");
 				harness->set_value_size("skin_path", 1);
@@ -272,8 +272,8 @@ void actor_jetpack_e::c_handler()
 				harness->draw_enabled = false;
 			}
 		}
-		fuel = player->field_111c->power[0] / max_power[0];
-		if (!(fuel <= 0.0f) && (player->field_a14 || (player->field_b7c == 12 && player->field_111c->health > 0))) {
+		fuel = player->live_stats->power[0] / max_power[0];
+		if (!(fuel <= 0.0f) && (player->is_suspended || (player->state_id == 12 && player->live_stats->health > 0))) {
 			draw_enabled = true;
 			exploded = false;
 			if (harness)
@@ -310,15 +310,15 @@ void actor_jetpack_e::c_handler()
 				smoke->set_transforms_dirty();
 			}
 			int level;
-			if (player->field_111c->power[0] > 8.0f)
+			if (player->live_stats->power[0] > 8.0f)
 				level = 0;
 			else {
-				if (player->field_111c->power[0] > 4.0f)
+				if (player->live_stats->power[0] > 4.0f)
 					level = 1;
 				else
 					level = 2;
 			}
-			if (player->states[player->field_b7c]->power_rate(player, 0) > 1.0f)
+			if (player->states[player->state_id]->power_rate(player, 0) > 1.0f)
 				level = 2;
 			switch (level) {
 			case 2:
@@ -392,7 +392,7 @@ void actor_jetpack_e::c_handler()
 				if (sounds[i] && snd_playing(sounds[i]))
 					snd_stop(sounds[i]);
 			}
-			if (player->field_111c->health <= 0 && draw_enabled && !exploded) {
+			if (player->live_stats->health <= 0 && draw_enabled && !exploded) {
 				exploded = true;
 				explode();
 			}
@@ -409,22 +409,22 @@ void actor_jetpack_e::c_handler()
 
 void actor_jetpack_e::explode()
 {
-	actor_explo_e *explosion = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
+	actor_explo_e *explosion = (actor_explo_e *)game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (explosion) {
 		explosion->set_value("explosion_type", "1");
 		explosion->set_value("damage_amount", "40");
 		explosion->init();
 		explosion->mass.r_position = get_world_pos();
 	}
-	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (debris) {
-		debris->sub_655b0("robot");
-		debris->sub_65780("force_multiplier", 3.0f);
-		debris->sub_65780("amount_min", 20.0f);
-		debris->sub_65780("amount_max", 20.0f);
-		debris->sub_65780("scale_min", 0.8f);
-		debris->sub_65780("scale_max", 1.0f);
-		debris->sub_65780("flare_deg", 180.0f);
+		debris->set_debris_type("robot");
+		debris->set_debris_value("force_multiplier", 3.0f);
+		debris->set_debris_value("amount_min", 20.0f);
+		debris->set_debris_value("amount_max", 20.0f);
+		debris->set_debris_value("scale_min", 0.8f);
+		debris->set_debris_value("scale_max", 1.0f);
+		debris->set_debris_value("flare_deg", 180.0f);
 		debris->mass.r_position = get_world_pos();
 		debris->init();
 	}

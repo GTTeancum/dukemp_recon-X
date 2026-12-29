@@ -1,12 +1,12 @@
-// help_area: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// help_area: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_HELP_AREA_E_H
 #define GAME_HELP_AREA_E_H
-#include "game/gen/class_138a88.h"
+#include "game/gen/area_player_e.h"
 
 class actor_player_e;
 extern const char *classname_help_area;
 
-class help_area_e : public class_138a88 {	// size 0x100c
+class help_area_e : public area_player_e {	// size 0x100c
 public:
 	char message[256];	// 0xaf4
 	int hint_level;	// 0xbf4
@@ -29,8 +29,8 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_111(actor_player_e *player);
-	void sub_99c20();
+	virtual void handle_actor(actor_player_e *player);
+	void start_hint();	// 0x99c20
 	virtual evalue_def_t *get_evalue_root() { return &evd_pause_game; }
 	static evalue_def_t evd_message, evd_hint_level, evd_show_multiple, evd_display_time, evd_pause_game;
 	static evalue_def_t *last_evalue_def() { return &evd_pause_game; }

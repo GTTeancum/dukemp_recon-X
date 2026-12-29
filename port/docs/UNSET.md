@@ -15,9 +15,9 @@ was seen to find, what that does, and what the port does instead. `src/` stays a
 
 | Value | Seen in the original | What it does | Port |
 |---|---|---|---|
-| `spawner_entity_e::sub_b6450`, `dir[1]`: the angle in which a crate or barrel throws out what is in it | always 2.554e-29, a return address in `p3shared.dll` (about 35 times, 6 levels; fresh, after another level, after save and load) | no turn: straight up with 750 | `dir` = 0 |
-| `security_camera_e::follow_target`, `shot.field_28`: the camera ignores walls | call of every frame: true in 5,544 of 5,546 (the lowest byte of the time of a frame, or of an address), 8 levels, 30 to 300 pictures a second. Call that switches the camera on: false in 11 of 11 | the camera is not pushed in front of a wall while it follows | true and false, by caller. **The port had false in both.** Of 11 cameras compared, 3 show another picture: `e08p02_a05` clearly, `e04p01_a03` and `e03p01_a01_r01` a little |
-| `actor_player_e::sub_78aa0`, `hit` for a landing on a ladder | 20 of 20: (next to 0, next to 0, x of the player), left by `actor_mover_e::check_ground` | the dust is looked for at that place of the level, mostly far away; it is drawn, and uses random numbers, only if there is a floor | (0, 0, x of the player); was (0, 0, 0) |
+| `spawner_entity_e::launch_spawned_entity`, `dir[1]`: the angle in which a crate or barrel throws out what is in it | always 2.554e-29, a return address in `p3shared.dll` (about 35 times, 6 levels; fresh, after another level, after save and load) | no turn: straight up with 750 | `dir` = 0 |
+| `security_camera_e::follow_target`, `shot.skip_camera_collision`: the camera ignores walls | call of every frame: true in 5,544 of 5,546 (the lowest byte of the time of a frame, or of an address), 8 levels, 30 to 300 pictures a second. Call that switches the camera on: false in 11 of 11 | the camera is not pushed in front of a wall while it follows | true and false, by caller. **The port had false in both.** Of 11 cameras compared, 3 show another picture: `e08p02_a05` clearly, `e04p01_a03` and `e03p01_a01_r01` a little |
+| `actor_player_e::play_foot_contact`, `hit` for a landing on a ladder | 20 of 20: (next to 0, next to 0, x of the player), left by `actor_mover_e::check_ground` | the dust is looked for at that place of the level, mostly far away; it is drawn, and uses random numbers, only if there is a floor | (0, 0, x of the player); was (0, 0, 0) |
 | `game_base_proc_t::handler`, `started` | never 0: the highest byte of an address in a library (0x76 or 0x09) | a few frames at the start of a demo: which clock moves the animations | true; was false |
 | angle of the light at a babe's bonds | 1.00401 = 501/499, an element of the projection matrix, 855 of 855 | one degree | 501/499; was 0 |
 | angle of the light of a force field | 0 in 9,984 of 9,984 | none | 0 |
@@ -39,7 +39,7 @@ was seen to find, what that does, and what the port does instead. `src/` stays a
 | Porkchopper, `track_speed` and `track_dir` | 0, once 3e-29; `init` sets the speed | none | 0 |
 | juke box, `waited` | mostly 0, else above it | none: the time to wait is 0 in all levels | 0 |
 | security camera, `old_target`, `old_pos`, `last_position` | 0 in the first level, then anything | none seen: cameras in the first, second and third level of a session, switched on, off and on, are in step in all of 845 pictures | 0 |
-| `actor_debris_e`, `field_c74`: how the box is turned in which the drops of a splash of glopp appear; in the campaign the two spawners of the boss of `e03p03_a03_r01` | (0, 0, 0) in 815 of 831 splashes, up to 2 degrees in 15, (-350, 0, 100) once | where the drops begin; only seen, no random numbers | 0 |
+| `actor_debris_e`, `box_rotation`: how the box is turned in which the drops of a splash of glopp appear; in the campaign the two spawners of the boss of `e03p03_a03_r01` | (0, 0, 0) in 815 of 831 splashes, up to 2 degrees in 15, (-350, 0, 100) once | where the drops begin; only seen, no random numbers | 0 |
 | fire particles, `gravity` | 0 in 708 of 709, 0x80 once; the code asks for 1 | none seen | 0 (safety net) |
 | `water_e`, list of visible waters at the first call | 0 in 9 of 12, else 0x08 or 0x63 | waves are worked out one frame earlier | 0 (safety net) |
 | order of solid, decal and semitranslucent shaders (compared by address) | the order in which they were made, but for blocks of 256 that Windows put below an older one: in `e08p02_a05` as the first level 169 of 2,486 pairs are the other way round, the same on three starts; after `e03p03_a02` none | surfaces at the same depth, and semitranslucent ones that cover each other: hardly to be seen, measured in [ROUNDING.md](ROUNDING.md). Translucent ones are sorted by priority and depth, 2D ones by priority and then by address | always the order in which they were made |
@@ -49,7 +49,7 @@ The last two are choices, not reproductions: the original has no fixed answer.
 
 ## Without effect
 
-- `actor_player_e::draw`, `shot.field_28`: a drawing for developers only.
+- `actor_player_e::draw`, `shot.skip_camera_collision`: a drawing for developers only.
 - `security_camera_e`, `shot.rotation`: always written before it is read.
 
 ## Not observed

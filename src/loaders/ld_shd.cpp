@@ -5,14 +5,14 @@
 
 struct shd_pass_t {  // size 0x28
 	char unk_0[24];        // 0x0
-	char *unk_18;          // 0x18
+	char *code;          // 0x18
 	char unk_1c[8];        // 0x1c
-	char *unk_24;          // 0x24
+	char *resources;          // 0x24
 };
 
 struct shd_layer_t {  // size 0x38
 	char unk_0[44];        // 0x0
-	char *unk_2c;          // 0x2c
+	char *code;          // 0x2c
 	int pass_count;        // 0x30
 	shd_pass_t *passes;    // 0x34
 };
@@ -22,10 +22,10 @@ struct shd_data_t {
 	int layer_count;       // 0x18
 	int item_count;        // 0x1c
 	c_item_t **items;      // 0x20
-	int unk_24;            // 0x24
+	int pool;            // 0x24
 	shd_layer_t *layers;   // 0x28
-	char *unk_2c;          // 0x2c
-	char *unk_30;          // 0x30
+	char *layer_table;          // 0x2c
+	char *code_table;          // 0x30
 };
 
 bool shd_parse(c_item_t *item, const char *text, int size, const char *name);
@@ -82,17 +82,17 @@ void ld_shd_move(c_item_t *item, void *data)
 	item->mem_data = data;
 	shd_data_t *shader = (shd_data_t *)data;
 	MOVE(shader->items);
-	MOVE(shader->unk_2c);
+	MOVE(shader->layer_table);
 	MOVE(shader->layers);
-	MOVE(shader->unk_30);
+	MOVE(shader->code_table);
 	for (int k = 0; k < shader->layer_count; k++) {
 		shd_layer_t *layer = &shader->layers[k];
 		MOVE(layer->passes);
-		MOVE(layer->unk_2c);
+		MOVE(layer->code);
 		for (int j = 0; j < layer->pass_count; j++) {
 			shd_pass_t *pass = &layer->passes[j];
-			MOVE(pass->unk_18);
-			MOVE(pass->unk_24);
+			MOVE(pass->code);
+			MOVE(pass->resources);
 		}
 	}
 }

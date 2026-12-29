@@ -1,9 +1,9 @@
-// mover: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// mover: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MOVER_E_H
 #define GAME_MOVER_E_H
-#include "game/gen/class_145ea0.h"
+#include "game/gen/map_object_e.h"
 
-class mover_e : public class_145ea0 {	// size 0xea0
+class mover_e : public map_object_e {	// size 0xea0
 public:
 	vec3_t *way_point;	// 0xb08
 	vec3_t *way_rot;	// 0xb0c
@@ -74,19 +74,19 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void update_local_transforms();
-	virtual void vf_108();	// slot 108: signals run_to, loop_toggle, reverse
-	virtual void vf_109();	// slot 109: ramp
-	virtual bool vf_110();	// slot 110: moves, true: reached a point
-	virtual void vf_111(int from, int to, float dist);	// slot 111: position and rotation
-	virtual float vf_112(int from, int to, float time);	// slot 112: distance
-	virtual float vf_113(int from, int to, float dist);	// slot 113: time
-	virtual float vf_114(int from, int to);	// slot 114: length of the way
-	virtual float vf_115(int from, int to);	// slot 115: the same from the table
-	virtual void vf_116();	// slot 116: a point is reached
-	virtual void vf_117(int *from, int *to, int dir);	// slot 117: next point
-	virtual void vf_118(int point);	// slot 118
-	virtual void vf_119();	// slot 119: reverse
-	virtual float vf_120(int point);	// slot 120: ramp time
+	virtual void process_move_inputs();	// slot 108: signals run_to, loop_toggle, reverse
+	virtual void update_speed_ramp();	// slot 109: ramp
+	virtual bool step_along_path();	// slot 110: moves, true: reached a point
+	virtual void sample_path_pose(int from, int to, float dist);	// slot 111: position and rotation
+	virtual float calc_travel_distance(int from, int to, float time);	// slot 112: distance
+	virtual float calc_travel_time(int from, int to, float dist);	// slot 113: time
+	virtual float measure_segment(int from, int to);	// slot 114: length of the way
+	virtual float get_segment_length(int from, int to);	// slot 115: the same from the table
+	virtual void advance_waypoint();	// slot 116: a point is reached
+	virtual void choose_next_waypoint(int *from, int *to, int dir);	// slot 117: next point
+	virtual void on_waypoint_change(int point);	// slot 118
+	virtual void reverse_direction();	// slot 119: reverse
+	virtual float get_ramp_duration(int point);	// slot 120: ramp time
 	virtual evalue_def_t *get_evalue_root() { return &evd_path_struct; }
 	static evalue_def_t evd_start_point, evd_orientation, evd_rotation, evd_no_push, evd_start_running, evd_way_stop_only, evd_speed, evd_active_ramp_time, evd_way_point, evd_way_rot, evd_way_curve, evd_way_factor, evd_way_pause, evd_way_speed, evd_way_loop, evd_way_loop_on, evd_way_ramp_time, evd_movement, evd_path_type, evd_start_direction, evd_path_struct;
 	static evalue_def_t *last_evalue_def() { return &evd_path_struct; }

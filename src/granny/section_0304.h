@@ -3,7 +3,7 @@
 #define GRANNY_SECTION_0304_H
 #include "granny/section_0f04.h"
 
-struct section_0303_data { uint32 field_0, field_4, field_8; };
+struct section_0303_data { uint32 width, height, encoding; };
 
 class section_0303 {                                             // 0x0c bytes
 public:

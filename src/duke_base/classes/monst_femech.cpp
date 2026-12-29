@@ -3,18 +3,18 @@
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
-#include "game/gen/class_127ab0.h"
+#include "game/gen/monst_femech_e.h"
 #include "p3/p3_collide.h"
 #include "p3/if_rend.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_player_e.h"
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/free_light_e.h"
 #include "game/gen/monst_femech1_e.h"
 #include "game/gen/monst_femech2_e.h"
 #include "game/gen/monst_femech3_e.h"
-#include "game/gen/class_12bbc0.h"
+#include "game/gen/monst_ground_e.h"
 #include "game/gen/monst_femechB_e.h"
 
 extern const char *classname_actor_proj_fm_bolt2;
@@ -24,9 +24,9 @@ const char *classname_monst_femech2 = "monst_femech2";
 const char *classname_monst_femech3 = "monst_femech3";
 const char *classname_monst_femechB = "monst_femechB";
 
-monst_anim_set_t class_127ab0::anims;
+monst_anim_set_t monst_femech_e::anims;
 
-class_127ab0::class_127ab0()
+monst_femech_e::monst_femech_e()
 {
 	monst_type = 10;
 	flags.can_hyper = true;
@@ -42,15 +42,15 @@ class_127ab0::class_127ab0()
 	melee_damage_type = 1;
 }
 
-class_127ab0::~class_127ab0()
+monst_femech_e::~monst_femech_e()
 {
 }
 
-void class_127ab0::init()
+void monst_femech_e::init()
 {
 	int i;
-	class_12b838::init();
-	field_b60 = scale * 0.6f;
+	monst_base_e::init();
+	shadow_width = scale * 0.6f;
 	if (model_inst) {
 		if (get_classname() == classname_monst_femech3 || get_classname() == classname_monst_femechB) {
 			skmod_set_part_visible_by_name(model_inst, "leg_internal", false);
@@ -120,10 +120,10 @@ void class_127ab0::init()
 	set_height_scale(0.71f);
 }
 
-void class_127ab0::destroy()
+void monst_femech_e::destroy()
 {
 	int i;
-	class_12b838::destroy();
+	monst_base_e::destroy();
 	if (step_sounds[0]) {
 		snd_delete(step_sounds[0]);
 		step_sounds[0] = 0;
@@ -144,14 +144,14 @@ void class_127ab0::destroy()
 	sparks.release();
 }
 
-void class_127ab0::c_handler()
+void monst_femech_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	sub_1a390();
-	sub_34e30();
+	update_footsteps();
+	update_hyper_particles();
 	float delta = get_tdelta();
 	if (notice_time > 0.0f) {
 		noticed = true;
@@ -159,20 +159,20 @@ void class_127ab0::c_handler()
 	} else {
 		noticed = false;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal != SIG_term && model_inst) {
-		sub_1a890();
+		update_whip_bolts();
 		if (flash == true)
-			sub_1a650();
+			update_muzzle_flash();
 		sparks.update(server);
 		if (get_height_scale() > 0.71f)
 			set_height_scale(0.71f);
 	}
 }
 
-void class_127ab0::vf_149()
+void monst_femech_e::update_ai_state()
 {
-	class_12b838::vf_149();
+	monst_base_e::update_ai_state();
 	if (anim == 19) {
 		if (taunt_end_time == 0.0f || (taunt_end_time != 0.0f && (float)server->loc_time > taunt_end_time)) {
 			state = 6;
@@ -183,7 +183,7 @@ void class_127ab0::vf_149()
 	}
 }
 
-void class_127ab0::vf_152()
+void monst_femech_e::update_attack_ai()
 {
 	float now = server->loc_time;
 	vec3_t direction;
@@ -196,47 +196,47 @@ void class_127ab0::vf_152()
 	vec3_t here = mass.r_position;
 	float dist = (target[0] - here[0]) * (target[0] - here[0]) + (target[2] - here[2]) * (target[2] - here[2]);
 	if (dist <= melee_dist * melee_dist) {
-		if (((anim < 24 || anim > 40) && now > next_attack_time && !player->sub_7b350()) || (anim >= 15 && anim <= 16))
+		if (((anim < 24 || anim > 40) && now > next_attack_time && !player->has_burn_effect()) || (anim >= 15 && anim <= 16))
 			state = 15;
 		else
 			state = 3;
 		return;
 	}
-	if (vf_181(&destination))
-		vf_182(mass.r_position + direction * 50.0f);
+	if (has_reached_point(&destination))
+		set_destination(mass.r_position + direction * 50.0f);
 	if (state != 6 && state != 10) {
-		if (sub_199a0())
+		if (is_player_outside_melee_range())
 			state = (rand() & 0x7f) < run_chance ? 10 : 6;
 		else
 			state = 6;
 	}
 }
 
-void class_127ab0::vf_151()
+void monst_femech_e::update_combat_fallback()
 {
 	if (noticed)
-		class_12b838::vf_151();
+		monst_base_e::update_combat_fallback();
 	else
-		class_12b838::vf_151();
+		monst_base_e::update_combat_fallback();
 }
 
-void class_127ab0::vf_168()
+void monst_femech_e::update_state_animation()
 {
 	if (state != 10) {
-		class_12b838::vf_168();
+		monst_base_e::update_state_animation();
 	} else {
 		next_anim = 19;
 	}
 }
 
-bool class_127ab0::sub_199a0()
+bool monst_femech_e::is_player_outside_melee_range()
 {
 	vec3_t here = get_world_pos();
 	vec3_t target = player->get_world_pos();
 	return (here[0] - target[0]) * (here[0] - target[0]) + (here[2] - target[2]) * (here[2] - target[2]) > melee_dist * melee_dist;
 }
 
-void class_127ab0::vf_186()
+void monst_femech_e::launch_ranged_attack()
 {
 	vec3_t muzzle(0.0f, scale * -30.0f, scale * 115.0f);
 	matrix_t m;
@@ -247,20 +247,20 @@ void class_127ab0::vf_186()
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	direction[1] = 0.0f;
-	class_12da78 *bolt = (class_12da78 *)srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
+	actor_projectile_e *bolt = (actor_projectile_e *)srv_spawn_entity(server, classname_actor_proj_fm_bolt2, 0);
 	if (bolt) {
 		bolt->init();
 		bolt->damage = damage_ranged;
 		bolt->mass.r_position = muzzle;
 		bolt->mass.position_velocity = direction * 500.0f;
-		bolt->sub_39000(this, 0.5f, true, false);
+		bolt->ignore_contact(this, 0.5f, true, false);
 		gun_light->state = 1;
 		gun_light->time = (float)server->loc_time + 0.05f;
 		gun_light->position = bolt->mass.r_position;
 	}
 }
 
-void class_127ab0::vf_187()
+void monst_femech_e::strike_melee()
 {
 	tmatcher_t matcher;
 	vec3_t size = mass.dimensions;
@@ -282,9 +282,9 @@ void class_127ab0::vf_187()
 				colldesc_t *desc = (colldesc_t *)vdatalist_t::get_data(pos);
 				if (!desc)
 					continue;
-				class_137000 *object = (class_137000 *)desc->entity;
+				actor_base_e *object = (actor_base_e *)desc->entity;
 				if (object->type & 2)
-					object->vf_102(melee_damage_type, damage_melee, to - from, this, this);
+					object->take_damage(melee_damage_type, damage_melee, to - from, this, this);
 				else
 					object->damage(this, 50.0f);
 			}
@@ -292,50 +292,50 @@ void class_127ab0::vf_187()
 	}
 }
 
-void class_127ab0::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_femech_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	for (int i = 0; i < 3; i++)
 		bolts[i].active = false;
 }
 
-void class_127ab0::vf_194(bool gib)
+void monst_femech_e::gib_body(bool gib)
 {
 	if (!flags.gibbed && death_type != 3 && (gib || !(health > -30.0f))) {
 		flags.gibbed = true;
-		vf_188();
+		explode_on_gib();
 		mass.physics = false;
 	}
 }
 
-void class_127ab0::vf_188()
+void monst_femech_e::explode_on_gib()
 {
 	float amount = 1.0f - explosion_part;
 	draw_enabled = false;
-	entity_t *explo = game_module->sub_e9120(server, classname_actor_explo, 0);
+	entity_t *explo = game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (explo) {
 		explo->set_value("explosion_type", "1");
 		explo->set_value("damage_amount", "40");
 		explo->init();
 		((object_e *)explo)->mass.r_position = mass.r_position;
 	}
-	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (debris) {
-		debris->sub_655b0("robot");
-		debris->sub_65780("force_multiplier", 3.0f);
+		debris->set_debris_type("robot");
+		debris->set_debris_value("force_multiplier", 3.0f);
 		amount *= 50.0f;
-		debris->sub_65780("amount_min", amount);
-		debris->sub_65780("amount_max", amount);
-		debris->sub_65780("scale_min", scale * 0.3f);
-		debris->sub_65780("scale_max", scale * 0.9f);
-		debris->sub_65780("flare_deg", 180.0f);
+		debris->set_debris_value("amount_min", amount);
+		debris->set_debris_value("amount_max", amount);
+		debris->set_debris_value("scale_min", scale * 0.3f);
+		debris->set_debris_value("scale_max", scale * 0.9f);
+		debris->set_debris_value("flare_deg", 180.0f);
 		debris->mass.r_position = mass.r_position;
 		debris->init();
 	}
-	field_b80 = 1;
+	corpse_remove_frames = 1;
 }
 
-void class_127ab0::vf_199(int anim)
+void monst_femech_e::on_anim_start(int anim)
 {
 	switch (anim) {
 	case 27:
@@ -350,10 +350,10 @@ void class_127ab0::vf_199(int anim)
 			taunt_end_time = (float)server->loc_time + 1.0f;
 		break;
 	}
-	class_12b838::vf_199(anim);
+	monst_base_e::on_anim_start(anim);
 }
 
-bool class_127ab0::vf_195()
+bool monst_femech_e::try_stand_up()
 {
 	float old = get_height_scale();
 	set_height_scale(0.71f);
@@ -364,7 +364,7 @@ bool class_127ab0::vf_195()
 	return true;
 }
 
-bool class_127ab0::vf_196()
+bool monst_femech_e::try_crouch()
 {
 	float old = get_height_scale();
 	set_height_scale(0.41f);
@@ -375,7 +375,7 @@ bool class_127ab0::vf_196()
 	return true;
 }
 
-void class_127ab0::store_user_state(void *file)
+void monst_femech_e::store_user_state(void *file)
 {
 	int version = 1;
 	float now = server->loc_time;
@@ -391,10 +391,10 @@ void class_127ab0::store_user_state(void *file)
 	} else {
 		vfs_write(file, &taunt_end_time, sizeof(taunt_end_time));
 	}
-	class_12b838::store_user_state(file);
+	monst_base_e::store_user_state(file);
 }
 
-void class_127ab0::restore_user_state(void *file)
+void monst_femech_e::restore_user_state(void *file)
 {
 	int version;
 	vfs_read(file, &version, sizeof(version));
@@ -403,25 +403,25 @@ void class_127ab0::restore_user_state(void *file)
 	vfs_read(file, &notice_time, sizeof(notice_time));
 	vfs_read(file, &noticed, sizeof(noticed));
 	vfs_read(file, &taunt_end_time, sizeof(taunt_end_time));
-	class_12b838::restore_user_state(file);
+	monst_base_e::restore_user_state(file);
 }
 
-void class_127ab0::vf_205()
+void monst_femech_e::finish_restore()
 {
 	float now = (float)server->loc_time;
 	step_time += now;
 	if (taunt_end_time != 0.0f)
 		taunt_end_time += now;
-	class_12b838::vf_205();
+	monst_base_e::finish_restore();
 }
 
-void class_127ab0::vf_207(int event, const monst_event_t *data)
+void monst_femech_e::handle_monster_event(int event, const monst_event_t *data)
 {
 	if (flags.dead == true)
 		return;
 	switch (event) {
 	case 5:
-		sub_1a420();
+		start_muzzle_flash();
 		break;
 	case 6:
 		{
@@ -430,23 +430,23 @@ void class_127ab0::vf_207(int event, const monst_event_t *data)
 		}
 		break;
 	default:
-		class_12b838::vf_207(event, data);
+		monst_base_e::handle_monster_event(event, data);
 		break;
 	}
 }
 
-void class_127ab0::draw(const vec3_t &camera)
+void monst_femech_e::draw(const vec3_t &camera)
 {
-	class_12b838::draw(camera);
+	monst_base_e::draw(camera);
 	for (int i = 0; i < 3; i++)
 		bolts[i].draw();
 	if (flash == true)
-		sub_1a500();
+		draw_muzzle_flash();
 	sparks.draw(camera, true);
-	sub_34e70(camera);
+	draw_hyper_particles(camera);
 }
 
-void class_127ab0::sub_1a390()
+void monst_femech_e::update_footsteps()
 {
 	float now = server->loc_time;
 	if (!on_ground)
@@ -470,7 +470,7 @@ void class_127ab0::sub_1a390()
 	}
 }
 
-void class_127ab0::sub_1a420()
+void monst_femech_e::start_muzzle_flash()
 {
 	vec3_t muzzle(0.0f, scale * -30.0f, scale * 115.0f);
 	matrix_t m;
@@ -483,10 +483,10 @@ void class_127ab0::sub_1a420()
 	flash_time = 0.2f;
 	flash_alpha = 1.0f;
 	flash_rate = 5.0f;
-	sub_1a6d0(muzzle);
+	emit_muzzle_sparks(muzzle);
 }
 
-void class_127ab0::sub_1a500()
+void monst_femech_e::draw_muzzle_flash()
 {
 	vec3_t position = flash_position;
 	matrix_t m;
@@ -512,7 +512,7 @@ void class_127ab0::sub_1a500()
 	rend_pop();
 }
 
-void class_127ab0::sub_1a650()
+void monst_femech_e::update_muzzle_flash()
 {
 	flash_alpha -= (float)server->loc_tdelta * flash_rate;
 	if (flash_alpha < 0.0f) {
@@ -529,7 +529,7 @@ void class_127ab0::sub_1a650()
 	flash_colors[5] = color;
 }
 
-void class_127ab0::sub_1a6d0(const vec3_t &position)
+void monst_femech_e::emit_muzzle_sparks(const vec3_t &position)
 {
 	vec3_t tilt(90.0f, 0.0f, 0.0f);
 	for (int i = 0; i < 5; i++) {
@@ -561,7 +561,7 @@ void class_127ab0::sub_1a6d0(const vec3_t &position)
 }
 
 // Stretches the three trails between neighbouring bones of the model.
-void class_127ab0::sub_1a890()
+void monst_femech_e::update_whip_bolts()
 {
 	if (!bolts[0].active)
 		return;
@@ -605,14 +605,14 @@ void class_127ab0::sub_1a890()
 	}
 }
 
-void class_127ab0::vf_190(const monst_alert_t *alert)
+void monst_femech_e::receive_alert(const monst_alert_t *alert)
 {
-	class_12b838::vf_190(alert);
+	monst_base_e::receive_alert(alert);
 }
 
 void monst_femech1_e::init()
 {
-	class_127ab0::init();
+	monst_femech_e::init();
 	ranged_dist = 1.0f;
 	melee_dist = 150.0f;
 	run_chance = 40;
@@ -622,7 +622,7 @@ void monst_femech1_e::init()
 
 void monst_femech2_e::init()
 {
-	class_127ab0::init();
+	monst_femech_e::init();
 	ranged_dist = 1.0f;
 	melee_dist = 150.0f;
 	run_chance = 50;
@@ -638,7 +638,7 @@ void monst_femech2_e::init()
 void monst_femech3_e::set_alpha(float alpha)
 {
 	if (death_type == 3) {
-		class_12b838::set_alpha(alpha);
+		monst_base_e::set_alpha(alpha);
 	} else {
 		set_brightness(alpha);
 	}
@@ -647,7 +647,7 @@ void monst_femech3_e::set_alpha(float alpha)
 void monst_femech3_e::init()
 {
 	flags.gun_light = true;
-	class_127ab0::init();
+	monst_femech_e::init();
 	gun_light->light->mass.color.set(50.0f, 50.0f, 255.0f);
 	ranged_dist = 600.0f;
 	melee_dist = 150.0f;
@@ -661,27 +661,27 @@ void monst_femech3_e::init()
 	}
 }
 
-// The linker folded this copy with monst_femech3_e::vf_199 (0x1ac50).
-void monst_femech2_e::vf_199(int anim)
+// The linker folded this copy with monst_femech3_e::on_anim_start (0x1ac50).
+void monst_femech2_e::on_anim_start(int anim)
 {
 	if (anim == 27 || anim == 33) {
 		for (int i = 0; i < 3; i++)
 			bolts[i].active = true;
-		sub_33d50(0.6f, 6, 0);
-		sub_33d50(0.3f, 5, 0);
+		schedule_event(0.6f, 6, 0);
+		schedule_event(0.3f, 5, 0);
 	}
-	class_127ab0::vf_199(anim);
+	monst_femech_e::on_anim_start(anim);
 }
 
-void monst_femech3_e::vf_199(int anim)
+void monst_femech3_e::on_anim_start(int anim)
 {
 	if (anim == 27 || anim == 33) {
 		for (int i = 0; i < 3; i++)
 			bolts[i].active = true;
-		sub_33d50(0.6f, 6, 0);
-		sub_33d50(0.3f, 5, 0);
+		schedule_event(0.6f, 6, 0);
+		schedule_event(0.3f, 5, 0);
 	}
-	class_127ab0::vf_199(anim);
+	monst_femech_e::on_anim_start(anim);
 }
 
 monst_femechB_e::monst_femechB_e()
@@ -704,7 +704,7 @@ monst_femechB_e::~monst_femechB_e()
 
 void monst_femechB_e::destroy()
 {
-	class_127ab0::destroy();
+	monst_femech_e::destroy();
 }
 
 void monst_femechB_e::s_handler()
@@ -713,8 +713,8 @@ void monst_femechB_e::s_handler()
 		if (activate.changed && activate.value)
 			net_send_u8(0x83, true);
 	} else {
-		class_12b838::s_handler();
+		monst_base_e::s_handler();
 		if (!flags.dormant)
-			sub_2ea30(20.0f, true);
+			set_alert_time(20.0f, true);
 	}
 }

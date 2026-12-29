@@ -63,13 +63,13 @@ void explo_effect1_e::init()
 	object_e::init();
 	max_particles = 400;
 	particles = new effect_particle_t[max_particles];
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	if (settings)
 		gravity_scale = settings->gravity_scale * 0.01f;
 	gravity *= gravity_scale;
 	float speed = max_fall_speed;
 	max_fall_speed = speed * gravity_scale;
-	def_pool_t *pool = game_module->sub_e6d10(DEF_EFFECTS);
+	def_pool_t *pool = game_module->get_def_pool(DEF_EFFECTS);
 	if (!pool) {
 		finished = true;
 		return;
@@ -171,7 +171,7 @@ void explo_effect1_e::init_flash()
 
 void explo_effect1_e::add_sphere()
 {
-	int n = (int)(game_module->sub_e7f40() * sphere_particles);
+	int n = (int)(game_module->get_effects_scale() * sphere_particles);
 	float size = sphere_particle_scale;
 	int life_range = (int)((sphere_particle_time_max - sphere_particle_time_min) * 100.0f);
 	float min_life = sphere_particle_time_min;
@@ -212,7 +212,7 @@ void explo_effect1_e::add_sphere()
 
 void explo_effect1_e::add_tendrils()
 {
-	int n = (int)(game_module->sub_e7f40() * tendril_stems);
+	int n = (int)(game_module->get_effects_scale() * tendril_stems);
 	float size = tendril_particle_scale;
 	float life = tendril_stem_form_time;
 	float now = server->loc_time;
@@ -249,7 +249,7 @@ void explo_effect1_e::add_tendrils()
 
 void explo_effect1_e::add_ring()
 {
-	int n = (int)(game_module->sub_e7f40() * ring_particles);
+	int n = (int)(game_module->get_effects_scale() * ring_particles);
 	float life = ring_active_time;
 	float size = ring_particle_scale;
 	float speed = ring_expand_speed;
@@ -519,7 +519,7 @@ void explo_effect1_e::add_ghosts(effect_particle_t *p)
 		float alpha = p->alpha;
 		float spin = p->spin;
 		unsigned long color = p->color;
-		for (int i = 0; i < (int)(game_module->sub_e7f40() * 6.0f); i++) {
+		for (int i = 0; i < (int)(game_module->get_effects_scale() * 6.0f); i++) {
 			position += step;
 			effect_particle_t *q = add_particle(EFFECT_LAYER_SPARK);
 			if (!q)
@@ -544,9 +544,9 @@ void explo_effect1_e::add_ghosts(effect_particle_t *p)
 // Fills the way since the last call with smoke.
 void explo_effect1_e::add_trail(effect_particle_t *p)
 {
-	if (game_module->sub_e8030() >= 2)
+	if (game_module->get_effects_level() >= 2)
 		p->trail_time += 0.1f;
-	else if (game_module->sub_e8030() >= 1)
+	else if (game_module->get_effects_level() >= 1)
 		p->trail_time += 0.2f;
 	else
 		p->trail_time += 0.3f;
@@ -653,7 +653,7 @@ void explo_effect1_e::collide_bounce(effect_particle_t *p)
 		vec3_t hit;
 		if (phys_ray_collide(server, start, end, &hit, &mass.stop_matcher, &mass.coll_matcher)) {
 			vec3_t normal;
-			game_module->sub_e7780(this, &normal);
+			game_module->get_collision_plane_normal(this, &normal);
 			vec3_t v = p->velocity;
 			float d = vec3_dot(normal, v * -1.0f);
 			p->velocity = normal * 2.0f * d + v;
@@ -821,7 +821,7 @@ void explo_effect1_e::find_surface()
 				object = (object_e *)entity; \
 			} \
 			if (object != 0) { \
-				game_module->sub_e7780(object, &normal); \
+				game_module->get_collision_plane_normal(object, &normal); \
 				sum += normal; \
 				n++; \
 			} \

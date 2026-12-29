@@ -48,15 +48,15 @@ public:
 	growing_array<mesh_bone> Bones;                              // 0x0c
 	array<mesh_point> Points;                                    // 0x18
 	array<mesh_point> Normals;                                   // 0x20
-	array<mesh_point> field_28;                                  // 0x28
-	array<mesh_point> field_30;                                  // 0x30
-	array<uint16> field_38;                                      // 0x38
+	array<mesh_point> texcoords;                                  // 0x28
+	array<mesh_point> vertex_colors;                                  // 0x30
+	array<uint16> triangle_point_indices;                                      // 0x38
 	growing_array<array<uint16> > Triangles;                     // 0x40
 	uint32 WeightedCount;                                        // 0x4c, points in Weights; the others are copies of them
 	array<weight_word> Weights;                                  // 0x50, for each point: number of bones, then bone and weight for each
 	array<uint32> Copies;                                        // 0x58, for each point: number of copies, then their numbers
 	array<weight_word *> NormalWeights;                          // 0x60, for each normal its place in Weights
-	array<uint32> field_68;                                      // 0x68
+	array<uint32> mesh_cookies;                                      // 0x68
 };
 
 #endif

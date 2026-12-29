@@ -9,40 +9,40 @@ void ui_handler_e::init()
 {
 }
 
-void ui_handler_e::vf_68()
+void ui_handler_e::on_window_attach()
 {
 }
 
-void ui_handler_e::vf_69()
+void ui_handler_e::on_window_detach()
 {
 }
 
-void ui_handler_e::vf_70()
+void ui_handler_e::on_window_show()
 {
 }
 
-void ui_handler_e::vf_71()
+void ui_handler_e::on_window_hide()
 {
 }
 
-void ui_handler_e::vf_72()
+void ui_handler_e::before_window_draw()
 {
 }
 
-void ui_handler_e::vf_73()
+void ui_handler_e::on_window_focus()
 {
 }
 
-void ui_handler_e::vf_74()
+void ui_handler_e::on_window_unfocus()
 {
 }
 
-bool ui_handler_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_handler_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
 	return false;
 }
 
-bool ui_handler_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_handler_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	return false;
 }

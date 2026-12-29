@@ -44,10 +44,10 @@ ui_frame_e::ui_frame_e()
 	parts[0].item = parts[1].item = parts[2].item = parts[3].item = parts[4].item = parts[5].item = 0;
 	parts[0].width = parts[0].height = parts[1].width = parts[1].height = parts[2].width = parts[2].height = parts[3].width = parts[3].height = parts[4].width = parts[4].height = parts[5].width = parts[5].height = 0;
 	color_flags = 0;
-	field_484 = false;
+	has_frame_area = false;
 	color = 0xffffffff;
 	tile = true;
-	field_485 = true;
+	frame_buffers_dirty = true;
 }
 
 evalue_def_t *ui_frame_e::get_evalue_root()
@@ -82,17 +82,17 @@ inline void flush_cached(const bool *cached, pml_buffer_t *buffers, int count)
 }
 
 // Lays out the frame: the inside, the sides, the corners and the two tips, each rendered into a buffer of its own.
-void ui_frame_e::vf_70()
+void ui_frame_e::draw_view()
 {
-	ui_view_e::vf_70();
-	if (!(window && window->field_20c) && !field_484) {
+	ui_view_e::draw_view();
+	if (!(window && window->field_20c) && !has_frame_area) {
 		area = coords;
-		field_484 = true;
+		has_frame_area = true;
 	}
 	if (!is_visible()) {
 		return;
 	}
-	if (dynamic_csystem || field_485) {
+	if (dynamic_csystem || frame_buffers_dirty) {
 		ui_set_pml_ref(this);
 		rect_t saved = coords;
 		char line[1024];
@@ -271,7 +271,7 @@ void ui_frame_e::vf_70()
 			cached[12] = true;
 		}
 		coords = saved;
-		field_485 = false;
+		frame_buffers_dirty = false;
 	}
 	flush_cached(cached, buffers, 17);
 }
@@ -279,13 +279,13 @@ void ui_frame_e::vf_70()
 void ui_frame_e::init()
 {
 	ui_view_e::init();
-	vf_83(0x10);
+	on_view_changed(0x10);
 }
 
-void ui_frame_e::vf_78(ui_event_t *event)
+void ui_frame_e::handle_ui_event(ui_event_t *event)
 {
 	if (window && window->field_20c) {
-		ui_view_e::vf_78(event);
+		ui_view_e::handle_ui_event(event);
 	}
 }
 
@@ -294,19 +294,19 @@ void ui_frame_e::handler()
 	ui_view_e::handler();
 	if (color_flags & 4) {
 		color_flags &= ~4;
-		vf_83(0x10);
+		on_view_changed(0x10);
 	}
 }
 
-void ui_frame_e::vf_83(int flags)
+void ui_frame_e::on_view_changed(int flags)
 {
 	if (flags & 0x1d)
-		field_484 = false;
+		has_frame_area = false;
 	if ((flags & 0x10) || (flags & 1)) {
 		for (int i = 0; i < 17; i++) {
 			cached[i] = false;
 		}
-		field_485 = true;
+		frame_buffers_dirty = true;
 	}
 	if (flags & 0x10) {
 		if (*corner.get_text()) {
@@ -397,5 +397,5 @@ void ui_frame_e::vf_83(int flags)
 			parts[5].item = 0;
 		}
 	}
-	ui_view_e::vf_83(flags);
+	ui_view_e::on_view_changed(flags);
 }

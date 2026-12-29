@@ -1,4 +1,4 @@
-// monst_ratoidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monst_ratoidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONST_RATOIDB_E_H
 #define GAME_MONST_RATOIDB_E_H
 #include "game/gen/monst_ratoid3_e.h"
@@ -16,11 +16,11 @@ public:
 	virtual void s_handler();
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_151();
-	virtual void vf_152();
-	virtual void vf_153();
-	virtual bool vf_162();
-	virtual entity_t *vf_214();
+	virtual void update_combat_fallback();
+	virtual void update_attack_ai();
+	virtual void handle_player_behind();
+	virtual bool can_turn();
+	virtual entity_t *spawn_grenade();
 };
 
 #endif

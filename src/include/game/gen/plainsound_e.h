@@ -1,4 +1,4 @@
-// plainsound: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// plainsound: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PLAINSOUND_E_H
 #define GAME_PLAINSOUND_E_H
 #include "game/gen/plainsound_e_145d18.h"

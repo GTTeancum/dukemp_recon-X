@@ -1,4 +1,4 @@
-// target_point: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// target_point: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_TARGET_POINT_E_H
 #define GAME_TARGET_POINT_E_H
 #include "game/game.h"

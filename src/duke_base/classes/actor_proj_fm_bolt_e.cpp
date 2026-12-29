@@ -2,7 +2,7 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/gen/actor_proj_fm_bolt_e.h"
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/effects.h"
 #include "game/gen/game_module_t.h"
 #include <stdlib.h>
@@ -32,9 +32,9 @@ actor_proj_fm_bolt_e::actor_proj_fm_bolt_e()
 	flash_shader_name.set("shaders/particles/electric_finger_flash.shd");
 	finger_shader_name.set("shaders/particles/electric_finger.shd");
 	have_pre_draw = true;
-	field_1314 = 0.0f;
+	removal_countdown = 0.0f;
 	sparks_enabled = true;
-	field_1318 = true;
+	delay_removal = true;
 }
 
 actor_proj_fm_bolt_e::~actor_proj_fm_bolt_e()
@@ -47,7 +47,7 @@ actor_proj_fm_bolt_e::~actor_proj_fm_bolt_e()
 
 void actor_proj_fm_bolt_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	bolt.release();
 	sparks.release();
 	if (flash_shader)
@@ -57,7 +57,7 @@ void actor_proj_fm_bolt_e::destroy()
 
 void actor_proj_fm_bolt_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	float now = (float)get_time();
 	expire_time = now + 5.0f;
 	mass.coll_matcher.deny_superset(2, 0x1000, false);
@@ -110,15 +110,15 @@ void actor_proj_fm_bolt_e::init()
 
 void actor_proj_fm_bolt_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 }
 
 void actor_proj_fm_bolt_e::update_model()
 {
-	if (field_1318) {
-		field_1314 -= (float)get_tdelta();
-		if (field_1314 <= 0.0f)
-			field_1318 = false;
+	if (delay_removal) {
+		removal_countdown -= (float)get_tdelta();
+		if (removal_countdown <= 0.0f)
+			delay_removal = false;
 	}
 	sparks.update(server);
 	if (flash == true)
@@ -128,7 +128,7 @@ void actor_proj_fm_bolt_e::update_model()
 	case 1:
 		{
 			float dt = get_tdelta();
-			if (field_a18) {
+			if (attachment_parent) {
 				move_time -= dt;
 				if (move_time <= 0.0f) {
 					move_time = 0.2f;
@@ -164,7 +164,7 @@ void actor_proj_fm_bolt_e::update_model()
 		if (parts[i].effect->is_active())
 			active = true;
 	}
-	if ((done == true || is_expired()) && !active && !field_1318)
+	if ((done == true || is_expired()) && !active && !delay_removal)
 		remove();
 }
 
@@ -180,13 +180,13 @@ void actor_proj_fm_bolt_e::update_single()
 	case 1:
 		{
 			float dt = get_tdelta();
-			if (field_a18) {
+			if (attachment_parent) {
 				move_time -= dt;
 				if (move_time <= 0.0f) {
 					move_time = 0.2f;
 					random_on_sphere(&start_offset, radius);
 					random_on_sphere(&end_offset, radius);
-					target_position = field_a18->get_world_pos();
+					target_position = attachment_parent->get_world_pos();
 					finger->start = target_position + start_offset;
 					finger->end = target_position + end_offset;
 				}
@@ -228,20 +228,20 @@ void actor_proj_fm_bolt_e::touch(colldesc_t *desc)
 {
 	if (done == true)
 		return;
-	class_12da78::touch(desc);
+	actor_projectile_e::touch(desc);
 	flash_position = get_world_pos();
 	if (desc->entity->type & 2) {
-		class_137000 *target = (class_137000 *)desc->entity;
-		target->vf_102(0, damage, mass.position_velocity, this, sub_398a0());
+		actor_base_e *target = (actor_base_e *)desc->entity;
+		target->take_damage(0, damage, mass.position_velocity, this, get_damage_attacker());
 		vec3_t direction = mass.position_velocity;
 		direction.normalize();
 		flash_position += direction * 10.0f;
 		state = 1;
 		spark_interval = spark_time;
 		target_position = ((object_e *)desc->entity)->get_world_pos();
-		if (field_a18)
-			field_a18->sub_8b580(this);
-		target->sub_8b520(this);
+		if (attachment_parent)
+			attachment_parent->unlink_attachment(this);
+		target->link_attachment(this);
 		if (!single_bolt)
 			set_model();
 	} else {
@@ -264,9 +264,9 @@ void actor_proj_fm_bolt_e::remove()
 
 void actor_proj_fm_bolt_e::pre_draw()
 {
-	class_12da78::pre_draw();
-	if (field_a18)
-		field_a18->update_transforms();
+	actor_projectile_e::pre_draw();
+	if (attachment_parent)
+		attachment_parent->update_transforms();
 	if (single_bolt)
 		update_single();
 	else
@@ -287,8 +287,8 @@ void actor_proj_fm_bolt_e::draw_model(const vec3_t &camera)
 	switch (state) {
 	case 1:
 	case 2:
-		if (field_a18) {
-			rend_push_mult(&field_a18->mass.axial.matrix, &field_a18->mass.axial.inverse);
+		if (attachment_parent) {
+			rend_push_mult(&attachment_parent->mass.axial.matrix, &attachment_parent->mass.axial.inverse);
 			for (int i = 0; i < part_count; i++)
 				parts[i].effect->draw(camera);
 			rend_pop();
@@ -307,9 +307,9 @@ void actor_proj_fm_bolt_e::draw_single(const vec3_t &camera)
 {
 	switch (state) {
 	case 1:
-		if (field_a18) {
+		if (attachment_parent) {
 			electric_finger_t *finger = &bolt;
-			target_position = field_a18->get_world_pos();
+			target_position = attachment_parent->get_world_pos();
 			finger->start = target_position + start_offset;
 			finger->end = target_position + end_offset;
 		}
@@ -327,8 +327,8 @@ void actor_proj_fm_bolt_e::set_model()
 {
 	actor_model_e *target = 0;
 	bool valid = true;
-	if (field_a18 && (field_a18->type & 2) && (field_a18->type_user & 2)) {
-		target = (actor_model_e *)field_a18;
+	if (attachment_parent && (attachment_parent->type & 2) && (attachment_parent->type_user & 2)) {
+		target = (actor_model_e *)attachment_parent;
 		if (!target->model_inst)
 			valid = false;
 	} else {
@@ -388,8 +388,8 @@ void actor_proj_fm_bolt_e::set_model()
 
 void actor_proj_fm_bolt_e::copy_parts()
 {
-	if (field_a18 && (field_a18->type & 2) && (field_a18->type_user & 2)) {
-		actor_model_e *target = (actor_model_e *)field_a18;
+	if (attachment_parent && (attachment_parent->type & 2) && (attachment_parent->type_user & 2)) {
+		actor_model_e *target = (actor_model_e *)attachment_parent;
 		if (target->model_inst) {
 			for (int i = 0; i < part_count; i++)
 				skmod_copy_mesh(target->model_inst, parts[i].index, parts[i].data, parts[i].size);
@@ -400,13 +400,13 @@ void actor_proj_fm_bolt_e::copy_parts()
 void actor_proj_fm_bolt_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_12d858::store_user_state(file);
+	actor_proj_damage_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 }
 
 void actor_proj_fm_bolt_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(file);
+	actor_proj_damage_e::restore_user_state(file);
 	int version;
 	vfs_read(file, &version, 4);
 }
@@ -456,9 +456,9 @@ void actor_proj_fm_bolt_e::draw_flash()
 
 void actor_proj_fm_bolt_e::physics()
 {
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
-	entity_base_t *shield = sub_39920();
+	apply_ignored_contacts(&mass.coll_matcher);
+	apply_ignored_contacts(&mass.stop_matcher);
+	entity_base_t *shield = find_shooter_shield();
 	if (shield) {
 		mass.stop_matcher.deny_ptr(shield);
 		mass.coll_matcher.deny_ptr(shield);

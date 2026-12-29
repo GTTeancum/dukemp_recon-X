@@ -1,4 +1,4 @@
-// firework_spawner: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// firework_spawner: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_FIREWORK_SPAWNER_E_H
 #define GAME_FIREWORK_SPAWNER_E_H
 #include "game/gen/spawner_entity_e.h"

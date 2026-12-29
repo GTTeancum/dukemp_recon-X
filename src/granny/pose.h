@@ -25,7 +25,7 @@ public:
 
 private:
 	uint32 References;                                           // 0x00
-	bool field_4;                                                // 0x04, starts as true
+	bool is_relative;                                                // 0x04, starts as true
 	array<string> Names;                                         // 0x08
 	array<transform> Transforms;                                 // 0x10
 };

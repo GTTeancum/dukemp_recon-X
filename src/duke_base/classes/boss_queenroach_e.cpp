@@ -8,7 +8,7 @@
 #include "game/gen/actor_proj_qr_acid_e.h"
 #include "game/gen/actor_proj_qr_barrel_e.h"
 #include "game/gen/camera_quake_e.h"
-#include "game/gen/class_132820.h"
+#include "game/gen/powerup_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/juke_box_e_16add0.h"
 #include "game/gen/mover_sub_train_car_e.h"
@@ -39,9 +39,9 @@ boss_queenroach_e::boss_queenroach_e()
 {
 	type_user |= 0x4000;
 	def = 0;
-	if (game_module->sub_e6d10(DEF_BOSSES))
-		def = game_module->sub_e6d10(DEF_BOSSES)->find(get_default_name(), -1);
-	vf_98(def->get_point("dimensions", -1));
+	if (game_module->get_def_pool(DEF_BOSSES))
+		def = game_module->get_def_pool(DEF_BOSSES)->find(get_default_name(), -1);
+	set_dimensions(def->get_point("dimensions", -1));
 	open_eyes.assign(PA_input);
 	open_eyes.set_type(PT_logical);
 	regp(&open_eyes, "open_eyes");
@@ -103,7 +103,7 @@ int boss_queenroach_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, 
 	commands[command_count].color = 0xff0000ff;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff0000ff);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff0000ff);
 	return command_count;
 }
 
@@ -230,10 +230,10 @@ void boss_queenroach_e::init()
 	swipe_hit_sound = snd_new(def->get_value("sound_swipe_hit", -1), 1, server);
 	snd_distances(swipe_hit_sound, 5000.0f, sound_far);
 	// Load the models of the projectiles now.
-	entity_t *acid = game_module->sub_e90e0(server, acid_script, 0);
+	entity_t *acid = game_module->spawn_unsaved_script(server, acid_script, 0);
 	if (acid)
 		srv_kill(server, acid);
-	barrel = (actor_proj_qr_barrel_e *)game_module->sub_e90e0(server, barrel_script, "qr_barrel");
+	barrel = (actor_proj_qr_barrel_e *)game_module->spawn_unsaved_script(server, barrel_script, "qr_barrel");
 	if (barrel) {
 		srv_kill(server, barrel);
 		barrel = 0;
@@ -352,18 +352,18 @@ void boss_queenroach_e::c_handler()
 		open_eyes.changed = 0;
 		skmod_set_shader_by_name(model_inst, "models/e04/monst/queenroach_head.shd", skmod_get_part_index(model_inst, "queen_head"));
 	}
-	if (field_a14)
+	if (is_suspended)
 		return;
-	player = game_module->sub_e7060(server);
+	player = game_module->get_local_player(server);
 	if (!player)
 		return;
 	double elapsed = server->loc_tdelta;
-	vf_131(elapsed);
+	update_phase_animations(elapsed);
 	switch (state) {
 	case QR_STATE_WAIT:
 		if (started) {
 			set_state(QR_STATE_CHASE, "track_queenroach");
-			game_module->sub_e7d70();
+			game_module->hide_letterbox();
 			spawn_search("s=%d?t=%d?n=%s", sid, 0x200000, "juke_box2");
 			juke_box_e_16add0 *juke_box = (juke_box_e_16add0 *)spawn_search_get();
 			spawn_search_stop();
@@ -382,7 +382,7 @@ void boss_queenroach_e::c_handler()
 	mass.position_velocity[2] = 0.0f;
 }
 
-void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void boss_queenroach_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (health <= 0.0f)
 		return;
@@ -395,11 +395,11 @@ void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, 
 		snd_play(pain_sound);
 	snd_position(pain_sound, get_world_pos());
 	if (state == QR_STATE_CHASE) {
-		game_module->sub_e7f30((int)(health - chase_health));
+		game_module->set_boss_bar_value((int)(health - chase_health));
 		if (!anims[QR_ANIM_PAIN].active)
 			start_anim(QR_ANIM_PAIN);
 	} else if (state == QR_STATE_TRAIN) {
-		game_module->sub_e7f30((int)health);
+		game_module->set_boss_bar_value((int)health);
 		if (!anims[QR_ANIM_RUN_PAIN].active && !collide_outside_bounds)
 			start_anim(QR_ANIM_RUN_PAIN);
 	}
@@ -408,16 +408,16 @@ void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, 
 		script_entity_e *script = (script_entity_e *)spawn_search_get();
 		spawn_search_stop();
 		if (script)
-			script->sub_b40f0();
+			script->request_script_start();
 		vulnerable = false;
-		game_module->sub_e7f10(0, 0, 0);
+		game_module->set_boss_bar(0, 0, 0);
 		health = chase_health - 0.001f;
 		snd_stop(ambient_sound);
 	} else if (state == QR_STATE_TRAIN) {
 		if (!car1_lost && health < car1_health) {
 			car1_lost = true;
 			health = car1_health - 0.001f;
-			game_module->sub_e7f30((int)health);
+			game_module->set_boss_bar_value((int)health);
 			car_name.set("train_engine_rear");
 			start_derail.send(sid, uid, 1);
 			derailing = true;
@@ -425,7 +425,7 @@ void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, 
 		} else if (!car2_lost && health < car2_health) {
 			car2_lost = true;
 			health = car2_health - 0.001f;
-			game_module->sub_e7f30((int)health);
+			game_module->set_boss_bar_value((int)health);
 			car_name.set("train_car_3");
 			start_derail.send(sid, uid, 2);
 			derailing = true;
@@ -433,7 +433,7 @@ void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, 
 		} else if (!car3_lost && health < car3_health) {
 			car3_lost = true;
 			health = car3_health - 0.001f;
-			game_module->sub_e7f30((int)health);
+			game_module->set_boss_bar_value((int)health);
 			car_name.set("train_car_2");
 			start_derail.send(sid, uid, 3);
 			derailing = true;
@@ -441,7 +441,7 @@ void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, 
 		} else if (!car4_lost && health < car4_health) {
 			car4_lost = true;
 			health = car4_health - 0.001f;
-			game_module->sub_e7f30((int)health);
+			game_module->set_boss_bar_value((int)health);
 			car_name.set("train_car_1");
 			start_derail.send(sid, uid, 4);
 			derailing = true;
@@ -452,11 +452,11 @@ void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, 
 			script_entity_e *script = (script_entity_e *)spawn_search_get();
 			spawn_search_stop();
 			if (script)
-				script->sub_b40f0();
+				script->request_script_start();
 			remove_drops();
 			dying = true;
 			dead_anim = true;
-			game_module->sub_e7f10(0, 0, 0);
+			game_module->set_boss_bar(0, 0, 0);
 			vulnerable = false;
 			derailing = true;
 		}
@@ -466,11 +466,11 @@ void boss_queenroach_e::vf_102(int type, float damage, const vec3_t &direction, 
 void boss_queenroach_e::touch(colldesc_t *desc)
 {
 	if (desc->entity == player)
-		player->vf_102(2, touch_damage, track_dir, this, this);
+		player->take_damage(2, touch_damage, track_dir, this, this);
 	actor_mover_e::touch(desc);
 }
 
-void boss_queenroach_e::vf_131(double elapsed)
+void boss_queenroach_e::update_phase_animations(double elapsed)
 {
 	if (state == QR_STATE_CHASE) {
 		if (!anims[QR_ANIM_IDLE].active)
@@ -509,7 +509,7 @@ void boss_queenroach_e::chase(double elapsed)
 {
 	double now = server->loc_time;
 	if (next_attack < now) {
-		if (!attacking && !player->field_a14) {
+		if (!attacking && !player->is_suspended) {
 			next_attack = (rand() & 1) + attack_latency + now;
 			vec3_t to_player, side;
 			to_player = player->get_world_pos() - get_world_pos();
@@ -568,7 +568,7 @@ void boss_queenroach_e::fight_on_train(double elapsed)
 			fighting = false;
 			vulnerable = false;
 			derail_end = (float)server->loc_time + derail_duration;
-			player->field_ed4 = 2.0f;
+			player->base_camera_scale = 2.0f;
 			return;
 		}
 		if (next_attack < now) {
@@ -592,12 +592,12 @@ void boss_queenroach_e::fight_on_train(double elapsed)
 		}
 	} else if (dying) {
 		if (moving) {
-			if (!track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x61, &track_speed, &track_dir)) {
+			if (!track->move_along_track(this, &track_point, &track_time, &track_step, 0x61, &track_speed, &track_dir)) {
 				moving = false;
 				if (last_track) {
 					if (snd_playing(step_sound))
 						snd_stop(step_sound);
-					game_module->sub_e7060(server)->sub_792f0(GIVE_HEALTH, 0, 100, true, false);
+					game_module->get_local_player(server)->send_give_event(GIVE_HEALTH, 0, 100, true, false);
 					dead.send(sid, uid, 1);
 					finished = true;
 				} else {
@@ -618,7 +618,7 @@ void boss_queenroach_e::fight_on_train(double elapsed)
 			last_track = true;
 		}
 	} else if (moving) {
-		if (!track->sub_b7c90(this, &track_point, &track_time, &track_step, 0x61, &track_speed, &track_dir)) {
+		if (!track->move_along_track(this, &track_point, &track_time, &track_step, 0x61, &track_speed, &track_dir)) {
 			spawn_search("s=%d?t=%d?Y=%d?n=%s", sid, 0x200000, 0x80, track->end_link_name);
 			track = (utility_track_e *)spawn_search_get();
 			spawn_search_stop();
@@ -632,16 +632,16 @@ void boss_queenroach_e::fight_on_train(double elapsed)
 			fighting = true;
 			vulnerable = true;
 			if (fabs(health - chase_health) < 1.0) {
-				game_module->sub_e7f10((int)health, 0, 0);
-				game_module->sub_e7f30((int)health);
+				game_module->set_boss_bar((int)health, 0, 0);
+				game_module->set_boss_bar_value((int)health);
 			}
 		}
 		if (derail_end != 0.0f) {
-			player->field_ed4 = 2.0f;
+			player->base_camera_scale = 2.0f;
 			if (derail_end < now) {
 				derail_end = 0.0f;
 				remove_drops();
-				player->field_ed4 = 1.0f;
+				player->base_camera_scale = 1.0f;
 				start_anim(QR_ANIM_LUNGE);
 				spawn_search("s=%d?t=%d?Y=%d?n=%s", sid, 0x200000, 0x10, car_name.get_text());
 				mover_sub_train_car_e *car = (mover_sub_train_car_e *)spawn_search_get();
@@ -693,8 +693,8 @@ void boss_queenroach_e::swipe()
 			mult_point_matrix(&from, &from, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			mult_point_matrix(&to, &to, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			if (player->ray_collide(from, to, &hit, 0, 0, 0)) {
-				player->vf_102(1, swipe_damage, push_velocity, this, this);
-				player->sub_7acb0(push_velocity, 400);
+				player->take_damage(1, swipe_damage, push_velocity, this, this);
+				player->apply_push(push_velocity, 400);
 				snd_position(swipe_hit_sound, get_world_pos());
 				snd_play(swipe_hit_sound);
 				break;
@@ -744,9 +744,9 @@ void boss_queenroach_e::throw_barrel()
 	if (!barrel_spawned) {
 		if (attack_start + barrel_spawn_time < (float)server->loc_time) {
 			barrel_spawned = true;
-			barrel = (actor_proj_qr_barrel_e *)game_module->sub_e90e0(server, barrel_script, "qr_barrel");
-			barrel->field_c44 = true;
-			barrel->sub_39000(this, 10.0f, true, false);
+			barrel = (actor_proj_qr_barrel_e *)game_module->spawn_unsaved_script(server, barrel_script, "qr_barrel");
+			barrel->held = true;
+			barrel->ignore_contact(this, 10.0f, true, false);
 			barrel->damage = barrel_damage;
 			attach_actor("b_end01", barrel_bone, barrel);
 		}
@@ -769,8 +769,8 @@ void boss_queenroach_e::throw_barrel()
 			mult_vector_matrix(&velocity, &velocity, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			mult_point_matrix(&barrel->mass.r_position, &barrel->mass.r_position, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			barrel->set_transforms_dirty();
-			barrel->vf_134(velocity);
-			barrel->field_c44 = false;
+			barrel->launch_with_velocity(velocity);
+			barrel->held = false;
 		}
 	}
 	if (anims[QR_ANIM_THROW_LOW].active && skmod_anim_finished(anims[QR_ANIM_THROW_LOW].model, anims[QR_ANIM_THROW_LOW].anim)) {
@@ -802,7 +802,7 @@ void boss_queenroach_e::spit()
 		vec3_t direction;
 		ypr_2_cartes(&direction, mass.c_rotation);
 		direction = direction.rotate_delta(vec3_t(45.0f, 0.0f, 0.0f));
-		entity_t *entity = game_module->sub_e9120(server, classname_actor_proj_qr_acid, "qr_acid");
+		entity_t *entity = game_module->spawn_unsaved_entity(server, classname_actor_proj_qr_acid, "qr_acid");
 		if (entity && (entity->type & 2) && (entity->type_user & 0x400)) {
 			actor_proj_qr_acid_e *acid = (actor_proj_qr_acid_e *)entity;
 			acid->mass.r_position = spit_off;
@@ -815,7 +815,7 @@ void boss_queenroach_e::spit()
 			acid->queen = this;
 			acid->init();
 			acid->damage = spit_damage;
-			acid->sub_39000(this, 10.0f, true, false);
+			acid->ignore_contact(this, 10.0f, true, false);
 		}
 		snd_position(spit_sound, mass.r_position);
 		snd_play(spit_sound);
@@ -845,12 +845,12 @@ void boss_queenroach_e::begin_leap_swipe()
 	snd_stop(step_sound);
 	ypr_2_cartes(&push_velocity, mass.c_rotation);
 	push_velocity *= 300.0f;
-	camera_quake_e *quake = (camera_quake_e *)game_module->sub_e9120(game_module->get_game()->world, classname_camera_quake, 0);
+	camera_quake_e *quake = (camera_quake_e *)game_module->spawn_unsaved_entity(game_module->get_game()->world, classname_camera_quake, 0);
 	if (quake) {
 		quake->level = 50;
 		quake->ramp_time = 0.1f;
 		quake->init();
-		quake->vf_64();
+		quake->start_shake();
 	}
 }
 
@@ -865,8 +865,8 @@ void boss_queenroach_e::leap_swipe()
 			mult_point_matrix(&from, &from, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			mult_point_matrix(&to, &to, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			if (player->ray_collide(from, to, &hit, 0, 0, 0)) {
-				player->vf_102(1, swipe_damage, push_velocity, this, this);
-				player->sub_7acb0(push_velocity, 550);
+				player->take_damage(1, swipe_damage, push_velocity, this, this);
+				player->apply_push(push_velocity, 550);
 				break;
 			}
 		}
@@ -881,8 +881,8 @@ void boss_queenroach_e::leap_swipe()
 			mult_point_matrix(&from, &from, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			mult_point_matrix(&to, &to, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			if (player->ray_collide(from, to, &hit, 0, 0, 0)) {
-				player->vf_102(1, swipe_damage, push_velocity, this, this);
-				player->sub_7acb0(push_velocity, 450);
+				player->take_damage(1, swipe_damage, push_velocity, this, this);
+				player->apply_push(push_velocity, 450);
 				snd_position(swipe_hit_sound, get_world_pos());
 				snd_play(swipe_hit_sound);
 				break;
@@ -896,7 +896,7 @@ void boss_queenroach_e::leap_swipe()
 		swiping = false;
 		snd_play(step_sound);
 		collide_outside_bounds = false;
-		vf_98(mass.dimensions);
+		set_dimensions(mass.dimensions);
 	}
 }
 
@@ -915,7 +915,7 @@ void boss_queenroach_e::run_spit()
 		vec3_t direction;
 		ypr_2_cartes(&direction, mass.c_rotation);
 		direction = direction.rotate_delta(vec3_t(45.0f, 0.0f, 0.0f));
-		entity_t *entity = game_module->sub_e9120(server, classname_actor_proj_qr_acid, "qr_acid");
+		entity_t *entity = game_module->spawn_unsaved_entity(server, classname_actor_proj_qr_acid, "qr_acid");
 		if (entity && (entity->type & 2) && (entity->type_user & 0x400)) {
 			actor_proj_qr_acid_e *acid = (actor_proj_qr_acid_e *)entity;
 			acid->mass.r_position = runspit_off;
@@ -930,7 +930,7 @@ void boss_queenroach_e::run_spit()
 			acid->queen = this;
 			acid->init();
 			acid->damage = spit_damage;
-			acid->sub_39000(this, 10.0f, true, false);
+			acid->ignore_contact(this, 10.0f, true, false);
 		}
 		snd_position(spit_sound, mass.r_position);
 		snd_play(spit_sound);
@@ -962,8 +962,8 @@ void boss_queenroach_e::set_state(int new_state, const char *track_name)
 		track_point = 0;
 		set_transforms_dirty();
 		vulnerable = true;
-		game_module->sub_e7f10((int)(health - chase_health), 0, 0);
-		game_module->sub_e7f30((int)(health - chase_health));
+		game_module->set_boss_bar((int)(health - chase_health), 0, 0);
+		game_module->set_boss_bar_value((int)(health - chase_health));
 		set_height_scale(0.75f);
 		snd_position(ambient_sound, get_world_pos());
 		snd_play(ambient_sound);
@@ -972,7 +972,7 @@ void boss_queenroach_e::set_state(int new_state, const char *track_name)
 		break;
 	}
 	case QR_STATE_TRAIN: {
-		vf_96();
+		resume_gameplay();
 		snd_position(step_sound, get_world_pos());
 		snd_play(step_sound);
 		spawn_search("s=%d?t=%d?Y=%d?n=%s", sid, 0x200000, 0x80, track_name);
@@ -1006,9 +1006,9 @@ void boss_queenroach_e::set_state(int new_state, const char *track_name)
 	}
 }
 
-void boss_queenroach_e::vf_95()
+void boss_queenroach_e::suspend_gameplay()
 {
-	actor_mover_e::vf_95();
+	actor_mover_e::suspend_gameplay();
 	for (int i = 0; i < QR_ANIM_COUNT; i++) {
 		if (anims[i].active) {
 			skmod_remove_anim(anims[i].model, anims[i].anim);
@@ -1017,9 +1017,9 @@ void boss_queenroach_e::vf_95()
 	}
 }
 
-void boss_queenroach_e::vf_96()
+void boss_queenroach_e::resume_gameplay()
 {
-	actor_mover_e::vf_96();
+	actor_mover_e::resume_gameplay();
 }
 
 void boss_queenroach_e::draw(const vec3_t &camera)
@@ -1035,7 +1035,7 @@ void boss_queenroach_e::draw(const vec3_t &camera)
 		for (int i = 0; i < attachment_count; i++)
 			skmod_set_model_enabled(attachments[i], model_enabled);
 	}
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		rend_set_projection_type(PM_FRUSTUM);
 		if (swiping && swiped) {
 			int count = anims[QR_ANIM_SWIPE_HIGH].active || anims[QR_ANIM_LEAP_SWIPE].active ? 2 : 4;
@@ -1056,7 +1056,7 @@ void boss_queenroach_e::draw(const vec3_t &camera)
 	}
 }
 
-vec3_t boss_queenroach_e::vf_94(float *radius)
+vec3_t boss_queenroach_e::get_hit_sphere(float *radius)
 {
 	if (collide_outside_bounds) {
 		*radius = mass.dimensions[0];
@@ -1073,11 +1073,11 @@ vec3_t boss_queenroach_e::vf_94(float *radius)
 
 void boss_queenroach_e::drop_ammo(vec3_t position, float duration)
 {
-	class_132820 *ammo = (class_132820 *)srv_spawn_script(server, "scripts/pwrup/sglopp.sc", 0);
+	powerup_e *ammo = (powerup_e *)srv_spawn_script(server, "scripts/pwrup/sglopp.sc", 0);
 	if (ammo) {
 		ammo->mass.r_position = position;
 		if (ammo->type_user & 0x10)
-			ammo->field_b38 = mass.r_position;
+			ammo->last_track_origin = mass.r_position;
 		if (ammo->type_user & 4) {
 			ammo->apply_acceleration(vec3_t(0.0f, 100.0f, 0.0f));
 			ammo->gravity_disabled = false;
@@ -1095,7 +1095,7 @@ void boss_queenroach_e::drop_ammo(vec3_t position, float duration)
 		sprintf(pin_name, "ammo_picked_up%i", drop_number++);
 		regp(drop->picked_up, pin_name);
 		sprintf(pin_name, "%s.%s", name, drop->picked_up->name);
-		((class_132820 *)drop->object)->picked_up_pin.connect(pin_name);
+		((powerup_e *)drop->object)->picked_up_pin.connect(pin_name);
 		drop->picked_up->reset();
 		drops.append(drop);
 		if (drops.get_count() > 3) {

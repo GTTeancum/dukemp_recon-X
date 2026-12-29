@@ -1,11 +1,11 @@
-// jetpack: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// jetpack: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_JETPACK_E_H
 #define GAME_JETPACK_E_H
-#include "game/gen/class_132820.h"
+#include "game/gen/powerup_e.h"
 
 extern const char *classname_jetpack;
 
-class jetpack_e : public class_132820 {	// size 0xd14
+class jetpack_e : public powerup_e {	// size 0xd14
 public:
 	jetpack_e();
 	virtual ~jetpack_e();

@@ -1,4 +1,4 @@
-// decal_scaled: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// decal_scaled: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_DECAL_SCALED_E_H
 #define GAME_DECAL_SCALED_E_H
 #include "game/gen/decal_wrap_e.h"

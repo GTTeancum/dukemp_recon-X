@@ -23,12 +23,12 @@ const char *nand_4_e::get_classname()
 
 void nand_4_e::handler()
 {
-	if (input1.changed || input2.changed || input3.changed || field_21c.changed) {
-		output.send(sid, uid, (input1.value && input2.value && input3.value && field_21c.value));
+	if (input1.changed || input2.changed || input3.changed || input4.changed) {
+		output.send(sid, uid, (input1.value && input2.value && input3.value && input4.value));
 		input1.reset();
 		input2.reset();
 		input3.reset();
-		field_21c.reset();
+		input4.reset();
 	}
 }
 
@@ -40,7 +40,7 @@ void nand_4_e::store_user_state(void *file)
 	vfs_write(file, &value, 1);
 	value = input3.value;
 	vfs_write(file, &value, 1);
-	value = field_21c.value;
+	value = input4.value;
 	vfs_write(file, &value, 1);
 	value = output.value;
 	vfs_write(file, &value, 1);
@@ -56,7 +56,7 @@ void nand_4_e::restore_user_state(void *file)
 	vfs_read(file, &value, 1);
 	input3.value = value;
 	vfs_read(file, &value, 1);
-	field_21c.value = value;
+	input4.value = value;
 	vfs_read(file, &value, 1);
 	output.value = value;
 }

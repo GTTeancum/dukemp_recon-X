@@ -24,10 +24,10 @@ void player_state_1_t::think(actor_player_e *p)
 		delta = viewer->get_world_pos() - p->get_world_pos();
 		p->mass.axial.inverse.mult_vector(&delta);
 		if (delta[0] < 0.0f)
-			p->sub_77620(18);
+			p->request_additive_anim(18);
 		else
-			p->sub_77620(17);
+			p->request_additive_anim(17);
 	}
 	if ((float)p->server->loc_time - time > 5.0f)
-		p->sub_775d0(3);
+		p->set_state(3);
 }

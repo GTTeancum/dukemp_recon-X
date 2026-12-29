@@ -15,9 +15,9 @@ actor_proj_mduke_r_e::actor_proj_mduke_r_e()
 {
 	type_user |= 0x400000;
 	time_left = 10.0f;
-	field_c08 = 0;
-	field_c0c = 1.0f;
-	field_c10 = 3.0f;
+	engine_sound = 0;
+	homing_countdown = 1.0f;
+	boost_countdown = 3.0f;
 	model_scale[0] = 0.5f;
 	model_scale[1] = 0.5f;
 	model_scale[2] = 0.5f;
@@ -32,7 +32,7 @@ static const float mduke_r_turn_rate = 140.0f;	// name ours
 void actor_proj_mduke_r_e::init()
 {
 	actor_proj_prpg_e::init();
-	vf_98(vec3_t(20.0f, 20.0f, 20.0f));
+	set_dimensions(vec3_t(20.0f, 20.0f, 20.0f));
 	mass.coll_matcher.reset_rules(true);
 	mass.stop_matcher.reset_rules(true);
 	mass.coll_matcher.deny_superset(0x100, 0x10000, false);
@@ -41,48 +41,48 @@ void actor_proj_mduke_r_e::init()
 	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
 	mass.coll_matcher.deny_superset(2, 0x20000000, false);
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
-	field_c08 = snd_new("sounds/e08/weap/mduke_r_loop.ogg", 5, server);
+	engine_sound = snd_new("sounds/e08/weap/mduke_r_loop.ogg", 5, server);
 }
 
 void actor_proj_mduke_r_e::destroy()
 {
 	actor_proj_prpg_e::destroy();
-	if (field_c08) {
-		snd_delete(field_c08);
+	if (engine_sound) {
+		snd_delete(engine_sound);
 	}
-	field_c08 = 0;
+	engine_sound = 0;
 }
 
-void actor_proj_mduke_r_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void actor_proj_mduke_r_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (source != this && owner != this && !type)
-		vf_136(get_world_pos());
+		detonate_at(get_world_pos());
 }
 
 void actor_proj_mduke_r_e::c_handler()
 {
 	float dt = get_tdelta();
 	actor_proj_prpg_e::c_handler();
-	field_c0c -= dt;
-	field_c10 -= dt;
-	if (field_c08) {
-		snd_position(field_c08, get_world_pos());
-		if (!snd_playing(field_c08))
-			snd_play(field_c08);
-		if (field_c10 <= 0.0f)
-			snd_rate(field_c08, 1.5f);
+	homing_countdown -= dt;
+	boost_countdown -= dt;
+	if (engine_sound) {
+		snd_position(engine_sound, get_world_pos());
+		if (!snd_playing(engine_sound))
+			snd_play(engine_sound);
+		if (boost_countdown <= 0.0f)
+			snd_rate(engine_sound, 1.5f);
 	}
 	vec3_t target, velocity;
 	vec3_t offset(0.0f, 0.0f, 0.0f);	// unused, removed by the compiler; the constructor counts for inlining
-	if (game_module->sub_e7060(server)) {
-		target = game_module->sub_e7060(server)->get_world_pos();
-		target[1] -= game_module->sub_e7060(server)->mass.dimensions[1] * 0.5f;
+	if (game_module->get_local_player(server)) {
+		target = game_module->get_local_player(server)->get_world_pos();
+		target[1] -= game_module->get_local_player(server)->mass.dimensions[1] * 0.5f;
 	}
-	if (field_c0c <= 0.0f && field_c10 > 0.0f) {
+	if (homing_countdown <= 0.0f && boost_countdown > 0.0f) {
 		vec3_t dir = target - get_world_pos();
-		sub_42cc0(mass.position_velocity, dir, mduke_r_turn_rate, dt);
+		steer_velocity(mass.position_velocity, dir, mduke_r_turn_rate, dt);
 	}
-	if (field_c10 <= 0.0f) {
+	if (boost_countdown <= 0.0f) {
 		velocity = mass.position_velocity;
 		velocity.normalize();
 		mass.position_velocity += velocity * 1500.0f * get_tdelta();
@@ -94,7 +94,7 @@ void actor_proj_mduke_r_e::c_handler()
 }
 
 // Turns a velocity toward a direction by at most rate degrees per second.
-void actor_proj_mduke_r_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, float rate, float dt)
+void actor_proj_mduke_r_e::steer_velocity(vec3_t &velocity, const vec3_t &direction, float rate, float dt)
 {
 	vec3_t turn(0.0f, 0.0f, 0.0f);
 	vec3_t rotation;
@@ -105,7 +105,7 @@ void actor_proj_mduke_r_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, 
 	to = direction;
 	to.rotate_delta(rotation);
 	cartes_2_ypr(&to, to);
-	sub_491c0(to);
+	wrap_yaw_pitch(to);
 	if (to[0] < 0.0f)
 		turn[0] = V_MAX(to[0], -rate);
 	else
@@ -120,7 +120,7 @@ void actor_proj_mduke_r_e::sub_42cc0(vec3_t &velocity, const vec3_t &direction, 
 void actor_proj_mduke_r_e::draw(const vec3_t &camera)
 {
 	actor_proj_prpg_e::draw(camera);
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		matrix_t m;
 		m.unify();
 		m.translate(get_world_pos());
@@ -131,7 +131,7 @@ void actor_proj_mduke_r_e::draw(const vec3_t &camera)
 	}
 }
 
-void actor_proj_mduke_r_e::sub_491c0(vec3_t &ypr)
+void actor_proj_mduke_r_e::wrap_yaw_pitch(vec3_t &ypr)
 {
 	ypr[0] = (float)fmod(ypr[0], 360.0f);
 	ypr[1] = (float)fmod(ypr[1], 360.0f);

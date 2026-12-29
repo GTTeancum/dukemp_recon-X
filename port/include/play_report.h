@@ -8,8 +8,8 @@
 #include "game/gen/boss_queenroach_e.h"
 #include "game/gen/boss_wozma_e.h"
 #include "game/gen/breakable_e.h"
-#include "game/gen/class_12b838.h"
-#include "game/gen/class_138490.h"
+#include "game/gen/monst_base_e.h"
+#include "game/gen/game_track_base_e.h"
 #include "game/gen/game_track_e.h"
 #include "game/gen/obstacle_e.h"
 #include "game/gen/roach_pod_e.h"
@@ -23,8 +23,8 @@ static float play_health(entity_t *e, int *state)
 	*state = 0;
 	if ((e->type & 2) && (e->type_user & 0x100)) {
 		actor_player_e *p = (actor_player_e *)e;
-		*state = p->field_b7c;
-		return p->field_111c ? (float)p->field_111c->health : -1.0f;
+		*state = p->state_id;
+		return p->live_stats ? (float)p->live_stats->health : -1.0f;
 	}
 	if (play_is(e, "boss_porkchopper")) {
 		*state = ((boss_porkchopper_e *)e)->started;
@@ -47,8 +47,8 @@ static float play_health(entity_t *e, int *state)
 	if (play_is(e, "breakable") || play_is(e, "breakable_adv") || play_is(e, "breakable_obstacle"))
 		return (float)((breakable_e *)e)->health;
 	if (!strncmp(e->get_classname() ? e->get_classname() : "", "monst_", 6) && (e->type_user & 0x20)) {
-		*state = ((class_12b838 *)e)->state;
-		return ((class_12b838 *)e)->health;
+		*state = ((monst_base_e *)e)->state;
+		return ((monst_base_e *)e)->health;
 	}
 	return -1.0f;
 }
@@ -80,7 +80,7 @@ static entity_t *play_find(const char *id)
 
 static actor_player_e *play_player()
 {
-	return game_module->game->world ? game_module->sub_e7060(game_module->game->world) : 0;
+	return game_module->game->world ? game_module->get_local_player(game_module->game->world) : 0;
 }
 
 static void play_say_entity(entity_t *e)
@@ -100,7 +100,7 @@ static void play_say_entity(entity_t *e)
 }
 
 // An area: active, its corners in the world, and points inside it that lie on a track of the player, each with the height of the ground below
-static void play_area(class_1379c8 *a)
+static void play_area(area_active_e *a)
 {
 	vec3_t min, max, low, high, p, q;
 	int found = 0;
@@ -122,7 +122,7 @@ static void play_area(class_1379c8 *a)
 	tracks.init_mm(16, &game_module->mm);
 	spawn_search("s=%d?t=%d?Y=%d", a->sid, 0x20, 1);
 	for (entity_t *e = spawn_search_get(); e; e = spawn_search_get())
-		if (((class_138490 *)e)->area_active.value)
+		if (((game_track_base_e *)e)->area_active.value)
 			tracks.append(e);
 	spawn_search_stop();
 	enum { N = 7 };
@@ -133,9 +133,9 @@ static void play_area(class_1379c8 *a)
 		if (!a->inside(p))
 			continue;
 		for (vptrlist_t::node_t *node = tracks.get_first(); node; node = tracks.get_next(node)) {
-			class_138490 *track = (class_138490 *)vptrlist_t::get_ptr(node);
+			game_track_base_e *track = (game_track_base_e *)vptrlist_t::get_ptr(node);
 			q = p;
-			track->vf_123(&q);
+			track->project_point_to_track(&q);
 			q[1] = p[1];
 			if (!a->inside(q))
 				continue;
@@ -158,13 +158,13 @@ static void play_near(const vec3_t &place)
 	tracks.init_mm(16, &game_module->mm);
 	spawn_search("s=%d?t=%d?Y=%d", player->sid, 0x20, 1);
 	for (entity_t *e = spawn_search_get(); e; e = spawn_search_get())
-		if (((class_138490 *)e)->area_active.value)
+		if (((game_track_base_e *)e)->area_active.value)
 			tracks.append(e);
 	spawn_search_stop();
 	for (vptrlist_t::node_t *node = tracks.get_first(); node; node = tracks.get_next(node)) {
-		class_138490 *track = (class_138490 *)vptrlist_t::get_ptr(node);
+		game_track_base_e *track = (game_track_base_e *)vptrlist_t::get_ptr(node);
 		vec3_t q = place;
-		track->vf_123(&q);
+		track->project_point_to_track(&q);
 		q[1] = place[1];
 		vec3_t to = q - vec3_t(0.0f, 1000.0f, 0.0f), hit = to;
 		bool ground = phys_ray_collide(track->server, q, to, &hit, &player->mass.stop_matcher, &player->mass.stop_matcher);
@@ -175,23 +175,23 @@ static void play_near(const vec3_t &place)
 
 static void play_say_player(actor_player_e *p)
 {
-	const player_stats_t *s = p->field_111c;
+	const player_stats_t *s = p->live_stats;
 	const vec3_t &pos = p->get_world_pos();
 	port_say("uid\t%d", p->uid);
 	port_say("pos\t%.2f %.2f %.2f", pos[0], pos[1], pos[2]);
 	port_say("yaw\t%.1f", p->mass.c_rotation[1]);
 	port_say("rotation\t%.1f %.1f %.1f", p->mass.c_rotation[0], p->mass.c_rotation[1], p->mass.c_rotation[2]);
 	port_say("size\t%.1f %.1f %.1f", p->mass.dimensions[0], p->mass.dimensions[1], p->mass.dimensions[2]);
-	port_say("state\t%d", p->field_b7c);
-	port_say("anim\t%d", p->field_c10);
-	port_say("busy\t%d", p->field_c1c);
+	port_say("state\t%d", p->state_id);
+	port_say("anim\t%d", p->main_anim_state);
+	port_say("busy\t%d", p->additive_state);
 	port_say("ground\t%d", (int)p->on_ground);
-	port_say("held\t%d", (int)p->field_a14);
+	port_say("held\t%d", (int)p->is_suspended);
 	port_say("ended\t%d", (int)p->field_ec0);
-	port_say("track\t%s", p->field_b20 ? p->field_b20->name : "");
-	port_say("restart\t%.2f", p->field_e0c);
-	port_say("hand\t%d", p->field_df0 ? p->field_df0->weapon : -1);
-	port_say("next\t%d", p->field_df4 ? p->field_df4->weapon : -1);
+	port_say("track\t%s", p->current_track ? p->current_track->name : "");
+	port_say("restart\t%.2f", p->respawn_countdown);
+	port_say("hand\t%d", p->held_weapon ? p->held_weapon->weapon : -1);
+	port_say("next\t%d", p->pending_weapon ? p->pending_weapon->weapon : -1);
 	if (!s)
 		return;
 	port_say("health\t%d", s->health);
@@ -218,22 +218,22 @@ static void play_say_game()
 	port_say("mode\t%d", g->mode);
 	port_say("next_mode\t%d", g->next_mode);
 	port_say("map\t%s", g->world ? g->world->name : "");
-	port_say("entering\t%d", g->field_534);
+	port_say("entering\t%d", g->map_entry_step);
 	port_say("asleep\t%d", (int)g->maps_asleep);
 	port_say("requests\t%d", g->requests.get_count());
 	port_say("demo\t%d", g->demo_file != 0);
 	port_say("skip\t%d", g->skipable_script != 0);
-	port_say("credits\t%.1f", g->field_5b4);
-	port_say("fade\t%.2f", game_module->sub_e71b0());
+	port_say("credits\t%.1f", g->credits_start_time);
+	port_say("fade\t%.2f", game_module->get_black_fade());
 	port_say("letterbox\t%d", game_module->letterbox_count);
 	port_say("loc_time\t%.3f", g->world ? g->world->loc_time : 0.0);
 	for (vptrlist_t::node_t *node = g->maps.get_first(); node; node = node->next)
 		port_say("loaded\t%s", ((entity_proc_t *)node->ptr)->name);
 	port_say("name\t%s", s->name);
 	port_say("difficulty\t%d", s->difficulty);
-	port_say("cheated\t%d", (int)s->unk_24[s->difficulty]);
+	port_say("cheated\t%d", (int)s->cheats_used[s->difficulty]);
 	port_say("checkpoint\t%s\t%s\t%d", s->checkpoint_map, s->checkpoint_name, s->checkpoint_track);
-	port_say("started\t%d", (int)s->field_2a770);
+	port_say("started\t%d", (int)s->can_save_progress);
 	entity_t *view = wm_get_object(0);
 	port_say("view\t%s\t%s", view ? view->get_classname() : "", view ? view->name : "");
 	entity_t *input = wm_get_input(0);
@@ -274,7 +274,7 @@ static void play_ask(const char *what)
 			play_say_entity(e);
 	} else if (sscanf(what, "area %63s", id) == 1) {
 		if ((e = play_find(id)) != 0 && (e->type & 0x20))
-			play_area((class_1379c8 *)e);
+			play_area((area_active_e *)e);
 	} else if (sscanf(what, "track %63s", id) == 1) {
 		if ((e = play_find(id)) != 0 && (play_is(e, "game_track") || play_is(e, "game_track_auto"))) {
 			game_track_e *track = (game_track_e *)e;
@@ -299,7 +299,7 @@ static void play_ask(const char *what)
 	} else if (sscanf(what, "monster %63s", id) == 1) {
 		int state;
 		if ((e = play_find(id)) != 0 && !strncmp(e->get_classname(), "monst_", 6) && play_health(e, &state) != -1.0f) {
-			class_12b838 *m = (class_12b838 *)e;
+			monst_base_e *m = (monst_base_e *)e;
 			port_say("sees\t%d", (int)m->flags.sees_player);
 			port_say("alert\t%d", (int)m->flags.alert);
 			port_say("dead\t%d", (int)m->flags.dead);
@@ -318,9 +318,9 @@ static void play_ask(const char *what)
 	} else if (sscanf(what, "place %f %f %f %f", &x, &y, &z, &yaw) == 4) {
 		// The way of the game itself to bring the player to another place (map_change_e, area_teleport_e)
 		if ((player = play_player()) != 0) {
-			if (player->field_b7c != 3 && player->field_b7c != 13)
-				player->sub_775d0(3);
-			player->vf_134(vec3_t(x, y, z), vec3_t(0.0f, yaw, 0.0f));
+			if (player->state_id != 3 && player->state_id != 13)
+				player->set_state(3);
+			player->teleport_to(vec3_t(x, y, z), vec3_t(0.0f, yaw, 0.0f));
 		}
 	}
 }
@@ -412,8 +412,8 @@ static void reach(const vec3_t &pos, float *right, float *left)
 	if (camera)
 		camera->build_camera_matrices(&view, &inverse);
 	view.mult_vector(&side, vec3_t(1.0f, 0.0f, 0.0f));
-	*right = game_module->sub_e8540(pos, side, 5000.0f);
-	*left = game_module->sub_e8540(pos, side * -1.0f, 5000.0f);
+	*right = game_module->clip_ray_to_view_sides(pos, side, 5000.0f);
+	*left = game_module->clip_ray_to_view_sides(pos, side * -1.0f, 5000.0f);
 }
 
 static bool reach_known = (port_reach = reach) != 0;
@@ -428,7 +428,7 @@ static bool mind(entity_t *e, unsigned int *v)
 		return false;
 	memcpy(&v[0], &health, 4);
 	v[1] = state;
-	v[2] = e->type_user & 0x100 ? ((actor_player_e *)e)->field_c10 : e->type_user & 0x20 ? ((class_12b838 *)e)->anim : 0;
+	v[2] = e->type_user & 0x100 ? ((actor_player_e *)e)->main_anim_state : e->type_user & 0x20 ? ((monst_base_e *)e)->anim : 0;
 	return health != -1.0f;
 }
 

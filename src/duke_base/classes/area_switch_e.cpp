@@ -23,7 +23,7 @@ static int def_animation_type = 0;
 static int def_off_value = 0;
 static bool def_start_on = false;
 
-evalue_def_t area_switch_e::evd_switch_type = { class_1379c8::last_evalue_def(), "switch_type", 0, &def_switch_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, switch_type), -1, -1, 0, ME_INT, (void *)enum_switch_type };
+evalue_def_t area_switch_e::evd_switch_type = { area_active_e::last_evalue_def(), "switch_type", 0, &def_switch_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_switch_e, switch_type), -1, -1, 0, ME_INT, (void *)enum_switch_type };
 evalue_def_t area_switch_e::evd_on_value = { &area_switch_e::evd_switch_type, "on_value", 0, &def_on_value, ET_INT, 0x0, sizeof(int), -1, offsetof(area_switch_e, on_value), -1, -1, 0, ME_INT, 0 };
 evalue_def_t area_switch_e::evd_off_value = { &area_switch_e::evd_on_value, "off_value", 0, &def_off_value, ET_INT, 0x0, sizeof(int), -1, offsetof(area_switch_e, off_value), -1, -1, 0, ME_INT, 0 };
 evalue_def_t area_switch_e::evd_start_on = { &area_switch_e::evd_off_value, "start_on", 0, &def_start_on, ET_BOOL, 0x0, 1, -1, offsetof(area_switch_e, start_on), -1, -1, 0, ME_BOOL, 0 };
@@ -54,11 +54,11 @@ area_switch_e::area_switch_e()
 	hint_arrow = def_hint_arrow;
 	strcpy(sound_on, "sounds/e01/other/switch01_on.ogg");
 	strcpy(sound_off, "sounds/e01/other/switch01_off.ogg");
-	field_c6c = 0;
-	field_c70 = 0;
-	field_af4 = false;
-	field_c64 = 0;
-	field_c68 = 0;
+	on_sound = 0;
+	off_sound = 0;
+	is_on = false;
+	button_pressed = 0;
+	button_held = 0;
 	s_role = (ent_role_t)3;
 	c_role = (ent_role_t)2;
 }
@@ -72,30 +72,30 @@ area_switch_e::~area_switch_e()
 void area_switch_e::init()
 {
 	object_e::init();
-	field_af4 = start_on;
+	is_on = start_on;
 	if (sound_type != 1) {
-		field_c6c = snd_new(sound_on, 1, server);
-		field_c70 = snd_new(sound_off, 1, server);
+		on_sound = snd_new(sound_on, 1, server);
+		off_sound = snd_new(sound_off, 1, server);
 	}
 }
 
 void area_switch_e::destroy()
 {
 	entity_t::destroy();
-	if (field_c6c) {
-		snd_delete(field_c6c);
+	if (on_sound) {
+		snd_delete(on_sound);
 	}
-	if (field_c70) {
-		snd_delete(field_c70);
+	if (off_sound) {
+		snd_delete(off_sound);
 	}
 }
 
-bool area_switch_e::vf_115()
+bool area_switch_e::can_press()
 {
 	bool result = false;
 	switch (switch_type) {
 	case 2:
-		if (field_af4)
+		if (is_on)
 			break;
 	case 0:
 	case 1:
@@ -120,7 +120,7 @@ bool area_switch_e::edit_val_changed(const char *name, int index, const char *va
 
 void area_switch_e::s_handler()
 {
-	class_138a88::s_handler();
+	area_player_e::s_handler();
 	if (trigger_type != 1) {
 		unsigned int flags = 0;
 		if (trigger_type == 0 || trigger_type == 3)
@@ -130,18 +130,18 @@ void area_switch_e::s_handler()
 		spawn_search("s=%d?t=%d?g=%d", sid, 2, flags);
 		entity_t *entity;
 		while ((entity = spawn_search_get()) != 0)
-			vf_111((actor_player_e *)entity);
+			handle_actor((actor_player_e *)entity);
 		spawn_search_stop();
 	}
 }
 
-void area_switch_e::vf_111(actor_player_e *player)
+void area_switch_e::handle_actor(actor_player_e *player)
 {
-	unsigned char old_state = field_af4;
-	bool state = field_af4;
+	unsigned char old_state = is_on;
+	bool state = is_on;
 	bool force = false;
 	if ((!(player->type_user & 0x100) || trigger_type == 0 || trigger_type == 1) && area_active.value && (server->flags & 8)) {
-		bool inside = vf_110(player);
+		bool inside = overlaps_entity(player);
 		bool was_inside = users.find_ptr_try(player, 0) != 0;
 		if (inside) {
 			if (!was_inside)
@@ -153,24 +153,24 @@ void area_switch_e::vf_111(actor_player_e *player)
 		switch (switch_type) {
 		case 0:
 			if (state) {
-				if (!inside || !field_c64)
+				if (!inside || !button_pressed)
 					state = false;
-			} else if (inside && field_c64)
+			} else if (inside && button_pressed)
 				state = true;
 			break;
 		case 1:
 			if (!state) {
-				if (inside && field_c64 && !field_c68)
+				if (inside && button_pressed && !button_held)
 					state = true;
-			} else if (inside && field_c64 && !field_c68)
+			} else if (inside && button_pressed && !button_held)
 				state = false;
 			break;
 		case 2:
-			if (!state && inside && field_c64)
+			if (!state && inside && button_pressed)
 				state = true;
 			break;
 		case 3:
-			if (inside && field_c64 && !field_c68) {
+			if (inside && button_pressed && !button_held) {
 				state = true;
 				force = true;
 			}
@@ -209,7 +209,7 @@ void area_switch_e::vf_111(actor_player_e *player)
 	}
 }
 
-void area_switch_e::vf_116(snd_element_t *sound)
+void area_switch_e::play_switch_sound(snd_element_t *sound)
 {
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	if (sound) {
@@ -228,17 +228,17 @@ void area_switch_e::vf_116(snd_element_t *sound)
 void area_switch_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_1379c8::store_user_state(file);
+	area_active_e::store_user_state(file);
 	vfs_write(file, &version, 4);
-	vfs_write(file, &field_af4, 1);
+	vfs_write(file, &is_on, 1);
 }
 
 void area_switch_e::restore_user_state(void *file)
 {
-	class_1379c8::restore_user_state(file);
+	area_active_e::restore_user_state(file);
 	int version;
 	vfs_read(file, &version, 4);
-	vfs_read(file, &field_af4, 1);
+	vfs_read(file, &is_on, 1);
 }
 
 void area_switch_e::net_recv_update(bool)
@@ -250,28 +250,28 @@ void area_switch_e::net_recv_update(bool)
 			force = true;
 			state -= 2;
 		}
-		if (state != field_af4 || force) {
+		if (state != is_on || force) {
 			if (state) {
 				signal.send(sid, uid, on_value);
 				if (sound_type == 0)
-					vf_116(field_c6c);
-				field_af4 = true;
+					play_switch_sound(on_sound);
+				is_on = true;
 			} else {
 				signal.send(sid, uid, off_value);
 				if (sound_type == 0)
-					vf_116(field_c70);
-				field_af4 = false;
+					play_switch_sound(off_sound);
+				is_on = false;
 			}
 		}
 	}
 }
 
-void area_switch_e::vf_113(int a1)
+void area_switch_e::set_button_pressed(int a1)
 {
-	field_c64 = a1;
+	button_pressed = a1;
 }
 
-void area_switch_e::vf_114(int a1)
+void area_switch_e::set_button_held(int a1)
 {
-	field_c68 = a1;
+	button_held = a1;
 }

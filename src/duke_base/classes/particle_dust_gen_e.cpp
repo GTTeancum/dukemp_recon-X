@@ -61,7 +61,7 @@ particle_dust_gen_e::~particle_dust_gen_e()
 void particle_dust_gen_e::init()
 {
 	particle_e::init();
-	particles = (int)(game_module->sub_e7f40() * particles);
+	particles = (int)(game_module->get_effects_scale() * particles);
 	if (!particles)
 		particles = 1;
 }
@@ -80,7 +80,7 @@ void particle_dust_gen_e::handler()
 {
 	particle_e::handler();
 	vec3_t gravity;
-	game_module->sub_e7e00(this, &gravity);
+	game_module->get_gravity_force(this, &gravity);
 	gravity *= gravity_scale;
 	if (!used) {
 		for (int i = 0; i < particles; i++) {

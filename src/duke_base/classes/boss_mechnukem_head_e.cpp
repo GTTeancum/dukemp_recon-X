@@ -12,7 +12,7 @@
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_mduke_ray_e.h"
 #include "game/gen/area_damage_e.h"
-#include "game/gen/class_12d858.h"
+#include "game/gen/actor_proj_damage_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/jet_exhaust_e.h"
 #include "game/gen/mover_elect_e.h"
@@ -60,8 +60,8 @@ boss_mechnukem_head_e::boss_mechnukem_head_e()
 {
 	type_user |= 0x1000000;
 	strcpy(name, classname_boss_mechnukem_head);
-	if (game_module->sub_e6d10(DEF_BOSSES))
-		def = game_module->sub_e6d10(DEF_BOSSES)->find(classname_boss_mechnukem_head, -1);
+	if (game_module->get_def_pool(DEF_BOSSES))
+		def = game_module->get_def_pool(DEF_BOSSES)->find(classname_boss_mechnukem_head, -1);
 	CHECK_DEF();
 	sounds.init_mm(16, &game_module->mm);
 	memset(channels, 0, sizeof(channels));
@@ -95,9 +95,9 @@ boss_mechnukem_head_e::boss_mechnukem_head_e()
 	charge_rays.assign(PA_input);
 	charge_rays.set_type(PT_logical);
 	regp(&charge_rays, "charge_rays");
-	vf_98(def->get_anglepoint("dimensions", -1));
+	set_dimensions(def->get_anglepoint("dimensions", -1));
 	gravity_disabled = true;
-	field_a15 = true;
+	use_rotated_collision = true;
 	attached = false;
 	rocket_time = 0.0f;
 	torpedo_time = 0.0f;
@@ -186,7 +186,7 @@ void boss_mechnukem_head_e::init()
 		const char *file = strchr(value, ';') + 1;
 		v_strncpy(text, value, sizeof(text));
 		text[file - value - 1] = 0;
-		sound->group = game_module->sub_e7720(text);
+		sound->group = game_module->get_name_check(text);
 		sound->file = file;
 		snd_delete(snd_new(file, 1, (entity_proc_t *)-1));
 		sounds.append(sound);
@@ -221,7 +221,7 @@ void boss_mechnukem_head_e::init()
 	finger->init(20);
 	finger->active = false;
 	for (unsigned int k = 0; (int)k < 3; k++) {
-		jets[k] = (jet_exhaust_e *)game_module->sub_e9120(server, classname_jet_exhaust, 0);
+		jets[k] = (jet_exhaust_e *)game_module->spawn_unsaved_entity(server, classname_jet_exhaust, 0);
 		if (jets[k]) {
 			jets[k]->mass.r_position = def->get_anglepoint("jet_pos", k);
 			jets[k]->set_transforms_dirty();
@@ -454,7 +454,7 @@ void boss_mechnukem_head_e::check_pins()
 // Plays one of the sounds of a group.
 void boss_mechnukem_head_e::play_sound(int channel, const char *group, bool loop)
 {
-	unsigned char id = game_module->sub_e7720(group);
+	unsigned char id = game_module->get_name_check(group);
 	const char *file = 0;
 	int count = 0;
 	for (vptrlist_t::node_t *pos = sounds.get_first(); pos; pos = sounds.get_next(pos)) {
@@ -602,7 +602,7 @@ void boss_mechnukem_head_e::run_break()
 			state_time = (float)server->loc_time;
 		} else {
 			vec3_t gravity;
-			game_module->sub_e7e00(this, &gravity);
+			game_module->get_gravity_force(this, &gravity);
 			force_insert(gravity * 0.7f, (float)get_tdelta());
 		}
 		return;
@@ -701,7 +701,7 @@ void boss_mechnukem_head_e::run_hover()
 // The head sits on the torso and launches a torpedo.
 void boss_mechnukem_head_e::run_link()
 {
-	actor_player_e *player = game_module->sub_e7060(server);	// not used, but the call is in the original
+	actor_player_e *player = game_module->get_local_player(server);	// not used, but the call is in the original
 	move_state = 0;
 	if (finger)
 		finger->active = false;
@@ -977,10 +977,10 @@ void boss_mechnukem_head_e::update_health_bar()
 		break;
 	}
 	if (value <= 0.0f)
-		game_module->sub_e7f10(0, 0, 0);
+		game_module->set_boss_bar(0, 0, 0);
 	else
-		game_module->sub_e7f10((int)full, 0, 0);
-	game_module->sub_e7f30((int)value);
+		game_module->set_boss_bar((int)full, 0, 0);
+	game_module->set_boss_bar_value((int)value);
 }
 
 void boss_mechnukem_head_e::start_rocket()
@@ -996,7 +996,7 @@ void boss_mechnukem_head_e::launch_rocket()
 	vec3_t pos;
 	vec3_t direction;
 	sprintf(name, "proj_mduke_r_%d", number++);
-	entity_t *entity = game_module->sub_e90e0(server, "scripts/proj/mduke_r.sc", name);
+	entity_t *entity = game_module->spawn_unsaved_script(server, "scripts/proj/mduke_r.sc", name);
 	if (entity) {
 		pos.set(0.0f, -100.0f, mass.dimensions[2] + 20.0f);
 		direction.set(0.0f, 0.0f, 1.0f);
@@ -1004,11 +1004,11 @@ void boss_mechnukem_head_e::launch_rocket()
 		mass.axial.matrix.mult_vector(&direction);
 		play_sound(1, "rocketl", false);
 		if (entity->type & 2 && entity->type_user & 0x400) {
-			class_12d858 *rocket = (class_12d858 *)entity;
+			actor_proj_damage_e *rocket = (actor_proj_damage_e *)entity;
 			rocket->mass.r_position = pos;
 			rocket->apply_acceleration(direction * 150.0f);
-			rocket->sub_39980(this);
-			rocket->sub_39000(this, 3.0f, true, false);
+			rocket->set_shooter(this);
+			rocket->ignore_contact(this, 3.0f, true, false);
 			rocket->damage = 18.0f;
 		}
 	}
@@ -1025,7 +1025,7 @@ void boss_mechnukem_head_e::launch_torpedo()
 	if (voice)
 		snd_play(voice);
 	sprintf(name, "proj_mduke_torp_%d", number++);
-	entity_t *entity = game_module->sub_e90e0(server, "scripts/proj/mduke_torp.sc", name);
+	entity_t *entity = game_module->spawn_unsaved_script(server, "scripts/proj/mduke_torp.sc", name);
 	if (entity) {
 		pos.set(0.0f, 100.0f, mass.dimensions[2] + 50.0f);
 		direction.set(0.0f, 0.0f, 1.0f);
@@ -1033,10 +1033,10 @@ void boss_mechnukem_head_e::launch_torpedo()
 		mass.axial.matrix.mult_vector(&direction);
 		play_sound(1, "torpl", false);
 		if (entity->type & 2 && entity->type_user & 0x400) {
-			class_12d858 *torpedo = (class_12d858 *)entity;
+			actor_proj_damage_e *torpedo = (actor_proj_damage_e *)entity;
 			torpedo->mass.r_position = pos;
-			torpedo->sub_39980(this);
-			torpedo->sub_39000(this, 3.0f, true, false);
+			torpedo->set_shooter(this);
+			torpedo->ignore_contact(this, 3.0f, true, false);
 			torpedo->damage = 25.0f;
 		}
 	}
@@ -1046,17 +1046,17 @@ void boss_mechnukem_head_e::launch_torpedo()
 // The rays of the eyes: they end at the target, or do not leave the eyes while they are charged.
 void boss_mechnukem_head_e::aim_rays()
 {
-	actor_player_e *player = game_module->sub_e7060(server);	// not used, but the call is in the original
+	actor_player_e *player = game_module->get_local_player(server);	// not used, but the call is in the original
 	if (!left_ray) {
-		left_ray = (actor_proj_mduke_ray_e *)game_module->sub_e9120(server, classname_actor_proj_mduke_ray, 0);
+		left_ray = (actor_proj_mduke_ray_e *)game_module->spawn_unsaved_entity(server, classname_actor_proj_mduke_ray, 0);
 		left_ray->init();
 	}
 	if (!right_ray) {
-		right_ray = (actor_proj_mduke_ray_e *)game_module->sub_e9120(server, classname_actor_proj_mduke_ray, 0);
+		right_ray = (actor_proj_mduke_ray_e *)game_module->spawn_unsaved_entity(server, classname_actor_proj_mduke_ray, 0);
 		right_ray->init();
 	}
-	left_ray->sub_4a240(1);
-	right_ray->sub_4a240(1);
+	left_ray->set_firing(1);
+	right_ray->set_firing(1);
 	mass.axial.matrix.mult_point(&left_ray->mass.r_position, vec3_t(-50.0f, 30.0f, 150.0f));
 	mass.axial.matrix.mult_point(&right_ray->mass.r_position, vec3_t(50.0f, 30.0f, 150.0f));
 	left_ray->ray_start = left_ray->mass.r_position;
@@ -1081,31 +1081,31 @@ void boss_mechnukem_head_e::aim_rays()
 void boss_mechnukem_head_e::stop_rays()
 {
 	if (left_ray)
-		left_ray->sub_4a240(0);
+		left_ray->set_firing(0);
 	if (right_ray)
-		right_ray->sub_4a240(0);
+		right_ray->set_firing(0);
 }
 
 void boss_mechnukem_head_e::explode(const vec3_t &pos, int debris_count)
 {
-	actor_explo_e *explo = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
+	actor_explo_e *explo = (actor_explo_e *)game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (explo) {
 		if (strcmp("actor_explo", explo->get_classname()) == 0) {
-			explo->vf_132("Effect 1");
+			explo->set_explosion_type("Effect 1");
 			explo->mass.r_position = pos;
 		}
 		explo->init();
 	}
 	if (debris_count > 0) {
-		actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (debris) {
-			debris->sub_655b0("robot");
-			debris->sub_65780("force_multiplier", 3.0f);
-			debris->sub_65780("amount_min", (float)debris_count);
-			debris->sub_65780("amount_max", (float)debris_count);
-			debris->sub_65780("scale_min", 1.0f);
-			debris->sub_65780("scale_max", 2.0f);
-			debris->sub_65780("flare_deg", 180.0f);
+			debris->set_debris_type("robot");
+			debris->set_debris_value("force_multiplier", 3.0f);
+			debris->set_debris_value("amount_min", (float)debris_count);
+			debris->set_debris_value("amount_max", (float)debris_count);
+			debris->set_debris_value("scale_min", 1.0f);
+			debris->set_debris_value("scale_max", 2.0f);
+			debris->set_debris_value("flare_deg", 180.0f);
 			debris->mass.r_position = pos;
 			debris->init();
 		}
@@ -1113,7 +1113,7 @@ void boss_mechnukem_head_e::explode(const vec3_t &pos, int debris_count)
 }
 
 // Damage. The head stops at two marks of its health, where the next phase of the fight begins.
-void boss_mechnukem_head_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void boss_mechnukem_head_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	int stage = 0;
 	if (state == 2 || state == 4 || state == 5 || state == 7 || state == 8 || move_state == 2)
@@ -1125,8 +1125,8 @@ void boss_mechnukem_head_e::vf_102(int type, float damage, const vec3_t &directi
 	if (damage <= 0.0f) {
 		set_state(7);
 		dead.send(sid, uid, 1);
-		if (game_module->sub_e7060(server))
-			game_module->sub_e7060(server)->field_ec0 = true;
+		if (game_module->get_local_player(server))
+			game_module->get_local_player(server)->field_ec0 = true;
 		stage = 2;
 	} else if (state == 3 && damage <= stage_health1) {
 		health = stage_health1;
@@ -1171,7 +1171,7 @@ int boss_mechnukem_head_e::edit_draw(edit_draw_command_t *commands, vec3_t *poin
 	commands[command_count].color = 0xff0000ff;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff0000ff);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff0000ff);
 	return command_count;
 }
 
@@ -1222,7 +1222,7 @@ void boss_mechnukem_head_e::draw(const vec3_t &camera)
 		skmod_draw(villain);
 		rend_pop();
 	}
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		rend_set_projection_type((projection_mode_t)1);
 		rend_line_plain(0xffffff, goal + vec3_t(0.0f, -10.0f, 0.0f), goal + vec3_t(0.0f, 10.0f, 0.0f));
 		rend_line_plain(0xffffff, goal + vec3_t(-10.0f, 0.0f, 0.0f), goal + vec3_t(10.0f, 0.0f, 0.0f));
@@ -1235,9 +1235,9 @@ void boss_mechnukem_head_e::touch(colldesc_t *desc)
 	actor_player_e *player = (actor_player_e *)desc->entity;
 	if (player->type & 2 && player->type_user & 0x100) {
 		if (state == 2)
-			player->sub_7a2d0(true);
-		else if (player->field_111c->health > 0)
-			player->vf_102(2, 10.0f, player->mass.r_position - mass.r_position, this, this);
+			player->start_death(true);
+		else if (player->live_stats->health > 0)
+			player->take_damage(2, 10.0f, player->mass.r_position - mass.r_position, this, this);
 	}
 }
 

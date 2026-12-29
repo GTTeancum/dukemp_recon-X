@@ -16,11 +16,11 @@ FRONT = {'snd_element_t': (120, 'the end belongs to the device: p3shared leaves 
 G, U = 'src/duke_base/game_process.cpp', 'src/prism3d/ui_mgr.cpp'
 SK = 'src/skmod/skmod.cpp', 'skmod_inst_t'
 VIEWS = [  # the same place seen through two classes: (unit, class, member), (unit, class, member)
- (('src/prism3d/server.cpp', 'server_t', 'world'), (G, 'entity_proc_t', 'world')), (('src/prism3d/server.cpp', 'server_t', 'map'), (G, 'entity_proc_t', 'unk_3f8')),
+ (('src/prism3d/server.cpp', 'server_t', 'world'), (G, 'entity_proc_t', 'world')), (('src/prism3d/server.cpp', 'server_t', 'map'), (G, 'entity_proc_t', 'map')),
  (('src/prism3d/server.cpp', 'server_t', 'world'), ('src/p3shared/object_e.cpp', 'entity_proc_t', 'world')), (('src/prism3d/server.cpp', 'entity_proc_t', 'sid'), (G, 'entity_proc_t', 'sid')),
  ((U, 'ui_mgr_t', 'panel'), (G, 'ui_process_t', 'panels')), ((U, 'ui_mgr_t', 'phigh'), (G, 'ui_process_t', 'panel_count')),
- *[(('src/prism3d/snd.cpp', 'snd_element_t', a), ('src/p3shared/snd_device.cpp', 'snd_element_t', b)) for a, b in (('user', 'user'), ('volume', 'volume'), ('tag', 'tag'), ('unk_58', 'priofactor'))],
- *[(('src/prism3d/snd.cpp', 'snd_element_t', a), ('port/platform/sound.cpp', 'snd_element_t', b)) for a, b in (('item', 'item'), ('user', 'user'), ('volume', 'volume'), ('room_type', 'room_type'), ('tag', 'tag'), ('unk_58', 'priofactor'), ('unk_5c', 'unk_5c'), ('unk_60', 'voice'))],
+ *[(('src/prism3d/snd.cpp', 'snd_element_t', a), ('src/p3shared/snd_device.cpp', 'snd_element_t', b)) for a, b in (('user', 'user'), ('volume', 'volume'), ('tag', 'tag'), ('priofactor', 'priofactor'))],
+ *[(('src/prism3d/snd.cpp', 'snd_element_t', a), ('port/platform/sound.cpp', 'snd_element_t', b)) for a, b in (('item', 'item'), ('user', 'user'), ('volume', 'volume'), ('room_type', 'room_type'), ('tag', 'tag'), ('priofactor', 'priofactor'), ('unk_5c', 'unk_5c'), ('device_playback_state', 'voice'))],
  (('src/prism3d/input.cpp', 'trigger_t', 'axis'), ('src/duke_base/game_module.cpp', 'trigger_t', 'axis')), (('src/prism3d/input.cpp', 'trigger_t', 'button'), ('src/duke_base/game_module.cpp', 'trigger_t', 'buttons')),
  (('src/prism3d/input.cpp', 'trigger_t', 'has_force'), ('src/duke_base/game_module.cpp', 'trigger_t', 'has_force')),
  (('src/client/client.cpp', 'cview_t', 'visible'), ('src/prism3d/wm.cpp', 'gwindow_t', 'state')),
@@ -28,9 +28,9 @@ VIEWS = [  # the same place seen through two classes: (unit, class, member), (un
  *[((*SK, a), (u, k, b)) for u, k, x in (('src/duke_base/particle_system.cpp', 'model_inst_t', 'part_count=part_count v_counts=vertex_counts i_counts=index_counts tcoords=texcoords shaders=shaders'),
    ('src/duke_base/model_effect.cpp', 'effect_skin_t', 'part_count=part_count v_counts=vertex_counts i_counts=index_counts'), ('src/duke_base/classes/actor_teleffect_e.cpp', 'skmod_model_mem_t', 'v_counts=vertex_counts i_counts=index_counts tcoords=coords'))
    for a, b in (p.split('=') for p in x.split())],
- *[(('src/p3shared/font.cpp', 'font_data_t', a), ('src/loaders/ld_font.cpp', 'font_t', b)) for a, b in (('shader', 'shaders'), ('glyph', 'glyphs'), ('unk_2058', 'kerns'), ('shader_count', 'shader_count'), ('current', 'unk_2864'), ('height', 'height'), ('default_kern', 'default_kern'))],
- *[(('src/loaders/shd_proc.cpp', c, a), ('src/loaders/ld_shd.cpp', d, b)) for c, d, a, b in (('layer_t', 'shd_pass_t', 'code', 'unk_18'), ('layer_t', 'shd_pass_t', 'resources', 'unk_24'), ('pass_t', 'shd_layer_t', 'code', 'unk_2c'), ('pass_t', 'shd_layer_t', 'layers', 'passes'),
-   ('shader_t', 'shd_data_t', 'pass_count', 'layer_count'), ('shader_t', 'shd_data_t', 'resource_table', 'items'), ('shader_t', 'shd_data_t', 'pass_table', 'layers'), ('shader_t', 'shd_data_t', 'layer_table', 'unk_2c'), ('shader_t', 'shd_data_t', 'code_table', 'unk_30'))],
+ *[(('src/p3shared/font.cpp', 'font_data_t', a), ('src/loaders/ld_font.cpp', 'font_t', b)) for a, b in (('shader', 'shaders'), ('glyph', 'glyphs'), ('kerns', 'kerns'), ('shader_count', 'shader_count'), ('current', 'current_shader'), ('height', 'height'), ('default_kern', 'default_kern'))],
+ *[(('src/loaders/shd_proc.cpp', c, a), ('src/loaders/ld_shd.cpp', d, b)) for c, d, a, b in (('layer_t', 'shd_pass_t', 'code', 'code'), ('layer_t', 'shd_pass_t', 'resources', 'resources'), ('pass_t', 'shd_layer_t', 'code', 'code'), ('pass_t', 'shd_layer_t', 'layers', 'passes'),
+   ('shader_t', 'shd_data_t', 'pass_count', 'layer_count'), ('shader_t', 'shd_data_t', 'resource_table', 'items'), ('shader_t', 'shd_data_t', 'pass_table', 'layers'), ('shader_t', 'shd_data_t', 'layer_table', 'layer_table'), ('shader_t', 'shd_data_t', 'code_table', 'code_table'))],
 ]
 
 

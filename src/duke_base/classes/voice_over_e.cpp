@@ -69,11 +69,11 @@ void voice_over_e::handler()
 		if (bad_language && !v_atoi(cvar_get("g_gore")->value))
 			return;
 		actor_player_e *player;
-		if (character == 0 && (player = game_module->sub_e7060(0)) != 0)
-			player->sub_77fb0(sound, delay, true, force);
+		if (character == 0 && (player = game_module->get_local_player(0)) != 0)
+			player->play_voice(sound, delay, true, force);
 		else if (element)
 			snd_play(element);
 		if (subtitle.get_length() > 0)
-			game_module->game->sub_e52a0(subtitle.get_text(), subtitle_time, false);
+			game_module->game->set_help_message(subtitle.get_text(), subtitle_time, false);
 	}
 }

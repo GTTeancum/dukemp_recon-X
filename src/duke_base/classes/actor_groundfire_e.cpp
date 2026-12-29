@@ -84,7 +84,7 @@ void actor_groundfire_e::init()
 	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
 	mass.stop_matcher.deny_superset(0x100, 0x20000, false);
 	flame_shader = mm_precache("shaders/effects/fire.shd");
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	if (settings)
 		gravity_scale = settings->gravity_scale * 0.01f;
 	field_13b4 *= gravity_scale;
@@ -134,16 +134,16 @@ void actor_groundfire_e::touch(colldesc_t *desc)
 	entity_t *entity = desc->entity;
 	if (!touched && (entity->type & 2)) {
 		touched = true;
-		((class_137000 *)entity)->vf_102(0, 10.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+		((actor_base_e *)entity)->take_damage(0, 10.0f, vec3_t(0.0f, 0.0f, 0.0f), this, this);
 	}
 }
 
-void actor_groundfire_e::vf_131()
+void actor_groundfire_e::ignite_flames()
 {
 	float count;
-	if (game_module->sub_e8030() == 2)
+	if (game_module->get_effects_level() == 2)
 		count = 8.0f;
-	else if (game_module->sub_e8030() == 1)
+	else if (game_module->get_effects_level() == 1)
 		count = 6.0f;
 	else
 		count = 4.0f;
@@ -282,9 +282,9 @@ void actor_groundfire_e::add_trail(groundfire_flame_t *flame)
 	float age = (float)get_time() - flame->trail_time;
 	vec3_t way(0.0f, 0.0f, 0.0f);
 	float step = 0.01f;
-	if (game_module->sub_e8030() < 2)
+	if (game_module->get_effects_level() < 2)
 		step = 0.02f;
-	else if (game_module->sub_e8030() < 1)
+	else if (game_module->get_effects_level() < 1)
 		step = 0.05f;
 	if (age > step) {
 		if (flame->trail_time > 0.0f)
@@ -374,7 +374,7 @@ void actor_groundfire_e::burn(groundfire_flame_t *flame)
 			if (desc) {
 				entity_t *entity = desc->entity;
 				if ((entity->type & 2) && !(entity->type_user & 0x20))
-					((class_137000 *)entity)->vf_102(8, damage, vec3_t(0.0f, 0.0f, 0.0f), this, this);
+					((actor_base_e *)entity)->take_damage(8, damage, vec3_t(0.0f, 0.0f, 0.0f), this, this);
 			}
 		}
 	}
@@ -415,5 +415,5 @@ void actor_groundfire_e::restore_user_state(void *file)
 	vfs_read(file, &end_time, sizeof(end_time));
 	end_time += (float)server->loc_time;
 	if (burning)
-		vf_131();
+		ignite_flames();
 }

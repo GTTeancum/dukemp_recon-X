@@ -30,7 +30,7 @@ key_e::~key_e()
 void key_e::init()
 {
 	pickup_desc_t *desc = get_desc();
-	class_137378::init();
+	actor_game_fielder_e::init();
 	switch (key_type) {
 	case 0:
 		glow_shader = mm_precache("shaders/effects/key_blue_flare.shd");
@@ -54,11 +54,11 @@ void key_e::init()
 
 int key_e::pick_up(actor_player_e *player)
 {
-	if (player->field_111c && key_type >= 0 && key_type <= 2) {
-		player->sub_792f0(GIVE_KEY, key_type, 1, true, true);
+	if (player->live_stats && key_type >= 0 && key_type <= 2) {
+		player->send_give_event(GIVE_KEY, key_type, 1, true, true);
 	}
 	draw_enabled = false;
-	return class_132820::pick_up(player);
+	return powerup_e::pick_up(player);
 }
 
 const char *key_e::get_model_name()

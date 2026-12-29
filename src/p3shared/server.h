@@ -10,13 +10,13 @@ class entity_proc_t : public vprocess_t {
 public:
 	int unk_c8[4];
 	void *unk_d8[3];	// members up to world: prism3d/entity_proc.h and srv.h
-	vptrlist_t unk_e4[33];
-	bmem_manager unk_378;
-	vdatalist_t unk_38c;
-	bmem_manager unk_39c;
-	vptrlist_t unk_3b0[2];
-	float unk_3d8;
-	void *unk_3dc;
+	vptrlist_t entity_lists[33];
+	bmem_manager data_mm;
+	vdatalist_t data_list;
+	bmem_manager list_mm;
+	vptrlist_t root_and_active_lists[2];
+	float frame_time;
+	void *file;
 	world_e *world;  // 0x3e0
 };
 

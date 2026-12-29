@@ -25,8 +25,8 @@ key_hole_e::key_hole_e()
 	output.set_type(PT_logical);
 	regp(&output, "output");
 	bombs_required = def_bombs_required;
-	field_e10 = 0;
-	field_e14 = 0;
+	key_error_sound = 0;
+	key_switch_sound = 0;
 }
 
 key_hole_e::~key_hole_e()
@@ -36,35 +36,35 @@ key_hole_e::~key_hole_e()
 void key_hole_e::init()
 {
 	activated_item_e::init();
-	field_e10 = snd_new("sounds/e01/other/key_error.ogg", 1, server);
-	field_e14 = snd_new("sounds/e01/other/key_switch.ogg", 1, server);
+	key_error_sound = snd_new("sounds/e01/other/key_error.ogg", 1, server);
+	key_switch_sound = snd_new("sounds/e01/other/key_switch.ogg", 1, server);
 }
 
 void key_hole_e::destroy()
 {
 	activated_item_e::destroy();
-	if (field_e10) {
-		snd_delete(field_e10);
+	if (key_error_sound) {
+		snd_delete(key_error_sound);
 	}
-	field_e10 = 0;
-	if (field_e14) {
-		snd_delete(field_e14);
+	key_error_sound = 0;
+	if (key_switch_sound) {
+		snd_delete(key_switch_sound);
 	}
-	field_e14 = 0;
+	key_switch_sound = 0;
 }
 
-void key_hole_e::vf_129(entity_t *user)
+void key_hole_e::activate_item(entity_t *user)
 {
 	const char *key_name = "";
 	bool unlocked = false;
-	if (field_d5c)
+	if (is_activated)
 		return;
 	if (!(user->type & 2) || !(user->type_user & 0x100))
 		return;
 	actor_player_e *player = (actor_player_e *)user;
-	if (!player->field_111c->keys[key_type]) {
+	if (!player->live_stats->keys[key_type]) {
 		char text[256];
-		player->sub_77fb0("find_key", 0.5f, false, false);
+		player->play_voice("find_key", 0.5f, false, false);
 		switch (key_type) {
 		case 0:
 			key_name = "@@p_blue@@";
@@ -77,22 +77,22 @@ void key_hole_e::vf_129(entity_t *user)
 			break;
 		}
 		sprintf(text, "@@p_you_need_the@@ %s @@p_key@@!", key_name);
-		game_module->game->sub_e52a0(text, 2.0f, false);
-	} else if ((float)bombs_required > player->field_111c->bombs) {
-		player->sub_77fb0("find_bomb", 0.5f, false, false);
-		game_module->game->sub_e52a0("@@p_need_diffuse@@", 2.0f, false);
+		game_module->game->set_help_message(text, 2.0f, false);
+	} else if ((float)bombs_required > player->live_stats->bombs) {
+		player->play_voice("find_bomb", 0.5f, false, false);
+		game_module->game->set_help_message("@@p_need_diffuse@@", 2.0f, false);
 	} else {
 		unlocked = true;
 	}
 	if (unlocked) {
-		if (field_e14) {
-			snd_position(field_e14, get_world_pos());
-			snd_play(field_e14);
+		if (key_switch_sound) {
+			snd_position(key_switch_sound, get_world_pos());
+			snd_play(key_switch_sound);
 		}
-		activated_item_e::vf_129(user);
+		activated_item_e::activate_item(user);
 		output.send(sid, uid, 0);
-	} else if (field_e10) {
-		snd_position(field_e10, get_world_pos());
-		snd_play(field_e10);
+	} else if (key_error_sound) {
+		snd_position(key_error_sound, get_world_pos());
+		snd_play(key_error_sound);
 	}
 }

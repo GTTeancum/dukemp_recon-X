@@ -4,7 +4,7 @@
 #include "granny/array.h"
 #include "granny/section.h"
 
-struct section_1202_data { uint32 field_0, field_4, field_8; };
+struct section_1202_data { uint32 bone_object_index, field_4, motion_encoding; };
 
 class section_1202 {                                             // 0x0c bytes
 public:

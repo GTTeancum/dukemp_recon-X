@@ -17,10 +17,10 @@ public:
 	virtual ~entity_proc_t();
 	virtual void handler();
 	virtual void system();
-	virtual int *vf_4() { return &count; }
-	virtual int vf_5() { return ++count; }
-	virtual int vf_6() { return --count; }
-	virtual void vf_7(int n) { count = n; }
+	virtual int *get_count_ptr() { return &count; }	// slot 4
+	virtual int increment_count() { return ++count; }	// slot 5
+	virtual int decrement_count() { return --count; }	// slot 6
+	virtual void set_count(int n) { count = n; }	// slot 7
 	virtual void check_kill(entity_t *e);             // vslot 8
 	virtual void sleep_entity(entity_t *e);           // vslot 9
 	virtual void wakeup_entity(entity_t *e);          // vslot 10

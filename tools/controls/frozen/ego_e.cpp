@@ -18,7 +18,7 @@ evalue_def_t ego_e::evd_health_type = { actor_model_e::last_evalue_def(), "healt
 ego_e::ego_e()
 {
 	health_type = def_health_type;
-	vf_98(vec3_t(24.0f, 24.0f, 24.0f));
+	set_dimensions(vec3_t(24.0f, 24.0f, 24.0f));
 }
 
 ego_e::~ego_e()
@@ -34,26 +34,26 @@ void ego_e::edit_init()
 void ego_e::init()
 {
 	health_type = max(0, min(1, health_type));
-	class_132820::init();
+	powerup_e::init();
 }
 
 int ego_e::pick_up(actor_player_e *player)
 {
 	int given = 0;
-	if (player->field_111c) {
+	if (player->live_stats) {
 		switch (health_type) {
 		case 0:
-			player->sub_792f0(1, 0, 10, true, true);
+			player->send_give_event(1, 0, 10, true, true);
 			given = 1;
 			break;
 		case 1:
-			player->sub_792f0(1, 0, 100, true, true);
+			player->send_give_event(1, 0, 100, true, true);
 			given = 1;
 			break;
 		}
 	}
 	disappear();
-	if (given && class_132820::pick_up(player))
+	if (given && powerup_e::pick_up(player))
 		return 1;
 	return 0;
 }

@@ -1,4 +1,4 @@
-// credits: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// credits: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_CREDITS_E_H
 #define GAME_CREDITS_E_H
 #include "game/game.h"
@@ -16,7 +16,7 @@ public:
 	virtual const char *get_default_name() { return classname_credits; }
 	virtual void c_handler();
 	virtual void destroy();
-	void sub_ac590();	// the end of the credits
+	void finish_credits();	// 0xac590: the end of the credits
 	virtual evalue_def_t *get_evalue_root() { return &evd_roll_rate; }
 	static evalue_def_t evd_roll_rate;
 	static evalue_def_t *last_evalue_def() { return &evd_roll_rate; }

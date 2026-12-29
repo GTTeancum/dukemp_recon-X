@@ -1,12 +1,12 @@
-// actor_proj_hover_grenade: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_hover_grenade: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_HOVER_GRENADE_E_H
 #define GAME_ACTOR_PROJ_HOVER_GRENADE_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 
 extern const char *classname_actor_explo;
 extern const char *classname_actor_proj_hover_grenade;
 
-class actor_proj_hover_grenade_e : public class_12da78 {	// size 0xc50
+class actor_proj_hover_grenade_e : public actor_projectile_e {	// size 0xc50
 public:
 	// all names ours; the common part is the same as in actor_proj_incend_grenade_e
 	int state;	// 0xbd4, 0 flying, 1 spin, 2 rise, 3 shoot, 4 explode
@@ -39,11 +39,11 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual void vf_132();
-	virtual void vf_134(const vec3_t &velocity);
-	virtual void vf_136(int amount);	// slot 136
-	virtual void vf_137();	// slot 137
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual void trigger_detonation();
+	virtual void launch_with_velocity(const vec3_t &velocity);
+	virtual void detonate(int amount);	// slot 136
+	virtual void insert_gravity_force();	// slot 137
 	void set_spin();	// 0x44420, name ours
 	bool find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist);	// 0x460d0, name ours
 };

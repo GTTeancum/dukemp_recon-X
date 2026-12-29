@@ -145,30 +145,30 @@ void actor_mover_e::apply_gravity()
 {
 	if (mass.physics && !mass.steady && !gravity_disabled && (sliding || !on_ground)) {
 		vec3_t force;
-		game_module->sub_e7e00(this, &force);
+		game_module->get_gravity_force(this, &force);
 		force_insert(force, (float)server->loc_tdelta);
 	}
 	sliding = false;
 }
 
-void actor_mover_e::vf_99(camera_shot_t *shot)
+void actor_mover_e::get_camera_shot(camera_shot_t *shot)
 {
 	shot->position = mass.r_position;
 	ypr_2_cartes(&shot->rotation, mass.c_rotation);
 	shot->rotation += shot->position;
 }
 
-void actor_mover_e::vf_95()
+void actor_mover_e::suspend_gameplay()
 {
 	gravity_disabled_saved = gravity_disabled;
 	gravity_disabled = true;
-	class_137000::vf_95();
+	actor_base_e::suspend_gameplay();
 }
 
-void actor_mover_e::vf_96()
+void actor_mover_e::resume_gameplay()
 {
 	gravity_disabled = gravity_disabled_saved;
-	actor_model_e::vf_96();
+	actor_model_e::resume_gameplay();
 }
 
 

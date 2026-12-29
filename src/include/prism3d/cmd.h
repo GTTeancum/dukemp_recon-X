@@ -40,7 +40,7 @@ public:
 	bool (*callback)(cvar_t *, const char *);  // 0x64: checks a new value
 	bool archive;          // 0x68
 	bool direct;           // 0x69: the text lives at ext_value
-	bool unk_6a;
+	bool is_cheat;
 	int hash;              // 0x6c
 	bool changed;          // 0x70
 	bool shadow;           // 0x71

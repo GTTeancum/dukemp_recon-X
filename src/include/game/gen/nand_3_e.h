@@ -1,4 +1,4 @@
-// nand_3: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// nand_3: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_NAND_3_E_H
 #define GAME_NAND_3_E_H
 #include "game/game.h"

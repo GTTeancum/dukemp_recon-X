@@ -68,15 +68,15 @@ struct hw_context_t {
 
 struct snd_element_t {
 	unsigned int flags;    // 0x0
-	int unk_4;             // 0x4
+	int sound_list_node;             // 0x4
 	c_item_t *item;        // 0x8
 	void *stream;          // 0xc  file or OggVorbis_File
 	vec3_t position;       // 0x10
-	char unk_1c[24];       // 0x1c
+	char velocity_and_direction[24];       // 0x1c
 	float volume;          // 0x34
-	int unk_38;            // 0x38
+	int min_distance;            // 0x38
 	float max_distance;    // 0x3c
-	char unk_40[12];       // 0x40
+	char playback_adjustments[12];       // 0x40
 	int rate;              // 0x4c
 	char unk_50[16];       // 0x50
 	IDirectSoundBuffer *buffer;      // 0x60

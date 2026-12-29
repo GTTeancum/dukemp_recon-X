@@ -1,14 +1,14 @@
-// area_force: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// area_force: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_AREA_FORCE_E_H
 #define GAME_AREA_FORCE_E_H
-#include "game/gen/class_1379c8.h"
+#include "game/gen/area_active_e.h"
 
 extern const char *classname_area_force;
 
 class actor_debris_e;
 class actor_gibs_e;
 
-class area_force_e : public class_1379c8 {	// size 0xb78
+class area_force_e : public area_active_e {	// size 0xb78
 public:
 	pin_t multiplier;	// 0xaf4
 	int force_type;	// 0xb5c

@@ -4,14 +4,14 @@
 #include "game/api.h"
 #include "game/gen/game_module_t.h"
 
-void ui_hdl_mainmenu_e::vf_71()
+void ui_hdl_mainmenu_e::on_window_hide()
 {
-	ui_handler_default_e::vf_71();
+	ui_handler_default_e::on_window_hide();
 }
 
-void ui_hdl_mainmenu_e::vf_69()
+void ui_hdl_mainmenu_e::on_window_detach()
 {
-	ui_handler_default_e::vf_69();
+	ui_handler_default_e::on_window_detach();
 }
 
 void ui_hdl_mainmenu_e::handler()
@@ -19,9 +19,9 @@ void ui_hdl_mainmenu_e::handler()
 	ui_handler_default_e::handler();
 }
 
-void ui_hdl_mainmenu_e::vf_70()
+void ui_hdl_mainmenu_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 }
 
 ui_hdl_mainmenu_e::ui_hdl_mainmenu_e()
@@ -32,14 +32,14 @@ ui_hdl_mainmenu_e::~ui_hdl_mainmenu_e()
 {
 }
 
-void ui_hdl_mainmenu_e::vf_68()
+void ui_hdl_mainmenu_e::on_window_attach()
 {
-	ui_handler_default_e::vf_68();
+	ui_handler_default_e::on_window_attach();
 }
 
-bool ui_hdl_mainmenu_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_mainmenu_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (message == 5) {
 		switch (id) {
 		case 11:
@@ -55,10 +55,10 @@ bool ui_hdl_mainmenu_e::vf_64(int id, int message, void *data, void *extra)
 			cmd_execute("ui s quit:screen:ui_hdl_quit ui/scripts/scr_quit.sc");
 			break;
 		case 9:
-			game_module->field_84 = false;
+			game_module->is_replay_selection = false;
 			break;
 		case 10:
-			game_module->field_84 = true;
+			game_module->is_replay_selection = true;
 			break;
 		}
 	}

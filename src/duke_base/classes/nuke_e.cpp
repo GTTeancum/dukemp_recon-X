@@ -24,7 +24,7 @@ nuke_e::~nuke_e()
 
 void nuke_e::init()
 {
-	class_132820::init();
+	powerup_e::init();
 	glow_shader = mm_precache("shaders/effects/nuke_flare.shd");
 	if (model_inst) {
 		int count = skmod_get_part_count(model_inst);
@@ -44,20 +44,20 @@ void nuke_e::init()
 
 void nuke_e::destroy()
 {
-	class_132820::destroy();
+	powerup_e::destroy();
 }
 
 int nuke_e::pick_up(actor_player_e *player)
 {
 	if (fade_start == 0.0f) {
-		player->sub_792f0(GIVE_NUKE, 0, 1, true, true);
+		player->send_give_event(GIVE_NUKE, 0, 1, true, true);
 	}
-	return class_132820::pick_up(player);
+	return powerup_e::pick_up(player);
 }
 
 void nuke_e::c_handler()
 {
-	class_132820::c_handler();
+	powerup_e::c_handler();
 }
 
 void nuke_e::set_alpha(unsigned char alpha)

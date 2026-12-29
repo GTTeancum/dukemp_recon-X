@@ -1,7 +1,7 @@
 // granny.dll 0x2eab0-0x2f0e0. The file name is ours.
 #include "granny/pose.h"
 
-bool pose::Get4() const { return field_4; }
+bool pose::Get4() const { return is_relative; }
 
 bool pose::Find(string const &Name, uint32 &Index) const
 {
@@ -19,7 +19,7 @@ string const &pose::GetName(uint32 Index) const { return Names[Index]; }
 
 transform &pose::GetTransform(uint32 Index) { return Transforms[Index]; }
 
-void pose::Set4(bool NewValue) { field_4 = NewValue; }
+void pose::Set4(bool NewValue) { is_relative = NewValue; }
 
 void pose::SetName(uint32 Index, string const &Name) { Names[Index] = Name; }
 
@@ -37,7 +37,7 @@ void pose::Release()
 		delete this;
 }
 
-pose::pose(uint32 Count) : References(0), field_4(true), Names(Count), Transforms(Count) {}
+pose::pose(uint32 Count) : References(0), is_relative(true), Names(Count), Transforms(Count) {}
 
 pose::~pose() {}
 

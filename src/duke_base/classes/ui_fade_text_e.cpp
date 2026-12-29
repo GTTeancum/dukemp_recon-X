@@ -52,7 +52,7 @@ void ui_fade_text_e::handler()
 	case 2: {
 		double t = sys_get_time() - state_time;
 		if (t > time) {
-			sub_ab8e0();
+			finish_fade();
 		} else {
 			t /= time;
 			int x = (int)(move_x * t);
@@ -61,7 +61,7 @@ void ui_fade_text_e::handler()
 			coords.t = start.t + y;
 			coords.r = start.r + x;
 			coords.l = start.l + x;
-			vf_84((unsigned char)((1.0 - t) * 255.0));
+			set_fade_alpha((unsigned char)((1.0 - t) * 255.0));
 		}
 		break;
 	}
@@ -76,16 +76,16 @@ void ui_fade_text_e::handler()
 	}
 }
 
-void ui_fade_text_e::sub_ab8e0()
+void ui_fade_text_e::finish_fade()
 {
 	state = 0;
 	visible = false;
 }
 
-void ui_fade_text_e::vf_84(unsigned char alpha)
+void ui_fade_text_e::set_fade_alpha(unsigned char alpha)
 {
 	char pml[256];
 	sprintf(pml, "<FONT FACE=%s XSCALE=%f YSCALE=%f><COLOR VALUE=%X%s>%s</FONT>", font, scale, scale, alpha, color, fade_text);
 	text.set(pml);
-	vf_83(1);
+	on_view_changed(1);
 }

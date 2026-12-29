@@ -91,7 +91,7 @@ bool actor_model_e::has_model_owner()
 
 void actor_model_e::update_local_transforms()
 {
-	class_137000::update_local_transforms();
+	actor_base_e::update_local_transforms();
 }
 
 void actor_model_e::init()
@@ -104,7 +104,7 @@ void actor_model_e::init()
 void actor_model_e::destroy()
 {
 	free_model();
-	class_137000::destroy();
+	actor_base_e::destroy();
 }
 
 void actor_model_e::edit_destroy()
@@ -258,7 +258,7 @@ void actor_model_e::set_part_skin_by_name(const char *part, const char *skin)
 
 void actor_model_e::c_handler()
 {
-	class_137000::c_handler();
+	actor_base_e::c_handler();
 }
 
 void actor_model_e::update_dimensions(bool with_attachments)
@@ -305,7 +305,7 @@ void actor_model_e::update_dimensions(bool with_attachments)
 	} else {
 		size.set(0.0f, 0.0f, 0.0f);
 	}
-	vf_98(size);
+	set_dimensions(size);
 }
 
 void actor_model_e::set_height_scale(float scale)
@@ -413,9 +413,9 @@ void actor_model_e::draw(const vec3_t &camera)
 {
 	vec3_t center;
 	bool visible = true;
-	class_137000::draw(camera);
+	actor_base_e::draw(camera);
 	update_transforms();
-	if (!field_a14) {
+	if (!is_suspended) {
 		if (owner && !(owner->type & 0x100)) {
 			get_bone_world_pos(&center, 0);
 		} else {
@@ -431,7 +431,7 @@ void actor_model_e::draw(const vec3_t &camera)
 		}
 	}
 	if (visible) {
-		if (game_module->sub_e6eb0() >= debug_draw_level && mass.physics) {
+		if (game_module->get_debug_level() >= debug_draw_level && mass.physics) {
 			bbox_t bounds;
 			vec3_t line[2];	// from the center to the front
 			matrix_t translation;
@@ -503,9 +503,9 @@ void actor_model_e::get_bone_world_pos(vec3_t *pos, const char *bone)
 	get_bone_world_pos(pos, skmod_get_bone_index(model_inst, bone));
 }
 
-void actor_model_e::vf_96()
+void actor_model_e::resume_gameplay()
 {
-	class_137000::vf_96();
+	actor_base_e::resume_gameplay();
 	if (anim) {
 		skmod_remove_anim(model_inst, anim);
 	}

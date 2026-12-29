@@ -58,9 +58,9 @@ void actor_weap_prpg_e::destroy()
 	fire_sounds.release();
 }
 
-void actor_weap_prpg_e::vf_140(const char *key, def_obj_t *def)
+void actor_weap_prpg_e::read_weapon_property(const char *key, def_obj_t *def)
 {
-	class_131108::vf_140(key, def);
+	class_131108::read_weapon_property(key, def);
 	if (strcmp("idle_delay", key) == 0) {
 		idle_delay = def->get_real(key, -1);
 	} else if (strcmp("anim_class", key) == 0) {
@@ -84,21 +84,21 @@ void actor_weap_prpg_e::init()
 {
 	class_131108::init();
 	weapon_anims.add_ref();
-	vf_144(&weapon_anims, "prpg_anims");
-	sub_51110("prpg_desc");
+	load_weapon_anims(&weapon_anims, "prpg_anims");
+	load_weapon_properties("prpg_desc");
 	if (snd_new)
 		dryfire = snd_new("sounds/e04/weap/pr_dryfire.ogg", 0, (entity_proc_t *)-1);
 	smoke_shader = mm_precache("shaders/particles/smoke_01.shd");
 	fire_sounds.count = 3;
 	fire_sounds.load("sounds/e04/weap/pr_fire.ogg");
-	srv_kill(server, game_module->sub_e90e0(server, "scripts/proj/proj_prpg.sc", "proj_prpg"));
+	srv_kill(server, game_module->spawn_unsaved_script(server, "scripts/proj/proj_prpg.sc", "proj_prpg"));
 }
 
 void actor_weap_prpg_e::c_handler()
 {
 	class_131108::c_handler();
-	sub_587f0();
-	sub_550a0();
+	update_unholster();
+	update_holster();
 	run_ladder();
 	launch();
 	if (state == 6) {
@@ -108,24 +108,24 @@ void actor_weap_prpg_e::c_handler()
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x587f0).
-void actor_weap_prpg_e::sub_587f0()
+void actor_weap_prpg_e::update_unholster()
 {
 	if (!state) {
 		if (WPF_DRAWN & command) {
-			if (vf_135(WPS_UNHOLSTERING)) {
+			if (play_weapon_anim(WPS_UNHOLSTERING)) {
 				draw_enabled = true;
 				state = WPS_UNHOLSTERING;
 				status |= WPF_DRAWN;
 			}
 		}
 	} else if (state == WPS_UNHOLSTERING && anim_done == true) {
-		vf_135(WPS_IDLE);
+		play_weapon_anim(WPS_IDLE);
 		state = WPS_IDLE;
 	}
 }
 
 // Every weapon has its own copy; the linker folded them to one (0x550a0).
-void actor_weap_prpg_e::sub_550a0()
+void actor_weap_prpg_e::update_holster()
 {
 	if (state != WPS_IDLE && state != WPS_ATTACKING) {
 		if (state == WPS_HOLSTERING && anim_done == true) {
@@ -133,7 +133,7 @@ void actor_weap_prpg_e::sub_550a0()
 			status &= ~WPF_DRAWN;
 		}
 	} else if (!(command & WPF_DRAWN)) {
-		if (vf_135(WPS_HOLSTERING)) {
+		if (play_weapon_anim(WPS_HOLSTERING)) {
 			state = WPS_HOLSTERING;
 		}
 	}
@@ -163,17 +163,17 @@ void actor_weap_prpg_e::run_ladder()
 		if (state == WPS_IDLE) {
 			if (idle_kind >= 0 && idle_kind <= 2) {
 				if (kind != idle_kind)
-					vf_135(WPS_ATTACKING, variant);
+					play_weapon_anim(WPS_ATTACKING, variant);
 				else if (anim_done == true)
-					vf_138();
+					pause_weapon_anim();
 			} else {
-				vf_135(WPS_ATTACKING, variant);
+				play_weapon_anim(WPS_ATTACKING, variant);
 			}
 			idle_kind = kind;
 		}
 	} else if (idle_kind >= 0) {
 		idle_kind = -1;
-		vf_139(0.1f, true);
+		fade_weapon_anim(0.1f, true);
 	}
 }
 
@@ -197,24 +197,24 @@ void actor_weap_prpg_e::run_attack()
 		} else if (pose.crouched == true) {
 			variant = crouch_attack_anim;
 		}
-		if (vf_135(WPS_ATTACKING, variant)) {
+		if (play_weapon_anim(WPS_ATTACKING, variant)) {
 			status |= WPF_FIRE;
 			state = WPS_ATTACKING;
 			if (owner) {
-				if (owner->type & 2 && owner->type_user & 0x10 && !((class_137378 *)owner)->vf_137(weapon_ammo[weapon], 1)) {
+				if (owner->type & 2 && owner->type_user & 0x10 && !((actor_game_fielder_e *)owner)->consume_ammo(weapon_ammo[weapon], 1)) {
 					if (dryfire && !snd_playing(dryfire))
 						snd_play(dryfire);
-					game_module->sub_e89a0(0.0f, 2000.0f, 0.05f);
-					vf_129();
+					game_module->apply_joystick_force(0.0f, 2000.0f, 0.05f);
+					request_weapon_switch();
 					return;
 				}
 				draw_enabled = true;
-				sub_50f50(0.2f, 0);
+				start_weapon_timer(0.2f, 0);
 				last_shot = now;
 				loaded = false;
 				fired = true;
 				vec3_t angles;
-				vf_132(&angles);
+				get_aim_direction(&angles);
 				cartes_2_ypr(&angles, angles);
 				vec3_t turn(0.0f, 0.0f, 0.0f);
 				vec3_t dir(0.0f, 0.0f, 1.0f);
@@ -235,10 +235,10 @@ void actor_weap_prpg_e::run_attack()
 		}
 	} else if (state == WPS_ATTACKING && anim_done == true) {
 		if (!(idle_time > idle_delay) && command & WPF_DRAWN) {
-			vf_138();
+			pause_weapon_anim();
 		} else {
 			if (!pose.ladder)
-				vf_139(0.1f, true);
+				fade_weapon_anim(0.1f, true);
 			state = WPS_IDLE;
 			status &= ~WPF_FIRE;
 		}
@@ -253,12 +253,12 @@ void actor_weap_prpg_e::launch()
 		vec3_t dir, pos;
 		actor_proj_prpg_e *rocket = (actor_proj_prpg_e *)srv_spawn_script(server, "scripts/proj/proj_prpg.sc", "proj_prpg");
 		if (rocket) {
-			vf_132(&dir);
-			vf_133(&pos, offset);
+			get_aim_direction(&dir);
+			transform_weapon_point(&pos, offset);
 			if (owner && owner->type & 2 && owner->type_user & 0x100) {
 				vec3_t recoil;
-				((actor_player_e *)owner)->sub_7efc0(&recoil);
-				game_module->sub_e89a0(recoil[0] * 10000.0f, recoil[1] * 10000.0f, 0.05f);
+				((actor_player_e *)owner)->get_recoil_dir(&recoil);
+				game_module->apply_joystick_force(recoil[0] * 10000.0f, recoil[1] * 10000.0f, 0.05f);
 			}
 			if (rocket->type & 2 && rocket->type_user & 0x400) {
 				if (game_module->state->stats.power[2] > 0.0f)
@@ -268,19 +268,19 @@ void actor_weap_prpg_e::launch()
 				rocket->launch_position = pos;
 				rocket->mass.r_position = pos;
 				rocket->mass.position_velocity += dir * 800.0f;
-				rocket->sub_39000((entity_t *)owner, 0.2f, true, false);
-				rocket->sub_39980(sub_510f0());
+				rocket->ignore_contact((entity_t *)owner, 0.2f, true, false);
+				rocket->set_shooter(get_wielder());
 			}
 		}
 	}
 }
 
-void actor_weap_prpg_e::vf_133(vec3_t *out, const vec3_t &offset)
+void actor_weap_prpg_e::transform_weapon_point(vec3_t *out, const vec3_t &offset)
 {
 	if (model_inst) {
 		int bone = skmod_get_bone_index(model_inst, "weapon");
 		if (bone == -1) {
-			class_131108::vf_133(out, offset);
+			class_131108::transform_weapon_point(out, offset);
 			return;
 		}
 		matrix_t m;
@@ -308,14 +308,14 @@ void actor_weap_prpg_e::vf_133(vec3_t *out, const vec3_t &offset)
 	}
 }
 
-void actor_weap_prpg_e::vf_131(int event)
+void actor_weap_prpg_e::on_weapon_timer(int event)
 {
 	if (!event) {
 		loaded = true;
 	}
 }
 
-void actor_weap_prpg_e::vf_128()
+void actor_weap_prpg_e::precache_weapon_assets()
 {
 	precache_sound("sounds/e01/explo/pipe-explode.ogg", 0);
 }
@@ -387,7 +387,7 @@ void actor_weap_prpg_e::start_puff(const vec3_t &dir)
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	vec3_t offset(0.0f, 0.0f, 0.0f);
 
-	vf_133(&pos, offset);
+	transform_weapon_point(&pos, offset);
 	prpg_puff_t *puff = new_puff();
 	if (puff) {
 		puff->velocity = dir * 200.0f;

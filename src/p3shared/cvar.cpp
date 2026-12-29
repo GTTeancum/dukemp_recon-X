@@ -14,11 +14,11 @@ void cvar_t::reset()
 	def_value = def_text;
 	callback = NULL;
 	read_only = false;
-	unk_6a = false;
-	unk_68 = true;
+	is_cheat = false;
+	archive = true;
 	changed = false;
-	unk_71 = false;
-	unk_6c = 0;
+	shadow = false;
+	hash = 0;
 	target = NULL;
 	source = NULL;
 	next = 0;

@@ -50,54 +50,54 @@ actor_camera_e::actor_camera_e()
 {
 	type_user |= 0x200;
 	storeable_state = 0;
-	field_b2c = false;
-	field_b3c.init_mm(16, &field_b50);
-	sub_8c2f0();
+	shaders_warmed_up = false;
+	transition_shots.init_mm(16, &transition_node_pool);
+	reset_camera_state();
 }
 
 actor_camera_e::~actor_camera_e()
 {
-	while (field_b3c.get_count())
-		mem_sys_free(field_b3c.remove_first());
+	while (transition_shots.get_count())
+		mem_sys_free(transition_shots.remove_first());
 }
 
-void actor_camera_e::sub_8c2f0()
+void actor_camera_e::reset_camera_state()
 {
 	field_b7c.set(0.0f, 0.0f, 0.0f);
 	field_b88.set(0.0f, 0.0f, 0.0f);
 	field_b64.set(0.0f, 0.0f, 0.0f);
 	field_b70.set(0.0f, 0.0f, 0.0f);
-	field_ac4.clear();
-	field_a64.clear();
+	previous_shot.clear();
+	current_shot.clear();
 	field_b24 = 0.0f;
 	field_b28 = 0;
-	field_b34 = 0;
-	field_b38 = 0;
-	while (field_b3c.get_count())
-		mem_sys_free(field_b3c.remove_first());
-	field_b30 = 0;
+	tracked_actor = 0;
+	previous_target = 0;
+	while (transition_shots.get_count())
+		mem_sys_free(transition_shots.remove_first());
+	tracking_frames = 0;
 }
 
 void actor_camera_e::init()
 {
-	sub_8c2f0();
+	reset_camera_state();
 	object_e::init();
 }
 
-void actor_camera_e::vf_97(entity_proc_t *new_server)
+void actor_camera_e::move_to_server(entity_proc_t *new_server)
 {
-	class_137000::vf_97(new_server);
+	actor_base_e::move_to_server(new_server);
 	vptrlist_t::node_t *prev;
-	for (vptrlist_t::node_t *node = field_b3c.get_last(); node; node = prev) {
-		camera_shot_t *shot = (camera_shot_t *)field_b3c.get_ptr(node);
-		prev = field_b3c.get_prev(node);
-		field_b3c.remove_pos(node);
+	for (vptrlist_t::node_t *node = transition_shots.get_last(); node; node = prev) {
+		camera_shot_t *shot = (camera_shot_t *)transition_shots.get_ptr(node);
+		prev = transition_shots.get_prev(node);
+		transition_shots.remove_pos(node);
 		mem_sys_free(shot);
 	}
-	sub_8c2f0();
+	reset_camera_state();
 }
 
-void actor_camera_e::vf_110()
+void actor_camera_e::refresh_camera_cvars()
 {
 	int i;
 	for (i = 0; i < CAM_VARS; i++) {
@@ -119,7 +119,7 @@ void actor_camera_e::build_camera_matrices(matrix_t *matrix, matrix_t *inverse)
 	vec3_t rot(0.0f, 0.0f, 0.0f);
 	vec3_t shake(0.0f, 0.0f, 0.0f);
 	tmatcher_t match;	// not used; its constructor and destructor are in the original
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	axial.unify();
 	update_transforms();
 	float near_clip, far_clip, fov;
@@ -131,7 +131,7 @@ void actor_camera_e::build_camera_matrices(matrix_t *matrix, matrix_t *inverse)
 		if (clip != -1)
 			rend_projection_change(camera_vars[CAM_NEAR].value, (float)clip, camera_vars[CAM_FOV].value);
 	}
-	game_module->sub_e8fc0(server, &pos, &rot, &shake);
+	game_module->get_camera_shake(server, &pos, &rot, &shake);
 	vec3_t origin;
 	origin = pos + get_world_pos();
 	axial.translate(origin);
@@ -163,64 +163,64 @@ void actor_camera_e::process_input(int input)
 	}
 }
 
-void actor_camera_e::vf_95()
+void actor_camera_e::suspend_gameplay()
 {
-	class_137000::vf_95();
+	actor_base_e::suspend_gameplay();
 }
 
-void actor_camera_e::vf_96()
+void actor_camera_e::resume_gameplay()
 {
-	class_137000::vf_96();
-	sub_8cc80(field_b34);
+	actor_base_e::resume_gameplay();
+	restart_tracking(tracked_actor);
 }
 
 void actor_camera_e::c_handler()
 {
 	float dt = (float)server->loc_tdelta;
-	class_137000::c_handler();
-	vf_110();
-	if (!field_a14 && field_b34 && field_b34 != this) {
+	actor_base_e::c_handler();
+	refresh_camera_cvars();
+	if (!is_suspended && tracked_actor && tracked_actor != this) {
 		camera_shot_t shot;
-		shot = field_a64;
-		shot.field_21 = false;
-		field_b34->vf_99(&shot);
-		if (shot.field_20 && field_b38) {
-			field_a64.duration = shot.duration;
-			sub_8cbb0(&field_a64);
+		shot = current_shot;
+		shot.snap_to_shot = false;
+		tracked_actor->get_camera_shot(&shot);
+		if (shot.blend_previous_shot && previous_target) {
+			current_shot.duration = shot.duration;
+			queue_camera_transition(&current_shot);
 		}
-		field_a64 = shot;
-		field_a64.field_20 = false;
-		field_a64.field_28 = false;
-		if (field_a64.field_21)
-			field_b38 = 0;
-		if (field_a64.position.length_squared() > 0.001f && field_ac4.position.length_squared() > 0.001f) {
-			field_a64.impulse = field_a64.position - field_ac4.position;
-			field_a64.impulse /= dt;
+		current_shot = shot;
+		current_shot.blend_previous_shot = false;
+		current_shot.skip_camera_collision = false;
+		if (current_shot.snap_to_shot)
+			previous_target = 0;
+		if (current_shot.position.length_squared() > 0.001f && previous_shot.position.length_squared() > 0.001f) {
+			current_shot.impulse = current_shot.position - previous_shot.position;
+			current_shot.impulse /= dt;
 		}
-		if (field_a64.rotation.length_squared() > 0.001f && field_ac4.rotation.length_squared() > 0.001f) {
-			field_a64.rotation_impulse = field_a64.rotation - field_ac4.rotation;
-			field_a64.rotation_impulse /= dt;
+		if (current_shot.rotation.length_squared() > 0.001f && previous_shot.rotation.length_squared() > 0.001f) {
+			current_shot.rotation_impulse = current_shot.rotation - previous_shot.rotation;
+			current_shot.rotation_impulse /= dt;
 		}
-		vf_107();
-		vf_108();
-		vf_109();
+		blend_camera_transitions();
+		update_camera_position();
+		update_camera_rotation();
 	}
-	field_ac4 = field_a64;
-	field_b38 = field_b34;
+	previous_shot = current_shot;
+	previous_target = tracked_actor;
 	set_transforms_dirty();
 }
 
-void actor_camera_e::sub_8cbb0(camera_shot_t *new_shot)
+void actor_camera_e::queue_camera_transition(camera_shot_t *new_shot)
 {
 	camera_shot_t *last = 0;
-	if (field_b3c.get_first())
-		last = (camera_shot_t *)field_b3c.get_ptr(field_b3c.get_first());
+	if (transition_shots.get_first())
+		last = (camera_shot_t *)transition_shots.get_ptr(transition_shots.get_first());
 	camera_shot_t *shot = (camera_shot_t *)mem_sys_alloc(sizeof(camera_shot_t));
 	memset(shot, 0, sizeof(camera_shot_t));
-	if (field_b3c.get_count() == 0)
-		field_b3c.append(shot);
+	if (transition_shots.get_count() == 0)
+		transition_shots.append(shot);
 	else
-		field_b3c.insert(field_b3c.get_first(), shot);
+		transition_shots.insert(transition_shots.get_first(), shot);
 	memcpy(shot, new_shot, sizeof(camera_shot_t));
 	shot->start = (float)server->loc_time;
 	if (last) {
@@ -229,10 +229,10 @@ void actor_camera_e::sub_8cbb0(camera_shot_t *new_shot)
 	}
 }
 
-void actor_camera_e::sub_8cc80(class_137000 *target)
+void actor_camera_e::restart_tracking(actor_base_e *target)
 {
-	sub_8c2f0();
-	sub_8d590(target);
+	reset_camera_state();
+	set_camera_target(target);
 }
 
 // Impulse after dt; stops at zero. Name ours.
@@ -247,26 +247,26 @@ void actor_camera_e::sub_8cc80(class_137000 *target)
 		v = b;
 
 // Runs the queued camera moves: every move blends from the one before it.
-void actor_camera_e::vf_107()
+void actor_camera_e::blend_camera_transitions()
 {
 	float dt = (float)server->loc_tdelta;
 	float now = (float)server->loc_time;
 	float friction = camera_vars[CAM_SPEED].value;
-	vptrlist_t::node_t *pos = field_b3c.get_last();
+	vptrlist_t::node_t *pos = transition_shots.get_last();
 	while (pos) {
-		camera_shot_t *shot = (camera_shot_t *)field_b3c.get_ptr(pos);
+		camera_shot_t *shot = (camera_shot_t *)transition_shots.get_ptr(pos);
 		if (now - shot->start > shot->duration) {
-			vptrlist_t::node_t *prev = field_b3c.get_prev(pos);
-			field_b3c.remove_pos(pos);
+			vptrlist_t::node_t *prev = transition_shots.get_prev(pos);
+			transition_shots.remove_pos(pos);
 			mem_sys_free(shot);
 			pos = prev;
 		} else
-			pos = field_b3c.get_prev(pos);
+			pos = transition_shots.get_prev(pos);
 	}
 	camera_shot_t *shot = 0;
-	for (pos = field_b3c.get_first(); pos; pos = field_b3c.get_next(pos)) {
+	for (pos = transition_shots.get_first(); pos; pos = transition_shots.get_next(pos)) {
 		camera_shot_t *last = shot;
-		shot = (camera_shot_t *)field_b3c.get_ptr(pos);
+		shot = (camera_shot_t *)transition_shots.get_ptr(pos);
 		double elapsed = now - shot->start;
 		double t = 1.0;
 		if (elapsed <= shot->duration)
@@ -277,8 +277,8 @@ void actor_camera_e::vf_107()
 		v[0] = shot->rotation;
 		v[1] = shot->position;
 		if (!last) {
-			v[0].lerp(shot->rotation, field_a64.rotation, (float)t);
-			v[1].lerp(shot->position, field_a64.position, (float)t);
+			v[0].lerp(shot->rotation, current_shot.rotation, (float)t);
+			v[1].lerp(shot->position, current_shot.position, (float)t);
 		} else {
 			v[0].lerp(shot->rotation, last->rotation, (float)t);
 			v[1].lerp(shot->position, last->position, (float)t);
@@ -290,27 +290,27 @@ void actor_camera_e::vf_107()
 		shot->rotation = v[0];
 		shot->position = v[1];
 	}
-	pos = field_b3c.get_last();
+	pos = transition_shots.get_last();
 	if (pos)
-		field_a64 = *(camera_shot_t *)field_b3c.get_ptr(pos);
+		current_shot = *(camera_shot_t *)transition_shots.get_ptr(pos);
 }
 
-void actor_camera_e::vf_108()
+void actor_camera_e::update_camera_position()
 {
 	float dt = (float)server->loc_tdelta;
-	if (field_b30 <= 3)
-		field_b30++;
-	if (field_b34 != field_b38) {
+	if (tracking_frames <= 3)
+		tracking_frames++;
+	if (tracked_actor != previous_target) {
 		field_b7c.set(0.0f, 0.0f, 0.0f);
-		mass.r_position = field_a64.position;
+		mass.r_position = current_shot.position;
 		return;
 	}
-	float min_v = field_a64.field_1c + 0.001f;
-	float min_h = field_a64.field_18 + 0.001f;
+	float min_v = current_shot.vertical_slack + 0.001f;
+	float min_h = current_shot.horizontal_slack + 0.001f;
 	vec3_t vert = mass.r_position;
 	vec3_t horz = mass.r_position;
-	game_module->sub_e8ab0(&horz, mass.r_position, field_a64.position, field_ac4.position, camera_vars[CAM_HSPRING].value, camera_vars[CAM_HDAMP].value, min_h, dt);
-	game_module->sub_e8ab0(&vert, mass.r_position, field_a64.position, field_ac4.position, camera_vars[CAM_VSPRING].value, camera_vars[CAM_VDAMP].value, min_v, dt);
+	game_module->apply_camera_spring(&horz, mass.r_position, current_shot.position, previous_shot.position, camera_vars[CAM_HSPRING].value, camera_vars[CAM_HDAMP].value, min_h, dt);
+	game_module->apply_camera_spring(&vert, mass.r_position, current_shot.position, previous_shot.position, camera_vars[CAM_VSPRING].value, camera_vars[CAM_VDAMP].value, min_v, dt);
 	mass.r_position[0] = horz[0];
 	mass.r_position[2] = horz[2];
 	mass.r_position[1] = vert[1];
@@ -321,13 +321,13 @@ inline void to_cartes(vec3_t *r, const vec3_t &v) { ypr_2_cartes(r, v); }
 
 inline void to_ypr(vec3_t *r, const vec3_t &v) { cartes_2_ypr(r, v); }
 
-void actor_camera_e::vf_109()
+void actor_camera_e::update_camera_rotation()
 {
 	vec3_t dir;
 	float dt = (float)server->loc_tdelta;
-	if (field_b34 != field_b38) {
+	if (tracked_actor != previous_target) {
 		field_b88.reset();
-		dir = field_a64.rotation - mass.r_position;
+		dir = current_shot.rotation - mass.r_position;
 		dir.normalize();
 		if (dir.length_squared() < 0.0001f)
 			mass.c_rotation.reset();
@@ -336,34 +336,34 @@ void actor_camera_e::vf_109()
 		return;
 	}
 	vec3_t target;
-	target = field_a64.rotation - field_a64.position;
+	target = current_shot.rotation - current_shot.position;
 	vec3_normalize(&target);
 	vec3_t old_dir;
-	old_dir = field_ac4.rotation - field_ac4.position;
+	old_dir = previous_shot.rotation - previous_shot.position;
 	old_dir.normalize();
 	to_cartes(&mass.c_rotation, mass.c_rotation);
-	game_module->sub_e8ab0(&mass.c_rotation, mass.c_rotation, target, old_dir, camera_vars[CAM_RSPRING].value, camera_vars[CAM_RDAMP].value, 0.001f, dt);
+	game_module->apply_camera_spring(&mass.c_rotation, mass.c_rotation, target, old_dir, camera_vars[CAM_RSPRING].value, camera_vars[CAM_RDAMP].value, 0.001f, dt);
 	to_ypr(&mass.c_rotation, mass.c_rotation);
 }
 
-class_137000 *actor_camera_e::sub_8d590(class_137000 *target)
+actor_base_e *actor_camera_e::set_camera_target(actor_base_e *target)
 {
-	class_137000 *previous = field_b34;
-	sub_8d5c0(previous);
-	field_b34 = target;
+	actor_base_e *previous = tracked_actor;
+	clear_camera_target(previous);
+	tracked_actor = target;
 	return previous;
 }
 
-void actor_camera_e::sub_8d5c0(class_137000 *target)
+void actor_camera_e::clear_camera_target(actor_base_e *target)
 {
-	if (field_b34 == target) {
-		field_b34 = 0;
+	if (tracked_actor == target) {
+		tracked_actor = 0;
 	}
 }
 
 void actor_camera_e::draw(const vec3_t &camera)
 {
-	if (!field_b2c) {
+	if (!shaders_warmed_up) {
 		const char *shaders[] = {
 			"shaders/effects/pbe.shd",
 			"shaders/effects/flame.shd",
@@ -388,6 +388,6 @@ void actor_camera_e::draw(const vec3_t &camera)
 				ci_dec_refs(shader);
 			}
 		}
-		field_b2c = true;
+		shaders_warmed_up = true;
 	}
 }

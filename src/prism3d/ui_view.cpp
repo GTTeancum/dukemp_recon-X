@@ -57,7 +57,7 @@ bool ui_view_e::set_input(bool on)
 			else if (!(select_mode & 8))
 				window->set_key_view(0);
 		}
-		vf_80(this, !selected, 0, 0);
+		dispatch_view_message(this, !selected, 0, 0);
 	}
 	return old;
 }

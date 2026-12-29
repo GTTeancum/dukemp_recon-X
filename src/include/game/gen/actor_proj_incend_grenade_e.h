@@ -1,11 +1,11 @@
-// actor_proj_incend_grenade: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_incend_grenade: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_INCEND_GRENADE_E_H
 #define GAME_ACTOR_PROJ_INCEND_GRENADE_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 
 extern const char *classname_actor_proj_incend_grenade;
 
-class actor_proj_incend_grenade_e : public class_12da78 {	// size 0xc54
+class actor_proj_incend_grenade_e : public actor_projectile_e {	// size 0xc54
 public:
 	int state;	// 0xbd4, 0 flying, 1 explode, 2 exploded
 	int field_bd8;	// 0xbd8
@@ -36,9 +36,9 @@ public:
 	virtual void restore_user_state(void *);
 	virtual void physics();
 	virtual void touch(colldesc_t *);
-	virtual void vf_134(const vec3_t &velocity);
-	virtual void vf_136(int amount);	// slot 136
-	virtual void vf_137();	// slot 137
+	virtual void launch_with_velocity(const vec3_t &velocity);
+	virtual void detonate(int amount);	// slot 136
+	virtual void insert_gravity_force();	// slot 137
 	void set_spin();	// 0x44420
 	bool find_plane(entity_t *entity, vec3_t *pos, vec4_t *plane, float *dist);	// 0x44670
 };

@@ -1,4 +1,4 @@
-// Input event handed to ui_view_e::vf_78. The program (prism3d/ui.h) has the same structure with its own message of the keyboard; names ours.
+// Input event handed to ui_view_e::handle_ui_event. The program (prism3d/ui.h) has the same structure with its own message of the keyboard; names ours.
 #ifndef GAME_UI_EVENT_H
 #define GAME_UI_EVENT_H
 
@@ -13,7 +13,7 @@ struct ui_event_t {	// size 0x14
 			bool down;	// 0x10
 		} pointer;
 		struct {
-			int field_4;	// 0x4
+			int message_type;	// 0x4
 			bool down;	// 0x8
 			char unk_9[3];
 			unsigned short code;	// 0xc: DirectInput key code

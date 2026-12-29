@@ -2,7 +2,7 @@
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
 #include "game/gen/actor_proj_fm_bolt2_e.h"
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/gen/game_module_t.h"
 #include <stdlib.h>
 #include "p3/if_ci.h"
@@ -14,7 +14,7 @@ const char *classname_actor_proj_fm_bolt2 = "actor_proj_fm_bolt2";
 
 void actor_proj_fm_bolt2_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	bolt.release();
 	sparks.release();
 	if (flash_shader)
@@ -31,13 +31,13 @@ void actor_proj_fm_bolt2_e::remove()
 void actor_proj_fm_bolt2_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_12d858::store_user_state(file);
+	actor_proj_damage_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 }
 
 void actor_proj_fm_bolt2_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(file);
+	actor_proj_damage_e::restore_user_state(file);
 	int version;
 	vfs_read(file, &version, 4);
 }
@@ -56,7 +56,7 @@ actor_proj_fm_bolt2_e::~actor_proj_fm_bolt2_e()
 
 void actor_proj_fm_bolt2_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	float now = (float)get_time();
 	expire_time = now + 5.0f;
 	mass.coll_matcher.deny_superset(2, 0x1000, false);
@@ -108,7 +108,7 @@ void actor_proj_fm_bolt2_e::init()
 
 void actor_proj_fm_bolt2_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	sparks.update(server);
 	if (flash == true)
 		update_flash();
@@ -145,11 +145,11 @@ void actor_proj_fm_bolt2_e::touch(colldesc_t *desc)
 {
 	if (done == true)
 		return;
-	class_12da78::touch(desc);
+	actor_projectile_e::touch(desc);
 	flash_position = desc->local_pos;
-	class_137000 *target = (class_137000 *)desc->entity;
+	actor_base_e *target = (actor_base_e *)desc->entity;
 	if (target->type & 2) {
-		target->vf_102(7, damage, mass.position_velocity, this, sub_398a0());
+		target->take_damage(7, damage, mass.position_velocity, this, get_damage_attacker());
 		vec3_t direction = mass.position_velocity;
 		direction.normalize();
 		flash_position += direction * 10.0f;
@@ -201,9 +201,9 @@ void actor_proj_fm_bolt2_e::draw_flash()
 
 void actor_proj_fm_bolt2_e::physics()
 {
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
-	entity_base_t *shield = sub_39920();
+	apply_ignored_contacts(&mass.coll_matcher);
+	apply_ignored_contacts(&mass.stop_matcher);
+	entity_base_t *shield = find_shooter_shield();
 	if (shield) {
 		mass.stop_matcher.deny_ptr(shield);
 		mass.coll_matcher.deny_ptr(shield);

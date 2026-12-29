@@ -1,4 +1,4 @@
-// launcher_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// launcher_entity: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_LAUNCHER_ENTITY_E_H
 #define GAME_LAUNCHER_ENTITY_E_H
 #include "game/game.h"
@@ -21,7 +21,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void destroy();
-	void sub_afa50();
+	void launch_entities();	// 0xafa50
 	virtual evalue_def_t *get_evalue_root() { return &evd_all_at_once; }
 	static evalue_def_t evd_position, evd_rotation, evd_launch_list, evd_all_at_once;
 	static evalue_def_t *last_evalue_def() { return &evd_all_at_once; }

@@ -59,16 +59,16 @@ void end_part_e::destroy()
 	}
 	ui_window_e *window = ui_wget("system_game2", "partend", 0);
 	if (window && window->handler_entity)
-		((ui_hdl_part_end_e *)window->handler_entity)->vf_83(this);
+		((ui_hdl_part_end_e *)window->handler_entity)->cancel_part_end(this);
 }
 
-void end_part_e::sub_acef0()
+void end_part_e::record_part_results()
 {
 	game_state_t *state = game_module->state;
 	int part = 0;
 	skmod_flush_models();
-	game_module->sub_e6cf0(0)->unload_anim_sets(false);
-	int episode = game_module->sub_e9240(server, &part, 0);
+	game_module->get_ai_server(0)->unload_anim_sets(false);
+	int episode = game_module->get_world_episode(server, &part, 0);
 	if (!state->finished[state->difficulty][episode][part])
 		state->results[state->difficulty][episode][part] = state->stats;
 	else
@@ -86,37 +86,37 @@ void end_part_e::sub_acef0()
 		state->checkpoint_track = -1;
 	}
 	if (state->name[0])
-		game_module->game->sub_e1930(0);
-	state->stats.field_14a = true;
+		game_module->game->save_progress(0);
+	state->stats.refresh_hud = true;
 }
 
 void end_part_e::handler()
 {
 	if (activate.value) {
-		if (game_module->sub_e7060(server))
-			game_module->sub_e7060(server)->field_ec0 = true;
-		if (game_module->sub_e71b0() == 1.0f && !shown) {
-			sub_ad290();
-			game_module->sub_e7170(0.0f, false, false);
+		if (game_module->get_local_player(server))
+			game_module->get_local_player(server)->field_ec0 = true;
+		if (game_module->get_black_fade() == 1.0f && !shown) {
+			show_part_results();
+			game_module->set_black_fade(0.0f, false, false);
 		} else if (fade_left >= 0.0f) {
 			fade_left -= (float)server->loc_tdelta;
-			game_module->sub_e7170(1.0f - __max(0.0f, fade_left) / fade_time, false, false);
+			game_module->set_black_fade(1.0f - __max(0.0f, fade_left) / fade_time, false, false);
 		}
 	}
 	if (activate.changed) {
 		activate.reset();
 		if (activate.value) {
-			actor_player_e *player = game_module->sub_e7060(0);
-			if (player && player->field_b7c != 13)
-				player->sub_775d0(0);
-			fade_left = (1.0f - game_module->sub_e71b0()) * fade_time;
+			actor_player_e *player = game_module->get_local_player(0);
+			if (player && player->state_id != 13)
+				player->set_state(0);
+			fade_left = (1.0f - game_module->get_black_fade()) * fade_time;
 		} else {
 			ui_window_e *view = ui_wget("screen", "game_view", 0);
 			finished.send(sid, uid, 1);
 			if (view)
 				ui_wshow(view, 0);
-			game_module->sub_e7d70();
-			game_module->sub_e7170(0.0f, false, false);
+			game_module->hide_letterbox();
+			game_module->set_black_fade(0.0f, false, false);
 		}
 	}
 }
@@ -128,7 +128,7 @@ void end_part_e::pre_draw()
 		background = spawn_game_world_alloc(background_map.get_text());
 		if (background) {
 			background->lock();
-			background->field_478_0 = 0;
+			background->announced = 0;
 			background->flags |= 2;
 			background->flags |= 8;
 			background->flags |= 4;
@@ -138,12 +138,12 @@ void end_part_e::pre_draw()
 	}
 }
 
-void end_part_e::sub_ad290()
+void end_part_e::show_part_results()
 {
 	ui_window_e *view = ui_wget("screen", "game_view", 0);
 	ui_window_e *window = ui_wget("system_game2", "partend", 0);
-	game_module->sub_e7d00();
-	game_module->game->sub_e52d0();
+	game_module->show_letterbox();
+	game_module->game->hide_help_message();
 	if (background_cam.get_length()) {
 		if (background)
 			spawn_search("s=%d?t=%d?n=%s", background->sid, 1, background_cam.get_text());
@@ -153,20 +153,20 @@ void end_part_e::sub_ad290()
 		if (camera) {
 			if (wm_get_object(0) != camera)
 				old_view = wm_get_object(0);
-			game_module->game->sub_e55d0((object_e *)camera);
+			game_module->game->set_view_object((object_e *)camera);
 		}
 		spawn_search_stop();
 	}
 	if (window && window->handler_entity) {
 		ui_hdl_part_end_e *handler = (ui_hdl_part_end_e *)window->handler_entity;
 		handler->end_part = this;
-		handler->vf_81(&game_module->state->stats);
-		handler->vf_82(stats_delay);
-		handler->vf_80("");
+		handler->set_player_stats(&game_module->state->stats);
+		handler->set_count_delay(stats_delay);
+		handler->set_story_text("");
 		if (story_file && story_file[0]) {
 			char *text = (char *)mem_sys_alloc(256);
 			sprintf(text, "@@~%s@@", story_file);
-			handler->vf_80(text);
+			handler->set_story_text(text);
 			mem_sys_free(text);
 		}
 		ui_wshow(window, 0);
@@ -175,6 +175,6 @@ void end_part_e::sub_ad290()
 	} else {
 		activate.send(sid, uid, 0);
 	}
-	sub_acef0();
+	record_part_results();
 	shown = true;
 }

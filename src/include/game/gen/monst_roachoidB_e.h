@@ -1,4 +1,4 @@
-// monst_roachoidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monst_roachoidB: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONST_ROACHOIDB_E_H
 #define GAME_MONST_ROACHOIDB_E_H
 #include "game/gen/monst_roachoid3_e.h"
@@ -28,10 +28,10 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_151();
-	virtual void vf_186();
-	virtual void vf_205();
-	void sub_297a0();
+	virtual void update_combat_fallback();
+	virtual void launch_ranged_attack();
+	virtual void finish_restore();
+	void update_spawner_shot();	// 0x297a0
 };
 
 #endif

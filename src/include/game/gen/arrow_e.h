@@ -1,4 +1,4 @@
-// arrow: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// arrow: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ARROW_E_H
 #define GAME_ARROW_E_H
 #include "game/game_types.h"

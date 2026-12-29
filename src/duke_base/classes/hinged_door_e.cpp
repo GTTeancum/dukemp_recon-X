@@ -19,7 +19,7 @@ static const int def_direction = 0;
 static const char *enum_activation[] = { "pins_only", (const char *)0, "use key", (const char *)1, "touch", (const char *)2, 0 };
 static const char *enum_direction[] = { "positive X axis", (const char *)0, "negative X axis", (const char *)1, "positive Y axis", (const char *)2, "negative Y axis", (const char *)3, "positive Z axis", (const char *)4, "negative Z axis", (const char *)5, 0 };
 
-evalue_def_t hinged_door_e::evd_open_speed = { class_145ea0::last_evalue_def(), "open_speed", 0, &def_open_speed, ET_REAL, 0x0, 4, -1, offsetof(hinged_door_e, open_speed), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t hinged_door_e::evd_open_speed = { map_object_e::last_evalue_def(), "open_speed", 0, &def_open_speed, ET_REAL, 0x0, 4, -1, offsetof(hinged_door_e, open_speed), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t hinged_door_e::evd_close_speed = { &hinged_door_e::evd_open_speed, "close_speed", 0, &def_close_speed, ET_REAL, 0x0, 4, -1, offsetof(hinged_door_e, close_speed), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t hinged_door_e::evd_open_angle = { &hinged_door_e::evd_close_speed, "open_angle", 0, &def_open_angle, ET_REAL, 0x0, 4, -1, offsetof(hinged_door_e, open_angle), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t hinged_door_e::evd_start_open = { &hinged_door_e::evd_open_angle, "start_open", 0, &def_start_open, ET_BOOL, 0x0, 1, -1, offsetof(hinged_door_e, start_open), -1, -1, 0, ME_BOOL, 0 };
@@ -158,7 +158,7 @@ void hinged_door_e::turn(const float &part)
 void hinged_door_e::handler()
 {
 	float part = (float)server->loc_tdelta;
-	class_145ea0::handler();
+	map_object_e::handler();
 	if (locked.value)
 		return;
 	if (open.changed) {

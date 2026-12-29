@@ -5,7 +5,7 @@
 #include "game/menu_command.h"
 #include "game/particles_class.h"
 #include "game/gen/particles_e.h"
-#include "game/gen/class_129970.h"
+#include "game/gen/monst_hovermech_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/lens_flare_e.h"
 #include "game/gen/free_light_e.h"
@@ -29,9 +29,9 @@ const char *classname_monst_hovermech1 = "monst_hovermech1";
 const char *classname_monst_hovermech2 = "monst_hovermech2";
 const char *classname_monst_hovermech3 = "monst_hovermech3";
 
-monst_anim_set_t class_129970::anims;
+monst_anim_set_t monst_hovermech_e::anims;
 
-class_129970::class_129970()
+monst_hovermech_e::monst_hovermech_e()
 {
 	field_bdc = 0;
 	flash_light = 0;
@@ -51,13 +51,13 @@ class_129970::class_129970()
 	flare = 0;
 }
 
-class_129970::~class_129970()
+monst_hovermech_e::~monst_hovermech_e()
 {
 }
 
-void class_129970::init()
+void monst_hovermech_e::init()
 {
-	class_12b838::init();
+	monst_base_e::init();
 	next_click_time = 0.0f;
 	flags.explodes = true;
 	field_f4f = false;
@@ -75,7 +75,7 @@ void class_129970::init()
 			set_height_scale(0.7f);
 	}
 
-	flash_light = (free_light_e *)game_module->sub_e9120(server, "free_light", 0);
+	flash_light = (free_light_e *)game_module->spawn_unsaved_entity(server, "free_light", 0);
 	if (flash_light) {
 		flash_light->mass.light_envelope = 0;
 		flash_light->mass.distance = 80.0f;
@@ -88,7 +88,7 @@ void class_129970::init()
 		flash_light->start_on = false;
 	}
 
-	flare = (lens_flare_e *)game_module->sub_e9120(server, classname_lens_flare, 0);
+	flare = (lens_flare_e *)game_module->spawn_unsaved_entity(server, classname_lens_flare, 0);
 	if (flare) {
 		flare->storeable_state = false;
 		flare->set_value_size("shader", 3);
@@ -101,10 +101,10 @@ void class_129970::init()
 		flare->active.value = 0;
 		has_flare = true;
 		flare->radius = mass.dimensions[1] * 2.0f;
-		if (game_module->sub_e8030() == 2) {
+		if (game_module->get_effects_level() == 2) {
 			flare->mass.stop_matcher.deny_ptr(this);
 			flare->mass.coll_matcher.deny_ptr(this);
-		} else if (game_module->sub_e8030() == 0)
+		} else if (game_module->get_effects_level() == 0)
 			has_flare = false;
 	}
 
@@ -121,8 +121,8 @@ void class_129970::init()
 		snd_distances(attack_sound, 500.0f, 1500.0f);
 	hyper_mode->spark_radius = 2.0f;
 
-	float effects = game_module->sub_e7f40();
-	trail = (particles_e *)game_module->sub_e9120(server, particles_classname, 0);
+	float effects = game_module->get_effects_scale();
+	trail = (particles_e *)game_module->spawn_unsaved_entity(server, particles_classname, 0);
 	trail->rate_min = effects * 5.0f;
 	trail->rate_max = effects * 10.0f;
 	trail->spawn_min = (int)effects;
@@ -148,12 +148,12 @@ void class_129970::init()
 
 	eye_part = skmod_get_part_index(model_inst, "hovermech_eye");
 	eye_state = 0;
-	sub_226d0(1);
+	spawn_explosion_debris(1);
 	height_factor = 0.0f;
 	idle_rate = 1.0f;
 }
 
-void class_129970::destroy()
+void monst_hovermech_e::destroy()
 {
 	if (click_sound) {
 		snd_delete(click_sound);
@@ -179,19 +179,19 @@ void class_129970::destroy()
 		srv_kill(server, trail);
 		trail = 0;
 	}
-	class_12b838::destroy();
+	monst_base_e::destroy();
 }
 
-// The linker folded this copy with class_12b4d8::draw (0x2b420).
-void class_129970::draw(const vec3_t &camera)
+// The linker folded this copy with monst_securitymech_e::draw (0x2b420).
+void monst_hovermech_e::draw(const vec3_t &camera)
 {
-	class_12b838::draw(camera);
-	sub_34e70(camera);
+	monst_base_e::draw(camera);
+	draw_hyper_particles(camera);
 }
 
-void class_129970::vf_147()
+void monst_hovermech_e::think()
 {
-	class_12b838::vf_147();
+	monst_base_e::think();
 	float now = server->loc_time;
 	if (now > next_click_time) {
 		if (next_click_time == 0.0f) {
@@ -204,25 +204,25 @@ void class_129970::vf_147()
 	}
 }
 
-void class_129970::c_handler()
+void monst_hovermech_e::c_handler()
 {
 	if (flare) {
 		flare->mass.r_position = get_world_pos();
 		flare->set_transforms_dirty();
 	}
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	if (noticed && player && !flags.dead && anim != 13 && anim != 14 && state != 12 && state != 13) {
-		sub_22850();
+		start_camera_scan();
 		noticed = false;
 	}
-	sub_34e30();
-	sub_22b80();
+	update_hyper_particles();
+	update_trail();
 	if (flags.dead == true)
 		return;
 	frame_time = server->loc_tdelta;
@@ -242,7 +242,7 @@ void class_129970::c_handler()
 	}
 	snd_rate(idle_sound, idle_rate);
 	snd_position(idle_sound, get_world_pos());
-	sub_228e0();
+	update_camera_flash();
 	if (eye_state && !flags.alert && flash_state == 0) {
 		if (get_classname() == classname_monst_hovermech2) {
 			skmod_set_shader_by_name(model_inst, "models/e01/monst/hovermech_eye_blue.shd", eye_part);
@@ -253,28 +253,28 @@ void class_129970::c_handler()
 		}
 		eye_state = 0;
 	} else if (eye_state != 2 && flags.alert) {
-		sub_8bb60(1000000.0f);
+		alert_monsters(1000000.0f);
 		skmod_set_shader_by_name(model_inst, "models/e01/monst/hovermech_eye_alert.shd", eye_part);
 		eye_state = 2;
 	}
 }
 
-void class_129970::vf_107(double time, unsigned char type)
+void monst_hovermech_e::handle_ai_request(double time, unsigned char type)
 {
-	class_12b838::vf_107(time, type);
+	monst_base_e::handle_ai_request(time, type);
 	if (flash_state == 0 && !flags.alert)
 		flags.sees_player = false;
-	if (!flags.dead && !field_a14 && type == 1) {
+	if (!flags.dead && !is_suspended && type == 1) {
 		if (!snd_playing(idle_sound)) {
 			snd_position(idle_sound, get_world_pos());
 			snd_play(idle_sound);
 		}
-		if (field_b71)
-			sub_223c0();
+		if (is_view_active)
+			steer_around_obstacles();
 	}
 }
 
-void class_129970::vf_149()
+void monst_hovermech_e::update_ai_state()
 {
 	if (state == 18) {
 		if (anim == 65) {
@@ -283,8 +283,8 @@ void class_129970::vf_149()
 		}
 		return;
 	}
-	if (hyper_mode && hyper_mode->active && vf_181(0))
-		vf_182(vf_184(-1));
+	if (hyper_mode && hyper_mode->active && has_reached_point(0))
+		set_destination(choose_patrol_point(-1));
 	if (state < 20) {
 		if (alert_time > 0.0f)
 		{
@@ -292,65 +292,65 @@ void class_129970::vf_149()
 			alert_time -= delta;
 		}
 		else if (alert_time != 0.0f)
-			sub_2ea30(0.0f, false);
+			set_alert_time(0.0f, false);
 		if (flags.alert)
-			vf_150();
+			update_alert_ai();
 		else
-			vf_154();
+			update_passive_ai();
 	}
 }
 
-void class_129970::vf_154()
+void monst_hovermech_e::update_passive_ai()
 {
-	class_12b838::vf_154();
+	monst_base_e::update_passive_ai();
 }
 
-void class_129970::vf_150()
+void monst_hovermech_e::update_alert_ai()
 {
 	if (anim != 13 && anim != 14 && state != 12 && state != 13) {
 		bool avoided = field_f4f || avoiding;
 		field_f4f = false;
 		avoiding = false;
-		if (!vf_156() && !vf_157()) {
+		if (!is_player_above() && !is_player_below()) {
 			if (hyper_mode && hyper_mode->active) {
-				field_b1c = false;
+				track_enabled = false;
 				float delta = get_tdelta();
 				mass.c_rotation[1] += 360.0f * delta;
 				mass.r_position[1] += 20.0f * delta;
 				set_transforms_dirty();
-			} else if (vf_158(player->mass.r_position) && flags.sees_player) {
-				vf_152();
+			} else if (is_point_in_front(player->mass.r_position) && flags.sees_player) {
+				update_attack_ai();
 			} else {
-				vf_151();
+				update_combat_fallback();
 			}
 		} else {
 			if (!avoided)
 				flags.arrived = true;
 			avoiding = true;
-			vf_151();
+			update_combat_fallback();
 		}
 	}
 }
 
-void class_129970::vf_152()
+void monst_hovermech_e::update_attack_ai()
 {
-	class_12b838::vf_152();
+	monst_base_e::update_attack_ai();
 }
 
-void class_129970::vf_151()
+void monst_hovermech_e::update_combat_fallback()
 {
 	float now = server->loc_time;
 	if (!field_f4f && !avoiding) {
-		if (anim != 13 && anim != 14 && state != 12 && state != 13 && !vf_158(player->mass.r_position)) {
+		if (anim != 13 && anim != 14 && state != 12 && state != 13 && !is_point_in_front(player->mass.r_position)) {
 			flags.want_turn = true;
 			return;
 		}
-		if ((anim != 13 && anim != 14 && state != 12 && state != 13 && vf_181(0)) || now > next_state_time) {
-			vf_182(vf_184(-1));
+		if ((anim != 13 && anim != 14 && state != 12 && state != 13 && has_reached_point(0)) || now > next_state_time) {
+			set_destination(choose_patrol_point(-1));
 			next_state_time = now + 3.0f;
 		}
-	} else if ((anim != 13 && anim != 14 && state != 12 && state != 13 && vf_181(0)) || now > next_state_time || state != 6) {
-		if (!vf_158(player->mass.r_position)) {
+	} else if ((anim != 13 && anim != 14 && state != 12 && state != 13 && has_reached_point(0)) || now > next_state_time || state != 6) {
+		if (!is_point_in_front(player->mass.r_position)) {
 			flags.want_turn = true;
 		} else {
 			state = 6;
@@ -371,13 +371,13 @@ void class_129970::vf_151()
 				to = get_world_pos();
 				to[1] = (player->mass.dimensions[1] - player->mass.dimensions_yred) * height_factor + (player->get_world_pos()[1] - player->mass.dimensions_yred);
 			}
-			vf_182(to);
+			set_destination(to);
 		}
 		next_state_time = now + 3.0f;
 	}
 }
 
-void class_129970::sub_223c0()
+void monst_hovermech_e::steer_around_obstacles()
 {
 	if (server->flags & 8) {
 		const vec3_t &v = velocity;
@@ -395,14 +395,14 @@ void class_129970::sub_223c0()
 				mult_vector_matrix(&step, &local, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			} while (count++ <= 11 && phys_bound_test(server, get_world_pos(), get_world_pos() + step, mass.dimensions, &mass.stop_matcher, &mass.stop_matcher));
 			velocity = step;
-			vf_182(get_world_pos() + step);
+			set_destination(get_world_pos() + step);
 		}
 	}
 }
 
-void class_129970::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_hovermech_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	if (draw_enabled) {
 		if (flare) {
 			srv_kill(server, flare);
@@ -412,8 +412,8 @@ void class_129970::vf_192(bool gib, bool in_front, int chance, int type)
 			flags.gibbed = true;
 			draw_enabled = false;
 			gravity_disabled = false;
-			sub_226d0(0);
-			field_b80 = 1;
+			spawn_explosion_debris(0);
+			corpse_remove_frames = 1;
 		}
 		if (click_sound) {
 			if (snd_playing(click_sound)) {
@@ -428,9 +428,9 @@ void class_129970::vf_192(bool gib, bool in_front, int chance, int type)
 	}
 }
 
-void class_129970::sub_226d0(bool on)
+void monst_hovermech_e::spawn_explosion_debris(bool on)
 {
-	actor_explo_e *explosion = (actor_explo_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
+	actor_explo_e *explosion = (actor_explo_e *)game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (explosion) {
 		explosion->set_value("explosion_type", "1");
 		explosion->set_value("damage_amount", "40");
@@ -439,15 +439,15 @@ void class_129970::sub_226d0(bool on)
 		if (on)
 			srv_kill(explosion->server, explosion);
 	}
-	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (debris) {
-		debris->sub_655b0("robot");
-		debris->sub_65780("force_multiplier", 4.0f);
-		debris->sub_65780("amount_min", 30.0f);
-		debris->sub_65780("amount_max", 30.0f);
-		debris->sub_65780("scale_min", scale * 0.6f);
-		debris->sub_65780("scale_max", scale * 1.2f);
-		debris->sub_65780("flare_deg", 180.0f);
+		debris->set_debris_type("robot");
+		debris->set_debris_value("force_multiplier", 4.0f);
+		debris->set_debris_value("amount_min", 30.0f);
+		debris->set_debris_value("amount_max", 30.0f);
+		debris->set_debris_value("scale_min", scale * 0.6f);
+		debris->set_debris_value("scale_max", scale * 1.2f);
+		debris->set_debris_value("flare_deg", 180.0f);
 		debris->mass.r_position = mass.r_position;
 		debris->init();
 		if (on)
@@ -455,20 +455,20 @@ void class_129970::sub_226d0(bool on)
 	}
 }
 
-void class_129970::sub_22850()
+void monst_hovermech_e::start_camera_scan()
 {
 	flash_state = 1;
 	if (model_inst)
 		skmod_set_shader_by_name(model_inst, "models/e01/monst/hovermech_eye_flash.shd", eye_part);
 	eye_state = 1;
-	flags.sees_player = vf_161(player);
+	flags.sees_player = can_see_object(player);
 	if (flags.sees_player) {
-		sub_2ea30(60.0f, false);
+		set_alert_time(60.0f, false);
 		next_state_time = server->loc_time;
 	}
 }
 
-void class_129970::sub_228e0()
+void monst_hovermech_e::update_camera_flash()
 {
 	if (flash_light) {
 		switch (flash_state) {
@@ -523,14 +523,14 @@ void class_129970::sub_228e0()
 	}
 }
 
-void class_129970::sub_22b80()
+void monst_hovermech_e::update_trail()
 {
 	if (trail) {
 		if (!flags.dead && velocity.length_squared() > 0.001f) {
 			trail->mass.r_position.set(0.0f, 0.0f, -20.0f);
 			mult_point_matrix(&trail->mass.r_position, &trail->mass.r_position, &mass.axial.matrix, 1, sizeof(vec3_t), sizeof(vec3_t));
 			trail->set_transforms_dirty();
-			float effects = game_module->sub_e7f40();
+			float effects = game_module->get_effects_scale();
 			trail->rate_max = effects * 10.0f;
 			trail->rate_min = effects * 5.0f;
 		} else {
@@ -540,19 +540,19 @@ void class_129970::sub_22b80()
 	}
 }
 
-void class_129970::sub_22c70(const vec3_t &position, const vec3_t &rotation)
+void monst_hovermech_e::eject_casing(const vec3_t &position, const vec3_t &rotation)
 {
-	actor_debris_e *casing = (actor_debris_e *)field_a18;
+	actor_debris_e *casing = (actor_debris_e *)attachment_parent;
 	if (casing && (casing->entity_base_t::type & 2) && (casing->type_user & 0x80000)) {
 		casing->activate.send(sid, uid, 1);
 		casing->mass.c_rotation = rotation;
 		casing->mass.r_position = position;
-		casing->sub_662c0(-1080.0f, 1080.0f);
-		casing->field_c00 = 0.2f;
+		casing->set_spin_range(-1080.0f, 1080.0f);
+		casing->time_multiplier = 0.2f;
 	}
 }
 
-void class_129970::store_user_state(void *file)
+void monst_hovermech_e::store_user_state(void *file)
 {
 	int version = 1;
 	double now = server->loc_time;
@@ -572,10 +572,10 @@ void class_129970::store_user_state(void *file)
 	vfs_write(file, &field_f4f, sizeof(field_f4f));
 	vfs_write(file, &avoiding, sizeof(avoiding));
 	vfs_write(file, &noticed, sizeof(noticed));
-	class_12c288::store_user_state(file);
+	monst_flying_e::store_user_state(file);
 }
 
-void class_129970::restore_user_state(void *file)
+void monst_hovermech_e::restore_user_state(void *file)
 {
 	int version;
 	vfs_read(file, &version, sizeof(version));
@@ -587,17 +587,17 @@ void class_129970::restore_user_state(void *file)
 	vfs_read(file, &field_f4f, sizeof(field_f4f));
 	vfs_read(file, &avoiding, sizeof(avoiding));
 	vfs_read(file, &noticed, sizeof(noticed));
-	class_12c288::restore_user_state(file);
+	monst_flying_e::restore_user_state(file);
 }
 
-void class_129970::vf_205()
+void monst_hovermech_e::finish_restore()
 {
 	if (next_click_time != 0.0f)
 		next_click_time = (float)server->loc_time + next_click_time;
-	class_12b838::vf_205();
+	monst_base_e::finish_restore();
 }
 
-void class_129970::vf_106(unsigned char message)
+void monst_hovermech_e::handle_net_message(unsigned char message)
 {
 	switch (message) {
 	case 0x85:
@@ -605,30 +605,30 @@ void class_129970::vf_106(unsigned char message)
 		break;
 	case 0x86:
 		health = 0.0f;
-		vf_192(true, true, 1, 0);
+		handle_death(true, true, 1, 0);
 		break;
 	default:
-		class_12c288::vf_106(message);
+		monst_flying_e::handle_net_message(message);
 		break;
 	}
 }
 
 void monst_hovermech1_e::init()
 {
-	class_129970::init();
+	monst_hovermech_e::init();
 	click_delay = 5.0f;
-	field_b60 = 0.6f;
+	shadow_width = 0.6f;
 	ranged_dist = 5.0f;
 }
 
-void monst_hovermech1_e::vf_186()
+void monst_hovermech1_e::launch_ranged_attack()
 {
 }
 
 void monst_hovermech1_e::touch(colldesc_t *desc)
 {
-	class_12b838::touch(desc);
-	if (!field_a14 && !flags.dead) {
+	monst_base_e::touch(desc);
+	if (!is_suspended && !flags.dead) {
 		entity_t *other = desc->entity;
 		if ((other->type & 2) && (other->type_user & 2) && (server->flags & 8)) {
 			unsigned char message = 0x86;
@@ -637,14 +637,14 @@ void monst_hovermech1_e::touch(colldesc_t *desc)
 	}
 }
 
-bool monst_hovermech1_e::vf_156()
+bool monst_hovermech1_e::is_player_above()
 {
 	if (player && player->mass.r_position[1] - player->mass.dimensions_yred - (player->mass.dimensions[1] - player->mass.dimensions_yred) > mass.r_position[1])
 		return true;
 	return false;
 }
 
-bool monst_hovermech1_e::vf_157()
+bool monst_hovermech1_e::is_player_below()
 {
 	if (player && mass.r_position[1] + 5.0f > player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred))
 		return true;
@@ -653,13 +653,13 @@ bool monst_hovermech1_e::vf_157()
 
 void monst_hovermech2_e::init()
 {
-	class_129970::init();
+	monst_hovermech_e::init();
 	click_delay = 3.5f;
 	height_factor = 0.65f;
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/proj_laser_bolt.sc", "laser-bolt"));
 }
 
-void monst_hovermech2_e::vf_186()
+void monst_hovermech2_e::launch_ranged_attack()
 {
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
@@ -675,22 +675,22 @@ void monst_hovermech2_e::vf_186()
 		bolt->mass.r_position = position;
 		bolt->mass.c_rotation = mass.c_rotation;
 		bolt->mass.position_velocity = direction * 1000.0f;
-		bolt->sub_39000(this, 10.0f, true, true);
-		bolt->vf_131("beam_length", 30.0f);
-		bolt->vf_131("update", 1.0f);
+		bolt->ignore_contact(this, 10.0f, true, true);
+		bolt->set_projectile_property("beam_length", 30.0f);
+		bolt->set_projectile_property("update", 1.0f);
 		snd_position(attack_sound, mass.r_position);
 		snd_play(attack_sound);
 	}
 }
 
-bool monst_hovermech2_e::vf_156()
+bool monst_hovermech2_e::is_player_above()
 {
 	if (player && player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.5f > mass.r_position[1])
 		return true;
 	return false;
 }
 
-bool monst_hovermech2_e::vf_157()
+bool monst_hovermech2_e::is_player_below()
 {
 	if (player && player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.8f < mass.r_position[1])
 		return true;
@@ -699,15 +699,15 @@ bool monst_hovermech2_e::vf_157()
 
 void monst_hovermech3_e::init()
 {
-	class_129970::init();
+	monst_hovermech_e::init();
 	click_delay = 2.0f;
-	actor_debris_e *casing = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	actor_debris_e *casing = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (casing) {
-		casing->sub_655b0("casing");
+		casing->set_debris_type("casing");
 		casing->amount_min = 1;
 		casing->amount_max = 1;
-		casing->field_c0c = 1.0f;
-		casing->field_c10 = 1.0f;
+		casing->scale_min = 1.0f;
+		casing->scale_max = 1.0f;
 		casing->flare_degree = 0.0f;
 		casing->force_multiplier = 2.0f;
 		casing->number_of_uses = 0;
@@ -715,16 +715,16 @@ void monst_hovermech3_e::init()
 		casing->start_active = false;
 		casing->particles.sprite_width = 0.4f;
 		casing->particles.sprite_height = 0.25f;
-		casing->field_c24 = false;
-		casing->sub_66250("shaders/particles/hovermech_bullet_casing.shd");
+		casing->use_casing_sound = false;
+		casing->set_particle_shader("shaders/particles/hovermech_bullet_casing.shd");
 		casing->init();
-		casing->sub_8b520(this);
+		casing->link_attachment(this);
 	}
 	height_factor = 0.65f;
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/proj_laser_bolt.sc", "laser-bolt"));
 }
 
-void monst_hovermech3_e::vf_186()
+void monst_hovermech3_e::launch_ranged_attack()
 {
 	if (model_inst) {
 		vec3_t direction;
@@ -741,9 +741,9 @@ void monst_hovermech3_e::vf_186()
 			bolt->mass.r_position = position;
 			bolt->mass.c_rotation = mass.c_rotation;
 			bolt->mass.position_velocity = direction * 1000.0f;
-			bolt->sub_39000(this, 10.0f, true, true);
-			bolt->vf_131("beam_length", 60.0f);
-			bolt->vf_131("update", 1.0f);
+			bolt->ignore_contact(this, 10.0f, true, true);
+			bolt->set_projectile_property("beam_length", 60.0f);
+			bolt->set_projectile_property("update", 1.0f);
 			if (bolt->beam.shader)
 				ci_dec_refs(bolt->beam.shader);
 			bolt->beam.shader = 0;
@@ -755,21 +755,21 @@ void monst_hovermech3_e::vf_186()
 			cartes_2_ypr(&turn, direction);
 			rotation.rotate(turn);
 			cartes_2_ypr(&rotation, rotation);
-			sub_22c70(position, rotation);
+			eject_casing(position, rotation);
 			snd_position(attack_sound, mass.r_position);
 			snd_play(attack_sound);
 		}
 	}
 }
 
-bool monst_hovermech3_e::vf_156()
+bool monst_hovermech3_e::is_player_above()
 {
 	if (player && mass.r_position[1] - 10.0f < player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.5f)
 		return true;
 	return false;
 }
 
-bool monst_hovermech3_e::vf_157()
+bool monst_hovermech3_e::is_player_below()
 {
 	if (player && mass.r_position[1] - 10.0f > player->mass.r_position[1] - player->mass.dimensions_yred + (player->mass.dimensions[1] - player->mass.dimensions_yred) * 0.8f)
 		return true;

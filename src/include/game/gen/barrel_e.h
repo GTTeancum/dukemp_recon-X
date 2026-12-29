@@ -1,13 +1,13 @@
-// barrel: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// barrel: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BARREL_E_H
 #define GAME_BARREL_E_H
-#include "game/gen/class_134af0.h"
+#include "game/gen/actor_exploder_e.h"
 
 class free_light_e;
 
 extern const char *classname_barrel;
 
-class barrel_e : public class_134af0 {	// size 0xc8c
+class barrel_e : public actor_exploder_e {	// size 0xc8c
 public:
 	free_light_e *light;	// 0xc84: the flames of the burning barrel
 	float flicker_time;	// 0xc88
@@ -21,7 +21,7 @@ public:
 	virtual const char *get_default_name() { return classname_barrel; }
 	virtual void handler();
 	virtual void init();
-	virtual void vf_144();
+	virtual void break_open();
 	static evalue_def_t evd_barrel_type;
 	static evalue_def_t *last_evalue_def() { return &evd_barrel_type; }
 };

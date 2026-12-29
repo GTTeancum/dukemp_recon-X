@@ -1,4 +1,4 @@
-// particle_jetwash: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// particle_jetwash: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PARTICLE_JETWASH_E_H
 #define GAME_PARTICLE_JETWASH_E_H
 #include "game/game.h"
@@ -18,7 +18,7 @@ public:
 	virtual void handler();
 	virtual void init();
 	virtual void destroy();
-	virtual void vf_95(const vec3_t &start);	// slot 95
+	virtual void draw_active_jetwash(const vec3_t &start);	// slot 95
 };
 
 #endif

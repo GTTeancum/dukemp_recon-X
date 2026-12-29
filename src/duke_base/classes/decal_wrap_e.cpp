@@ -249,7 +249,7 @@ void decal_wrap_e::new_at(const colldesc_t *contact, void *data, bool permanent)
 			vec3_t up;
 			if (params) {
 				min_cos = (float)cos(DEG2RAD(params->max_angle));
-				range = clamp(params->field_24, 0.0f, 1.0f);
+				range = clamp(params->depth_scale, 0.0f, 1.0f);
 				range *= range;
 				if (min_cos > -1.0f) {
 					up = params->up;

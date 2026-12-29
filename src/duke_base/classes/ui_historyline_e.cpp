@@ -20,9 +20,9 @@ const char *ui_historyline_e::get_classname()
 	return "ui_historyline";
 }
 
-void ui_historyline_e::vf_78(ui_event_t *event)
+void ui_historyline_e::handle_ui_event(ui_event_t *event)
 {
-	ui_inputline_e::vf_78(event);
+	ui_inputline_e::handle_ui_event(event);
 	if (window && window->field_20c) {
 		return;
 	}
@@ -44,9 +44,9 @@ void ui_historyline_e::vf_78(ui_event_t *event)
 	}
 }
 
-bool ui_historyline_e::vf_80(ui_view_e *view, int message, void *data, void *extra)
+bool ui_historyline_e::dispatch_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
-	bool result = ui_view_e::vf_80(view, message, data, extra);
+	bool result = ui_view_e::dispatch_view_message(view, message, data, extra);
 	if (message == 5 && view == this) {
 		add_line(input);
 		input[0] = 0;

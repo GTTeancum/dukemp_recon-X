@@ -52,7 +52,7 @@ actor_proj_mduke_ray_e::~actor_proj_mduke_ray_e()
 
 void actor_proj_mduke_ray_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	for (int i = 0; i < 2; i++) {
 		if (ray_shaders[i])
 			ci_dec_refs(ray_shaders[i]);
@@ -71,7 +71,7 @@ void actor_proj_mduke_ray_e::destroy()
 
 void actor_proj_mduke_ray_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	float time = get_time();
 	spawn_time = time;
 	mass.physics = 0;
@@ -81,7 +81,7 @@ void actor_proj_mduke_ray_e::init()
 		snd_distances(loop_sound, 1000.0f, 10000.0f);
 		snd_distances(fire_sound, 1000.0f, 10000.0f);
 	}
-	sub_49650();
+	init_ray_meshes();
 	field_cdc = true;
 	flash_shader = mm_precache("models/e08/monst/mechnukem_ray_flash.shd");
 	flash_pos[0].set(150.0f, -150.0f, 0.0f);
@@ -100,7 +100,7 @@ void actor_proj_mduke_ray_e::init()
 
 void actor_proj_mduke_ray_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	if (loop_sound) {
 		snd_position(loop_sound, ray_start);
 		snd_rate(loop_sound, __max(0.25f, ray_scale));
@@ -117,7 +117,7 @@ void actor_proj_mduke_ray_e::c_handler()
 	}
 }
 
-void actor_proj_mduke_ray_e::sub_498d0()
+void actor_proj_mduke_ray_e::play_fire_sound()
 {
 	if (fire_sound) {
 		snd_position(fire_sound, ray_start);
@@ -125,7 +125,7 @@ void actor_proj_mduke_ray_e::sub_498d0()
 	}
 }
 
-void actor_proj_mduke_ray_e::vf_136()
+void actor_proj_mduke_ray_e::trace_beam()
 {
 	ray_end = ray_target;
 	vec3_t dir(0.0f, 0.0f, 0.0f);
@@ -147,8 +147,8 @@ void actor_proj_mduke_ray_e::vf_136()
 		if (!damaging)
 			mass.coll_matcher.deny_superset(2, 0, false);
 		mass.stop_matcher.inherit(&mass.coll_matcher);
-		sub_38fc0(&mass.coll_matcher);
-		sub_38fc0(&mass.stop_matcher);
+		apply_ignored_contacts(&mass.coll_matcher);
+		apply_ignored_contacts(&mass.stop_matcher);
 		vec3_t hit;
 		bool blocked = phys_ray_collide(server, ray_start, ray_target, &hit, &mass.stop_matcher, &mass.coll_matcher);
 		vdatalist_t::node_t *node = phys_collide_history(server)->get_first();
@@ -158,7 +158,7 @@ void actor_proj_mduke_ray_e::vf_136()
 				float time = (float)server->loc_time;
 				if ((desc->entity->type & 2) && time >= next_damage_time && damaging) {
 					next_damage_time = time + 0.2f;
-					((class_137000 *)desc->entity)->vf_102(0, 15.0f, dir, this, this);
+					((actor_base_e *)desc->entity)->take_damage(0, 15.0f, dir, this, this);
 				}
 				if (blocked) {
 					ray_end = hit;
@@ -170,7 +170,7 @@ void actor_proj_mduke_ray_e::vf_136()
 	}
 }
 
-void actor_proj_mduke_ray_e::sub_49650()
+void actor_proj_mduke_ray_e::init_ray_meshes()
 {
 	ray_shaders[0] = mm_precache("models/e08/monst/mechnukem_ray1.shd");
 	ray_shaders[1] = mm_precache("models/e08/monst/mechnukem_ray2.shd");
@@ -209,21 +209,21 @@ void actor_proj_mduke_ray_e::sub_49650()
 
 void actor_proj_mduke_ray_e::touch(colldesc_t *desc)
 {
-	class_12da78::touch(desc);
+	actor_projectile_e::touch(desc);
 }
 
 void actor_proj_mduke_ray_e::draw(const vec3_t &a1)
 {
-	actor_camera_e *camera = game_module->sub_e70e0(server);
+	actor_camera_e *camera = game_module->find_actor_camera(server);
 	axial_t axial;
 	vec3_t offset;
 	vec3_t angles;
 	if (!firing)
 		return;
-	vf_136();
+	trace_beam();
 	if (ray_start.dist_squared(ray_end) > 0.001f) {
 		rend_set_projection_type((projection_mode_t)1);
-		if (game_module->sub_e6eb0())
+		if (game_module->get_debug_level())
 			rend_line_plain(0xff7777, ray_start, ray_end);
 		if (!ray_shaders)
 			return;
@@ -297,11 +297,11 @@ void actor_proj_mduke_ray_e::draw(const vec3_t &a1)
 	}
 }
 
-void actor_proj_mduke_ray_e::sub_4a240(bool on)
+void actor_proj_mduke_ray_e::set_firing(bool on)
 {
 	if (!firing) {
 		if (on)
-			sub_498d0();
+			play_fire_sound();
 	}
 	firing = on;
 }

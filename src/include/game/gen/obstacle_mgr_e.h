@@ -1,4 +1,4 @@
-// obstacle_mgr: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// obstacle_mgr: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_OBSTACLE_MGR_E_H
 #define GAME_OBSTACLE_MGR_E_H
 #include "game/game.h"
@@ -36,7 +36,7 @@ public:
 	virtual void destroy();
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_94(object_e *obstacle);	// slot 94
+	virtual void remove_moving_obstacle(object_e *obstacle);	// slot 94
 	static evalue_def_t evd_interval_min, evd_interval_max, evd_use_next_track, evd_use_track_speed, evd_use_track_orient, evd_track_name;
 	static evalue_def_t *last_evalue_def() { return &evd_track_name; }
 };

@@ -13,5 +13,5 @@ class_131108::~class_131108()
 
 void class_131108::c_handler()
 {
-	class_130c50::c_handler();
+	actor_weapon_e::c_handler();
 }

@@ -2,7 +2,7 @@
 #include "game/weapon_states.h"
 #include "game/menu_command.h"
 #include "game/gen/barrel_e.h"
-#include "game/gen/class_134af0.h"
+#include "game/gen/actor_exploder_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/free_light_e.h"
 #include <memory.h>
@@ -15,14 +15,14 @@ const char *classname_barrel = "barrel";
 static const char *enum_barrel_type[] = { "Normal", (const char *)0, "Exploding", (const char *)1, "Glopp", (const char *)2, "Flaming", (const char *)3, 0 };
 static int def_barrel_type = 0;
 
-evalue_def_t barrel_e::evd_barrel_type = { class_134af0::last_evalue_def(), "barrel_type", 0, &def_barrel_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(barrel_e, container_type), -1, -1, 0, ME_INT, (void *)enum_barrel_type };
+evalue_def_t barrel_e::evd_barrel_type = { actor_exploder_e::last_evalue_def(), "barrel_type", 0, &def_barrel_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(barrel_e, container_type), -1, -1, 0, ME_INT, (void *)enum_barrel_type };
 
 barrel_e::barrel_e()
 {
 	container_type = def_barrel_type;
 	light = 0;
 	flicker_time = 0.0f;
-	field_c10 = 1;
+	explosion_sound_kind = 1;
 }
 
 barrel_e::~barrel_e()
@@ -31,8 +31,8 @@ barrel_e::~barrel_e()
 
 void barrel_e::init()
 {
-	class_134af0::init();
-	sub_683d0(get_classname(), container_type);
+	actor_exploder_e::init();
+	load_exploder(get_classname(), container_type);
 	if (model_inst) {
 		int part = skmod_get_part_index(model_inst, "flame");
 		if (part > -1) {
@@ -44,7 +44,7 @@ void barrel_e::init()
 		}
 	}
 	if (container_type == 3) {
-		light = (free_light_e *)game_module->sub_e90e0(server, "scripts/proj/free_light.sc", 0);
+		light = (free_light_e *)game_module->spawn_unsaved_script(server, "scripts/proj/free_light.sc", 0);
 		if (light) {
 			light->mass.distance = 1.0f;
 			light->mass.r_position.set(0.0f, 48.0f, 0.0f);
@@ -57,7 +57,7 @@ void barrel_e::init()
 			possess(light);
 		}
 	}
-	field_bf4 = 0;
+	contents_family = 0;
 	set_transforms_dirty();
 }
 
@@ -86,34 +86,34 @@ void barrel_e::handler()
 	}
 }
 
-void barrel_e::vf_144()
+void barrel_e::break_open()
 {
 	switch (container_type) {
 	case 0:
-		vf_145(-1);
-		class_134af0::vf_144();
+		play_break_effects(-1);
+		actor_exploder_e::break_open();
 		return;
 	case 1:
-		vf_145(1);
+		play_break_effects(1);
 		break;
 	case 2:
-		vf_145(0);
+		play_break_effects(0);
 		break;
 	case 3:
 		if (type == 1)
-			vf_145(-1);
+			play_break_effects(-1);
 		else
-			vf_145(0);
+			play_break_effects(0);
 		break;
 	}
-	class_134af0::vf_144();
+	actor_exploder_e::break_open();
 }
 
 void barrel_e::edit_init()
 {
 	entity_base_t::edit_init();
-	sub_68a50();
-	field_bf4 = 0;
+	load_exploder_bounds();
+	contents_family = 0;
 }
 
 bool barrel_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
@@ -153,6 +153,6 @@ int barrel_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw
 {
 	int command_count = 0;
 	int point_count = 0;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xffee0000);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xffee0000);
 	return command_count;
 }

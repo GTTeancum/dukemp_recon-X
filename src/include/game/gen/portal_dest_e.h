@@ -1,9 +1,9 @@
-// portal_dest: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// portal_dest: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PORTAL_DEST_E_H
 #define GAME_PORTAL_DEST_E_H
-#include "game/gen/class_14af50.h"
+#include "game/gen/portal_base_e.h"
 
-class portal_dest_e : public class_14af50 {	// size 0xb9c
+class portal_dest_e : public portal_base_e {	// size 0xb9c
 public:
 	axial_t field_b04;	// 0xb04
 	vec3_t rel_dest;	// 0xb84

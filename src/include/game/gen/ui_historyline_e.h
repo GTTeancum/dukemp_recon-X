@@ -1,4 +1,4 @@
-// ui_historyline: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_historyline: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HISTORYLINE_E_H
 #define GAME_UI_HISTORYLINE_E_H
 #include "game/gen/ui_inputline_e.h"
@@ -13,8 +13,8 @@ public:
 	char unk_1c64[4];
 	ui_historyline_e();
 	virtual const char *get_classname();
-	virtual void vf_78(ui_event_t *event);
-	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);
+	virtual void handle_ui_event(ui_event_t *event);
+	virtual bool dispatch_view_message(ui_view_e *view, int message, void *data, void *extra);
 	void add_line(const char *s);	// 0x119300, names of the helpers are ours
 	const char *previous_line();	// 0x119360
 	const char *following_line();	// 0x119390

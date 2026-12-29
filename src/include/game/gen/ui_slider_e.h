@@ -1,4 +1,4 @@
-// ui_slider: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_slider: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_SLIDER_E_H
 #define GAME_UI_SLIDER_E_H
 #include "game/gen/ui_view_e.h"
@@ -28,21 +28,21 @@ public:
 	int min_value;	// 0x2cc
 	int max_value;	// 0x2d0
 	float position;	// 0x2d4: 0..1
-	int field_2d8;	// 0x2d8: notify once the window is gone
-	bool field_2dc;	// 0x2dc
+	int dragging;	// 0x2d8: from the press to the release
+	bool has_track_bounds;	// 0x2dc
 	ui_slider_e();
 	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname();
 	virtual void handler();
-	virtual void vf_70();
-	virtual bool vf_72(const char *command);
-	virtual void vf_78(ui_event_t *event);
-	virtual bool vf_80(ui_view_e *view, int message, void *data, void *extra);
-	virtual void vf_83(int flags);
-	virtual int vf_84(int value);	// slot 84
-	virtual int vf_85(int value);	// slot 85
-	virtual int vf_86(int value);	// slot 86
-	virtual int vf_87();	// slot 87
+	virtual void draw_view();
+	virtual bool run_view_command(const char *command);
+	virtual void handle_ui_event(ui_event_t *event);
+	virtual bool dispatch_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual void on_view_changed(int flags);
+	virtual int set_slider_value(int value);	// slot 84
+	virtual int set_min(int value);	// slot 85
+	virtual int set_max(int value);	// slot 86
+	virtual int get_slider_value();	// slot 87
 	void drag(float x, float y);	// 0x118d90, names of the helpers are ours
 	int value_at(int pos);
 	static evalue_def_t evd_background, evd_s_pml, evd_n_pml, evd_p_pml, evd_d_pml, evd_action_on_drag;

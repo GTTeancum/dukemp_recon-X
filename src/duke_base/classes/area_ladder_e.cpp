@@ -18,7 +18,7 @@ static const char *enum_top_type_perpendicular[] = { "Stop", (const char *)0, 0 
 static int def_top_type = 1;
 static int def_type = 0;
 
-evalue_def_t area_ladder_e::evd_type = { class_1379c8::last_evalue_def(), "type", 0, &def_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_ladder_e, type), -1, -1, 0, ME_INT, (void *)enum_type };
+evalue_def_t area_ladder_e::evd_type = { area_active_e::last_evalue_def(), "type", 0, &def_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(area_ladder_e, type), -1, -1, 0, ME_INT, (void *)enum_type };
 evalue_def_t area_ladder_e::evd_top_type = { &area_ladder_e::evd_type, "top_type", 0, &def_top_type, ET_DENUM, 0x0, 4, -1, offsetof(area_ladder_e, top_type), -1, -1, 0, ME_INT, (void *)denum_top_type };
 
 area_ladder_e::area_ladder_e()
@@ -26,7 +26,7 @@ area_ladder_e::area_ladder_e()
 	type_user |= 64;
 	type = def_type;
 	top_type = def_top_type;
-	field_afc = 0;
+	last_climb_time = 0;
 }
 
 area_ladder_e::~area_ladder_e()
@@ -49,7 +49,7 @@ void area_ladder_e::edit_init()
 bool area_ladder_e::edit_val_changed(const char *name, int index, const char *value, const char *old_value)
 {
 	int kind = atoi(value);
-	bool result = class_1379c8::edit_val_changed(name, index, value, old_value);
+	bool result = area_active_e::edit_val_changed(name, index, value, old_value);
 	if (!strcmp(name, "type")) {
 		if (kind == 0)
 			top_type = 0;
@@ -60,7 +60,7 @@ bool area_ladder_e::edit_val_changed(const char *name, int index, const char *va
 	return result;
 }
 
-bool area_ladder_e::sub_9a360(actor_player_e *player, bool *below_top)
+bool area_ladder_e::is_above_ladder_bottom(actor_player_e *player, bool *below_top)
 {
 	bool above = false;
 	vec3_t from, to;
@@ -79,24 +79,24 @@ bool area_ladder_e::sub_9a360(actor_player_e *player, bool *below_top)
 	return above;
 }
 
-bool area_ladder_e::sub_9a460(actor_player_e *player, bool *)
+bool area_ladder_e::can_grab_ladder(actor_player_e *player, bool *)
 {
 	bool below_top = false;
-	if ((float)player->server->loc_time - field_afc > (double)0.3f) {
-		bool above = sub_9a360(player, &below_top);
+	if ((float)player->server->loc_time - last_climb_time > (double)0.3f) {
+		bool above = is_above_ladder_bottom(player, &below_top);
 		vec3_t pos;
 		pos = player->get_world_pos() + vec3_t(0.0f, player->mass.dimensions[1], 0.0f);
-		if ((type == 1 || type == 2) && player->field_b20 && player->vf_100()[1] < 0.0f) {
-			bool with_track = player->field_b20->vf_115(player) != 0;
+		if ((type == 1 || type == 2) && player->current_track && player->get_world_velocity()[1] < 0.0f) {
+			bool with_track = player->current_track->is_facing_track_forward(player) != 0;
 			if ((with_track && type == 1) || (!with_track && type == 2)) {
 				if (inside(pos))
 					return true;
 			}
 		}
-		if (player->field_e00 & 8) {
+		if (player->input_bits & 8) {
 			if (inside(pos))
 				return true;
-		} else if (!(player->field_e00 & 0x200) && (player->field_e00 & 0x10) && !(player->field_e04 & 0x10) && above && below_top) {
+		} else if (!(player->input_bits & 0x200) && (player->input_bits & 0x10) && !(player->old_input_bits & 0x10) && above && below_top) {
 			return true;
 		}
 	}

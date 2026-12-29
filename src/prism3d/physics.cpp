@@ -680,11 +680,11 @@ void physics_t::find_contacts(const vec3_t &from, const vec3_t &to, const vec3_t
 				if (known) {
 					c->steep |= current->mass.walkable_epsi > vec3_dot(current->mass.walkable_norm, c->plane);
 					c->edge |= inside != 8;
-					c->friction = V_MAX(c->friction, m ? m->unk_0 : 1.0f);
+					c->friction = V_MAX(c->friction, m ? m->surface_friction : 1.0f);
 					c->object = c->object->mass.priority >= object->mass.priority ? c->object : object;
-					if (m && c->priority < m->unk_4 && c->object->mass.priority <= object->mass.priority) {
+					if (m && c->priority < m->surface_priority && c->object->mass.priority <= object->mass.priority) {
 						c->material_idx = clist->material_idx;
-						c->priority = m->unk_4;
+						c->priority = m->surface_priority;
 						c->plane = plane;
 						c->object = object;
 					}
@@ -692,11 +692,11 @@ void physics_t::find_contacts(const vec3_t &from, const vec3_t &to, const vec3_t
 					c = (phys_contact_t *)vdatalist_t::get_data(contacts->append());
 					c->plane = plane;
 					c->edge = inside != 8;
-					c->friction = m ? m->unk_0 : 1.0f;
+					c->friction = m ? m->surface_friction : 1.0f;
 					c->object = object;
 					c->used = false;
 					c->material_idx = clist->material_idx;
-					c->priority = m ? m->unk_4 : -1;
+					c->priority = m ? m->surface_priority : -1;
 					c->steep = current->mass.walkable_epsi > vec3_dot(c->plane, current->mass.walkable_norm);
 				}
 			}
@@ -794,7 +794,7 @@ static inline void reverse_contact(colldesc_t *r, colldesc_t *d, object_e *objec
 	r->material_idx = 0;
 	r->direction.mul(-1.0f);
 	r->entity = object;
-	r->field_34 = false;
+	r->is_forward_contact = false;
 }
 
 // Tells the object and what it touched about each other, once for each pair.
@@ -804,7 +804,7 @@ static inline void touch_contacts(collision_history_t *h, object_e *object, floa
 	for (vdatalist_t::node_t *n = h->list.get_first(); n; n = h->list.get_next(n)) {
 		colldesc_t *d = (colldesc_t *)vdatalist_t::get_data(n);
 		d->speed = speed;
-		d->field_34 = true;
+		d->is_forward_contact = true;
 		reverse_contact(&desc, d, object);
 		if (!told->find_ptr_try(d->entity, 0)) {
 			object->touch(d);
@@ -953,7 +953,7 @@ void physics_t::simulate(object_e *object, bool pushed, bool step, vec3_t *delta
 					desc1.time = 0.0f;
 					desc1.speed = 0.0f;
 					desc1.local_pos = from;
-					desc1.field_34 = true;
+					desc1.is_forward_contact = true;
 					reverse_contact(&desc2, &desc1, object);
 					if (told.find_ptr_try(slide->plane->object, 0)) {
 						desc1.entity = slide->plane->object;
@@ -1076,7 +1076,7 @@ void physics_t::simulate(object_e *object, bool pushed, bool step, vec3_t *delta
 										normal = d->plane;
 										normal.normalize();
 										material_t *m = material_get_data(d->material_idx);
-										friction = vec3_dot(dir, normal) * (m ? m->unk_0 : 1.0f);
+										friction = vec3_dot(dir, normal) * (m ? m->surface_friction : 1.0f);
 										if (PHYS_WATCH(object))
 											message("%s  \\gstair: success", indent);
 										moved_by.subm(from, object->get_world_pos());

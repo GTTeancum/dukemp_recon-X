@@ -1,11 +1,11 @@
-// ego: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ego: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_EGO_E_H
 #define GAME_EGO_E_H
-#include "game/gen/class_132820.h"
+#include "game/gen/powerup_e.h"
 
 extern const char *classname_ego;
 
-class ego_e : public class_132820 {	// size 0xd18
+class ego_e : public powerup_e {	// size 0xd18
 public:
 	int health_type;	// 0xd14
 	ego_e();

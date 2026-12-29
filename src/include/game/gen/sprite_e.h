@@ -1,4 +1,4 @@
-// sprite: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// sprite: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_SPRITE_E_H
 #define GAME_SPRITE_E_H
 #include "game/game.h"
@@ -8,7 +8,7 @@ public:
 	char shader[64];	// 0xa14
 	float x_scale;	// 0xa54
 	float y_scale;	// 0xa58
-	c_item_t *field_a5c;	// 0xa5c
+	c_item_t *sprite_shader;	// 0xa5c
 	sprite_e();
 	virtual evalue_def_t *get_evalue_root();
 	virtual const char *get_classname();

@@ -11,11 +11,11 @@
 
 static const int def_health = 1;
 
-evalue_def_t breakable_e::evd_health = { class_145ea0::last_evalue_def(), "health", 0, &def_health, ET_INT, 0x0, sizeof(int), -1, offsetof(breakable_e, health), -1, -1, 0, ME_INT, 0 };
+evalue_def_t breakable_e::evd_health = { map_object_e::last_evalue_def(), "health", 0, &def_health, ET_INT, 0x0, sizeof(int), -1, offsetof(breakable_e, health), -1, -1, 0, ME_INT, 0 };
 
 breakable_e::breakable_e()
 {
-	field_b0c = 1.0f;
+	remaining_health = 1.0f;
 	health = 1;
 	broken.assign(PA_output);
 	broken.set_type(PT_logical);
@@ -40,24 +40,24 @@ void breakable_e::handler()
 	map_e::handler();
 	if (break_.changed && break_.value) {
 		break_.reset();
-		vf_111();
+		break_object();
 	}
 }
 
 void breakable_e::init()
 {
 	object_e::init();
-	field_b0c = (float)health;
-	if (field_b0c < 0.0) {
+	remaining_health = (float)health;
+	if (remaining_health < 0.0) {
 		broken.value = 1;
 	} else {
 		broken.value = 0;
 	}
-	sub_f1400();
+	calc_mesh_bounds();
 }
 
 // The box around all meshes.
-void breakable_e::sub_f1400()
+void breakable_e::calc_mesh_bounds()
 {
 	vec3_t max, min;
 	min.set(KDOP_MAX, KDOP_MAX, KDOP_MAX);
@@ -93,14 +93,14 @@ void breakable_e::sub_f1400()
 
 void breakable_e::damage(object_e *source, float amount)
 {
-	field_b0c -= amount;
-	if (field_b0c < 0.0f && (server->flags & 8)) {
+	remaining_health -= amount;
+	if (remaining_health < 0.0f && (server->flags & 8)) {
 		char message = 1;
 		net_send(&message, 1, true);
 	}
 }
 
-void breakable_e::vf_111()
+void breakable_e::break_object()
 {
 	if (!broken.value) {
 		broken.send(sid, uid, 1);
@@ -113,13 +113,13 @@ void breakable_e::net_recv_update(bool a1)
 	char message;
 	while (net_receive(&message, 1) > 0) {
 		if (message == 1 && !broken.value)
-			vf_111();
+			break_object();
 	}
 }
 
 void breakable_e::draw(const vec3_t &camera)
 {
-	if (!vf_108()) {
+	if (!is_broken()) {
 		update_transforms();
 		rend_push_mult(&mass.axial.matrix, &mass.axial.inverse);
 		draw_geometry(camera);
@@ -127,9 +127,9 @@ void breakable_e::draw(const vec3_t &camera)
 	}
 }
 
-void breakable_e::vf_110()
+void breakable_e::reset_breakable()
 {
-	field_b0c = (float)health;
+	remaining_health = (float)health;
 	broken.reset();
 	break_.reset();
 	broken.value = 0;
@@ -137,10 +137,10 @@ void breakable_e::vf_110()
 	mass.physics = 1;
 }
 
-void breakable_e::vf_109(float amount)
+void breakable_e::add_health(float amount)
 {
-	field_b0c += amount;
-	if (field_b0c > 0.0) {
+	remaining_health += amount;
+	if (remaining_health > 0.0) {
 		broken.value = 0;
 		broken.send(sid, uid, 0);
 		break_.reset();
@@ -152,7 +152,7 @@ void breakable_e::store_user_state(void *file)
 {
 	int version = 1;
 	vfs_write(file, &version, 4);
-	vfs_write(file, &field_b0c, 4);
+	vfs_write(file, &remaining_health, 4);
 	vfs_write(file, &mass.physics, 1);
 	vfs_write(file, &broken.value, 4);
 	entity_t::store_user_state(file);
@@ -162,7 +162,7 @@ void breakable_e::restore_user_state(void *file)
 {
 	int version;
 	vfs_read(file, &version, 4);
-	vfs_read(file, &field_b0c, 4);
+	vfs_read(file, &remaining_health, 4);
 	vfs_read(file, &mass.physics, 1);
 	vfs_read(file, &broken.value, 4);
 	entity_t::restore_user_state(file);

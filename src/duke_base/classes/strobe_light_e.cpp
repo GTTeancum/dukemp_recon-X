@@ -19,7 +19,7 @@ strobe_light_e::strobe_light_e()
 	off_value = def_off_value;
 	start_on = true;
 	frequency = def_frequency;
-	field_a8c = 0;
+	phase_time = 0;
 	mass.separate_map = 1;
 	regp(&activate, "activate");
 	activate.assign(PA_input);
@@ -48,12 +48,12 @@ void strobe_light_e::handler()
 {
 	light_e::handler();
 	if (frequency != 0.0f) {
-		field_a8c += (float)server->loc_tdelta;
-		while (field_a8c > period) {
-			field_a8c -= period;
-			field_a90 = !field_a90;
+		phase_time += (float)server->loc_tdelta;
+		while (phase_time > period) {
+			phase_time -= period;
+			on_phase = !on_phase;
 		}
-		if (field_a90 && activate.value) {
+		if (on_phase && activate.value) {
 			mass.scale = (int)(on_value * 65535.0f);
 			flare_power = on_value;
 			change++;
@@ -70,7 +70,7 @@ void strobe_light_e::init()
 	light_e::init();
 	mass.scale = (int)(on_value * 65535.0f);
 	flare_power = on_value;
-	field_a90 = true;
+	on_phase = true;
 	if (frequency != 0.0f)
 		period = 1.0f / frequency;
 	activate.receive(sid, uid, start_on);
@@ -81,9 +81,9 @@ void strobe_light_e::store_user_state(void *file)
 	entity_t::store_user_state(file);
 	char value = activate.value;
 	vfs_write(file, &value, 1);
-	value = field_a90;
+	value = on_phase;
 	vfs_write(file, &value, 1);
-	vfs_write(file, &field_a8c, 4);
+	vfs_write(file, &phase_time, 4);
 	vfs_write(file, &period, 4);
 }
 
@@ -94,7 +94,7 @@ void strobe_light_e::restore_user_state(void *file)
 	vfs_read(file, &value, 1);
 	activate.value = value;
 	vfs_read(file, &value, 1);
-	field_a90 = value != 0;
-	vfs_read(file, &field_a8c, 4);
+	on_phase = value != 0;
+	vfs_read(file, &phase_time, 4);
 	vfs_read(file, &period, 4);
 }

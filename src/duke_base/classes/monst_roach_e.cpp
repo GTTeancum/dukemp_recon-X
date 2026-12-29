@@ -11,9 +11,9 @@ monst_anim_set_t monst_roach_e::anims;
 
 monst_roach_e::monst_roach_e()
 {
-	field_ef0 = 0;
-	field_ef4 = 0;
-	field_ef8 = 0;
+	walk_sound1 = 0;
+	walk_sound2 = 0;
+	walk_sound3 = 0;
 	flags.bit_14 = true;
 	monst_type = 3;
 }
@@ -24,78 +24,78 @@ monst_roach_e::~monst_roach_e()
 
 void monst_roach_e::init()
 {
-	class_12c940::init();
-	field_b60 = 0.25f;
-	field_ef0 = snd_new("sounds/e03/monst/roachwlk01.ogg", 1, server);
-	field_ef4 = snd_new("sounds/e03/monst/roachwlk02.ogg", 1, server);
-	field_ef8 = snd_new("sounds/e03/monst/roachwlk03.ogg", 1, server);
-	field_efc = 1;
-	field_f00 = 0.0f;
+	monst_shrunk_e::init();
+	shadow_width = 0.25f;
+	walk_sound1 = snd_new("sounds/e03/monst/roachwlk01.ogg", 1, server);
+	walk_sound2 = snd_new("sounds/e03/monst/roachwlk02.ogg", 1, server);
+	walk_sound3 = snd_new("sounds/e03/monst/roachwlk03.ogg", 1, server);
+	walk_sound_index = 1;
+	next_walk_sound_time = 0.0f;
 }
 
 void monst_roach_e::destroy()
 {
-	if (field_ef0) {
-		snd_delete(field_ef0);
-		field_ef0 = 0;
+	if (walk_sound1) {
+		snd_delete(walk_sound1);
+		walk_sound1 = 0;
 	}
-	if (field_ef4) {
-		snd_delete(field_ef4);
-		field_ef4 = 0;
+	if (walk_sound2) {
+		snd_delete(walk_sound2);
+		walk_sound2 = 0;
 	}
-	if (field_ef8) {
-		snd_delete(field_ef8);
-		field_ef8 = 0;
+	if (walk_sound3) {
+		snd_delete(walk_sound3);
+		walk_sound3 = 0;
 	}
-	class_12c940::destroy();
+	monst_shrunk_e::destroy();
 }
 
-void monst_roach_e::vf_144()
+void monst_roach_e::init_collision_rules()
 {
-	class_12c940::vf_144();
+	monst_shrunk_e::init_collision_rules();
 	mass.coll_matcher.deny_superset(2, 0x10000000, false);
 	mass.stop_matcher.deny_superset(2, 0x10000000, false);
 }
 
 void monst_roach_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	float time = server->loc_time;
 	if (!flags.dead && anim >= 15 && anim <= 16) {
-		if (time > field_f00) {
-			if (field_efc == 1) {
-				snd_position(field_ef0, mass.r_position);
-				snd_play(field_ef0);
-				field_f00 = time + 0.03f;
-			} else if (field_efc == 2) {
-				snd_position(field_ef4, mass.r_position);
-				snd_play(field_ef4);
-				field_f00 = time + 0.03f;
+		if (time > next_walk_sound_time) {
+			if (walk_sound_index == 1) {
+				snd_position(walk_sound1, mass.r_position);
+				snd_play(walk_sound1);
+				next_walk_sound_time = time + 0.03f;
+			} else if (walk_sound_index == 2) {
+				snd_position(walk_sound2, mass.r_position);
+				snd_play(walk_sound2);
+				next_walk_sound_time = time + 0.03f;
 			} else {
-				snd_position(field_ef8, mass.r_position);
-				snd_play(field_ef8);
-				field_f00 = time + 0.225f;
+				snd_position(walk_sound3, mass.r_position);
+				snd_play(walk_sound3);
+				next_walk_sound_time = time + 0.225f;
 			}
-			field_efc++;
-			if (field_efc > 3)
-				field_efc = 1;
+			walk_sound_index++;
+			if (walk_sound_index > 3)
+				walk_sound_index = 1;
 		}
 	}
 }
 
-void monst_roach_e::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_roach_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	if (flags.stomped) {
 		tmatcher_t matcher;
 		decal_params_t params;
-		game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+		game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 		matcher.reset_rules(false);
 		matcher.deny_superset(0x100, 0x10000, false);
 		matcher.deny_superset(0x100, 0x20000, false);
@@ -103,10 +103,10 @@ void monst_roach_e::vf_192(bool gib, bool in_front, int chance, int type)
 		vec3_t to = get_world_pos() - vec3_t(0.0f, 50.0f, 0.0f);
 		decal_place(server, get_world_pos(), to, &matcher, "scripts/monst/roach_squish.sc", &params, 0, -1.0f);
 	}
-	if (field_ef0 && snd_playing(field_ef0))
-		snd_stop(field_ef0);
-	if (field_ef4 && snd_playing(field_ef4))
-		snd_stop(field_ef4);
-	if (field_ef8 && snd_playing(field_ef8))
-		snd_stop(field_ef8);
+	if (walk_sound1 && snd_playing(walk_sound1))
+		snd_stop(walk_sound1);
+	if (walk_sound2 && snd_playing(walk_sound2))
+		snd_stop(walk_sound2);
+	if (walk_sound3 && snd_playing(walk_sound3))
+		snd_stop(walk_sound3);
 }

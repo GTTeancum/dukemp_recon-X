@@ -1,4 +1,4 @@
-// ui_frame: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_frame: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_FRAME_E_H
 #define GAME_UI_FRAME_E_H
 #include "p3/p3_pml.h"
@@ -26,8 +26,8 @@ public:
 	char unk_21b[1];
 	pml_buffer_t buffers[17];	// 0x21c
 	frame_part_t parts[6];	// 0x43c
-	bool field_484;	// 0x484
-	bool field_485;	// 0x485
+	bool has_frame_area;	// 0x484
+	bool frame_buffers_dirty;	// 0x485
 	char unk_486[2];
 	ui_frame_e();
 	virtual ~ui_frame_e();
@@ -35,9 +35,9 @@ public:
 	virtual const char *get_classname();
 	virtual void handler();
 	virtual void init();
-	virtual void vf_70();
-	virtual void vf_78(ui_event_t *event);
-	virtual void vf_83(int flags);
+	virtual void draw_view();
+	virtual void handle_ui_event(ui_event_t *event);
+	virtual void on_view_changed(int flags);
 	static evalue_def_t evd_color, evd_corner, evd_vline, evd_hline, evd_vtip, evd_htip, evd_inside, evd_hrep, evd_vrep, evd_tile;
 	static evalue_def_t *last_evalue_def() { return &evd_tile; }
 };

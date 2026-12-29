@@ -22,7 +22,7 @@ fade_to_black_e::fade_to_black_e()
 {
 	type |= 0x200000;
 	fadetime = def_fadetime;
-	field_a18 = 0.0f;
+	fade_remaining = 0.0f;
 	fadetype = 0;
 	trigger.assign(PA_input);
 	trigger.set_type(PT_logical);
@@ -35,7 +35,7 @@ fade_to_black_e::fade_to_black_e()
 void fade_to_black_e::init()
 {
 	object_e::init();
-	field_a18 = 0.0f;
+	fade_remaining = 0.0f;
 	trigger.changed = 0;
 }
 
@@ -49,15 +49,15 @@ void fade_to_black_e::c_handler()
 	if (trigger.changed && trigger.value) {
 		trigger.changed = 0;
 		trigger.value = 0;
-		field_a18 = fadetime;
+		fade_remaining = fadetime;
 	}
-	if (field_a18 != 0.0f) {
-		field_a18 -= (float)server->loc_tdelta;
-		if (field_a18 < 0.0f) {
-			field_a18 = 0.0f;
+	if (fade_remaining != 0.0f) {
+		fade_remaining -= (float)server->loc_tdelta;
+		if (fade_remaining < 0.0f) {
+			fade_remaining = 0.0f;
 			finished.send(sid, uid, 1);
 		}
-		game_module->sub_e7170(fadetype ? 1.0f - field_a18 / fadetime : field_a18 / fadetime, false, false);
+		game_module->set_black_fade(fadetype ? 1.0f - fade_remaining / fadetime : fade_remaining / fadetime, false, false);
 	}
 }
 
@@ -66,7 +66,7 @@ void fade_to_black_e::store_user_state(void *file)
 	int version = 1;
 	entity_t::store_user_state(file);
 	vfs_write(file, &version, 4);
-	vfs_write(file, &field_a18, 4);
+	vfs_write(file, &fade_remaining, 4);
 	vfs_write(file, &trigger.changed, 4);
 	vfs_write(file, &trigger.value, 4);
 }
@@ -76,7 +76,7 @@ void fade_to_black_e::restore_user_state(void *file)
 	entity_t::restore_user_state(file);
 	int version;
 	vfs_read(file, &version, 4);
-	vfs_read(file, &field_a18, 4);
+	vfs_read(file, &fade_remaining, 4);
 	vfs_read(file, &trigger.changed, 4);
 	vfs_read(file, &trigger.value, 4);
 }

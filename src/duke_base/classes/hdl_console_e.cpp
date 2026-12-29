@@ -16,37 +16,37 @@ hdl_console_e::hdl_console_e()
 	scrolling = false;
 }
 
-void hdl_console_e::vf_68()
+void hdl_console_e::on_window_attach()
 {
-	ui_handler_default_e::vf_68();
+	ui_handler_default_e::on_window_attach();
 	window->set_id(999);
 }
 
-void hdl_console_e::vf_70()
+void hdl_console_e::on_window_show()
 {
 	char text[256];
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 	ui_window_e *minicon = ui_wget("system_01", "minicon", 0);
 	if (minicon && minicon->is_visible()) {
 		ui_whide(minicon);
 	}
-	ui_inputline_e *input = (ui_inputline_e *)window->vf_74(1);
+	ui_inputline_e *input = (ui_inputline_e *)window->find_view_by_id(1);
 	if (input) {
 		input->clear();
 	}
-	ui_logview_e *log = (ui_logview_e *)window->vf_74(2);
+	ui_logview_e *log = (ui_logview_e *)window->find_view_by_id(2);
 	if (log) {
 		log->offset = 0;
 	}
-	ui_text_e *version = (ui_text_e *)window->vf_74(3);
+	ui_text_e *version = (ui_text_e *)window->find_view_by_id(3);
 	if (version) {
 		sprintf(text, "<RIGHT>@@p_version@@ %d.%d.%d</RIGHT>", version_major, version_minor, version_build);
 		version->text = text;
-		version->vf_83(1);
+		version->on_view_changed(1);
 	}
 }
 
-void hdl_console_e::vf_71()
+void hdl_console_e::on_window_hide()
 {
 	ui_window_e *minicon = ui_wget("system_01", "minicon", 0);
 	if (minicon && !minicon->is_visible()) {
@@ -58,18 +58,18 @@ void hdl_console_e::handler()
 {
 	ui_handler_default_e::handler();
 	if (scrolling && clock - scroll_time >= 0.05) {
-		ui_logview_e *log = (ui_logview_e *)window->vf_74(2);
+		ui_logview_e *log = (ui_logview_e *)window->find_view_by_id(2);
 		log->offset += scroll_lines;
 		scroll_time = clock;
 	}
 }
 
-bool hdl_console_e::vf_64(int id, int message, void *data, void *extra)
+bool hdl_console_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (message == 5 && id == 1) {
-		ui_inputline_e *input = (ui_inputline_e *)window->vf_74(1);
-		if (game_module->game->field_564 || !stricmp(input->get_text(), "quit")) {
+		ui_inputline_e *input = (ui_inputline_e *)window->find_view_by_id(1);
+		if (game_module->game->console_commands_enabled || !stricmp(input->get_text(), "quit")) {
 			cmd_execute(input->get_text());
 		}
 	} else if (id == 999) {

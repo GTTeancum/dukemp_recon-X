@@ -20,7 +20,7 @@ public:
 	virtual void SetOrigin(int64 NewOrigin) = 0;
 	virtual bool Seek(int64 NewPosition) = 0;
 	virtual bool Read(int64 Size, void *Buffer) = 0;
-	virtual bool vf_4(int64 Size, void *Buffer) = 0;
+	virtual bool read_block(int64 Size, void *Buffer) = 0;	// slot 4
 	virtual ~read_stream() {}
 };
 
@@ -30,7 +30,7 @@ public:
 	void SetOrigin(int64 NewOrigin);
 	bool Seek(int64 NewPosition);
 	bool Read(int64 Size, void *Buffer);
-	bool vf_4(int64 Size, void *Buffer);
+	bool read_block(int64 Size, void *Buffer);
 	callback_read_stream(void *&NewContext, void *NewFile, close_callback NewClose, seek_callback NewSeek, read_callback NewRead);   // 0x181d0
 	~callback_read_stream();                                     // 0x18230
 

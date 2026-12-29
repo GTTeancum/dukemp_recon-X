@@ -73,7 +73,7 @@ void utility_track_e::init()
 		curve_lengths[j] = (float *)mem_sys_alloc(128 * sizeof(float));
 		if (route_point_count == 1)
 			break;
-		route_length[j] = vf_94(j, j < route_point_count - 1 ? j + 1 : 0);
+		route_length[j] = sample_section(j, j < route_point_count - 1 ? j + 1 : 0);
 	}
 	spawn_search("s=%d?t=%d?Y=%d?n=%s", sid, 0x200000, 0x80, end_link_name);
 	next_track = (utility_track_e *)spawn_search_get();
@@ -101,7 +101,7 @@ void utility_track_e::destroy()
 }
 
 // Moves the object along the track. flags: 2 back and forth, 4 closed, 8 starts again, 0x20 with route_speed, 0x40 with route_orient.
-bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *step, int flags, float *speed, vec3_t *direction)
+bool utility_track_e::move_along_track(object_e *object, int *point, float *time, int *step, int flags, float *speed, vec3_t *direction)
 {
 	if (route_point_count == 1)
 		return false;
@@ -120,7 +120,7 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 		} else {
 			next = *point + *step;
 		}
-		length = vf_95(*point, next);
+		length = get_section_length(*point, next);
 		if (flags & 0x20) {
 			float from_speed = route_speed[*point];
 			float to_speed = route_speed[next];
@@ -136,24 +136,24 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 		t = dist / length;
 		if (dist >= length) {
 			if (next != 0 && next != route_point_count - 1) {
-				*time -= vf_96(*point, next, flags, *speed, length);
+				*time -= calc_section_time(*point, next, flags, *speed, length);
 				*point += *step;
 			} else if (flags & 2) {
-				*time -= vf_96(*point, next, flags, *speed, length);
+				*time -= calc_section_time(*point, next, flags, *speed, length);
 				*step = -*step;
 				*point = next;
 			} else if (flags & 4) {
-				*time -= vf_96(*point, next, flags, *speed, length);
+				*time -= calc_section_time(*point, next, flags, *speed, length);
 				*point = next;
 			} else if (flags & 8) {
-				*time -= vf_96(*point, next, flags, *speed, length);
+				*time -= calc_section_time(*point, next, flags, *speed, length);
 				*point = next == 0 ? route_point_count - 1 : 0;
 				object->mass.r_position = route_point[*point];
 				object->set_transforms_dirty();
 			} else {
 				t = 1.0f;
 				object->mass.r_position = route_point[next];
-				sub_b8240(object, *point, next, *step, flags, t, direction);
+				orient_along_track(object, *point, next, *step, flags, t, direction);
 				if (flags & 0x20)
 					*speed = route_speed[*point] * (1.0f - t) + route_speed[next] * t;
 				object->set_transforms_dirty();
@@ -185,7 +185,7 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 		object->set_delta(pos - object->get_world_pos());
 	else
 		object->mass.r_position = pos;
-	sub_b8240(object, *point, next, *step, flags, t, direction);
+	orient_along_track(object, *point, next, *step, flags, t, direction);
 	if (flags & 0x20)
 		*speed = route_speed[*point] * (1.0f - t) + route_speed[next] * t;
 	object->set_transforms_dirty();
@@ -194,7 +194,7 @@ bool utility_track_e::sub_b7c90(object_e *object, int *point, float *time, int *
 	return true;
 }
 
-void utility_track_e::sub_b8240(object_e *object, int from, int to, int step, int flags, float t, vec3_t *direction)
+void utility_track_e::orient_along_track(object_e *object, int from, int to, int step, int flags, float t, vec3_t *direction)
 {
 	vec3_t from_control, to_control, tangent;
 	if (step == 1) {
@@ -244,7 +244,7 @@ static inline void curve_point(const vec3_t &p0, const vec3_t &p1, const vec3_t 
 		a * p0[2] + b * p1[2] + c * p2[2] + t3 * p3[2]);
 }
 
-float utility_track_e::vf_94(int from, int to)
+float utility_track_e::sample_section(int from, int to)
 {
 	double length = 0.0;
 	vec3_t offset;
@@ -262,7 +262,7 @@ float utility_track_e::vf_94(int from, int to)
 	return (float)total;
 }
 
-float utility_track_e::vf_95(int from, int to)
+float utility_track_e::get_section_length(int from, int to)
 {
 	if (route_length) {
 		int i;
@@ -275,9 +275,9 @@ float utility_track_e::vf_95(int from, int to)
 	return 0.0f;
 }
 
-float utility_track_e::vf_96(int from, int to, int flags, float speed, float length)
+float utility_track_e::calc_section_time(int from, int to, int flags, float speed, float length)
 {
-	float section = vf_95(from, to);
+	float section = get_section_length(from, to);
 	if (flags & 0x20) {
 		float speeds[2];
 		speeds[0] = route_speed[from];
@@ -297,7 +297,7 @@ float utility_track_e::vf_96(int from, int to, int flags, float speed, float len
 void utility_track_e::draw(const vec3_t &view)
 {
 	entity_t::draw(view);
-	if (game_module->sub_e6eb0() && route_point_count) {
+	if (game_module->get_debug_level() && route_point_count) {
 		rend_set_projection_type((projection_mode_t)1);
 		int i;
 		for (i = 0; i < route_point_count - 1; i++) {

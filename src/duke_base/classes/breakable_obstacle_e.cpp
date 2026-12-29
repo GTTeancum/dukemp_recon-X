@@ -4,7 +4,7 @@
 #include "game/state_dirs.h"
 #include "game/gen/breakable_obstacle_e.h"
 #include "game/gen/utility_track_e.h"
-#include "game/gen/class_137000.h"
+#include "game/gen/actor_base_e.h"
 #include "p3/p3_collide.h"
 #include "game/gen/obstacle_mgr_e.h"
 #include "game/gen/game_module_t.h"
@@ -34,9 +34,9 @@ breakable_obstacle_e::breakable_obstacle_e()
 	sound[0] = 0;
 	loop_sound = 0;
 	track = 0;
-	field_10f8 = 0;
-	field_10f0 = -1;
-	field_10f4 = -1;
+	track_time = 0;
+	track_point = -1;
+	track_step = -1;
 	speed = def_speed;
 	break_on_touch = false;
 	damage_ = 10;
@@ -54,9 +54,9 @@ breakable_obstacle_e::~breakable_obstacle_e()
 void breakable_obstacle_e::init()
 {
 	breakable_adv_e::init();
-	field_10f0 = 0;
-	field_10f4 = 1;
-	field_10f8 = 0;
+	track_point = 0;
+	track_step = 1;
+	track_time = 0;
 	if (sound[0]) {
 		loop_sound = snd_new(sound, 5, server);
 	}
@@ -99,7 +99,7 @@ void breakable_obstacle_e::handler()
 	breakable_e::handler();
 	if (respawn_time > 0.0f && destroyed && get_time() >= respawn_at) {
 		destroyed = false;
-		vf_109(health - field_b0c);
+		add_health(health - remaining_health);
 		debris = true;
 		if (manager)
 			manager->obstacles.append(this);
@@ -115,14 +115,14 @@ void breakable_obstacle_e::handler()
 	}
 }
 
-void breakable_obstacle_e::vf_111()
+void breakable_obstacle_e::break_object()
 {
 	if (destroyed)
 		return;
-	breakable_adv_e::vf_111();
+	breakable_adv_e::break_object();
 	if (loop_sound && snd_playing(loop_sound))
 		snd_stop(loop_sound);
-	object_e *explosion = (object_e *)game_module->sub_e9120(server, classname_actor_explo, 0);
+	object_e *explosion = (object_e *)game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (explosion) {
 		explosion->set_value("explosion_type", "1");
 		explosion->init();
@@ -132,7 +132,7 @@ void breakable_obstacle_e::vf_111()
 	float time = (float)server->loc_time;
 	respawn_at = time + respawn_time;
 	if (manager)
-		manager->vf_94(this);
+		manager->remove_moving_obstacle(this);
 	mass.physics = false;
 }
 
@@ -140,13 +140,13 @@ void breakable_obstacle_e::touch(colldesc_t *desc)
 {
 	if (break_on_touch && !destroyed) {
 		if (desc->entity->type & 2) {
-			((class_137000 *)desc->entity)->vf_102(0, (float)damage_, velocity, this, this);
-			vf_111();
+			((actor_base_e *)desc->entity)->take_damage(0, (float)damage_, velocity, this, this);
+			break_object();
 		}
 		return;
 	}
 	if (mass.physics && desc->entity->type & 2 && desc->entity->type_user & 0x100) {
-		((class_137000 *)desc->entity)->vf_102(2, (float)damage_, velocity, this, this);
+		((actor_base_e *)desc->entity)->take_damage(2, (float)damage_, velocity, this, this);
 		return;
 	}
 	if (mass.physics && desc->entity->type & 0x100 && desc->entity->type_user & 0x2000) {
@@ -154,7 +154,7 @@ void breakable_obstacle_e::touch(colldesc_t *desc)
 		return;
 	}
 	if (mass.physics && desc->entity->type & 2 && desc->entity->type_user & 0x8000)
-		vf_111();
+		break_object();
 }
 
 void breakable_obstacle_e::draw(const vec3_t &camera)
@@ -170,9 +170,9 @@ void breakable_obstacle_e::store_user_state(void *file)
 	breakable_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 	vfs_write(file, &destroyed, 1);
-	vfs_write(file, &field_10f0, 4);
-	vfs_write(file, &field_10f4, 4);
-	vfs_write(file, &field_10f8, 4);
+	vfs_write(file, &track_point, 4);
+	vfs_write(file, &track_step, 4);
+	vfs_write(file, &track_time, 4);
 	vfs_write(file, &velocity, 12);
 	vfs_write(file, &field_1108, 1);
 	float left;
@@ -190,9 +190,9 @@ void breakable_obstacle_e::restore_user_state(void *file)
 	breakable_e::restore_user_state(file);
 	vfs_read(file, &version, 4);
 	vfs_read(file, &destroyed, 1);
-	vfs_read(file, &field_10f0, 4);
-	vfs_read(file, &field_10f4, 4);
-	vfs_read(file, &field_10f8, 4);
+	vfs_read(file, &track_point, 4);
+	vfs_read(file, &track_step, 4);
+	vfs_read(file, &track_time, 4);
 	vfs_read(file, &velocity, 12);
 	vfs_read(file, &field_1108, 1);
 	vfs_read(file, &left, 4);
@@ -201,5 +201,5 @@ void breakable_obstacle_e::restore_user_state(void *file)
 	else
 		respawn_at = 0.0f;
 	if (!mass.physics && manager)
-		manager->vf_94(this);
+		manager->remove_moving_obstacle(this);
 }

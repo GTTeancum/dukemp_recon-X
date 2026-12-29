@@ -1,4 +1,4 @@
-// warn_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// warn_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_WARN_LIGHT_E_H
 #define GAME_WARN_LIGHT_E_H
 #include "game/game.h"
@@ -8,7 +8,7 @@ public:
 	vec3_t direction;	// 0xa80
 	float speed;	// 0xa8c
 	bool clockwise;	// 0xa90
-	float field_a94;	// 0xa94
+	float beam_angle;	// 0xa94
 	bool start_on;	// 0xa98
 	int cone_type;	// 0xa9c
 	int rot_axis;	// 0xaa0

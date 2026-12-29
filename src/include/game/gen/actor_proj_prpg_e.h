@@ -1,13 +1,13 @@
-// actor_proj_prpg: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_proj_prpg: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PROJ_PRPG_E_H
 #define GAME_ACTOR_PROJ_PRPG_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 
 class jet_exhaust_e;
 
 extern const char *classname_actor_proj_prpg;
 
-class actor_proj_prpg_e : public class_12da78 {	// size 0xc08
+class actor_proj_prpg_e : public actor_projectile_e {	// size 0xc08
 public:
 	vec3_t field_bd4;	// 0xbd4
 	vec3_t launch_position;	// 0xbe0: the path is not traced behind it
@@ -26,7 +26,7 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void physics();
-	virtual void vf_136(vec3_t position);	// slot 136: explodes
+	virtual void detonate_at(vec3_t position);	// slot 136: explodes
 };
 
 #endif

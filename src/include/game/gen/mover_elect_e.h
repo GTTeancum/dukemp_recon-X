@@ -1,4 +1,4 @@
-// mover_elect: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// mover_elect: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MOVER_ELECT_E_H
 #define GAME_MOVER_ELECT_E_H
 #include "game/gen/mover_adv_e.h"
@@ -13,7 +13,7 @@ public:
 	int damage_per_diff;	// 0xf94
 	bool mechnukem;	// 0xf98
 	pin_t electrified;	// 0xf9c
-	boss_mechnukem_head_e *field_1004;	// 0x1004
+	boss_mechnukem_head_e *mechnukem_head;	// 0x1004
 	electric_effect_t *effect;	// 0x1008
 	snd_element_t *sound;	// 0x100c
 	mover_elect_e();

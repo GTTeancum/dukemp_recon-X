@@ -3,8 +3,8 @@
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
-#include "game/gen/class_12aab0.h"
-#include "game/gen/class_12bbc0.h"
+#include "game/gen/monst_roachoid_e.h"
+#include "game/gen/monst_ground_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/actor_proj_glopp_e.h"
@@ -22,9 +22,9 @@ const char *classname_monst_roachoid2 = "monst_roachoid2";
 const char *classname_monst_roachoid3 = "monst_roachoid3";
 const char *classname_monst_roachoidB = "monst_roachoidB";
 
-monst_anim_set_t class_12aab0::anims;
+monst_anim_set_t monst_roachoid_e::anims;
 
-class_12aab0::class_12aab0()
+monst_roachoid_e::monst_roachoid_e()
 {
 	flags.bit_14 = true;
 	flags.can_morph = true;
@@ -33,13 +33,13 @@ class_12aab0::class_12aab0()
 	ranged_dist = 400.0f;
 }
 
-class_12aab0::~class_12aab0()
+monst_roachoid_e::~monst_roachoid_e()
 {
 }
 
-void class_12aab0::init()
+void monst_roachoid_e::init()
 {
-	class_12b838::init();
+	monst_base_e::init();
 	hiss_sound1 = snd_new("sounds/e03/monst/roachoid_hiss01.ogg", 1, server);
 	hiss_sound2 = snd_new("sounds/e03/monst/roachoid_hiss02.ogg", 1, server);
 	spit_sound = snd_new("sounds/e03/monst/roachoid_spit.ogg", 1, server);
@@ -66,7 +66,7 @@ void class_12aab0::init()
 		}
 	}
 	idle_delay = 0.367f;
-	field_bb4 = 0.0f;
+	aim_delay = 0.0f;
 	melee_hit_delay = 0.44f;
 	melee_sound_delay = 0.44f;
 	flags.punch_flash = true;
@@ -78,7 +78,7 @@ void class_12aab0::init()
 	}
 }
 
-void class_12aab0::destroy()
+void monst_roachoid_e::destroy()
 {
 	if (hiss_sound1) {
 		snd_delete(hiss_sound1);
@@ -92,23 +92,23 @@ void class_12aab0::destroy()
 		snd_delete(spit_sound);
 		spit_sound = 0;
 	}
-	class_12b838::destroy();
+	monst_base_e::destroy();
 }
 
-void class_12aab0::vf_144()
+void monst_roachoid_e::init_collision_rules()
 {
-	class_12b838::vf_144();
+	monst_base_e::init_collision_rules();
 	mass.coll_matcher.deny_superset(2, 0x10000000, false);
 	mass.stop_matcher.deny_superset(2, 0x10000000, false);
 }
 
-void class_12aab0::vf_152()
+void monst_roachoid_e::update_attack_ai()
 {
 	float now = server->loc_time;
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	if (!flags.sees_player) {
-		vf_151();
+		update_combat_fallback();
 		return;
 	}
 	vec3_t target = player->mass.r_position;
@@ -126,15 +126,15 @@ void class_12aab0::vf_152()
 		else
 			state = 3;
 	} else {
-		if (vf_181(&destination))
-			vf_182(mass.r_position + direction * 50.0f);
+		if (has_reached_point(&destination))
+			set_destination(mass.r_position + direction * 50.0f);
 		state = 6;
 	}
 }
 
-void class_12aab0::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_roachoid_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	if (hiss_sound1) {
 		if (snd_playing(hiss_sound1)) {
 			snd_stop(hiss_sound1);
@@ -152,7 +152,7 @@ void class_12aab0::vf_192(bool gib, bool in_front, int chance, int type)
 	}
 }
 
-actor_proj_glopp_e *class_12aab0::sub_28b70()
+actor_proj_glopp_e *monst_roachoid_e::spit_glopp()
 {
 	float pitch = 0.0f;
 	bool straight = false;
@@ -199,25 +199,25 @@ actor_proj_glopp_e *class_12aab0::sub_28b70()
 		strcpy(glopp->name, "roachoid_shot");
 		glopp->init();
 		glopp->damage = damage_ranged;
-		glopp->sub_39000(this, 10.0f, true, false);
+		glopp->ignore_contact(this, 10.0f, true, false);
 	}
 	return glopp;
 }
 
-void class_12aab0::vf_186()
+void monst_roachoid_e::launch_ranged_attack()
 {
 	update_transforms();
-	sub_28b70();
+	spit_glopp();
 	if (spit_sound) {
 		snd_position(spit_sound, mass.r_position);
 		snd_play(spit_sound);
 	}
 }
 
-void class_12aab0::set_alpha(float alpha)
+void monst_roachoid_e::set_alpha(float alpha)
 {
 	if (death_type == 3) {
-		class_12b838::set_alpha(alpha);
+		monst_base_e::set_alpha(alpha);
 	} else {
 		set_brightness(alpha);
 	}
@@ -225,18 +225,18 @@ void class_12aab0::set_alpha(float alpha)
 
 void monst_roachoid3_e::init()
 {
-	class_12aab0::init();
+	monst_roachoid_e::init();
 	ducked = false;
 	duck_time = -1.0f;
 }
 
 void monst_roachoid3_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	float now = server->loc_time;
@@ -246,13 +246,13 @@ void monst_roachoid3_e::c_handler()
 		ducked = true;
 }
 
-void monst_roachoid3_e::vf_152()
+void monst_roachoid3_e::update_attack_ai()
 {
 	float now = server->loc_time;
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	if (!flags.sees_player) {
-		vf_151();
+		update_combat_fallback();
 		return;
 	}
 	vec3_t target = player->mass.r_position;
@@ -268,38 +268,38 @@ void monst_roachoid3_e::vf_152()
 		if ((anim < 24 || anim > 40) && now > next_attack_time)
 			state = 15;
 	} else {
-		if (vf_181(&destination))
-			vf_182(mass.r_position + direction * 50.0f);
+		if (has_reached_point(&destination))
+			set_destination(mass.r_position + direction * 50.0f);
 		state = 6;
 	}
 }
 
-void monst_roachoid3_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void monst_roachoid3_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (anim == 11)
 		damage = 0.0f;
-	class_12b838::vf_102(type, damage, direction, source, owner);
+	monst_base_e::take_damage(type, damage, direction, source, owner);
 }
 
-void monst_roachoid3_e::vf_168()
+void monst_roachoid3_e::update_state_animation()
 {
 	if (state != 11) {
-		class_12b838::vf_168();
+		monst_base_e::update_state_animation();
 	} else {
 		next_anim = 11;
 	}
 }
 
-bool monst_roachoid3_e::vf_180()
+bool monst_roachoid3_e::can_play_hurt_anim()
 {
 	if (anim >= 10 && anim <= 12) {
 		return false;
 	} else {
-		return class_12b838::vf_180();
+		return monst_base_e::can_play_hurt_anim();
 	}
 }
 
-void monst_roachoid3_e::vf_199(int anim)
+void monst_roachoid3_e::on_anim_start(int anim)
 {
 	switch (anim) {
 	case 10:
@@ -307,14 +307,14 @@ void monst_roachoid3_e::vf_199(int anim)
 		break;
 	case 12:
 		ducked = false;
-		class_12b838::vf_199(12);
+		monst_base_e::on_anim_start(12);
 	default:
-		class_12b838::vf_199(anim);
+		monst_base_e::on_anim_start(anim);
 		break;
 	}
 }
 
-void monst_roachoid3_e::vf_201(int anim)
+void monst_roachoid3_e::on_anim_end(int anim)
 {
 	switch (anim) {
 	case 10:
@@ -324,7 +324,7 @@ void monst_roachoid3_e::vf_201(int anim)
 		set_height_scale(1.0f);
 		break;
 	default:
-		class_12b838::vf_201(anim);
+		monst_base_e::on_anim_end(anim);
 		break;
 	}
 }
@@ -342,7 +342,7 @@ void monst_roachoid3_e::store_user_state(void *file)
 	} else {
 		vfs_write(file, &duck_time, sizeof(duck_time));
 	}
-	class_12b838::store_user_state(file);
+	monst_base_e::store_user_state(file);
 }
 
 void monst_roachoid3_e::restore_user_state(void *file)
@@ -351,14 +351,14 @@ void monst_roachoid3_e::restore_user_state(void *file)
 	vfs_read(file, &version, 4);
 	vfs_read(file, &ducked, 1);
 	vfs_read(file, &duck_time, 4);
-	class_12b838::restore_user_state(file);
+	monst_base_e::restore_user_state(file);
 }
 
-void monst_roachoid3_e::vf_205()
+void monst_roachoid3_e::finish_restore()
 {
 	if (duck_time != -1.0f)
 		duck_time += (float)server->loc_time;
-	class_12b838::vf_205();
+	monst_base_e::finish_restore();
 }
 
 monst_roachoidB_e::monst_roachoidB_e()
@@ -386,7 +386,7 @@ monst_roachoidB_e::~monst_roachoidB_e()
 
 void monst_roachoidB_e::destroy()
 {
-	class_12aab0::destroy();
+	monst_roachoid_e::destroy();
 }
 
 void monst_roachoidB_e::s_handler()
@@ -395,9 +395,9 @@ void monst_roachoidB_e::s_handler()
 		if (activate.changed && activate.value)
 			net_send_u8(0x83, true);
 	} else {
-		class_12b838::s_handler();
+		monst_base_e::s_handler();
 		if (!flags.dormant)
-			sub_2ea30(20.0f, true);
+			set_alert_time(20.0f, true);
 	}
 }
 
@@ -414,15 +414,15 @@ void monst_roachoidB_e::c_handler()
 		spawn_search_stop();
 	}
 	if (glopp) {
-		sub_297a0();
+		update_spawner_shot();
 	}
 	monst_roachoid3_e::c_handler();
 }
 
-void monst_roachoidB_e::vf_151()
+void monst_roachoidB_e::update_combat_fallback()
 {
-	if (vf_157()) {
-		if (!vf_158(player->mass.r_position)) {
+	if (is_player_below()) {
+		if (!is_point_in_front(player->mass.r_position)) {
 			flags.want_turn = true;
 			return;
 		}
@@ -431,18 +431,18 @@ void monst_roachoidB_e::vf_151()
 		else
 			state = 3;
 	} else {
-		class_12b838::vf_151();
+		monst_base_e::update_combat_fallback();
 	}
 }
 
-void monst_roachoidB_e::vf_186()
+void monst_roachoidB_e::launch_ranged_attack()
 {
-	actor_proj_glopp_e *shot = sub_28b70();
+	actor_proj_glopp_e *shot = spit_glopp();
 	if (spit_sound) {
 		snd_position(spit_sound, mass.r_position);
 		snd_play(spit_sound);
 	}
-	if (!glopp && vf_157() && right_spawner && left_spawner) {
+	if (!glopp && is_player_below() && right_spawner && left_spawner) {
 		glopp = shot;
 		shot->refs++;
 		glopp->held = true;
@@ -464,21 +464,21 @@ void monst_roachoidB_e::vf_186()
 	}
 }
 
-void monst_roachoidB_e::sub_297a0()
+void monst_roachoidB_e::update_spawner_shot()
 {
 	float t = v_min(1.0f, ((float)server->loc_time - glopp_time) * 0.66f);
 	vec3_t position;
 	vec3_lerp(&position, &glopp_from, &glopp_to, t);
 	position[1] += t_sin_r(t * 3.14159265f) * glopp_dist * 0.33f;
-	glopp->sub_3e940(position);
+	glopp->move_glopp(position);
 	if (t >= 1.0f) {
 		glopp->refs--;
 		srv_kill(server, glopp);
 		glopp = 0;
 		if (to_right)
-			right_spawner->sub_b5f70();
+			right_spawner->spawn_from_scripts();
 		else
-			left_spawner->sub_b5f70();
+			left_spawner->spawn_from_scripts();
 	}
 }
 
@@ -521,8 +521,8 @@ void monst_roachoidB_e::restore_user_state(void *file)
 	monst_roachoid3_e::restore_user_state(file);
 }
 
-void monst_roachoidB_e::vf_205()
+void monst_roachoidB_e::finish_restore()
 {
 	glopp_time += (float)server->loc_time;
-	monst_roachoid3_e::vf_205();
+	monst_roachoid3_e::finish_restore();
 }

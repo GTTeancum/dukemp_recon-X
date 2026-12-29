@@ -59,7 +59,7 @@ uint32 section_0c0a::Get0() const
 {
 	uint32 Result = 0;
 	if (Data) {
-		Result = Data->field_0;
+		Result = Data->bone_index;
 	}
 	return Result;
 }
@@ -68,7 +68,7 @@ real32 section_0c0a::Get4() const
 {
 	real32 Result = 0.0f;
 	if (Data)
-		Result = Data->field_4;
+		Result = Data->radius;
 	return Result;
 }
 
@@ -76,7 +76,7 @@ vector3 const &section_0c0a::Get8() const
 {
 	real32 const *Result = NoVector;
 	if (Data)
-		Result = Data->field_8;
+		Result = Data->box_minimum;
 	return *(vector3 const *)Result;
 }
 
@@ -84,7 +84,7 @@ vector3 const &section_0c0a::Get14() const
 {
 	real32 const *Result = NoVector;
 	if (Data)
-		Result = Data->field_14;
+		Result = Data->box_maximum;
 	return *(vector3 const *)Result;
 }
 

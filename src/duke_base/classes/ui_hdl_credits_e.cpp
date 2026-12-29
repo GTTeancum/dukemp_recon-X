@@ -21,50 +21,50 @@ ui_hdl_credits_e::~ui_hdl_credits_e()
 {
 }
 
-void ui_hdl_credits_e::vf_68()
+void ui_hdl_credits_e::on_window_attach()
 {
-	ui_handler_default_e::vf_68();
+	ui_handler_default_e::on_window_attach();
 	window->set_id(999);
-	field_1d4 = window->vf_74(10)->coords;
+	credits_start_rect = window->find_view_by_id(10)->coords;
 	time = 0;
 }
 
-void ui_hdl_credits_e::vf_70()
+void ui_hdl_credits_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 	credits = 0;
-	if (game_module->game->field_5b4 <= 0.0f) {
+	if (game_module->game->credits_start_time <= 0.0f) {
 		time = 0;
 	}
 	last_line = -1;
-	ui_text_e *view = (ui_text_e *)window->vf_74(100);
+	ui_text_e *view = (ui_text_e *)window->find_view_by_id(100);
 	while (view) {
 		last_line++;
 		if (!lines[last_line].get_length()) {
 			lines[last_line] = view->text;
 		}
 		view->text = "";
-		view->vf_83(1);
-		view = (ui_text_e *)window->vf_74(101 + last_line);
+		view->on_view_changed(1);
+		view = (ui_text_e *)window->find_view_by_id(101 + last_line);
 	}
-	sub_9f680();
+	position_credits();
 }
 
-void ui_hdl_credits_e::vf_71()
+void ui_hdl_credits_e::on_window_hide()
 {
-	ui_handler_default_e::vf_71();
+	ui_handler_default_e::on_window_hide();
 }
 
-void ui_hdl_credits_e::vf_69()
+void ui_hdl_credits_e::on_window_detach()
 {
-	ui_handler_default_e::vf_69();
+	ui_handler_default_e::on_window_detach();
 }
 
-bool ui_hdl_credits_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_credits_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (window && window->is_visible() && id == 999 && message == 50) {
-		((ui_button_e *)window->vf_74(1))->vf_86();
+		((ui_button_e *)window->find_view_by_id(1))->press_button();
 		return true;
 	}
 	return false;
@@ -77,14 +77,14 @@ void ui_hdl_credits_e::handler()
 	if (window && window->is_visible()) {
 		if (last_line > -1 && time <= (last_line + 1) * 6.0f) {
 			time += (float)server->loc_tdelta;
-			window->vf_74(10)->vf_77(false);
-			if (window->vf_74(20)) {
-				window->vf_74(20)->vf_77(true);
+			window->find_view_by_id(10)->set_visible(false);
+			if (window->find_view_by_id(20)) {
+				window->find_view_by_id(20)->set_visible(true);
 			}
 			int line = (int)(time / 6.0f);
 			float phase = (float)fmod(time, 6.0);
 			for (int i = 0; i <= last_line; i++) {
-				ui_text_e *view = (ui_text_e *)window->vf_74(100 + i);
+				ui_text_e *view = (ui_text_e *)window->find_view_by_id(100 + i);
 				if (view) {
 					if (i == line) {
 						int alpha;
@@ -99,10 +99,10 @@ void ui_hdl_credits_e::handler()
 						}
 						sprintf(str, lines[i].get_text(), alpha << 24 | 0xffffff);
 						view->text = str;
-						view->vf_83(1);
-						view->vf_77(true);
+						view->on_view_changed(1);
+						view->set_visible(true);
 					} else {
-						view->vf_77(false);
+						view->set_visible(false);
 					}
 				}
 			}
@@ -114,38 +114,38 @@ void ui_hdl_credits_e::handler()
 		} else {
 			time += (float)server->loc_tdelta;
 		}
-		window->vf_74(10)->vf_77(true);
-		if (window->vf_74(20)) {
-			window->vf_74(20)->vf_77(false);
+		window->find_view_by_id(10)->set_visible(true);
+		if (window->find_view_by_id(20)) {
+			window->find_view_by_id(20)->set_visible(false);
 		}
-		if ((credits && sub_9f6f0() < -3900.0f) || (!credits && sub_9f6f0() < -4950.0f)) {
+		if ((credits && get_credits_offset() < -3900.0f) || (!credits && get_credits_offset() < -4950.0f)) {
 			if (credits) {
-				credits->sub_ac590();
+				credits->finish_credits();
 				credits = 0;
 			} else {
 				time = 0;
 			}
-			game_module->game->field_5b4 = 0;
+			game_module->game->credits_start_time = 0;
 		}
-		sub_9f680();
+		position_credits();
 	}
 	ui_handler_default_e::handler();
 }
 
-void ui_hdl_credits_e::sub_9f680()
+void ui_hdl_credits_e::position_credits()
 {
-	ui_view_e *view = window->vf_74(10);
+	ui_view_e *view = window->find_view_by_id(10);
 	if (view) {
 		rect_t *rect = &view->coords;
-		*rect = field_1d4;
-		float offset = sub_9f6f0();
+		*rect = credits_start_rect;
+		float offset = get_credits_offset();
 		rect->t += offset;
 		rect->b += offset;
-		view->vf_83(1);
+		view->on_view_changed(1);
 	}
 }
 
-float ui_hdl_credits_e::sub_9f6f0()
+float ui_hdl_credits_e::get_credits_offset()
 {
 	float t = time;
 	if (last_line > -1) {

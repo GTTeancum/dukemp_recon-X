@@ -1,4 +1,4 @@
-// player_start: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// player_start: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PLAYER_START_E_147258_H
 #define GAME_PLAYER_START_E_147258_H
 #include "game/game.h"

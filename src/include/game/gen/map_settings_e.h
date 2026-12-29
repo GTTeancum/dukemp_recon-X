@@ -1,4 +1,4 @@
-// map_settings: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// map_settings: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MAP_SETTINGS_E_H
 #define GAME_MAP_SETTINGS_E_H
 #include "game/game.h"

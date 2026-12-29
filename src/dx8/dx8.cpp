@@ -1665,7 +1665,7 @@ void dx8_device_t::recache_v(unsigned int pass)
 	if (!dynamic) {
 		for (vptrlist_t::node_t *node = cache->vertices.get_first(); node; node = cache->vertices.get_next(node)) {
 			range = (dx8_range_t *)node->ptr;
-			if (range->unk_10 == key)
+			if (range->stream_key == key)
 				break;
 			range = 0;
 		}
@@ -1685,7 +1685,7 @@ void dx8_device_t::recache_v(unsigned int pass)
 				cache->vertices.append(range);
 		}
 		range->dynamic = dynamic;
-		range->unk_10 = key;
+		range->stream_key = key;
 		unsigned int stride = 0;
 		stride += HW_STREAM(reg.v_stream) ? reg.v_stream->dsize : 0;
 		stride += HW_STREAM(reg.n_stream) ? (has_normal = 1, reg.n_stream->dsize) : 0;

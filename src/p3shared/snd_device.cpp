@@ -28,7 +28,7 @@ struct snd_element_t {  // as in prism3d/snd.h
 	float rate;                 // 0x40
 	float occlusion;            // 0x44
 	float obstruction;          // 0x48
-	int unk_4c;
+	int sample_rate;
 	room_type_t room_type;      // 0x50
 	int tag;                    // 0x54
 	float priofactor;           // 0x58

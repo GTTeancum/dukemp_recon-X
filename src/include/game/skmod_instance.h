@@ -7,16 +7,16 @@
 // Memory of a model instance of skmod.dll as this module reads it; names ours.
 class model_inst_t {
 public:
-	int unk_0;	// members: skmod_inst_t in src/skmod/skmod.cpp
-	void *unk_4;
-	granny_sequence_t unk_8;
-	granny_state_t unk_10;
-	granny_rendering_t unk_dc;
+	int current;	// members: skmod_inst_t in src/skmod/skmod.cpp
+	void *model;
+	granny_sequence_t sequence;
+	granny_state_t state;
+	granny_rendering_t rendering;
 	bool unk_e4;
-	int unk_e8;
-	vec3_t unk_ec;
-	float unk_f8;
-	void *unk_fc;
+	int control;
+	vec3_t center;
+	float radius;
+	void *item;
 	int part_count;	// 0x100
 	int unk_104[4];
 	int *vertex_counts;	// 0x114

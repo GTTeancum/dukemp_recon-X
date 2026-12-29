@@ -2,7 +2,7 @@
 #include "game/menu_command.h"
 #include "game/state_dirs.h"
 #include "game/gen/actor_proj_laser_bolt_e.h"
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "p3/if_ci.h"
 #include "p3/if_rend.h"
 #include "p3/if_mm.h"
@@ -20,13 +20,13 @@ const char *classname_actor_proj_laser_bolt = "actor_proj_laser_bolt";
 void actor_proj_laser_bolt_e::store_user_state(void *file)
 {
 	int version = 1;
-	class_12d858::store_user_state(file);
+	actor_proj_damage_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 }
 
 void actor_proj_laser_bolt_e::restore_user_state(void *file)
 {
-	class_12d858::restore_user_state(file);
+	actor_proj_damage_e::restore_user_state(file);
 	int version;
 	vfs_read(file, &version, 4);
 }
@@ -52,7 +52,7 @@ actor_proj_laser_bolt_e::~actor_proj_laser_bolt_e()
 
 void actor_proj_laser_bolt_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	if (beam.shader) {
 		ci_dec_refs(beam.shader);
 	}
@@ -70,13 +70,13 @@ void actor_proj_laser_bolt_e::destroy()
 void actor_proj_laser_bolt_e::physics()
 {
 	actor_mover_e::physics();
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
+	apply_ignored_contacts(&mass.coll_matcher);
+	apply_ignored_contacts(&mass.stop_matcher);
 }
 
 void actor_proj_laser_bolt_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	double time = server->loc_time;
 	spawn_time = (float)time;
 	expire_time = spawn_time + 10.0f;
@@ -166,85 +166,85 @@ void actor_proj_laser_bolt_e::init()
 
 void actor_proj_laser_bolt_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	switch (hit_state) {
 	case 0:
 		break;
 	case 1:
-		sub_48a40();
+		update_impact_heat();
 		break;
 	case 2:
-		sub_48a40();
+		update_impact_heat();
 		break;
 	default:
-		vf_136();
+		remove();
 		break;
 	}
 	if (decal_pending == true) {
 		decal_pending = false;
-		sub_48850(decal_from, decal_to);
+		place_impact_decal(decal_from, decal_to);
 	}
 	if (stage == 3) {
 		start_pos += saved_velocity * (float)server->loc_tdelta;
 		if (length <= 0.1f) {
 			stage++;
 			if (!hit_state)
-				vf_136();
+				remove();
 			return;
 		}
 	}
 	if (now >= expire_time)
-		vf_136();
+		remove();
 }
 
 void actor_proj_laser_bolt_e::touch(colldesc_t *c)
 {
 	if (stage >= 3 || !draw_enabled || hit_state > 0)
 		return;
-	class_12da78::touch(c);
+	actor_projectile_e::touch(c);
 	vec3_t n;
-	sub_398b0(c, &n);
+	get_contact_normal(c, &n);
 	vec3_t point = -n;
 	point *= mass.dimensions[2];
 	point += c->local_pos;
 	entity_t *entity = c->entity;
 	if (entity->type & 2) {
-		if (sub_39860(entity) == true)
+		if (is_contact_ignored(entity) == true)
 			return;
-		((class_137000 *)entity)->vf_102(0, damage, mass.position_velocity, this, sub_398a0());
-		game_module->sub_e8be0(entity, c->local_pos, mass.position_velocity);
+		((actor_base_e *)entity)->take_damage(0, damage, mass.position_velocity, this, get_damage_attacker());
+		game_module->spawn_damage_effect(entity, c->local_pos, mass.position_velocity);
 	} else {
 		vec3_t dir = mass.position_velocity;
 		dir.normalize();
 		decal_from = c->local_pos - dir;
 		decal_to = dir * 2.0f + decal_from;
 		decal_pending = true;
-		entity_t *debris = game_module->sub_e9120(server, classname_actor_debris, 0);
+		entity_t *debris = game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (debris) {
 			if (strcmp("actor_debris", debris->get_classname()) == 0) {
 				actor_debris_e *d = (actor_debris_e *)debris;
-				d->sub_655b0("smoke");
-				d->sub_65780("amount_min", 2.0f);
-				d->sub_65780("amount_max", 5.0f);
-				d->sub_65780("scale_min", 1.5f);
-				d->sub_65780("scale_max", 2.0f);
-				d->sub_65780("flare_deg", 30.0f);
+				d->set_debris_type("smoke");
+				d->set_debris_value("amount_min", 2.0f);
+				d->set_debris_value("amount_max", 5.0f);
+				d->set_debris_value("scale_min", 1.5f);
+				d->set_debris_value("scale_max", 2.0f);
+				d->set_debris_value("flare_deg", 30.0f);
 				d->mass.r_position = c->local_pos;
 			}
 			debris->init();
 		}
-		debris = game_module->sub_e9120(server, classname_actor_debris, 0);
+		debris = game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (debris) {
 			if (strcmp("actor_debris", debris->get_classname()) == 0) {
 				actor_debris_e *d = (actor_debris_e *)debris;
-				d->sub_655b0("sparks");
-				d->sub_65780("amount_min", 6.0f);
-				d->sub_65780("amount_max", 12.0f);
-				d->sub_65780("scale_min", 0.5f);
-				d->sub_65780("scale_max", 0.5f);
-				d->sub_65780("flare_deg", 30.0f);
+				d->set_debris_type("sparks");
+				d->set_debris_value("amount_min", 6.0f);
+				d->set_debris_value("amount_max", 12.0f);
+				d->set_debris_value("scale_min", 0.5f);
+				d->set_debris_value("scale_max", 0.5f);
+				d->set_debris_value("flare_deg", 30.0f);
 				d->mass.r_position = c->local_pos;
-				d->field_c18 = 3;
+				d->collision_override = 3;
 			}
 			debris->init();
 		}
@@ -268,7 +268,7 @@ void actor_proj_laser_bolt_e::touch(colldesc_t *c)
 	end_length = length;
 }
 
-void actor_proj_laser_bolt_e::vf_136()
+void actor_proj_laser_bolt_e::remove()
 {
 	draw_enabled = false;
 	if (!replicated)
@@ -299,10 +299,10 @@ void actor_proj_laser_bolt_e::draw(const vec3_t &camera)
 		}
 		switch (hit_state) {
 		case 1:
-			sub_48b70();
+			draw_impact_heat();
 			break;
 		case 2:
-			sub_48b70();
+			draw_impact_heat();
 			break;
 		}
 		laser_quad_t *quad = &beam;
@@ -324,7 +324,7 @@ void actor_proj_laser_bolt_e::draw(const vec3_t &camera)
 	}
 }
 
-void actor_proj_laser_bolt_e::vf_131(const char *key, float value)
+void actor_proj_laser_bolt_e::set_projectile_property(const char *key, float value)
 {
 	if (strcmp("proj_damage", key) == 0)
 		damage = value;
@@ -336,11 +336,11 @@ void actor_proj_laser_bolt_e::vf_131(const char *key, float value)
 		max_length = value;
 }
 
-void actor_proj_laser_bolt_e::sub_48850(const vec3_t &from, vec3_t &to)
+void actor_proj_laser_bolt_e::place_impact_decal(const vec3_t &from, vec3_t &to)
 {
 	tmatcher_t matcher;
 	decal_params_t params;
-	game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+	game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 	matcher.reset_rules(false);
 	matcher.deny_superset(0x100, 0x10000, false);
 	matcher.deny_superset(0x100, 0x20000, false);
@@ -354,7 +354,7 @@ void actor_proj_laser_bolt_e::sub_48850(const vec3_t &from, vec3_t &to)
 	decal_place(server, from, to, &matcher, "scripts/particles/decal_bullethole.sc", &params, 0, -1.0f);
 }
 
-void actor_proj_laser_bolt_e::sub_48a40()
+void actor_proj_laser_bolt_e::update_impact_heat()
 {
 	float dt = (float)server->loc_tdelta;
 	float fade = heat_fade - dt * 0.25f;
@@ -394,7 +394,7 @@ void actor_proj_laser_bolt_e::sub_48a40()
 	heat.pos[5][2] = 0.0f;
 }
 
-void actor_proj_laser_bolt_e::sub_48b70()
+void actor_proj_laser_bolt_e::draw_impact_heat()
 {
 	if (heat.shader) {
 		matrix_t m;

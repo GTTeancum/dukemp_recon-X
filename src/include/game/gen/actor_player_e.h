@@ -1,12 +1,12 @@
-// actor_player: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_player: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_PLAYER_E_H
 #define GAME_ACTOR_PLAYER_E_H
-#include "game/gen/class_137378.h"
+#include "game/gen/actor_game_fielder_e.h"
 
 #include "game/player_states.h"
 #include "game/player_stats.h"
 
-class class_130c50;
+class actor_weapon_e;
 class actor_weap_base_e;
 class actor_jetpack_e;
 class area_ladder_e;
@@ -17,130 +17,130 @@ class input_history_t;
 struct phys_constraint_t;
 extern const char *classname_actor_player;
 
-// A request that waits its turn; three of them are kept. Name ours.
+// What a kick has hit lately; three of them are kept, so that one kick hits a thing once. Name ours.
 struct player_request_t {	// size 0xc
-	int field_0;	// 0x0
-	float field_4;	// 0x4: time
+	int target_uid;	// 0x0
+	float hit_time;	// 0x4: time
 	int field_8;	// 0x8
 };
 
-// Arrow that points at an object; list actor_player_e::field_eb0. Name ours.
+// Arrow that points at an object; list actor_player_e::hint_arrows. Name ours.
 class arrow_e;
 struct hint_arrow_t {	// size 0x18
 	entity_t *target;	// 0x0
 	arrow_e *arrow;	// 0x4
 	float alpha;	// 0x8
 	bool visible;	// 0xc
-	int field_10;	// 0x10
+	int track_end;	// 0x10
 	entity_proc_t *server;	// 0x14
 };
 
-class actor_player_e : public class_137378 {	// size 0x1120
+class actor_player_e : public actor_game_fielder_e {	// size 0x1120
 public:
-	int field_b7c;	// 0xb7c: current state
+	int state_id;	// 0xb7c: current state
 	player_state_t *states[18];	// 0xb80
-	object_e *field_bc8;	// 0xbc8: switch or item, state 11
-	area_ladder_e *field_bcc;	// 0xbcc: ladder, states 5 and 6
-	monkey_bar_e *field_bd0;	// 0xbd0: state 10
-	object_e *field_bd4;	// 0xbd4: object with the edge, states 8 and 9
-	boss_porkchopper_e *field_bd8;	// 0xbd8: state 13
-	area_teleport_e *field_bdc;	// 0xbdc: state 7
-	vec3_t field_be0;	// 0xbe0
-	vec3_t field_bec;	// 0xbec
-	vec3_t field_bf8;	// 0xbf8
+	object_e *use_target;	// 0xbc8: switch or item, state 11
+	area_ladder_e *target_ladder;	// 0xbcc: ladder, states 5 and 6
+	monkey_bar_e *monkey_bar;	// 0xbd0: state 10
+	object_e *edge_object;	// 0xbd4: object with the edge, states 8 and 9
+	boss_porkchopper_e *porkchopper;	// 0xbd8: state 13
+	area_teleport_e *teleporter;	// 0xbdc: state 7
+	vec3_t approach_point;	// 0xbe0
+	vec3_t walk_goal;	// 0xbec
+	vec3_t pre_walk_rotation;	// 0xbf8
 	int field_c04;	// 0xc04
-	int field_c08;	// 0xc08: index of the skin of the body
-	int field_c0c;	// 0xc0c: animation state, requested
-	int field_c10;	// 0xc10: current
-	int field_c14;	// 0xc14: previous
-	int field_c18;	// 0xc18: additive animation state, requested
-	int field_c1c;	// 0xc1c: current
-	int field_c20;	// 0xc20: previous
-	int field_c24;	// 0xc24: pain animation state, requested
-	int field_c28;	// 0xc28: current
-	int field_c2c;	// 0xc2c: previous
-	skmod_control_t field_c30[12];	// 0xc30
-	skmod_control_t field_c60[12];	// 0xc60
-	float field_c90;	// 0xc90
-	skmod_control_t field_c94[12];	// 0xc94
-	const char *field_cc4[12];	// 0xcc4: names of the animations c94
-	skmod_control_t field_cf4[12];	// 0xcf4
-	skmod_control_t field_d24[12];	// 0xd24
-	const char *field_d54[12];	// 0xd54: names of the animations d24, name of the list ours
-	float field_d84;	// 0xd84
-	float field_d88;	// 0xd88
-	bool field_d8c;	// 0xd8c
-	bool field_d8d;	// 0xd8d
-	bool field_d8e;	// 0xd8e
-	skmod_control_t field_d90[12];	// 0xd90
-	player_request_t field_dc0[3];	// 0xdc0
-	skmod_pose_t field_de4;	// 0xde4: pose
-	skmod_control_t field_de8;	// 0xde8: animation of the pose
-	float field_dec;	// 0xdec: bend of the spine
-	actor_weap_base_e *field_df0;	// 0xdf0: weapon in the hand
-	actor_weap_base_e *field_df4;	// 0xdf4: weapon that comes next
-	actor_jetpack_e *field_df8;	// 0xdf8
-	entity_t *field_dfc;	// 0xdfc: flashlight
-	unsigned int field_e00;	// 0xe00: input
-	unsigned int field_e04;	// 0xe04: input of the frame before
-	float field_e08;	// 0xe08
-	float field_e0c;	// 0xe0c: time until the restart after a death
-	float field_e10;	// 0xe10
-	float field_e14;	// 0xe14
-	float field_e18;	// 0xe18: time of the last footstep
+	int body_skin_index;	// 0xc08: index of the skin of the body
+	int wanted_main_anim_state;	// 0xc0c: animation state, requested
+	int main_anim_state;	// 0xc10: current
+	int old_main_anim_state;	// 0xc14: previous
+	int wanted_additive_state;	// 0xc18: additive animation state, requested
+	int additive_state;	// 0xc1c: current
+	int old_additive_state;	// 0xc20: previous
+	int wanted_pain_state;	// 0xc24: pain animation state, requested
+	int pain_state;	// 0xc28: current
+	int old_pain_state;	// 0xc2c: previous
+	skmod_control_t fading_additive_anims[12];	// 0xc30
+	skmod_control_t additive_anims[12];	// 0xc60
+	float additive_fade_start;	// 0xc90
+	skmod_control_t transition_anims[12];	// 0xc94
+	const char *transition_anim_tags[12];	// 0xcc4: special word of each of transition_anims
+	skmod_control_t fading_anims[12];	// 0xcf4
+	skmod_control_t main_anims[12];	// 0xd24
+	const char *main_anim_tags[12];	// 0xd54: special word of each of main_anims
+	float anim_fade_start;	// 0xd84
+	float main_anim_priority;	// 0xd88
+	bool restart_anims;	// 0xd8c
+	bool skip_anim_blend;	// 0xd8d
+	bool played_bodyfall;	// 0xd8e
+	skmod_control_t pain_anims[12];	// 0xd90
+	player_request_t kick_hits[3];	// 0xdc0
+	skmod_pose_t spine_pose;	// 0xde4: pose
+	skmod_control_t spine_pose_anim;	// 0xde8: animation of the pose
+	float spine_bend;	// 0xdec: bend of the spine
+	actor_weap_base_e *held_weapon;	// 0xdf0: weapon in the hand
+	actor_weap_base_e *pending_weapon;	// 0xdf4: weapon that comes next
+	actor_jetpack_e *jetpack_actor;	// 0xdf8
+	entity_t *flashlight;	// 0xdfc: flashlight
+	unsigned int input_bits;	// 0xe00: input
+	unsigned int old_input_bits;	// 0xe04: input of the frame before
+	float pain_weight;	// 0xe08
+	float respawn_countdown;	// 0xe0c: time until the restart after a death
+	float jump_start_time;	// 0xe10
+	float boost_block_time;	// 0xe14
+	float last_land_time;	// 0xe18
 	char unk_e1c[4];
-	float field_e20;	// 0xe20
-	float field_e24;	// 0xe24
-	float field_e28;	// 0xe28
-	int field_e2c;	// 0xe2c: bone of the right hand
+	float steady_move_time;	// 0xe20
+	float step_start_time;	// 0xe24
+	float camera_tolerance_time;	// 0xe28
+	int right_finger_bone;	// 0xe2c: bone of the right hand
 	bool field_e30;	// 0xe30
 	bool field_e31;	// 0xe31
-	vec3_t field_e34;	// 0xe34: wanted movement
-	vec3_t field_e40;	// 0xe40: current movement
-	vec3_t field_e4c;	// 0xe4c: impulse
-	int field_e58;	// 0xe58
-	float field_e5c;	// 0xe5c
-	vec3_t field_e60;	// 0xe60
-	vec3_t field_e6c;	// 0xe6c: position when the last jump or fall began
-	vec3_t field_e78;	// 0xe78: only the height is used, the greatest one
-	vec3_t field_e84;	// 0xe84: position when the fall began
-	vec3_t field_e90;	// 0xe90: additional rotation
-	vec3_t field_e9c;	// 0xe9c: last position
-	float field_ea8;	// 0xea8
-	vptrlist_t *field_eac;	// 0xeac: touched entities
-	vptrlist_t *field_eb0;	// 0xeb0: hint arrows
-	vptrlist_t *field_eb4;	// 0xeb4: damage effects
-	vptrlist_t *field_eb8;	// 0xeb8
-	bool field_ebc;	// 0xebc
-	bool field_ebd;	// 0xebd
-	bool field_ebe;	// 0xebe
-	bool field_ebf;	// 0xebf
+	vec3_t wanted_move_velocity;	// 0xe34: wanted movement
+	vec3_t move_velocity;	// 0xe40: current movement
+	vec3_t push_velocity;	// 0xe4c: impulse
+	int push_anim_request;	// 0xe58
+	float push_end_time;	// 0xe5c
+	vec3_t old_physics_velocity;	// 0xe60
+	vec3_t jump_origin;	// 0xe6c: where the last jump began, or the edge he let go
+	vec3_t jump_peak;	// 0xe78: only the height is used, the greatest one
+	vec3_t fall_origin;	// 0xe84: position when the fall began
+	vec3_t extra_rotation;	// 0xe90: additional rotation
+	vec3_t old_world_position;	// 0xe9c: last position
+	float last_edge_hang_time;	// 0xea8
+	vptrlist_t *touched_movers;	// 0xeac: touched entities
+	vptrlist_t *hint_arrows;	// 0xeb0: hint arrows
+	vptrlist_t *damage_effects;	// 0xeb4: damage effects
+	vptrlist_t *seen_monsters;	// 0xeb8
+	bool restart_requested;	// 0xebc
+	bool zoom_active;	// 0xebd
+	bool use_requested;	// 0xebe
+	bool wait_for_action_release;	// 0xebf
 	bool field_ec0;	// 0xec0
-	float field_ec4;	// 0xec4: height of the next popup text
-	float field_ec8;	// 0xec8
+	float popup_height_offset;	// 0xec4: height of the next popup text
+	float footstep_clock;	// 0xec8
 	int field_ecc;	// 0xecc
-	bool field_ed0;	// 0xed0
-	float field_ed4;	// 0xed4
-	bool field_ed8;	// 0xed8: ammunition does not run out
-	snd_element_t *field_edc[2];	// 0xedc
-	snd_element_t *field_ee4;	// 0xee4
-	snd_element_t *field_ee8;	// 0xee8
-	snd_element_t *field_eec;	// 0xeec
-	snd_element_t *field_ef0[32][4];	// 0xef0: sounds of the events
-	dstring_t field_10f0;	// 0x10f0
-	float field_10f4;	// 0x10f4
-	bool field_10f8;	// 0x10f8
-	bool field_10f9;	// 0x10f9
-	bool field_10fa;	// 0x10fa
-	float field_10fc;	// 0x10fc
-	float field_1100;	// 0x1100
-	float field_1104;	// 0x1104
-	float field_1108;	// 0x1108
-	int field_110c;	// 0x110c: weapon to change to, -1: none
-	float field_1110;	// 0x1110
-	phys_constraint_t *field_1114;	// 0x1114
-	input_history_t *field_1118;	// 0x1118
-	player_stats_t *field_111c;	// 0x111c
+	bool spawn_fade_done;	// 0xed0
+	float base_camera_scale;	// 0xed4
+	bool unlimited_ammo;	// 0xed8: ammunition does not run out
+	snd_element_t *event_sound_channels[2];	// 0xedc
+	snd_element_t *voice_sound;	// 0xee4
+	snd_element_t *weapon_change_sound;	// 0xee8
+	snd_element_t *berserk_sound;	// 0xeec
+	snd_element_t *pickup_sounds[32][4];	// 0xef0: sounds of the events
+	dstring_t pending_voice;	// 0x10f0
+	float voice_countdown;	// 0x10f4
+	bool voice_is_path;	// 0x10f8
+	bool force_pending_voice;	// 0x10f9
+	bool in_funk_area;	// 0x10fa
+	float uphill_anim_weight;	// 0x10fc
+	float downhill_anim_weight;	// 0x1100
+	float level_anim_weight;	// 0x1104
+	float ground_pitch;	// 0x1108
+	int auto_weapon_index;	// 0x110c: weapon to change to, -1: none
+	float auto_switch_countdown;	// 0x1110
+	phys_constraint_t *edge_constraint;	// 0x1114
+	input_history_t *camera_input_history;	// 0x1118
+	player_stats_t *live_stats;	// 0x111c
 	actor_player_e();
 	virtual ~actor_player_e();
 	virtual const char *get_classname();
@@ -157,97 +157,97 @@ public:
 	virtual void build_camera_matrices(matrix_t *, matrix_t *);
 	virtual void touch(colldesc_t *);
 	virtual void block(object_e *, object_e *);
-	virtual void vf_95();
-	virtual void vf_96();
-	virtual void vf_97(entity_proc_t *new_server);
-	virtual void vf_99(camera_shot_t *shot);
-	virtual vec3_t vf_100();
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
-	virtual const char *vf_103(float *a1);
-	virtual void vf_106(unsigned char message);
-	virtual void vf_107(double time, unsigned char type);
+	virtual void suspend_gameplay();
+	virtual void resume_gameplay();
+	virtual void move_to_server(entity_proc_t *new_server);
+	virtual void get_camera_shot(camera_shot_t *shot);
+	virtual vec3_t get_world_velocity();
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual const char *get_damage_effect_script(float *a1);
+	virtual void handle_net_message(unsigned char message);
+	virtual void handle_ai_request(double time, unsigned char type);
 	virtual void apply_acceleration(const vec3_t &acceleration);
 	virtual void check_ground();
-	virtual void vf_131();
-	virtual void vf_134(const vec3_t &position, const vec3_t &rotation);
-	virtual void vf_135(vec3_t *dir);
-	virtual void vf_136(vec3_t *origin);
-	virtual int vf_137(int kind, int amount);
-	virtual int vf_138(int kind);
-	virtual const char *vf_139();
-	virtual void vf_143(int type, float damage, const vec3_t &direction, entity_t *source, entity_t *owner);	// slot 143
-	virtual void vf_144(int weapon);	// slot 144
-	virtual void vf_145(const char *map, const char *name);	// slot 145
-	virtual void vf_146();	// slot 146
-	virtual void vf_147();	// slot 147
-	virtual void vf_148(const char *what, const char *count);	// slot 148
-	void sub_77420();
-	void sub_77550();
-	void sub_77560();
-	float sub_775b0(int index);
-	void sub_775d0(int new_state);
-	void sub_77610(int value);
-	void sub_77620(int state);
-	void sub_776b0(int value);
-	void sub_776d0(entity_t *entity);
-	void sub_77800(bool stop_push);
-	void sub_778c0(bool on);
-	void sub_77a70();
-	bool sub_77e30(int index);
-	void sub_77e60(int event, int channel);
-	void sub_77fb0(const char *path, float delay, bool a3, bool a4);
-	void sub_78170(entity_t *target);
-	void sub_785f0();
-	void sub_78aa0(bool a1, colldesc_t *desc);
-	void sub_792f0(int type, int sub, int amount, bool show, bool sound);
-	void sub_793a0(int type, int sub, int amount, bool show, bool sound);
-	void sub_79530(int amount, bool show);
-	void sub_796e0(int amount, int sub, bool show);
-	void sub_797b0(int sub, bool show);
-	void sub_799c0(bool show);
-	void sub_79a10(bool show);
-	void sub_79ad0(int amount, bool show);
-	void sub_79b90(int amount, bool show);
-	void sub_79d10(int sub, bool show);
-	void sub_79dd0(bool show);
-	void sub_79e00(bool show);
-	void sub_79e70(int type, const vec3_t *dir, float amount);
-	void sub_7a2d0(bool die);
-	void sub_7a300(bool a1);
-	void sub_7a840();
-	void sub_7acb0(vec3_t push, int speed);
-	void sub_7adf0(vec3_t point);
-	float sub_7b310();
-	bool sub_7b350();
-	void sub_7b380();
-	void sub_7b680();
-	void sub_7b690();
-	void sub_7b730();
-	void sub_7b9a0(const char *text, unsigned long color, float duration);
-	void sub_7ba90();
-	int sub_7bbe0(entity_t *monst, int kind);
-	void sub_7bdc0(class_130c50 *gun);
-	void sub_7bea0();
-	void sub_7c9e0();
-	void sub_7ca70();
-	void sub_7c7f0();
-	void sub_7cfb0();
-	void sub_7d1e0(int type_user_bits);
-	void sub_7d980();
-	void sub_7db90();
-	bool sub_7e030(int state);
-	bool sub_7e050();
-	void sub_7e090();
-	void sub_7e190();
-	void sub_7e200();
-	void sub_7e280();
-	void sub_7e370(vec3_t *force);
-	void sub_7e3a0(int uid, float time, int kind);
-	void sub_7e7c0();
-	void sub_7efc0(vec3_t *out);
-	bool sub_7f030();
-	bool sub_7f090();
-	void sub_7f2f0(area_teleport_e *teleport);
+	virtual void stop_motion();
+	virtual void teleport_to(const vec3_t &position, const vec3_t &rotation);
+	virtual void get_firing_dir(vec3_t *dir);
+	virtual void get_firing_origin(vec3_t *origin);
+	virtual int consume_ammo(int kind, int amount);
+	virtual int get_ammo_count(int kind);
+	virtual const char *get_shadow_script();
+	virtual void apply_damage(int type, float damage, const vec3_t &direction, entity_t *source, entity_t *owner);	// slot 143
+	virtual void request_weapon(int weapon);	// slot 144
+	virtual void set_checkpoint(const char *map, const char *name);	// slot 145
+	virtual void turn_on_flashlight();	// slot 146
+	virtual void turn_off_flashlight();	// slot 147
+	virtual void give_cheat(const char *what, const char *count);	// slot 148
+	void init_collision_rules();	// 0x77420
+	void clear_expired_messages();	// 0x77550
+	void load_player_dimensions();	// 0x77560
+	float get_player_cvar(int index);	// 0x775b0
+	void set_state(int new_state);	// 0x775d0
+	void request_main_anim(int value);	// 0x77610
+	void request_additive_anim(int state);	// 0x77620
+	void request_pain_anim(int value);	// 0x776b0
+	void set_edge_constraint(entity_t *entity);	// 0x776d0
+	void clear_movement(bool stop_push);	// 0x77800
+	void set_anim_visibility(bool on);	// 0x778c0
+	void precache_gibs_and_sounds();	// 0x77a70
+	bool is_event_sound_playing(int index);	// 0x77e30
+	void play_event_sound(int event, int channel);	// 0x77e60
+	void play_voice(const char *path, float delay, bool a3, bool a4);	// 0x77fb0
+	void show_hint_arrow(entity_t *target);	// 0x78170
+	void update_hint_arrows();	// 0x785f0
+	void play_foot_contact(bool a1, colldesc_t *desc);	// 0x78aa0
+	void send_give_event(int type, int sub, int amount, bool show, bool sound);	// 0x792f0
+	void apply_give_event(int type, int sub, int amount, bool show, bool sound);	// 0x793a0
+	void change_health(int amount, bool show);	// 0x79530
+	void change_ammo(int amount, int sub, bool show);	// 0x796e0
+	void give_weapon(int sub, bool show);	// 0x797b0
+	void give_berserk(bool show);	// 0x799c0
+	void raise_stat_limits(bool show);	// 0x79a10
+	void count_defused_bombs(int amount, bool show);	// 0x79ad0
+	void collect_nukes(int amount, bool show);	// 0x79b90
+	void give_key(int sub, bool show);	// 0x79d10
+	void give_forcefield(bool show);	// 0x79dd0
+	void give_jetpack(bool show);	// 0x79e00
+	void start_death_sequence(int type, const vec3_t *dir, float amount);	// 0x79e70
+	void start_death(bool die);	// 0x7a2d0
+	void request_restart(bool a1);	// 0x7a300
+	void finish_weapon_change();	// 0x7a840
+	void apply_push(vec3_t push, int speed);	// 0x7acb0
+	void add_forcefield_hit(vec3_t point);	// 0x7adf0
+	float get_damage_effect_time_left();	// 0x7b310
+	bool has_burn_effect();	// 0x7b350
+	void update_spawn_and_death_fades();	// 0x7b380
+	void clear_touched_movers();	// 0x7b680
+	void check_attached_touches();	// 0x7b690
+	void scan_for_monsters();	// 0x7b730
+	void show_popup_text(const char *text, unsigned long color, float duration);	// 0x7b9a0
+	void update_popup_text();	// 0x7ba90
+	int comment_on_monster(entity_t *monst, int kind);	// 0x7bbe0
+	void queue_auto_weapon_switch(actor_weapon_e *gun);	// 0x7bdc0
+	void update_animations();	// 0x7bea0
+	void update_player_cvars();	// 0x7c9e0
+	void update_move_velocity();	// 0x7ca70
+	void update_spine_bend();	// 0x7c7f0
+	void update_footsteps();	// 0x7cfb0
+	void process_active_areas(int type_user_bits);	// 0x7d1e0
+	void update_powers();	// 0x7d980
+	void update_camera_input();	// 0x7db90
+	bool is_kick_anim(int state);	// 0x7e030
+	bool is_dead();	// 0x7e050
+	void decay_excess_health();	// 0x7e090
+	void update_damage_effects();	// 0x7e190
+	void update_zoom();	// 0x7e200
+	void cycle_weapon();	// 0x7e280
+	void release_edge_on_lift(vec3_t *force);	// 0x7e370
+	void record_kick_hit(int uid, float time, int kind);	// 0x7e3a0
+	void send_player_transform();	// 0x7e7c0
+	void get_recoil_dir(vec3_t *out);	// 0x7efc0
+	bool can_save_player_state();	// 0x7f030
+	bool detonate_pipebombs();	// 0x7f090
+	void request_teleport(area_teleport_e *teleport);	// 0x7f2f0
 };
 
 #endif

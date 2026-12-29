@@ -4,8 +4,8 @@
 #include "game/state_dirs.h"
 #include "game/particles_class.h"
 #include "game/menu_command.h"
-#include "game/gen/class_12a088.h"
-#include "game/gen/class_12da78.h"
+#include "game/gen/monst_ratoid_e.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/monst_ratoid1_e.h"
@@ -24,22 +24,22 @@ const char *classname_monst_ratoid2 = "monst_ratoid2";
 const char *classname_monst_ratoid3 = "monst_ratoid3";
 const char *classname_monst_ratoidB = "monst_ratoidB";
 
-monst_anim_set_t class_12a088::anims;
+monst_anim_set_t monst_ratoid_e::anims;
 
-class_12a088::class_12a088()
+monst_ratoid_e::monst_ratoid_e()
 {
 	flags.can_morph = true;
 	field_bdc = 0;
 	monst_type = 6;
 }
 
-class_12a088::~class_12a088()
+monst_ratoid_e::~monst_ratoid_e()
 {
 }
 
-void class_12a088::init()
+void monst_ratoid_e::init()
 {
-	class_12b838::init();
+	monst_base_e::init();
 	if (model_inst) {
 		skmod_set_part_visible_by_name(model_inst, "pipebombs", false);
 		skmod_set_part_visible_by_name(model_inst, "satchel", false);
@@ -65,7 +65,7 @@ void class_12a088::init()
 	sounds.voice[MSND_NOTICE].priority = 10000;
 	sounds.voice[MSND_NOTICE].interval = 1.0f;
 	idle_delay = 0.5f;
-	field_bb4 = 0.0f;
+	aim_delay = 0.0f;
 	melee_hit_delay = 0.54f;
 	melee_sound_delay = 0.54f;
 	flags.punch_flash = true;
@@ -75,15 +75,15 @@ void class_12a088::init()
 	avoided = false;
 	fleeing = false;
 	fled = false;
-	vf_215();
+	precache_grenades();
 }
 
-void class_12a088::destroy()
+void monst_ratoid_e::destroy()
 {
 	if (grenade) {
-		grenade->sub_39bd0(this);
+		grenade->unlink_thrower(this);
 	}
-	class_12b838::destroy();
+	monst_base_e::destroy();
 }
 
 static __inline float dist_xz_sq(const vec3_t &a, const vec3_t &b)
@@ -93,13 +93,13 @@ static __inline float dist_xz_sq(const vec3_t &a, const vec3_t &b)
 	return x * x + z * z;
 }
 
-void class_12a088::c_handler()
+void monst_ratoid_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	if (grenade) {
@@ -131,18 +131,18 @@ void class_12a088::c_handler()
 			direction += get_world_pos();
 			state = 6;
 			fleeing = true;
-			vf_182(direction);
+			set_destination(direction);
 		}
 	}
 }
 
-void class_12a088::vf_152()
+void monst_ratoid_e::update_attack_ai()
 {
 	float now = server->loc_time;
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	if (!flags.sees_player) {
-		vf_151();
+		update_combat_fallback();
 		return;
 	}
 	if (player) {
@@ -155,7 +155,7 @@ void class_12a088::vf_152()
 				fled = false;
 			}
 			if (fleeing) {
-				if (vf_181(&destination) || state == 3) {
+				if (has_reached_point(&destination) || state == 3) {
 					fleeing = false;
 					state = 14;
 				}
@@ -170,65 +170,65 @@ void class_12a088::vf_152()
 			else
 				state = 3;
 		} else {
-			if (vf_181(&destination))
-				vf_182(mass.r_position + direction * 50.0f);
+			if (has_reached_point(&destination))
+				set_destination(mass.r_position + direction * 50.0f);
 			state = 6;
 		}
 	}
 }
 
-void class_12a088::vf_153()
+void monst_ratoid_e::handle_player_behind()
 {
 	if (fleeing) {
-		if (!flags.want_turn && vf_181(&destination)) {
+		if (!flags.want_turn && has_reached_point(&destination)) {
 			fleeing = false;
 			fled = true;
 			state = 13;
 			flags.arrived = true;
 		}
 	} else if (!fled) {
-		class_12b838::vf_153();
+		monst_base_e::handle_player_behind();
 	}
 }
 
-void class_12a088::vf_151()
+void monst_ratoid_e::update_combat_fallback()
 {
 	if (!fled) {
-		class_12b838::vf_151();
+		monst_base_e::update_combat_fallback();
 	}
 }
 
-void class_12a088::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void monst_ratoid_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
-	class_12b838::vf_102(type, damage, direction, source, owner);
+	monst_base_e::take_damage(type, damage, direction, source, owner);
 }
 
-void class_12a088::vf_186()
+void monst_ratoid_e::launch_ranged_attack()
 {
 	vec3_t direction(0.0f, 0.7071f, 0.7071f);
 	direction.rotate(mass.c_rotation);
-	class_12da78 *thrown = (class_12da78 *)vf_214();
+	actor_projectile_e *thrown = (actor_projectile_e *)spawn_grenade();
 	if (thrown && (thrown->type & 2) && (thrown->type_user & 0x400)) {
 		if (grenade)
-			grenade->sub_39bd0(this);
+			grenade->unlink_thrower(this);
 		grenade = thrown;
-		thrown->sub_39ba0(this);
+		thrown->link_thrower(this);
 		avoid = false;
 		avoided = false;
 		vec3_t offset(-2.0f, -35.0f, 10.0f);
 		offset.rotate(mass.c_rotation);
 		thrown->mass.r_position = get_world_pos() + offset;
 		if (thrown->get_classname() == classname_actor_proj_hover_grenade) {
-			thrown->vf_134(direction * 440.0f);
+			thrown->launch_with_velocity(direction * 440.0f);
 			thrown->damage = damage_ranged;
 		} else if (thrown->get_classname() == classname_actor_proj_homing_grenade) {
-			thrown->vf_134(direction * 440.0f);
+			thrown->launch_with_velocity(direction * 440.0f);
 			thrown->damage = damage_ranged;
 		} else if (thrown->get_classname() == classname_actor_proj_incend_grenade) {
-			thrown->vf_134(direction * 440.0f);
+			thrown->launch_with_velocity(direction * 440.0f);
 			thrown->damage = damage_ranged;
 		}
-		thrown->sub_39000(this, 10.0f, true, true);
+		thrown->ignore_contact(this, 10.0f, true, true);
 	}
 	if (swipe_sound) {
 		snd_position(swipe_sound, get_world_pos());
@@ -236,7 +236,7 @@ void class_12a088::vf_186()
 	}
 }
 
-void class_12a088::store_user_state(void *file)
+void monst_ratoid_e::store_user_state(void *file)
 {
 	int version = 1;
 	vfs_write(file, &version, sizeof(version));
@@ -244,10 +244,10 @@ void class_12a088::store_user_state(void *file)
 	vfs_write(file, &avoided, sizeof(avoided));
 	vfs_write(file, &fleeing, sizeof(fleeing));
 	vfs_write(file, &fled, sizeof(fled));
-	class_12b838::store_user_state(file);
+	monst_base_e::store_user_state(file);
 }
 
-void class_12a088::restore_user_state(void *file)
+void monst_ratoid_e::restore_user_state(void *file)
 {
 	int version;
 	vfs_read(file, &version, sizeof(version));
@@ -255,22 +255,22 @@ void class_12a088::restore_user_state(void *file)
 	vfs_read(file, &avoided, sizeof(avoided));
 	vfs_read(file, &fleeing, sizeof(fleeing));
 	vfs_read(file, &fled, sizeof(fled));
-	class_12b838::restore_user_state(file);
+	monst_base_e::restore_user_state(file);
 }
 
-void monst_ratoid1_e::vf_215()
+void monst_ratoid1_e::precache_grenades()
 {
-	srv_kill(server, vf_214());
+	srv_kill(server, spawn_grenade());
 }
 
-entity_t *monst_ratoid2_e::vf_214()
+entity_t *monst_ratoid2_e::spawn_grenade()
 {
 	if ((rand() & 127) >= 80)
 		return srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade");
 	return srv_spawn_script(server, "scripts/proj/vgrenade.sc", "hover-grenade");
 }
 
-void monst_ratoid2_e::vf_215()
+void monst_ratoid2_e::precache_grenades()
 {
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade"));
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/vgrenade.sc", "hover-grenade"));
@@ -283,8 +283,8 @@ monst_ratoid3_e::monst_ratoid3_e()
 
 void monst_ratoid3_e::init()
 {
-	class_12a088::init();
-	field_eec = false;
+	monst_ratoid_e::init();
+	death_glopp_released = false;
 }
 
 void monst_ratoid3_e::destroy()
@@ -293,19 +293,19 @@ void monst_ratoid3_e::destroy()
 		srv_kill(server, field_ee8);
 		field_ee8 = 0;
 	}
-	class_12a088::destroy();
+	monst_ratoid_e::destroy();
 }
 
 void monst_ratoid3_e::c_handler()
 {
-	class_12a088::c_handler();
+	monst_ratoid_e::c_handler();
 }
 
 static __inline void set_direction(object_e *e, const vec3_t &direction) { cartes_2_ypr(&e->mass.c_rotation, direction); }
 
-void monst_ratoid3_e::sub_27d00()
+void monst_ratoid3_e::release_death_glopp()
 {
-	if (!field_eec && death_type != 3) {
+	if (!death_glopp_released && death_type != 3) {
 		vec3_t direction;
 		ypr_2_cartes(&direction, mass.c_rotation);
 		for (int i = 0; i < 3; i++) {
@@ -323,14 +323,14 @@ void monst_ratoid3_e::sub_27d00()
 				glopp->spread = 10.0f;
 				glopp->init();
 				glopp->damage = damage_ranged;
-				glopp->sub_39000(this, 10.0f, true, false);
+				glopp->ignore_contact(this, 10.0f, true, false);
 			}
 		}
-		field_eec = true;
+		death_glopp_released = true;
 	}
 }
 
-entity_t *monst_ratoid3_e::vf_214()
+entity_t *monst_ratoid3_e::spawn_grenade()
 {
 	int chance = rand();
 	if ((chance & 127) >= 100) {
@@ -342,24 +342,24 @@ entity_t *monst_ratoid3_e::vf_214()
 	}
 }
 
-void monst_ratoid3_e::vf_215()
+void monst_ratoid3_e::precache_grenades()
 {
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade"));
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/vgrenade.sc", "hover-grenade"));
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/mgrenade.sc", "homing-grenade"));
 }
 
-void monst_ratoid3_e::vf_194(bool gib)
+void monst_ratoid3_e::gib_body(bool gib)
 {
-	class_12b838::vf_194(gib);
+	monst_base_e::gib_body(gib);
 	if (flags.gibbed) {
-		sub_27d00();
+		release_death_glopp();
 	}
 }
 
 void monst_ratoid3_e::set_alpha(float alpha)
 {
-	class_12b838::set_alpha(alpha);
+	monst_base_e::set_alpha(alpha);
 	if (death_type != 10 && model_inst) {
 		skmod_set_color(model_inst, skmod_get_part_index(model_inst, "pack"), (((((((int)((alpha * 255.0f)) << 8) | (int)((alpha * 255.0f))) << 8) | (int)((alpha * 255.0f))) << 8) | (int)((alpha * 255.0f))));
 	}
@@ -369,16 +369,16 @@ void monst_ratoid3_e::store_user_state(void *file)
 {
 	int version = 1;
 	vfs_write(file, &version, 4);
-	vfs_write(file, &field_eec, 1);
-	class_12a088::store_user_state(file);
+	vfs_write(file, &death_glopp_released, 1);
+	monst_ratoid_e::store_user_state(file);
 }
 
 void monst_ratoid3_e::restore_user_state(void *file)
 {
 	int version;
 	vfs_read(file, &version, 4);
-	vfs_read(file, &field_eec, 1);
-	class_12a088::restore_user_state(file);
+	vfs_read(file, &death_glopp_released, 1);
+	monst_ratoid_e::restore_user_state(file);
 }
 
 monst_ratoidB_e::monst_ratoidB_e()
@@ -412,9 +412,9 @@ void monst_ratoidB_e::s_handler()
 			next_attack_time = (float)server->loc_time + 3.0f;
 		}
 	} else {
-		class_12b838::s_handler();
+		monst_base_e::s_handler();
 		if (!flags.dormant)
-			sub_2ea30(20.0f, true);
+			set_alert_time(20.0f, true);
 		if (grenade) {
 			flags.idle_pending = false;
 			next_attack_time = (float)server->loc_time + 1.0f;
@@ -424,10 +424,10 @@ void monst_ratoidB_e::s_handler()
 
 void monst_ratoidB_e::c_handler()
 {
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 }
 
-void monst_ratoidB_e::vf_152()
+void monst_ratoidB_e::update_attack_ai()
 {
 	float now = server->loc_time;
 	if ((anim < 24 || anim > 40) && now > next_attack_time)
@@ -436,32 +436,32 @@ void monst_ratoidB_e::vf_152()
 		state = 3;
 }
 
-void monst_ratoidB_e::vf_153()
+void monst_ratoidB_e::handle_player_behind()
 {
 	if (anim != 13 && anim != 14 && state != 12 && state != 13) {
 		flags.want_turn = true;
 	}
 }
 
-void monst_ratoidB_e::vf_151()
+void monst_ratoidB_e::update_combat_fallback()
 {
-	if (vf_158(player->mass.r_position))
-		vf_152();
+	if (is_point_in_front(player->mass.r_position))
+		update_attack_ai();
 	else
-		vf_153();
+		handle_player_behind();
 }
 
-entity_t *monst_ratoid1_e::vf_214()
+entity_t *monst_ratoid1_e::spawn_grenade()
 {
 	return srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade");
 }
 
-entity_t *monst_ratoidB_e::vf_214()
+entity_t *monst_ratoidB_e::spawn_grenade()
 {
 	return srv_spawn_script(server, "scripts/proj/igrenade.sc", "incend-grenade");
 }
 
-bool monst_ratoidB_e::vf_162()
+bool monst_ratoidB_e::can_turn()
 {
 	return true;
 }

@@ -23,7 +23,7 @@ static const int def_alpha_mask = 0;
 static const bool def_outside_lit = true;
 static const char *enum_alpha_mask[] = { "A---", (const char *)0, "-RGB", (const char *)1, "ARGB", (const char *)2, 0 };
 
-evalue_def_t fader_entity_e::evd_fade_time = { class_145ea0::last_evalue_def(), "fade_time", 0, &def_fade_time, ET_REAL, 0x0, 4, -1, offsetof(fader_entity_e, fade_time), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t fader_entity_e::evd_fade_time = { map_object_e::last_evalue_def(), "fade_time", 0, &def_fade_time, ET_REAL, 0x0, 4, -1, offsetof(fader_entity_e, fade_time), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t fader_entity_e::evd_min_trans = { &fader_entity_e::evd_fade_time, "min_trans", 0, &def_min_trans, ET_INT, 0x0, sizeof(int), -1, offsetof(fader_entity_e, min_trans), -1, -1, 0, ME_INT, 0 };
 evalue_def_t fader_entity_e::evd_max_trans = { &fader_entity_e::evd_min_trans, "max_trans", 0, &def_max_trans, ET_INT, 0x0, sizeof(int), -1, offsetof(fader_entity_e, max_trans), -1, -1, 0, ME_INT, 0 };
 evalue_def_t fader_entity_e::evd_start_active = { &fader_entity_e::evd_max_trans, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(fader_entity_e, start_active), -1, -1, 0, ME_BOOL, 0 };

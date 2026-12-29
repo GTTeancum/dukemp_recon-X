@@ -30,18 +30,18 @@ ui_hdl_part_end_e::~ui_hdl_part_end_e()
 {
 }
 
-void ui_hdl_part_end_e::vf_68()
+void ui_hdl_part_end_e::on_window_attach()
 {
-	ui_handler_default_e::vf_68();
+	ui_handler_default_e::on_window_attach();
 	sounds[PE_COUNT] = snd_new("sounds/ui/pe_count.ogg", 0, (entity_proc_t *)-1);
 	sounds[PE_NOT_ALL] = snd_new("sounds/ui/pe_notall.ogg", 0, (entity_proc_t *)-1);
 	sounds[PE_GOT_ALL] = snd_new("sounds/ui/pe_gotall.ogg", 0, (entity_proc_t *)-1);
 	sounds[PE_EVERYTHING] = snd_new("sounds/ui/pe_everything.ogg", 0, (entity_proc_t *)-1);
 }
 
-void ui_hdl_part_end_e::vf_69()
+void ui_hdl_part_end_e::on_window_detach()
 {
-	ui_handler_default_e::vf_69();
+	ui_handler_default_e::on_window_detach();
 	for (int i = 0; i < 4; i++) {
 		if (sounds[i]) {
 			snd_delete(sounds[i]);
@@ -50,19 +50,19 @@ void ui_hdl_part_end_e::vf_69()
 	}
 }
 
-void ui_hdl_part_end_e::vf_82(float seconds)
+void ui_hdl_part_end_e::set_count_delay(float seconds)
 {
 	delay = seconds;
 }
 
-void ui_hdl_part_end_e::vf_81(const player_stats_t *s)
+void ui_hdl_part_end_e::set_player_stats(const player_stats_t *s)
 {
 	if (s) {
 		memcpy(&stats, s, sizeof(stats));
 	}
 }
 
-void ui_hdl_part_end_e::vf_80(const char *story)
+void ui_hdl_part_end_e::set_story_text(const char *story)
 {
 	char str[256];
 
@@ -72,16 +72,16 @@ void ui_hdl_part_end_e::vf_80(const char *story)
 		have_story = false;
 	}
 	if (have_story) {
-		ui_text_e *view = (ui_text_e *)window->vf_74(20);
+		ui_text_e *view = (ui_text_e *)window->find_view_by_id(20);
 		if (view) {
 			sprintf(str, "<COLOR VALUE=%08X><FONT FACE=help.font>%s</FONT>", 0xff5eb6e0, story);
 			view->text = str;
-			view->vf_83(1);
+			view->on_view_changed(1);
 		}
 	}
 }
 
-int ui_hdl_part_end_e::vf_84(int episode, int part, def_obj_t *def, int step, int ticks)
+int ui_hdl_part_end_e::update_results_count(int episode, int part, def_obj_t *def, int step, int ticks)
 {
 	int i;
 	int order[3] = { RESULT_KILLS, RESULT_SECRETS, RESULT_NUKES };
@@ -121,7 +121,7 @@ int ui_hdl_part_end_e::vf_84(int episode, int part, def_obj_t *def, int step, in
 		counts[order[step]].shown = __min((float)ticks, counts[order[step]].found);
 		left = (int)(counts[order[step]].found - counts[order[step]].shown);
 	}
-	ui_text_e *title = (ui_text_e *)window->vf_74(30);
+	ui_text_e *title = (ui_text_e *)window->find_view_by_id(30);
 	if (title) {
 		text[0] = 0;
 		sprintf(line, "<COLOR VALUE=%08X>", 0xffffcc99);
@@ -130,9 +130,9 @@ int ui_hdl_part_end_e::vf_84(int episode, int part, def_obj_t *def, int step, in
 		strcat(text, "<BR>");
 		sprintf(str, "<FONT FACE=help.font>%s</FONT>", text);
 		title->text = str;
-		title->vf_83(1);
+		title->on_view_changed(1);
 	}
-	ui_text_e *results = (ui_text_e *)window->vf_74(40);
+	ui_text_e *results = (ui_text_e *)window->find_view_by_id(40);
 	if (results) {
 		text[0] = 0;
 		sprintf(line, "<COLOR VALUE=%08X>", 0xffffcc99);
@@ -161,7 +161,7 @@ int ui_hdl_part_end_e::vf_84(int episode, int part, def_obj_t *def, int step, in
 		}
 		sprintf(str, "<FONT FACE=help.font>%s</FONT>", text);
 		results->text = str;
-		results->vf_83(1);
+		results->on_view_changed(1);
 	}
 	if (left == 0) {
 		if (step == -1) {
@@ -191,9 +191,9 @@ int ui_hdl_part_end_e::vf_84(int episode, int part, def_obj_t *def, int step, in
 	return left;
 }
 
-void ui_hdl_part_end_e::vf_70()
+void ui_hdl_part_end_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
+	ui_handler_default_e::on_window_show();
 	memset(buttons, 0, sizeof(buttons));
 	episode = 0;
 	part = 0;
@@ -202,37 +202,37 @@ void ui_hdl_part_end_e::vf_70()
 	state = 1;
 	episode_def = 0;
 	next_time = 0;
-	ui_view_e *view = window->vf_74(2);
+	ui_view_e *view = window->find_view_by_id(2);
 	if (view) {
-		view->vf_77(false);
+		view->set_visible(false);
 	}
-	view = window->vf_74(3);
+	view = window->find_view_by_id(3);
 	if (view) {
-		view->vf_77(false);
+		view->set_visible(false);
 	}
 }
 
-void ui_hdl_part_end_e::vf_76()
+void ui_hdl_part_end_e::start_results_count()
 {
-	ui_view_e *view = window->vf_74(3);
+	ui_view_e *view = window->find_view_by_id(3);
 	if (view) {
-		view->vf_77(true);
+		view->set_visible(true);
 	}
-	view = window->vf_74(2);
+	view = window->find_view_by_id(2);
 	if (view) {
-		view->vf_77(false);
+		view->set_visible(false);
 	}
 	last_part = false;
 	state = 2;
 	if (end_part) {
-		episode = game_module->sub_e9240(end_part->server, &part, 0);
+		episode = game_module->get_world_episode(end_part->server, &part, 0);
 	}
-	def_pool_t *pool = game_module->sub_e6d10(DEF_EPISODES);
+	def_pool_t *pool = game_module->get_def_pool(DEF_EPISODES);
 	if (pool) {
 		episode_def = pool->find("episode", episode);
 		if (episode_def) {
 			last_part = false;
-			if (part + 1 >= episode_def->get_int("partcount", -1) && !game_module->sub_e7c10(episode + 1)) {
+			if (part + 1 >= episode_def->get_int("partcount", -1) && !game_module->has_episode_key(episode + 1)) {
 				last_part = true;
 			}
 			step = 0;
@@ -241,59 +241,59 @@ void ui_hdl_part_end_e::vf_76()
 	}
 }
 
-void ui_hdl_part_end_e::vf_77()
+void ui_hdl_part_end_e::award_completion_bonuses()
 {
 	char text[1024] = { 0 };
 	char line[256] = { 0 };
 	bool awarded = false;
 	float total, possible;
 
-	if (game_module->get_state()->field_1bc == 0.0f && !game_module->get_state()->difficulty) {
+	if (game_module->get_state()->has_mighty_boot == 0.0f && !game_module->get_state()->difficulty) {
 		total = game_module->get_state()->get_total(RESULT_NUKES, game_module->get_state()->difficulty, &possible);
 		if (game_module->get_state()->is_finished(0) && total >= possible) {
 			sprintf(line, "<FONT FACE=help.font>%s</FONT><br>", "@@b_mighty_boot@@");
 			strcat(text, line);
-			game_module->get_state()->field_1bc = 1.0f;
+			game_module->get_state()->has_mighty_boot = 1.0f;
 			awarded = true;
 		}
 	}
-	if (game_module->get_state()->field_1c0 == 0.0f && game_module->get_state()->difficulty == 1) {
+	if (game_module->get_state()->has_mighty_duke == 0.0f && game_module->get_state()->difficulty == 1) {
 		total = game_module->get_state()->get_total(RESULT_NUKES, game_module->get_state()->difficulty, &possible);
 		if (game_module->get_state()->is_finished(1) && total >= possible) {
 			sprintf(line, "<FONT FACE=help.font>%s</FONT><br>", "@@b_might_duke@@");
 			strcat(text, line);
-			game_module->get_state()->field_1c0 = 1.0f;
+			game_module->get_state()->has_mighty_duke = 1.0f;
 			awarded = true;
 		}
 	}
-	if (game_module->get_state()->field_1c4 == 0.0f && game_module->get_state()->difficulty == 2) {
+	if (game_module->get_state()->x3000_unlocked == 0.0f && game_module->get_state()->difficulty == 2) {
 		total = game_module->get_state()->get_total(RESULT_NUKES, game_module->get_state()->difficulty, &possible);
 		if (game_module->get_state()->is_finished(2) && total >= possible) {
 			sprintf(line, "<FONT FACE=help.font>%s</FONT><br>", "@@b_x3000@@");
 			strcat(text, line);
-			game_module->get_state()->field_1c4 = 1.0f;
+			game_module->get_state()->x3000_unlocked = 1.0f;
 			awarded = true;
 		}
 	}
-	ui_text_e *view = (ui_text_e *)window->vf_74(50);
+	ui_text_e *view = (ui_text_e *)window->find_view_by_id(50);
 	if (view) {
 		view->text = text;
-		view->vf_83(1);
+		view->on_view_changed(1);
 	}
 	if (awarded) {
-		game_module->game->sub_e1930(0);
+		game_module->game->save_progress(0);
 	}
 }
 
-void ui_hdl_part_end_e::vf_78()
+void ui_hdl_part_end_e::show_part_story()
 {
-	ui_view_e *view = window->vf_74(2);
+	ui_view_e *view = window->find_view_by_id(2);
 	if (view) {
-		view->vf_77(true);
+		view->set_visible(true);
 	}
-	view = window->vf_74(3);
+	view = window->find_view_by_id(3);
 	if (view) {
-		view->vf_77(false);
+		view->set_visible(false);
 	}
 	state = 4;
 }
@@ -302,31 +302,31 @@ void ui_hdl_part_end_e::handler()
 {
 	if (game_module->game && !game_module->game->maps_asleep && window && window->is_visible()) {
 		for (int i = 0; i < 16; i++) {
-			if (buttons[i] && !game_module->sub_e9180(i)) {
-				buttons[i] = game_module->sub_e9180(i);
-				vf_79();
+			if (buttons[i] && !game_module->get_joystick_button(i)) {
+				buttons[i] = game_module->get_joystick_button(i);
+				advance_part_end();
 				break;
 			}
-			buttons[i] = game_module->sub_e9180(i);
+			buttons[i] = game_module->get_joystick_button(i);
 		}
 		if (state == 1) {
 			delay -= (float)server->loc_tdelta;
 			if (delay <= 0.0f) {
-				vf_76();
+				start_results_count();
 			}
 		}
 		if (state == 2) {
 			if (get_time() >= next_time || step == -1) {
 				if (episode_def) {
 					ticks++;
-					if (!vf_84(episode, part, episode_def, step, ticks)) {
+					if (!update_results_count(episode, part, episode_def, step, ticks)) {
 						next_time = (float)server->loc_time + 0.7f;
 						if (step != -1 && step + 1 < 3) {
 							step++;
 							ticks = 0;
 						} else {
 							end_time = (float)server->loc_time;
-							vf_77();
+							award_completion_bonuses();
 							state = 3;
 						}
 					} else {
@@ -339,29 +339,29 @@ void ui_hdl_part_end_e::handler()
 	}
 }
 
-bool ui_hdl_part_end_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_hdl_part_end_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_65(view, message, data, extra);
+	ui_handler_default_e::handle_view_message(view, message, data, extra);
 	if (view == window && (message == 11 || message == 51)) {
-		vf_79();
+		advance_part_end();
 		return false;
 	} else {
 		return false;
 	}
 }
 
-void ui_hdl_part_end_e::vf_79()
+void ui_hdl_part_end_e::advance_part_end()
 {
 	if (state == 2) {
 		step = -1;
 	} else if (state == 3 && have_story && (float)server->loc_time - end_time > 1.5f) {
-		if (field_f4) {
-			snd_play(field_f4);
+		if (click_sound) {
+			snd_play(click_sound);
 		}
-		vf_78();
+		show_part_story();
 	} else if (state >= 3 && (float)server->loc_time - end_time > 1.5f) {
-		if (field_f4) {
-			snd_play(field_f4);
+		if (click_sound) {
+			snd_play(click_sound);
 		}
 		state = 0;
 		ui_whide(window);
@@ -372,7 +372,7 @@ void ui_hdl_part_end_e::vf_79()
 	}
 }
 
-void ui_hdl_part_end_e::vf_83(end_part_e *sender)
+void ui_hdl_part_end_e::cancel_part_end(end_part_e *sender)
 {
 	if (end_part == sender) {
 		state = 0;

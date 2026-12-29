@@ -34,31 +34,31 @@ player_take_e::~player_take_e()
 
 void player_take_e::c_handler()
 {
-	actor_player_e *player = game_module->sub_e7060(0);
+	actor_player_e *player = game_module->get_local_player(0);
 	entity_t::c_handler();
 	if (trigger.changed) {
 		trigger.reset();
 		if (trigger.value && player) {
 			switch (take) {
 			case 9:
-				player->field_111c->power[0] = 0;
+				player->live_stats->power[0] = 0;
 				break;
 			case 7:
-				player->field_111c->keys[0] = 0;
-				player->field_111c->keys[1] = 0;
-				player->field_111c->keys[2] = 0;
+				player->live_stats->keys[0] = 0;
+				player->live_stats->keys[1] = 0;
+				player->live_stats->keys[2] = 0;
 				break;
 			case 3:
-				player->field_111c->have_weapon[1] = false;
-				player->field_111c->have_weapon[2] = false;
-				player->field_111c->have_weapon[3] = false;
-				player->field_111c->have_weapon[4] = false;
-				player->field_111c->have_weapon[5] = false;
-				player->field_111c->have_weapon[6] = false;
-				player->field_111c->ammo[0] = 0;
-				player->field_111c->ammo[1] = 0;
-				player->field_111c->ammo[2] = 0;
-				player->vf_144(0);
+				player->live_stats->have_weapon[1] = false;
+				player->live_stats->have_weapon[2] = false;
+				player->live_stats->have_weapon[3] = false;
+				player->live_stats->have_weapon[4] = false;
+				player->live_stats->have_weapon[5] = false;
+				player->live_stats->have_weapon[6] = false;
+				player->live_stats->ammo[0] = 0;
+				player->live_stats->ammo[1] = 0;
+				player->live_stats->ammo[2] = 0;
+				player->request_weapon(0);
 				break;
 			}
 		}

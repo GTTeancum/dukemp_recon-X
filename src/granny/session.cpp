@@ -520,7 +520,7 @@ granny_result session::AttachSequence(granny_sequence const &Sequence, uint32 Bo
 		return Call.End(GrannyInvalidHandle);
 	}
 	skeleton *OtherObject = Second->Object;
-	if (Object->field_74 && !Object->Detach(*Controller.GetPointer())) {
+	if (Object->attachment_parent && !Object->Detach(*Controller.GetPointer())) {
 		return Call.End(GrannyOperationFailure);
 	}
 	if (Bone >= Object->GetBoneCount()) {
@@ -541,7 +541,7 @@ granny_result session::DetachSequence(granny_sequence const &Sequence, call_log_
 	if (!Sequences.Get(Sequence.Sequence, Entry)) {
 		return Call.End(GrannyInvalidHandle);
 	}
-	if (!Entry->Object->field_74) {
+	if (!Entry->Object->attachment_parent) {
 		return Call.End(GrannyInvalidCall);
 	}
 	if (!Entry->Object->Detach(*Controller.GetPointer())) {
@@ -938,7 +938,7 @@ granny_result session::LockNextRenderingState(rendering_state *State, granny_seq
 			return Call.End(GrannyOutOfMemory);
 		}
 		mesh *Mesh = MeshLock.GetPointer()->GetObject();
-		MeshCookie = Mesh->field_68[RenderingTriangles];
+		MeshCookie = Mesh->mesh_cookies[RenderingTriangles];
 		if (Mesh->IsRigid() && MeshCookie) {
 			IsDeformed = false;
 		} else {
@@ -946,7 +946,7 @@ granny_result session::LockNextRenderingState(rendering_state *State, granny_seq
 		}
 	}
 	mesh *Mesh = MeshLock.GetPointer()->GetObject();
-	MeshCookie = Mesh->field_68[RenderingTriangles];
+	MeshCookie = Mesh->mesh_cookies[RenderingTriangles];
 	if (Mesh->IsRigid() && MeshCookie) {
 		IsDeformed = false;
 	}
@@ -974,24 +974,24 @@ granny_result session::LockNextRenderingState(rendering_state *State, granny_seq
 		State->Points.Count = Mesh->Points.GetCount();
 		State->Points.field_10 = 0;
 		State->Points.Data = DeformedPoints.Begin();
-		State->field_44.Present = MeshIsNew;
-		State->field_44.Type = 6;
-		State->field_44.ComponentCount = 3;
-		State->field_44.Count = Mesh->field_30.GetCount();
-		State->field_44.field_10 = 0;
-		State->field_44.Data = Mesh->field_30.Begin();
-		State->field_5c.Present = MeshIsNew && (State->Present & 4);
-		State->field_5c.Type = 6;
-		State->field_5c.ComponentCount = 3;
-		State->field_5c.Count = Mesh->field_30.GetCount();
-		State->field_5c.field_10 = 0;
-		State->field_5c.Data = Mesh->field_30.Begin();
-		State->field_74.Present = MeshIsNew && (State->Present & 8);
-		State->field_74.Type = 6;
-		State->field_74.ComponentCount = 3;
-		State->field_74.Count = Mesh->field_28.GetCount();
-		State->field_74.field_10 = 0;
-		State->field_74.Data = Mesh->field_28.Begin();
+		State->vertex_colors.Present = MeshIsNew;
+		State->vertex_colors.Type = 6;
+		State->vertex_colors.ComponentCount = 3;
+		State->vertex_colors.Count = Mesh->vertex_colors.GetCount();
+		State->vertex_colors.field_10 = 0;
+		State->vertex_colors.Data = Mesh->vertex_colors.Begin();
+		State->requested_vertex_colors.Present = MeshIsNew && (State->Present & 4);
+		State->requested_vertex_colors.Type = 6;
+		State->requested_vertex_colors.ComponentCount = 3;
+		State->requested_vertex_colors.Count = Mesh->vertex_colors.GetCount();
+		State->requested_vertex_colors.field_10 = 0;
+		State->requested_vertex_colors.Data = Mesh->vertex_colors.Begin();
+		State->texcoords.Present = MeshIsNew && (State->Present & 8);
+		State->texcoords.Type = 6;
+		State->texcoords.ComponentCount = 3;
+		State->texcoords.Count = Mesh->texcoords.GetCount();
+		State->texcoords.field_10 = 0;
+		State->texcoords.Data = Mesh->texcoords.Begin();
 		State->Normals.Present = MeshIsNew && NormalsWanted;
 		State->Normals.Type = 6;
 		State->Normals.ComponentCount = 3;
@@ -1021,24 +1021,24 @@ granny_result session::LockNextRenderingState(rendering_state *State, granny_seq
 		State->Points.Count = 0;
 		State->Points.field_10 = 0;
 		State->Points.Data = 0;
-		State->field_44.Present = 0;
-		State->field_44.Type = 0;
-		State->field_44.ComponentCount = 0;
-		State->field_44.Count = 0;
-		State->field_44.field_10 = 0;
-		State->field_44.Data = 0;
-		State->field_5c.Present = 0;
-		State->field_5c.Type = 0;
-		State->field_5c.ComponentCount = 0;
-		State->field_5c.Count = 0;
-		State->field_5c.field_10 = 0;
-		State->field_5c.Data = 0;
-		State->field_74.Present = 0;
-		State->field_74.Type = 0;
-		State->field_74.ComponentCount = 0;
-		State->field_74.Count = 0;
-		State->field_74.field_10 = 0;
-		State->field_74.Data = 0;
+		State->vertex_colors.Present = 0;
+		State->vertex_colors.Type = 0;
+		State->vertex_colors.ComponentCount = 0;
+		State->vertex_colors.Count = 0;
+		State->vertex_colors.field_10 = 0;
+		State->vertex_colors.Data = 0;
+		State->requested_vertex_colors.Present = 0;
+		State->requested_vertex_colors.Type = 0;
+		State->requested_vertex_colors.ComponentCount = 0;
+		State->requested_vertex_colors.Count = 0;
+		State->requested_vertex_colors.field_10 = 0;
+		State->requested_vertex_colors.Data = 0;
+		State->texcoords.Present = 0;
+		State->texcoords.Type = 0;
+		State->texcoords.ComponentCount = 0;
+		State->texcoords.Count = 0;
+		State->texcoords.field_10 = 0;
+		State->texcoords.Data = 0;
 		State->Normals.Present = 0;
 		State->Normals.Type = 0;
 		State->Normals.ComponentCount = 0;
@@ -1169,8 +1169,8 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 	State->Sequence = Sequence;
 	State->Bone = Bone;
 	State->Name = Source->Name.GetText();
-	State->field_14 = Source->field_4.GetText();
-	State->field_18 = Source->field_8.GetText();
+	State->file_name = Source->file_name.GetText();
+	State->description = Source->description.GetText();
 	State->ParentIndex = Source->Parent - Object->GetBone(0);
 	if (State->ParentIndex >= Object->GetBoneCount()) {
 		State->ParentIndex = 0;
@@ -1180,18 +1180,18 @@ granny_result session::GetBoneState(granny_transform_state *State, granny_sequen
 	WriteBone(*State, Source->Current, World);
 	if (State->Present & RadiusPresent) {
 		vector3 Radius;
-		Radius = Multiply(Source->CurrentMatrix.Matrix, vector3(Source->field_c, Source->field_c, Source->field_c));
+		Radius = Multiply(Source->CurrentMatrix.Matrix, vector3(Source->radius, Source->radius, Source->radius));
 		State->Radius = Maximum(Absolute(Radius[0]), Maximum(Absolute(Radius[1]), Absolute(Radius[2])));
 	}
 	if (State->Present & BoxPresent) {
 		vector3 BoxMinimum = LargestVector;
 		vector3 BoxMaximum = SmallestVector;
-		AddBoxCorners(BoxMinimum, BoxMaximum, World.Position, Source->CurrentMatrix.Matrix, Source->field_10);
+		AddBoxCorners(BoxMinimum, BoxMaximum, World.Position, Source->CurrentMatrix.Matrix, Source->box_extent);
 		MemoryCopy(State->BoxMinimum, &BoxMinimum, sizeof(BoxMinimum));
 		MemoryCopy(State->BoxMaximum, &BoxMaximum, sizeof(BoxMaximum));
 	}
 	if (State->Present & OrientedBoxPresent) {
-		MemoryCopy(State->OrientedBoxExtent, &Source->field_10, sizeof(Source->field_10));
+		MemoryCopy(State->OrientedBoxExtent, &Source->box_extent, sizeof(Source->box_extent));
 		MemoryCopy(State->OrientedBoxPosition, State->Position, sizeof(State->Position));
 	}
 	return Call.End(GrannyOK);
@@ -1233,10 +1233,10 @@ granny_result session::LockSequenceForRayIntersection(granny_sequence const &Seq
 			} else {
 				Shape->Deform(Mesh->Binding, OwnPoints, true, OwnNormals, true, true);
 			}
-			for (uint32 Triangle = 0; Triangle < Shape->field_38.GetCount() / 3; ++Triangle) {
-				uint32 A = Shape->field_38[3 * Triangle];
-				uint32 B = Shape->field_38[3 * Triangle + 1];
-				uint32 C = Shape->field_38[3 * Triangle + 2];
+			for (uint32 Triangle = 0; Triangle < Shape->triangle_point_indices.GetCount() / 3; ++Triangle) {
+				uint32 A = Shape->triangle_point_indices[3 * Triangle];
+				uint32 B = Shape->triangle_point_indices[3 * Triangle + 1];
+				uint32 C = Shape->triangle_point_indices[3 * Triangle + 2];
 				vector3 const &PointA = (*Points)[A];
 				vector3 const &PointB = (*Points)[B];
 				vector3 const &PointC = (*Points)[C];
@@ -1558,8 +1558,8 @@ granny_result session::FinishNewTexture(granny_new_texture const *Texture, uint3
 	PendingTexture = 0;
 	TexturePixels.Exchange(0, false);
 	texture *Object = TextureLock.GetPointer()->GetObject();
-	Object->field_64 = Cookie;
-	Object->field_68 = true;
+	Object->texture_cookie = Cookie;
+	Object->has_texture_cookie = true;
 	reference<texture> Done(*(reference<texture> const *)TextureLock.GetPointer());
 	TextureLock.Exchange(0, false);
 	Textures.GetPointer()->Hold(Done);

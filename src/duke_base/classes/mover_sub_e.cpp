@@ -48,10 +48,10 @@ mover_sub_e::mover_sub_e()
 	precede = false;
 	always_collide = false;
 	no_grab = false;
-	field_fa0 = 0;
-	field_fa4 = false;
-	field_fa5 = false;
-	field_fa6 = false;
+	path_spacing = 0;
+	measuring_spacing = false;
+	path_was_running = false;
+	hidden_at_wrap = false;
 	type = 1;
 }
 
@@ -105,7 +105,7 @@ void mover_sub_e::pre_init()
 		mass.stop_matcher.deny_ptr(mover);
 		mover->mass.coll_matcher.deny_ptr(this);
 		mover->mass.stop_matcher.deny_ptr(this);
-		field_fa0 = vf_122();
+		path_spacing = get_path_spacing();
 	}
 	mover_adv_e::pre_init();
 }
@@ -115,22 +115,22 @@ void mover_sub_e::init()
 	object_e::init();
 	if (type == 1) {
 		path->ramp = 1.0f;
-		vf_110();
+		step_along_path();
 		path->ramp = 0.0f;
 	}
 }
 
-float mover_sub_e::vf_122()
+float mover_sub_e::get_path_spacing()
 {
-	float distance = field_fa0;
-	if (distance == 0.0f && !field_fa4) {
-		field_fa4 = true;
+	float distance = path_spacing;
+	if (distance == 0.0f && !measuring_spacing) {
+		measuring_spacing = true;
 		spawn_search("s=%d?n=%s", sid, parent.get_text());
 		mover_sub_e *mover = (mover_sub_e *)spawn_search_get();
 		spawn_search_stop();
 		if (mover && mover->entity_t::type & 0x200000 && mover->type_user & 8) {
 			if (mover->type_user & 0x10) {
-				distance = mover->mass.r_position.dist(mass.r_position) + mover->vf_122();
+				distance = mover->mass.r_position.dist(mass.r_position) + mover->get_path_spacing();
 			} else {
 				// the plain distance; the bytes show this order of the squares, the way it is written is ours
 				float squared = (mover->mass.r_position[2] - mass.r_position[2]) * (mover->mass.r_position[2] - mass.r_position[2]);
@@ -139,19 +139,19 @@ float mover_sub_e::vf_122()
 				distance = (float)sqrt(squared);
 			}
 		}
-		field_fa4 = false;
+		measuring_spacing = false;
 	}
 	return distance;
 }
 
-void mover_sub_e::vf_108()
+void mover_sub_e::process_move_inputs()
 {
-	mover_e::vf_108();
+	mover_e::process_move_inputs();
 	if (type == 1)
 		active.receive(sid, uid, path->active.value);
 }
 
-bool mover_sub_e::vf_110()
+bool mover_sub_e::step_along_path()
 {
 	int old_point = cur_point;
 	int old_next = next_point;
@@ -159,45 +159,45 @@ bool mover_sub_e::vf_110()
 	if (path && !(path->type_user & 0x10)) {
 		velocity = path->velocity;
 		if (type != 0 && path != this) {
-			if (path->ramp > 0.0f || field_fa5 || field_fa6) {
-				field_fa5 = false;
+			if (path->ramp > 0.0f || path_was_running || hidden_at_wrap) {
+				path_was_running = false;
 				int parent_point = path->cur_point;
 				int point = parent_point;
 				int parent_next = path->next_point;
 				int next = parent_next;
-				float parent_distance = vf_112(parent_point, parent_next, path->move_time);
+				float parent_distance = calc_travel_distance(parent_point, parent_next, path->move_time);
 				float distance = parent_distance;
 				if (path->ascending && precede) {
-					distance = parent_distance + field_fa0;
-					while (path->vf_115(point, next) < distance) {
-						distance -= path->vf_115(point, next);
+					distance = parent_distance + path_spacing;
+					while (path->get_segment_length(point, next) < distance) {
+						distance -= path->get_segment_length(point, next);
 						point = next;
-						vf_117(&point, &next, 1);
+						choose_next_waypoint(&point, &next, 1);
 					}
 				} else if (!path->ascending && precede) {
-					distance = parent_distance - field_fa0;
+					distance = parent_distance - path_spacing;
 					while (distance < 0.0f) {
 						next = point;
-						vf_117(&next, &point, 1);
-						distance += vf_115(point, next);
+						choose_next_waypoint(&next, &point, 1);
+						distance += get_segment_length(point, next);
 					}
 				} else if (path->ascending && !precede) {
-					distance = parent_distance - field_fa0;
+					distance = parent_distance - path_spacing;
 					while (distance < 0.0f) {
 						next = point;
-						vf_117(&next, &point, -1);
-						distance += vf_115(point, next);
+						choose_next_waypoint(&next, &point, -1);
+						distance += get_segment_length(point, next);
 					}
 				} else if (!path->ascending && !precede) {
-					distance = parent_distance + field_fa0;
-					while (path->vf_115(point, next) < distance) {
-						distance -= path->vf_115(point, next);
+					distance = parent_distance + path_spacing;
+					while (path->get_segment_length(point, next) < distance) {
+						distance -= path->get_segment_length(point, next);
 						point = next;
-						vf_117(&point, &next, -1);
+						choose_next_waypoint(&point, &next, -1);
 					}
 				}
-				field_fa6 = false;
-				if (path->movement == 2 && parent_point == point && parent_next == next && fabs(parent_distance - distance) < 0.01f && fabs(field_fa0 - path->total_length) < 0.01f) {
+				hidden_at_wrap = false;
+				if (path->movement == 2 && parent_point == point && parent_next == next && fabs(parent_distance - distance) < 0.01f && fabs(path_spacing - path->total_length) < 0.01f) {
 					if (parent_distance == 0.0f) {
 						if (path->ascending)
 							point = next = path->way_point_count - 1;
@@ -205,14 +205,14 @@ bool mover_sub_e::vf_110()
 							point = next = 0;
 						distance = 0.0f;
 					} else {
-						field_fa6 = true;
+						hidden_at_wrap = true;
 						mass.physics = false;
 					}
 				}
-				vf_111(point, next, distance);
+				sample_path_pose(point, next, distance);
 				jumped = false;
 				if (old_point != point || old_next != next) {
-					vf_118(point);
+					on_waypoint_change(point);
 					moved = true;
 					if (path->movement == 2) {
 						if ((old_next == 0 && point == path->way_point_count - 1) || (point == 0 && old_next == path->way_point_count - 1))
@@ -222,10 +222,10 @@ bool mover_sub_e::vf_110()
 				cur_point = point;
 				next_point = next;
 				if (path->ramp > 0.0f)
-					field_fa5 = true;
+					path_was_running = true;
 			}
 		} else {
-			moved = mover_e::vf_110();
+			moved = mover_e::step_along_path();
 		}
 		return moved;
 	}
@@ -233,27 +233,27 @@ bool mover_sub_e::vf_110()
 	return false;
 }
 
-void mover_sub_e::vf_118(int point)
+void mover_sub_e::on_waypoint_change(int point)
 {
-	mover_e::vf_118(point);
+	mover_e::on_waypoint_change(point);
 	if (play_way_sounds) {
 		if (((mover_adv_e *)path)->way_sound_count > (unsigned int)point && ((mover_adv_e *)path)->way_sound[point][0])
 			snd_play(way_elements[point]);
 	}
 }
 
-void mover_sub_e::vf_121(object_e *object)
+void mover_sub_e::rewind_path_after_block(object_e *object)
 {
-	float distance = path->vf_113(cur_point, next_point, way_position.dist(mass.r_position));
+	float distance = path->calc_travel_time(cur_point, next_point, way_position.dist(mass.r_position));
 	if (path != this) {
 		path->move_time = max(0.0f, path->move_time - distance);
-		distance = vf_112(path->cur_point, path->next_point, path->move_time);
-		path->vf_111(path->cur_point, path->next_point, distance);
+		distance = calc_travel_distance(path->cur_point, path->next_point, path->move_time);
+		path->sample_path_pose(path->cur_point, path->next_point, distance);
 		spawn_search("s=%d?t=%d?Y=%d", sid, 0x1000000, 0x10);
 		mover_sub_e *mover;
 		while ((mover = (mover_sub_e *)spawn_search_get()) != 0) {
 			if (mover->path == path)
-				mover->vf_110();
+				mover->step_along_path();
 		}
 		spawn_search_stop();
 	}
@@ -277,7 +277,7 @@ bool mover_sub_e::edit_evalue_valid(evalue_def_t *def)
 
 void mover_sub_e::draw(const vec3_t &camera)
 {
-	if (!field_fa6) {
+	if (!hidden_at_wrap) {
 		mover_adv_e::draw(camera);
 	}
 }
@@ -287,10 +287,10 @@ void mover_sub_e::store_user_state(void *file)
 	int version = 1;
 	mover_e::store_user_state(file);
 	vfs_write(file, &version, 4);
-	vfs_write(file, &field_fa0, 4);
-	vfs_write(file, &field_fa4, 1);
-	vfs_write(file, &field_fa5, 1);
-	vfs_write(file, &field_fa6, 1);
+	vfs_write(file, &path_spacing, 4);
+	vfs_write(file, &measuring_spacing, 1);
+	vfs_write(file, &path_was_running, 1);
+	vfs_write(file, &hidden_at_wrap, 1);
 }
 
 void mover_sub_e::restore_user_state(void *file)
@@ -298,8 +298,8 @@ void mover_sub_e::restore_user_state(void *file)
 	mover_e::restore_user_state(file);
 	int version;
 	vfs_read(file, &version, 4);
-	vfs_read(file, &field_fa0, 4);
-	vfs_read(file, &field_fa4, 1);
-	vfs_read(file, &field_fa5, 1);
-	vfs_read(file, &field_fa6, 1);
+	vfs_read(file, &path_spacing, 4);
+	vfs_read(file, &measuring_spacing, 1);
+	vfs_read(file, &path_was_running, 1);
+	vfs_read(file, &hidden_at_wrap, 1);
 }

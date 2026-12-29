@@ -60,17 +60,17 @@ void ui_inputline_e::init()
 	}
 }
 
-void ui_inputline_e::vf_78(ui_event_t *event)
+void ui_inputline_e::handle_ui_event(ui_event_t *event)
 {
-	ui_view_e::vf_78(event);
+	ui_view_e::handle_ui_event(event);
 	if (window && window->field_20c) {
 		return;
 	}
 	if (window->key_view == this) {
 		if (window->selected_view) {
-			window->selected_view->vf_79(event);
+			window->selected_view->handle_tab_navigation(event);
 		} else {
-			vf_79(event);
+			handle_tab_navigation(event);
 		}
 	}
 	if (!event->type) {
@@ -90,7 +90,7 @@ void ui_inputline_e::vf_78(ui_event_t *event)
 		switch (event->key.code) {
 		case 0x1c:	// enter
 		case 0x9c:
-			vf_80(this, 5, 0, 0);
+			dispatch_view_message(this, 5, 0, 0);
 			event->type = UIE_NONE;
 			return;
 		case 0xcb:	// left
@@ -109,7 +109,7 @@ void ui_inputline_e::vf_78(ui_event_t *event)
 			if (cursor_pos) {
 				cursor_pos--;
 				remove(cursor_pos, 1);
-				vf_80(this, 0xc, 0, 0);
+				dispatch_view_message(this, 0xc, 0, 0);
 			}
 			event->type = UIE_NONE;
 			return;
@@ -117,7 +117,7 @@ void ui_inputline_e::vf_78(ui_event_t *event)
 		case 0xd3:
 			if (input[cursor_pos]) {
 				remove(cursor_pos, 1);
-				vf_80(this, 0xc, 0, 0);
+				dispatch_view_message(this, 0xc, 0, 0);
 			}
 			event->type = UIE_NONE;
 			return;
@@ -146,7 +146,7 @@ void ui_inputline_e::vf_78(ui_event_t *event)
 						s[1] = 0;
 						insert(cursor_pos, s);
 						set_cursor(get_cursor() + 1, false);
-						vf_80(this, 0xc, 0, 0);
+						dispatch_view_message(this, 0xc, 0, 0);
 					} else {
 						int at_end = input[cursor_pos] == 0;
 						input[cursor_pos] = event->key.ch;
@@ -157,7 +157,7 @@ void ui_inputline_e::vf_78(ui_event_t *event)
 						if (cursor_pos == (unsigned int)limit) {
 							cursor_pos--;
 						}
-						vf_80(this, 0xc, 0, 0);
+						dispatch_view_message(this, 0xc, 0, 0);
 					}
 				}
 			}
@@ -167,9 +167,9 @@ void ui_inputline_e::vf_78(ui_event_t *event)
 	}
 }
 
-void ui_inputline_e::vf_70()
+void ui_inputline_e::draw_view()
 {
-	ui_view_e::vf_70();
+	ui_view_e::draw_view();
 	if (!is_visible()) {
 		return;
 	}
@@ -242,7 +242,7 @@ void ui_inputline_e::handler()
 			} else {
 				repeat_time = 0.3f;
 			}
-			vf_78(e);
+			handle_ui_event(e);
 		}
 	}
 }

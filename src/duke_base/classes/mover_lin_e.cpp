@@ -13,7 +13,7 @@ static const char *enum_loop_type[] = { "loop", (const char *)0, "bounce", (cons
 static vec3_t def_way_point_value(0.0f, 0.0f, 0.0f);
 static vec3_t def_way_rot_value(0.0f, 0.0f, 0.0f);
 
-evalue_def_t mover_lin_e::evd_start_running = { class_145ea0::last_evalue_def(), "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(mover_lin_e, start_running), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t mover_lin_e::evd_start_running = { map_object_e::last_evalue_def(), "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(mover_lin_e, start_running), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_lin_e::evd_stop_at_point = { &mover_lin_e::evd_start_running, "stop_at_point", 0, &def_stop_at_point, ET_BOOL, 0x0, 1, -1, offsetof(mover_lin_e, stop_at_point), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_lin_e::evd_speed = { &mover_lin_e::evd_stop_at_point, "speed", 0, &def_speed, ET_REAL, 0x0, 4, -1, offsetof(mover_lin_e, speed), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t mover_lin_e::evd_loop_type = { &mover_lin_e::evd_speed, "loop_type", 0, &def_loop_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_lin_e, loop_type), -1, -1, 0, ME_INT, (void *)enum_loop_type };
@@ -41,9 +41,9 @@ mover_lin_e::mover_lin_e()
 	start_running = true;
 	stop_at_point = false;
 	loop_type = 0;
-	field_cc4 = -1;
-	field_cc8 = -1;
-	field_ccc = true;
+	from_point = -1;
+	to_point = -1;
+	is_forward = true;
 	remaining = 0.0f;
 	mass.priority = 9999;
 	mass.coll_matcher.reset_rules(true);
@@ -77,7 +77,7 @@ void mover_lin_e::init()
 		mass.c_rotation = way_rot[0];
 	}
 	object_e::init();
-	sub_fbce0();
+	advance_segment();
 	if (start_running)
 		active.receive(sid, uid, 1);
 }
@@ -86,7 +86,7 @@ void mover_lin_e::handler()
 {
 	map_e::handler();
 	if (active.value) {
-		sub_fbf00();
+		step_along_path();
 	}
 	if (active.changed) {
 		running.send(sid, uid, active.value);
@@ -116,7 +116,7 @@ inline void mover_lin_e::wrap_point(int &index)
 			index = 0;
 			break;
 		case 1:
-			field_ccc = !field_ccc;
+			is_forward = !is_forward;
 			index = way_point_count - 2;
 			break;
 		}
@@ -128,39 +128,39 @@ inline void mover_lin_e::wrap_point(int &index)
 			index = way_point_count - 1;
 			break;
 		case 1:
-			field_ccc = !field_ccc;
+			is_forward = !is_forward;
 			index = 1;
 			break;
 		}
 	}
 }
 
-void mover_lin_e::sub_fbce0()
+void mover_lin_e::advance_segment()
 {
 	if (way_point_count >= 2) {
-		field_cc4 += field_ccc ? 1 : -1;
-		wrap_point(field_cc4);
-		field_cc8 = field_cc4 + (field_ccc ? 1 : -1);
-		wrap_point(field_cc8);
+		from_point += is_forward ? 1 : -1;
+		wrap_point(from_point);
+		to_point = from_point + (is_forward ? 1 : -1);
+		wrap_point(to_point);
 		set_segment();
 	}
 }
 
-void mover_lin_e::sub_fbf00()
+void mover_lin_e::step_along_path()
 {
 	vec3_t move;
 	if (remaining <= 0.01f) {
 		if (stop_at_point)
 			active.receive(sid, uid, 0);
-		sub_fbce0();
-		if (loop_type == 2 && field_cc8 == 0) {
+		advance_segment();
+		if (loop_type == 2 && to_point == 0) {
 			mass.r_position += dir * remaining;
 			set_transforms_dirty();
-			sub_fbce0();
+			advance_segment();
 			active.receive(sid, uid, 0);
 		}
 		point_signal.send(sid, uid, 1);
-		pos_signal.send(sid, uid, field_cc4);
+		pos_signal.send(sid, uid, from_point);
 	} else {
 		float step = (float)server->loc_tdelta * speed;
 		if (remaining - step < 0.0f)
@@ -272,10 +272,10 @@ bool mover_lin_e::edit_get_camera(vec3_t *position, vec3_t *rotation, float *fov
 void mover_lin_e::store_user_state(void *file)
 {
 	entity_t::store_user_state(file);
-	vfs_write(file, &field_cc4, 4);
-	vfs_write(file, &field_cc8, 4);
+	vfs_write(file, &from_point, 4);
+	vfs_write(file, &to_point, 4);
 	vfs_write(file, &remaining, 4);
-	char value = field_ccc;
+	char value = is_forward;
 	vfs_write(file, &value, 1);
 }
 
@@ -283,8 +283,8 @@ void mover_lin_e::restore_user_state(void *file)
 {
 	vec3_t delta;
 	entity_t::restore_user_state(file);
-	vfs_read(file, &field_cc4, 4);
-	vfs_read(file, &field_cc8, 4);
+	vfs_read(file, &from_point, 4);
+	vfs_read(file, &to_point, 4);
 	set_segment();
 	float old = remaining;
 	vfs_read(file, &remaining, 4);
@@ -292,5 +292,5 @@ void mover_lin_e::restore_user_state(void *file)
 	set_delta(delta);
 	char value;
 	vfs_read(file, &value, 1);
-	field_ccc = value != 0;
+	is_forward = value != 0;
 }

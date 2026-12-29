@@ -1,7 +1,7 @@
 // actor_proj_glopp: layout and slots recovered by tools/classgen.py; the names are ours.
 #ifndef GAME_ACTOR_PROJ_GLOPP_E_H
 #define GAME_ACTOR_PROJ_GLOPP_E_H
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/puddle.h"
 #include "game/particle_system.h"
 
@@ -131,7 +131,7 @@ struct glopp_glob_t {	// size 0x5ac
 	~glopp_glob_t() {}
 };
 
-class actor_proj_glopp_e : public class_12da78 {	// size 0x1040
+class actor_proj_glopp_e : public actor_projectile_e {	// size 0x1040
 public:
 	puddle_setup_t puddle;	// 0xbd4
 	matrix_t puddle_matrix;	// 0xbe4
@@ -172,11 +172,11 @@ public:
 	virtual void draw(const vec3_t &);
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
-	virtual void vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
+	virtual void take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner);
 	virtual void apply_acceleration(const vec3_t &acceleration);
 	void alloc_globs(int count);	// 0x3dfc0
 	void spawn_globs();	// 0x3e440
-	void sub_3e940(vec3_t position);	// moves it
+	void move_glopp(vec3_t position);	// 0x3e940: moves it
 	void move_light();	// 0x3e990
 	void finish();	// 0x3e9f0
 	void splash(const glopp_glob_t *glob, int min_count, int max_count);	// 0x3ea00

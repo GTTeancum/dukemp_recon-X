@@ -34,27 +34,27 @@ class game_state_t {	// size 0x2a87c
 public:
 	char name[32];	// 0x0
 	int difficulty;	// 0x20
-	bool unk_24[SKILL_COUNT];	// 0x24
+	bool cheats_used[SKILL_COUNT];	// 0x24
 	bool finished[SKILL_COUNT][EPISODE_COUNT][PART_COUNT];	// 0x28
 	float field_1b8;	// 0x1b8
-	float field_1bc;	// 0x1bc
-	float field_1c0;	// 0x1c0
-	float field_1c4;	// 0x1c4
-	float field_1c8;	// 0x1c8
+	float has_mighty_boot;	// 0x1bc
+	float has_mighty_duke;	// 0x1c0
+	float x3000_unlocked;	// 0x1c4
+	float wozma_defeated;	// 0x1c8
 	char unk_1cc[236];
 	player_stats_t results[SKILL_COUNT][EPISODE_COUNT][PART_COUNT];	// 0x2b8
-	player_stats_t field_22278;	// 0x22278
+	player_stats_t checkpoint_stats;	// 0x22278
 	player_stats_t stats;	// 0x223d4
-	player_stats_t field_22530;	// 0x22530
+	player_stats_t reload_stats;	// 0x22530
 	char checkpoint_map[32];	// 0x2268c
 	char checkpoint_name[32];	// 0x226ac
 	int checkpoint_track;	// 0x226cc: identifier of the track that the player followed, -1: none
 	float kill_times[8];	// 0x226d0: the last kills, newest first
 	int kill_counts[256][32];	// 0x226f0: by check value of the class name
-	int field_2a6f0[32];	// 0x2a6f0
-	bool field_2a770;	// 0x2a770
-	int field_2a774;	// 0x2a774
-	bool unk_2a778;	// 0x2a778
+	int weapon_spawned_once[32];	// 0x2a6f0
+	bool can_save_progress;	// 0x2a770
+	int respawn_state;	// 0x2a774
+	bool has_quicksave;	// 0x2a778
 	char picture[256];	// 0x2a779: file name
 	game_state_t &operator=(const game_state_t &s);	// 0xea3a0
 	void reset(int skill);	// 0xea450

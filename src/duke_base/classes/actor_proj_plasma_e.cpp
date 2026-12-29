@@ -103,7 +103,7 @@ actor_proj_plasma_e::~actor_proj_plasma_e()
 
 void actor_proj_plasma_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	particle_shader = mm_precache("shaders/particles/proj_plasma.shd");
 	expire_time = (float)get_time() + 5.0f;
 	mass.coll_matcher.deny_superset(2, 0x1000, false);
@@ -151,7 +151,7 @@ void actor_proj_plasma_e::init()
 
 void actor_proj_plasma_e::destroy()
 {
-	class_12da78::destroy();
+	actor_projectile_e::destroy();
 	if (particle_shader)
 		ci_dec_refs(particle_shader);
 	particle_shader = 0;
@@ -179,27 +179,27 @@ void actor_proj_plasma_e::destroy()
 
 void actor_proj_plasma_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	if (!weapon && is_expired())
-		vf_136();
+		remove();
 	if (sound)
 		snd_position(sound, get_world_pos());
-	sub_4de20();
+	update_trail();
 	switch (stage) {
 	case 0: {
 		for (int i = 0; i < finger_count; i++)
-			sub_4d0a0(&fingers[i]);
+			update_finger(&fingers[i]);
 		break;
 	}
 	case 1:
-		sub_4e110();
-		sub_4dfe0();
+		update_impact_heat();
+		update_explosion_flash();
 		break;
 	case 2:
-		sub_4e110();
+		update_impact_heat();
 		break;
 	default:
-		vf_136();
+		remove();
 		break;
 	}
 	if (mass.position_velocity.length_squared() > 0.001f) {
@@ -208,7 +208,7 @@ void actor_proj_plasma_e::c_handler()
 		if (c) {
 			entity_t *entity = c->entity;
 			if ((entity->type & 2) && (entity->type_user & 2) && ((actor_model_e *)entity)->exact_collision_enabled) {
-				c->field_34 = 1;
+				c->is_forward_contact = 1;
 				touch(c);
 			}
 		}
@@ -234,7 +234,7 @@ void actor_proj_plasma_e::c_handler()
 				if (vdatalist_t::get_data(node)) \
 					entity = ((colldesc_t *)vdatalist_t::get_data(node))->entity; \
 				if (entity) { \
-					game_module->sub_e7780((object_e *)entity, &n); \
+					game_module->get_collision_plane_normal((object_e *)entity, &n); \
 					normal += n; \
 					count++; \
 					vec3_t diff = hit - from; \
@@ -250,7 +250,7 @@ void actor_proj_plasma_e::c_handler()
 	} while (0)
 
 // Turns the finger, lets it strike the nearest surface in six directions and throws a spark there.
-void actor_proj_plasma_e::sub_4d0a0(plasma_finger_t *f)
+void actor_proj_plasma_e::update_finger(plasma_finger_t *f)
 {
 	float dt = (float)server->loc_tdelta;
 	electric_finger_t &finger = f->finger;
@@ -261,9 +261,9 @@ void actor_proj_plasma_e::sub_4d0a0(plasma_finger_t *f)
 	stop.deny_superset(0x100, 0x20000, false);
 	tmatcher_t coll;
 	coll.reset_rules(false);
-	sub_38fc0(&coll);
-	sub_38fc0(&stop);
-	entity_base_t *o = sub_39920();
+	apply_ignored_contacts(&coll);
+	apply_ignored_contacts(&stop);
+	entity_base_t *o = find_shooter_shield();
 	if (o) {
 		stop.deny_ptr(o);
 		coll.deny_ptr(o);
@@ -297,17 +297,17 @@ void actor_proj_plasma_e::sub_4d0a0(plasma_finger_t *f)
 		f->hit_point = best;
 		cartes_2_ypr(&f->hit_angles, f->hit_angles);
 		if (f->next_spark_time == 0.0 || server->loc_time >= f->next_spark_time) {
-			actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+			actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 			if (debris) {
 				if (strcmp("actor_debris", debris->get_classname()) == 0) {
-					debris->sub_655b0("sparks");
-					debris->sub_65780("amount_min", 1.0f);
-					debris->sub_65780("amount_max", 1.0f);
-					debris->sub_65780("scale_min", 0.5f);
-					debris->sub_65780("scale_max", 0.5f);
-					debris->sub_65780("flare_deg", 30.0f);
+					debris->set_debris_type("sparks");
+					debris->set_debris_value("amount_min", 1.0f);
+					debris->set_debris_value("amount_max", 1.0f);
+					debris->set_debris_value("scale_min", 0.5f);
+					debris->set_debris_value("scale_max", 0.5f);
+					debris->set_debris_value("flare_deg", 30.0f);
 					debris->mass.r_position = best;
-					debris->field_c18 = 3;
+					debris->collision_override = 3;
 				}
 				debris->init();
 			}
@@ -323,7 +323,7 @@ void actor_proj_plasma_e::sub_4d0a0(plasma_finger_t *f)
 	finger.update(server);
 }
 
-void actor_proj_plasma_e::sub_4de20()
+void actor_proj_plasma_e::update_trail()
 {
 	trail_time -= (float)server->loc_tdelta;
 	for (int i = 0; i < 64; i++) {
@@ -333,9 +333,9 @@ void actor_proj_plasma_e::sub_4de20()
 			particles[i].color = 0xffffffff;
 			particles[i].uv0.set(0.0f, 0.0f);
 			particles[i].uv1.set(1.0f, 1.0f);
-			if (game_module->sub_e8030() >= 2)
+			if (game_module->get_effects_level() >= 2)
 				trail_time = 0.012f;
-			else if (game_module->sub_e8030() >= 1)
+			else if (game_module->get_effects_level() >= 1)
 				trail_time = 0.025f;
 			else
 				trail_time = 0.05f;
@@ -352,7 +352,7 @@ void actor_proj_plasma_e::sub_4de20()
 	}
 }
 
-void actor_proj_plasma_e::sub_4dfe0()
+void actor_proj_plasma_e::update_explosion_flash()
 {
 	plasma_flash_t *flash = &core;
 	float dt = (float)server->loc_tdelta;
@@ -393,7 +393,7 @@ void actor_proj_plasma_e::sub_4dfe0()
 	flash->pos[5][2] = 0.0f;
 }
 
-void actor_proj_plasma_e::sub_4e110()
+void actor_proj_plasma_e::update_impact_heat()
 {
 	float dt = (float)server->loc_tdelta;
 	heat.alpha -= 0.25f * dt;
@@ -438,13 +438,13 @@ void actor_proj_plasma_e::touch(colldesc_t *c)
 {
 	if (stage > 0)
 		return;
-	class_12da78::touch(c);
+	actor_projectile_e::touch(c);
 	vec3_t n;
-	sub_398b0(c, &n);
+	get_contact_normal(c, &n);
 	vec3_t p = -n;
 	p *= mass.dimensions[2];
 	p += c->local_pos;
-	class_137000 *entity = (class_137000 *)c->entity;
+	actor_base_e *entity = (actor_base_e *)c->entity;
 	if (entity->type & 2) {
 		float amount = damage;
 		if (entity->type_user & 0x20) {
@@ -455,23 +455,23 @@ void actor_proj_plasma_e::touch(colldesc_t *c)
 			}
 			hit_count++;
 		}
-		entity->vf_102(10, amount, mass.position_velocity, this, sub_398a0());
+		entity->take_damage(10, amount, mass.position_velocity, this, get_damage_attacker());
 	}
 	if (hit_sound) {
 		snd_position(hit_sound, get_world_pos());
 		snd_play(hit_sound);
 	}
-	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (debris) {
 		if (strcmp("actor_debris", debris->get_classname()) == 0) {
-			debris->sub_655b0("sparks");
-			debris->sub_65780("amount_min", 6.0f);
-			debris->sub_65780("amount_max", 12.0f);
-			debris->sub_65780("scale_min", 0.5f);
-			debris->sub_65780("scale_max", 0.5f);
-			debris->sub_65780("flare_deg", 30.0f);
+			debris->set_debris_type("sparks");
+			debris->set_debris_value("amount_min", 6.0f);
+			debris->set_debris_value("amount_max", 12.0f);
+			debris->set_debris_value("scale_min", 0.5f);
+			debris->set_debris_value("scale_max", 0.5f);
+			debris->set_debris_value("flare_deg", 30.0f);
 			debris->mass.r_position = p;
-			debris->field_c18 = 3;
+			debris->collision_override = 3;
 		}
 		debris->init();
 	}
@@ -503,17 +503,17 @@ void actor_proj_plasma_e::draw(const vec3_t &camera)
 		actor_model_e::draw(camera);
 		switch (stage) {
 		case 0:
-			sub_4e8f0();
-			sub_4ead0();
-			sub_4e6b0();
+			draw_ball_sprite();
+			draw_trail();
+			draw_fingers();
 			return;
 		case 1:
-			sub_4ecc0();
-			sub_4eb30();
-			sub_4ebf0();
+			place_impact_decal();
+			draw_explosion_flash();
+			draw_impact_heat();
 			return;
 		case 2:
-			sub_4ebf0();
+			draw_impact_heat();
 			return;
 		default:
 			return;
@@ -522,22 +522,22 @@ void actor_proj_plasma_e::draw(const vec3_t &camera)
 }
 
 // The linker folded this copy with actor_proj_fm_bolt_e::remove (0x3c820).
-void actor_proj_plasma_e::vf_136()
+void actor_proj_plasma_e::remove()
 {
 	if (!pending_signal && !replicated)
 		srv_kill(server, this);
 }
 
-void actor_proj_plasma_e::sub_4e680()
+void actor_proj_plasma_e::draw_plasma_ball()
 {
 	if (stage == 0) {
-		sub_4e8f0();
-		sub_4ead0();
-		sub_4e6b0();
+		draw_ball_sprite();
+		draw_trail();
+		draw_fingers();
 	}
 }
 
-void actor_proj_plasma_e::sub_4e6b0()
+void actor_proj_plasma_e::draw_fingers()
 {
 	matrix_t m = mass.axial.matrix;
 	matrix_t inv = mass.axial.inverse;
@@ -546,13 +546,13 @@ void actor_proj_plasma_e::sub_4e6b0()
 		if (fingers[i].active) {
 			fingers[i].finger.draw();
 			if (fingers[i].flash_on == true)
-				sub_4e750(&fingers[i]);
+				draw_finger_flash(&fingers[i]);
 		}
 	}
 	rend_pop();
 }
 
-void actor_proj_plasma_e::sub_4e750(plasma_finger_t *f)
+void actor_proj_plasma_e::draw_finger_flash(plasma_finger_t *f)
 {
 	if (f->flash.shader) {
 		float alpha = f->flash.alpha;
@@ -598,7 +598,7 @@ void actor_proj_plasma_e::sub_4e750(plasma_finger_t *f)
 	}
 }
 
-void actor_proj_plasma_e::sub_4e8f0()
+void actor_proj_plasma_e::draw_ball_sprite()
 {
 	if (particle_shader) {
 		vec3_t camera;
@@ -624,14 +624,14 @@ void actor_proj_plasma_e::sub_4e8f0()
 	}
 }
 
-void actor_proj_plasma_e::sub_4ead0()
+void actor_proj_plasma_e::draw_trail()
 {
 	vec3_t origin(0.0f, 0.0f, 0.0f);
 	if (trail_shader)
 		rend_sprite(trail_shader, origin, 255.0f, 0x40, particles, 0.1f, 0.1f, 0, -1.0f);
 }
 
-void actor_proj_plasma_e::sub_4eb30()
+void actor_proj_plasma_e::draw_explosion_flash()
 {
 	if (core.shader) {
 		matrix_t m;
@@ -647,7 +647,7 @@ void actor_proj_plasma_e::sub_4eb30()
 	}
 }
 
-void actor_proj_plasma_e::sub_4ebf0()
+void actor_proj_plasma_e::draw_impact_heat()
 {
 	if (heat.shader && heat_visible) {
 		matrix_t m;
@@ -663,14 +663,14 @@ void actor_proj_plasma_e::sub_4ebf0()
 	}
 }
 
-void actor_proj_plasma_e::sub_4ecc0()
+void actor_proj_plasma_e::place_impact_decal()
 {
 	if (decal_done == true)
 		return;
 	decal_done = true;
 	tmatcher_t matcher;
 	decal_params_t params;
-	game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+	game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 	matcher.reset_rules(false);
 	matcher.deny_superset(0x100, 0x10000, false);
 	matcher.deny_superset(0x100, 0x20000, false);
@@ -681,7 +681,7 @@ void actor_proj_plasma_e::sub_4ecc0()
 		heat_visible = false;
 }
 
-void actor_proj_plasma_e::vf_131(const char *key, float value)
+void actor_proj_plasma_e::set_projectile_property(const char *key, float value)
 {
 	if (strcmp("proj_damage", key) == 0) {
 		damage = value;
@@ -694,28 +694,28 @@ void actor_proj_plasma_e::vf_131(const char *key, float value)
 			light->mass.intensity = light->mass.get_intensity(light->mass.distance, light->mass.luminance);
 			light->mass.compute_bounding_sphere();
 		}
-		vf_98(vec3_t(1.0f, 1.0f, 1.0f) * (scale * 10.0f));
+		set_dimensions(vec3_t(1.0f, 1.0f, 1.0f) * (scale * 10.0f));
 		return;
 	}
 	if (strcmp("finger_total", key) == 0) {
-		sub_4f050((int)value);
+		set_finger_count((int)value);
 		return;
 	}
 	if (strcmp("destroy_time", key) == 0)
 		expire_time = value;
 }
 
-void actor_proj_plasma_e::sub_4f050(int count)
+void actor_proj_plasma_e::set_finger_count(int count)
 {
 	finger_count = count < 0 ? 0 : (count < 3 ? count : 3);
 }
 
 void actor_proj_plasma_e::physics()
 {
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
+	apply_ignored_contacts(&mass.coll_matcher);
+	apply_ignored_contacts(&mass.stop_matcher);
 	mass.stop_matcher.deny_any(2, 0x20, 0);
-	entity_base_t *o = sub_39920();
+	entity_base_t *o = find_shooter_shield();
 	if (o) {
 		mass.stop_matcher.deny_ptr(o);
 		mass.coll_matcher.deny_ptr(o);
@@ -729,7 +729,7 @@ void actor_proj_plasma_e::physics()
 void actor_proj_plasma_e::store_user_state(void *f)
 {
 	int version = 1;
-	class_12d858::store_user_state(f);
+	actor_proj_damage_e::store_user_state(f);
 	vfs_write(f, &version, 4);
 	vfs_write(f, &finger_count, 4);
 	vfs_write(f, &stage, 4);
@@ -740,7 +740,7 @@ void actor_proj_plasma_e::store_user_state(void *f)
 void actor_proj_plasma_e::restore_user_state(void *f)
 {
 	int version;
-	class_12d858::restore_user_state(f);
+	actor_proj_damage_e::restore_user_state(f);
 	vfs_read(f, &version, 4);
 	vfs_read(f, &finger_count, 4);
 	vfs_read(f, &stage, 4);

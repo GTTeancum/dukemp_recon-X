@@ -107,8 +107,8 @@ void particle_system_t::set_shader(const char *name)
 void particle_system_t::alloc(int particle_count, int debris_count)
 {
 	if (max_particles <= 0 && max_debris <= 0) {
-		max_particles = (int)(game_module->sub_e7f40() * particle_count);
-		max_debris = (int)(game_module->sub_e7f40() * debris_count);
+		max_particles = (int)(game_module->get_effects_scale() * particle_count);
+		max_debris = (int)(game_module->get_effects_scale() * debris_count);
 		if (max_particles > 0) {
 			particles = (psys_particle_t *)mem_sys_alloc(max_particles * sizeof(psys_particle_t));
 			for (int i = 0; i < max_particles; i++) {
@@ -235,7 +235,7 @@ void particle_system_t::add_trail(psys_particle_t *p)
 	vec3_t step = end - p->trail_position;
 	float length = step.length();
 	vec3_t position = p->trail_position;
-	int n = 1 - (int)(game_module->sub_e7f40() * length * -0.2f);
+	int n = 1 - (int)(game_module->get_effects_scale() * length * -0.2f);
 	length /= n;
 	step.normalize();
 	step *= length;
@@ -1001,7 +1001,7 @@ void particle_system_t::debris_splash(psys_debris_t *d)
 					d->decal_count++;
 					tmatcher_t matcher;
 					decal_params_t params;
-					game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+					game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 					matcher.reset_rules(false);
 					matcher.deny_superset(0x100, 0x10000, false);
 					matcher.deny_superset(0x100, 0x20000, false);

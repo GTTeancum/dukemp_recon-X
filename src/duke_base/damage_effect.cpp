@@ -46,7 +46,7 @@ damage_effect_t::~damage_effect_t()
 	light = 0;
 }
 
-bool damage_effect_t::sub_cc360(int type)
+bool damage_effect_t::supports_damage_type(int type)
 {
 	switch (type) {
 	case 2:
@@ -67,14 +67,14 @@ void precache_damage_effect(entity_proc_t *server, int type)
 		actor->set_value("model_path", "models/e01/player/duke.grn");
 		actor->init();
 		damage_effect_t *effect = new damage_effect_t;
-		effect->sub_cc420(actor, type, 0.0f);
+		effect->init_effect(actor, type, 0.0f);
 		if (effect)
 			delete effect;
 		srv_kill(actor->server, actor);
 	}
 }
 
-void damage_effect_t::sub_cc420(entity_t *entity, int type, float time)
+void damage_effect_t::init_effect(entity_t *entity, int type, float time)
 {
 	if (effect)
 		return;
@@ -122,7 +122,7 @@ void damage_effect_t::sub_cc420(entity_t *entity, int type, float time)
 	if (light_color.length_squared() > 0.001f) {
 		if (light)
 			srv_kill(light->server, light);
-		light = (free_light_e *)game_module->sub_e9120(owner->server, classname_flashlight, 0);
+		light = (free_light_e *)game_module->spawn_unsaved_entity(owner->server, classname_flashlight, 0);
 		if (light) {
 			light->mass.distance = 40.0f;
 			light->mass.luminance = 255.0f;
@@ -135,12 +135,12 @@ void damage_effect_t::sub_cc420(entity_t *entity, int type, float time)
 	}
 }
 
-int damage_effect_t::sub_cc770()
+int damage_effect_t::get_damage_type()
 {
 	return type;
 }
 
-bool damage_effect_t::sub_cc780()
+bool damage_effect_t::is_playing()
 {
 	if (active)
 		return true;
@@ -152,7 +152,7 @@ bool damage_effect_t::sub_cc780()
 	return false;
 }
 
-void damage_effect_t::sub_cc7b0(entity_proc_t *server)
+void damage_effect_t::update_effect(entity_proc_t *server)
 {
 	if (active) {
 		if (sound) {
@@ -194,7 +194,7 @@ void damage_effect_t::sub_cc7b0(entity_proc_t *server)
 	}
 }
 
-void damage_effect_t::sub_cca40(const vec3_t &camera, float frame_time)
+void damage_effect_t::draw_effect(const vec3_t &camera, float frame_time)
 {
 	if (effect)
 		effect->draw(camera, frame_time);

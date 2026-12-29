@@ -1,4 +1,4 @@
-// monkey_bar: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// monkey_bar: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MONKEY_BAR_E_H
 #define GAME_MONKEY_BAR_E_H
 #include "game/game.h"
@@ -13,7 +13,7 @@ public:
 	bool tangents_dirty;	// 0xa44: name ours
 	bool field_a45;	// 0xa45
 	char unk_a46[2];
-	float field_a48;	// 0xa48: time of the last use
+	float last_used_time;	// 0xa48: time of the last use
 	vec3_t old_pos;	// 0xa4c: names of these two ours
 	vec3_t velocity;	// 0xa58
 	monkey_bar_e();
@@ -29,8 +29,8 @@ public:
 	virtual void store_user_state(void *);
 	virtual void restore_user_state(void *);
 	virtual void update_local_transforms();
-	virtual void vf_94(vec3_t *start, vec3_t *end);	// slot 94: both ends of the bar
-	virtual void vf_95(vec3_t *start, vec3_t *end);	// slot 95: tangents of the curve at both ends
+	virtual void get_bar_ends(vec3_t *start, vec3_t *end);	// slot 94: both ends of the bar
+	virtual void get_bar_tangents(vec3_t *start, vec3_t *end);	// slot 95: tangents of the curve at both ends
 	static evalue_def_t evd_bar_curve, evd_bar_end;
 	static evalue_def_t *last_evalue_def() { return &evd_bar_end; }
 };

@@ -105,7 +105,7 @@ void laser_e::c_handler()
 			}
 		}
 		if (actor_collide) {
-			actor_player_e *player = game_module->sub_e7060(server);
+			actor_player_e *player = game_module->get_local_player(server);
 			if (player && player->ray_collide(get_world_pos(), end, &hit, 0, 0, 0)) {
 				if (!obstructed.value)
 					obstructed.send(sid, uid, 1);

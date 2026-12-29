@@ -35,7 +35,7 @@ void credits_e::destroy()
 	ui_window_e *screen = ui_wget("screen", 0, 1);
 	if (screen && screen->handler_entity && screen->handler_entity->get_classname() == "ui_hdl_credits")
 		((ui_hdl_credits_e *)screen->handler_entity)->credits = 0;
-	game_module->game->field_5b4 = 0;
+	game_module->game->credits_start_time = 0;
 }
 
 void credits_e::c_handler()
@@ -52,10 +52,10 @@ void credits_e::c_handler()
 	}
 }
 
-void credits_e::sub_ac590()
+void credits_e::finish_credits()
 {
 	finished.send(sid, uid, 1);
-	game_module->game->field_5b4 = 0;
+	game_module->game->credits_start_time = 0;
 	execute.value = 0;
 	cmd_execute("ui h menu_credits2:screen");
 }

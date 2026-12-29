@@ -42,7 +42,7 @@ _1of16_e::_1of16_e()
 	output14.assign(PA_output);
 	regp(&output15, "output15");
 	output15.assign(PA_output);
-	field_7cc = -1;
+	last_input = -1;
 }
 
 const char *_1of16_e::get_classname()
@@ -57,8 +57,8 @@ _1of16_e::~_1of16_e()
 void _1of16_e::handler()
 {
 	if (input.changed) {
-		if (field_7cc != input.value) {
-			switch (field_7cc) {
+		if (last_input != input.value) {
+			switch (last_input) {
 			case 0:
 				output0.send(sid, uid, 0);
 				break;
@@ -159,7 +159,7 @@ void _1of16_e::handler()
 			output15.send(sid, uid, 1);
 			break;
 		}
-		field_7cc = input.value;
+		last_input = input.value;
 		input.reset();
 	}
 }

@@ -23,7 +23,7 @@ monkey_bar_e::monkey_bar_e()
 	tangents_dirty = true;
 	field_a45 = false;
 	memset(tangents, 0, sizeof(tangents));
-	field_a48 = 0.0f;
+	last_used_time = 0.0f;
 	old_pos.set(0.0f, 0.0f, 0.0f);
 	velocity.set(0.0f, 0.0f, 0.0f);
 	s_role = (ent_role_t)3;
@@ -46,18 +46,18 @@ void monkey_bar_e::update_local_transforms()
 	tangents_dirty = true;
 }
 
-void monkey_bar_e::vf_94(vec3_t *start, vec3_t *end)
+void monkey_bar_e::get_bar_ends(vec3_t *start, vec3_t *end)
 {
 	update_transforms();
 	*start = get_world_pos();
 	mass.axial.matrix.mult_point(end, bar_end);
 }
 
-void monkey_bar_e::vf_95(vec3_t *start, vec3_t *end)
+void monkey_bar_e::get_bar_tangents(vec3_t *start, vec3_t *end)
 {
 	if (tangents_dirty) {
 		vec3_t ends[2], curves[2];
-		vf_94(&ends[0], &ends[1]);
+		get_bar_ends(&ends[0], &ends[1]);
 		vec3_t delta = ends[1] - ends[0];
 		mass.axial.matrix.mult_point(&curves[0], bar_curve);
 		curves[0] = curves[0] - ends[0];
@@ -91,7 +91,7 @@ void monkey_bar_e::c_handler()
 	entity_t::c_handler();
 	if ((float)server->loc_tdelta > 0.0f) {
 		vec3_t ends[2];
-		vf_94(&ends[0], &ends[1]);
+		get_bar_ends(&ends[0], &ends[1]);
 		if (old_pos.length_squared() > 0.0001f)
 			velocity = (ends[0] - old_pos) / (float)server->loc_tdelta;
 		old_pos = ends[0];
@@ -100,10 +100,10 @@ void monkey_bar_e::c_handler()
 
 void monkey_bar_e::draw(const vec3_t &view)
 {
-	if (game_module->sub_e6eb0()) {
+	if (game_module->get_debug_level()) {
 		vec3_t ends[2], end_tangents[2], cross[2], points[17], tangent;
-		vf_94(&ends[0], &ends[1]);
-		vf_95(&end_tangents[0], &end_tangents[1]);
+		get_bar_ends(&ends[0], &ends[1]);
+		get_bar_tangents(&end_tangents[0], &end_tangents[1]);
 		rend_set_projection_type(PM_FRUSTUM);
 		for (int i = 0; i < 17; i++)
 			smooth_curve(ends[0], end_tangents[0], ends[1], end_tangents[1], i * 0.0625f, &points[i], &tangent);
@@ -136,8 +136,8 @@ int monkey_bar_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_
 	bar_end -= get_world_pos();
 	bar_curve -= get_world_pos();
 	tangents_dirty = true;
-	vf_95(&end_tangents[0], &end_tangents[1]);
-	vf_94(&ends[0], &ends[1]);
+	get_bar_tangents(&end_tangents[0], &end_tangents[1]);
+	get_bar_ends(&ends[0], &ends[1]);
 	int i;
 	vec3_t *point;
 	for (i = 0, point = points; i < 17; i++)

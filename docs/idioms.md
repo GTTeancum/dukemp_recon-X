@@ -172,7 +172,7 @@ of one macro for the sides of the box are the reason (54 units, 0 bytes differ).
 ## Bit fields (lane G02)
 
 - PROVEN by component (0x2d320, 0x2dab0, 0x30b40): `flags.x = f();` with a `bool` function and an `unsigned int x : 1` member gives `and old, ~m; and eax, 1; shl eax, n; xor eax, old`. An `int` with masks gives branches or another order.
-  So the state word of the monsters (`class_12b838::flags`, 0xb7c) is a bit field structure. Constant assignments give the same code in both forms.
+  So the state word of the monsters (`monst_base_e::flags`, 0xb7c) is a bit field structure. Constant assignments give the same code in both forms.
 - PROVEN by component (0x18e30): a static data member of a class with a destructor gets a guarded termination function (`mov cl,[$S]; mov al,1; test al,cl; jne`); a global or a `static` object of the file does not. The animation sets of the monsters are static members.
 - PROVEN (0x19710, 0x1a290, 0x19a30): `(float)server->loc_time + 0.05f` adds a `float` constant (`fadd dword`); without the cast the constant becomes a `double`. The value is not stored either way.
 - PROVEN (0x1a390): `switch (state) { case 5: d = 0.45f; break; case 6: d = 0.45f; break; default: return; }` gives `sub eax,5; je; dec eax; jne`; `case 5: case 6:` with one body gives a range check.
@@ -703,7 +703,7 @@ All tested by strict or byte-equal matches of the named function; the alternativ
 | a float temporary added to a vector the wrong way round after `(float)get_time() + c` | cast the inline getter, not the member (`(float)get_time() + 5.0f`, 0x4c930) |
 | `explode_time = now` copies eight bytes through x87 | `explode_time = get_time();` (`fld qword`); `= server->loc_time` copies through integer registers (pbomb) |
 | `operator*=` called inside `normalize()` although the budget is large | more cheap inline sites after it: `position.set(p[0], p[1], p[2])` / `v.dp()[0] = 0.0f` three times instead of one `set` (0x4e260) |
-| `vf_98` gets a vector built from three stores of one product | `vec3_t(1.0f, 1.0f, 1.0f) * (scale * 10.0f)` (0x4ef00) |
+| `set_dimensions` gets a vector built from three stores of one product | `vec3_t(1.0f, 1.0f, 1.0f) * (scale * 10.0f)` (0x4ef00) |
 | clamp of an int to 0..3 with a store in each arm | `n = count < 0 ? 0 : (count < 3 ? count : 3);` (0x4f050) |
 ## Lane E7 (last functions of p3shared): which copies of a value exist decides the order of commutative operands
 
@@ -773,7 +773,7 @@ So when only such an order differs, change the variables of the function, not th
 - STRONG (0x84c20; 0x96410 has the same mark): `fld st(0); fmul s; faddp st(2); fstp st(0)` in an inlined yaw rotation (a dead copy of x) is not `rotate_yaw` but a body that computes both results before the first store; `v.rotatem_yaw(v, a)` in p3/p3_rotatem.h does it. The name is the one CodeView offers for such a method, not proven for these places. 25 bodies of `rotate_yaw_rad` were tested: none gives the copy and keeps the accepted users.
 - PROVEN (0x6a6e0, 0x86d00): two more inline bodies in p3_math.h change ties elsewhere (two stack slots, one lea/push pair). Put a new inline body into a header of its own if the check reports LOST.
 
-## Lane G18 (class_12b838, the common monster class; each PROVEN by a strict function unless marked)
+## Lane G18 (monst_base_e, the common monster class; each PROVEN by a strict function unless marked)
 
 | Machine code | Source | Where |
 |---|---|---|
@@ -1309,8 +1309,8 @@ Levers: a local that is mentioned earlier (set where it is declared), one more o
   function of math.h has a parameter and a result of its own. So the call of a C runtime function in a helper is a lever: `sqrtf`/`(float)sqrt`, `fabsf`/`(float)fabs` and the like.
 
 ## Folded index (2026-12-24)
-PROVEN: duke_base 0xfd4e0. Inside `if (.. && field_cdc == 0)` the source uses `way_point[field_cdc]`; VC6 puts in the known 0, so the code reads `way_point[0]`. The expression still takes part in the numbering: the index
-temporary of `field_cdc` gets its number there, and base and index of an address much further down change places. Sign: a tie (base/index, operand order, scratch register) that no spelling near the place solves, and
+PROVEN: duke_base 0xfd4e0. Inside `if (.. && to_point == 0)` the source uses `way_point[to_point]`; VC6 puts in the known 0, so the code reads `way_point[0]`. The expression still takes part in the numbering: the index
+temporary of `to_point` gets its number there, and base and index of an address much further down change places. Sign: a tie (base/index, operand order, scratch register) that no spelling near the place solves, and
 earlier a constant that equals a value which was just compared (`== n`, a `case`, a loop start). Try the variable in the place of the constant. Then drop the workarounds of the draft: the right cause can make them wrong.
 Also there: `operator=` was called, not inlined, at the end: the budget (tools/inl.py) has to be smaller by 5 to 23 of 93; one more vec3_t costs 20.
 

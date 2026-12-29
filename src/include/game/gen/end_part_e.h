@@ -1,4 +1,4 @@
-// end_part: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// end_part: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_END_PART_E_H
 #define GAME_END_PART_E_H
 #include "game/game.h"
@@ -26,8 +26,8 @@ public:
 	virtual void handler();
 	virtual void destroy();
 	virtual void pre_draw();
-	void sub_ad290();	// 0xad290: shows the results
-	void sub_acef0();	// 0xacef0: takes over the results of the part
+	void show_part_results();	// 0xad290: shows the results
+	void record_part_results();	// 0xacef0: takes over the results of the part
 	static evalue_def_t evd_story_file, evd_stats_delay, evd_fade_time, evd_background_map, evd_background_cam;
 	static evalue_def_t *last_evalue_def() { return &evd_background_cam; }
 };

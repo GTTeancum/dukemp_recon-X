@@ -53,28 +53,28 @@ ui_hdl_loadgame_e::~ui_hdl_loadgame_e()
 void ui_hdl_loadgame_e::handler()
 {
 	ui_handler_default_e::handler();
-	sub_a3ed0(false);
+	update_save_pictures(false);
 }
 
-bool ui_hdl_loadgame_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_loadgame_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (message == 5) {
 		if (id == 3) {
 			first = __max(0, __min(count, first - 4));
 			update_arrows();
 			update_games();
-			sub_a3ed0(true);
+			update_save_pictures(true);
 		} else if (id == 4) {
 			first = __max(0, __min(count, first + 4));
 			update_arrows();
 			update_games();
-			sub_a3ed0(true);
+			update_save_pictures(true);
 		} else if (id >= LOAD_BUTTON && id <= LOAD_BUTTON + 4) {
 			int index = get_selected();
 			if (index > -1) {
-				game_module->unk_48 = games[index].name;
-				if (game_module->field_84) {
+				game_module->selected_save_name = games[index].name;
+				if (game_module->is_replay_selection) {
 					cmd_execute("ui s menu_episode:screen:ui_hdl_episode ui/scripts/scr_episode.sc");
 				} else {
 					load_selected();
@@ -91,11 +91,11 @@ bool ui_hdl_loadgame_e::vf_64(int id, int message, void *data, void *extra)
 	return false;
 }
 
-bool ui_hdl_loadgame_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_hdl_loadgame_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	int step = 0;
 
-	ui_handler_default_e::vf_65(view, message, data, extra);
+	ui_handler_default_e::handle_view_message(view, message, data, extra);
 	if (view == window && message == 10) {
 		unsigned short key = *(unsigned short *)data;
 		if (key == 0xcb) {
@@ -106,18 +106,18 @@ bool ui_hdl_loadgame_e::vf_65(ui_view_e *view, int message, void *data, void *ex
 	}
 	for (int i = 0; i < 4; i++) {
 		if (step == 1) {
-			ui_view_e *button = window->vf_74(i + 200);
+			ui_view_e *button = window->find_view_by_id(i + 200);
 			if (button && window->selected_view == button) {
-				button = window->vf_74(i + 500);
+				button = window->find_view_by_id(i + 500);
 				if (button) {
 					window->set_focus(button);
 					return false;
 				}
 			}
 		} else if (step == -1) {
-			ui_view_e *button = window->vf_74(i + 500);
+			ui_view_e *button = window->find_view_by_id(i + 500);
 			if (button && window->selected_view == button) {
-				button = window->vf_74(i + 200);
+				button = window->find_view_by_id(i + 200);
 				if (button) {
 					window->set_focus(button);
 					return false;
@@ -128,42 +128,42 @@ bool ui_hdl_loadgame_e::vf_65(ui_view_e *view, int message, void *data, void *ex
 	return false;
 }
 
-void ui_hdl_loadgame_e::vf_70()
+void ui_hdl_loadgame_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
-	sub_a32f0();
+	ui_handler_default_e::on_window_show();
+	refresh_load_menu();
 }
 
-void ui_hdl_loadgame_e::sub_a32f0()
+void ui_hdl_loadgame_e::refresh_load_menu()
 {
 	for (int i = 0; i < 4; i++) {
-		ui_button_e *button = (ui_button_e *)window->vf_74(i + 200);
+		ui_button_e *button = (ui_button_e *)window->find_view_by_id(i + 200);
 		if (button) {
-			button->vf_85(false);
+			button->set_pushed(false);
 		}
-		button = (ui_button_e *)window->vf_74(i + 500);
+		button = (ui_button_e *)window->find_view_by_id(i + 500);
 		if (button) {
-			button->vf_85(false);
+			button->set_pushed(false);
 		}
 	}
-	ui_text_e *title = (ui_text_e *)window->vf_74(5);
+	ui_text_e *title = (ui_text_e *)window->find_view_by_id(5);
 	if (title) {
-		if (game_module->field_84) {
+		if (game_module->is_replay_selection) {
 			title->text = "<FONT FACE=main_buttons.font XSCALE=0.6 YSCALE=0.6><CENTER>@@i_replay@@</CENTER></FONT>";
 		} else {
 			title->text = "<FONT FACE=main_buttons.font XSCALE=0.6 YSCALE=0.6><CENTER>@@i_continue@@</CENTER></FONT>";
 		}
-		title->vf_83(1);
+		title->on_view_changed(1);
 	}
 	read_games();
 	update_arrows();
 	update_games();
 }
 
-void ui_hdl_loadgame_e::vf_69()
+void ui_hdl_loadgame_e::on_window_detach()
 {
-	ui_handler_default_e::vf_69();
-	sub_a3640();
+	ui_handler_default_e::on_window_detach();
+	clear_saved_games();
 }
 
 void ui_hdl_loadgame_e::read_games()
@@ -171,7 +171,7 @@ void ui_hdl_loadgame_e::read_games()
 	char names[5120];
 	int total;
 
-	sub_a3640();
+	clear_saved_games();
 	total = 0;
 	memset(names, 0, sizeof(names));
 	void *dir = vfs_open("save", 0, 0x1b6);
@@ -222,7 +222,7 @@ void ui_hdl_loadgame_e::read_games()
 	}
 }
 
-void ui_hdl_loadgame_e::sub_a3640()
+void ui_hdl_loadgame_e::clear_saved_games()
 {
 	first = 0;
 	count = 0;
@@ -264,29 +264,29 @@ void ui_hdl_loadgame_e::update_games()
 			char awards[256];
 
 			games[first + i].get_next_part(&episode, &part, -1, -1);
-			view = window->vf_74(i + 200);
+			view = window->find_view_by_id(i + 200);
 			if (view) {
 				view->set_active(true);
 			}
-			view = window->vf_74(i + 500);
+			view = window->find_view_by_id(i + 500);
 			if (view) {
-				view->vf_77(true);
+				view->set_visible(true);
 			}
-			view = window->vf_74(i + 600);
+			view = window->find_view_by_id(i + 600);
 			if (view) {
-				view->vf_77(true);
+				view->set_visible(true);
 			}
-			view = window->vf_74(i + 700);
+			view = window->find_view_by_id(i + 700);
 			if (view) {
-				view->vf_77(true);
+				view->set_visible(true);
 			}
-			view = window->vf_74(i + 800);
+			view = window->find_view_by_id(i + 800);
 			if (view) {
-				view->vf_77(true);
+				view->set_visible(true);
 			}
-			text = (ui_text_e *)window->vf_74(i + 300);
+			text = (ui_text_e *)window->find_view_by_id(i + 300);
 			if (text) {
-				text->vf_77(true);
+				text->set_visible(true);
 				strcpy(name, games[first + i].name);
 				strupr(name);
 				strcat(name, "<br>");
@@ -302,12 +302,12 @@ void ui_hdl_loadgame_e::update_games()
 					sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><COLOR VALUE=%08X>%s%s</FONT>", 0xffffcc99, name, episode_text);
 				}
 				text->text = str;
-				text->vf_83(1);
+				text->on_view_changed(1);
 			}
-			text = (ui_text_e *)window->vf_74(i + 400);
+			text = (ui_text_e *)window->find_view_by_id(i + 400);
 			if (text) {
 				get_powers_text(first + i, powers, sizeof(powers));
-				text->vf_77(true);
+				text->set_visible(true);
 				if (games[first + i].is_finished(games[first + i].difficulty)) {
 					sprintf(part_text, " <br>");
 				} else {
@@ -334,13 +334,13 @@ void ui_hdl_loadgame_e::update_games()
 					sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><RIGHT> <br><COLOR VALUE=%08X>%s<COLOR VALUE=%08X><br> <br><CENTER>@@i_no_parts_comp@@<br><COLOR VALUE=FFFFFFFF>%s</CENTER>", 0xffffcc99, part_text, 0xff5eb6e0, powers);
 				}
 				text->text = str;
-				text->vf_83(1);
+				text->on_view_changed(1);
 			}
 			get_awards_text(first + i, awards, sizeof(awards));
-			text = (ui_text_e *)window->vf_74(i + 800);
+			text = (ui_text_e *)window->find_view_by_id(i + 800);
 			if (text) {
 				text->text = awards;
-				text->vf_83(1);
+				text->on_view_changed(1);
 			}
 			sprintf(games[first + i].picture, "%s/game%02d.bmp", map_dir, i + 1);
 			games[first + i].load(SAVE_PICTURE);
@@ -348,45 +348,45 @@ void ui_hdl_loadgame_e::update_games()
 			reload_shader(str);
 		} else {
 			ui_view_e *view;
-			ui_text_e *text = (ui_text_e *)window->vf_74(i + 300);
+			ui_text_e *text = (ui_text_e *)window->find_view_by_id(i + 300);
 			if (text) {
 				sprintf(str, "<FONT FACE=smallhud.font XSCALE=0.625 YSCALE=0.625><COLOR VALUE=A0A0A0A0>@@i_empty@@</FONT>");
 				text->text = str;
-				text->vf_83(1);
+				text->on_view_changed(1);
 			}
-			view = window->vf_74(i + 400);
+			view = window->find_view_by_id(i + 400);
 			if (view) {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
-			view = window->vf_74(i + 200);
+			view = window->find_view_by_id(i + 200);
 			if (view) {
 				view->set_active(false);
 			}
-			view = window->vf_74(i + 500);
+			view = window->find_view_by_id(i + 500);
 			if (view) {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
-			view = window->vf_74(i + 600);
+			view = window->find_view_by_id(i + 600);
 			if (view) {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
-			view = window->vf_74(i + 100);
+			view = window->find_view_by_id(i + 100);
 			if (view) {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
-			view = window->vf_74(i + 700);
+			view = window->find_view_by_id(i + 700);
 			if (view) {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
-			view = window->vf_74(i + 800);
+			view = window->find_view_by_id(i + 800);
 			if (view) {
-				view->vf_77(false);
+				view->set_visible(false);
 			}
 		}
 	}
 }
 
-void ui_hdl_loadgame_e::sub_a3ed0(bool force)
+void ui_hdl_loadgame_e::update_save_pictures(bool force)
 {
 	for (int i = 0; i < 4; i++) {
 		if (first + i < count) {
@@ -395,9 +395,9 @@ void ui_hdl_loadgame_e::sub_a3ed0(bool force)
 			episode++;
 			part++;
 			int line = i + 1;
-			ui_view_e *button = window->vf_74(line + 99 + 100);
+			ui_view_e *button = window->find_view_by_id(line + 99 + 100);
 			if (button) {
-				ui_text_e *image = (ui_text_e *)window->vf_74(line + 99);
+				ui_text_e *image = (ui_text_e *)window->find_view_by_id(line + 99);
 				if (image) {
 					char str[1024];
 					bool found = false;
@@ -423,8 +423,8 @@ void ui_hdl_loadgame_e::sub_a3ed0(bool force)
 					}
 					if (strcmp(image->text.get_text(), str) || force) {
 						image->text = str;
-						image->vf_83(1);
-						image->vf_77(true);
+						image->on_view_changed(1);
+						image->set_visible(true);
 					}
 				}
 			}
@@ -480,19 +480,19 @@ void ui_hdl_loadgame_e::get_powers_text(int index, char *str, int size)
 	if (games[index].field_1b8 > 0.0f) {
 		strcat(text, "E");
 	}
-	if (games[index].field_1bc > 0.0f) {
+	if (games[index].has_mighty_boot > 0.0f) {
 		strcat(text, "F");
 	}
-	if (games[index].field_1c0 > 0.0f) {
+	if (games[index].has_mighty_duke > 0.0f) {
 		strcat(text, "G");
 	}
-	if (games[index].field_1c4 > 0.0f) {
+	if (games[index].x3000_unlocked > 0.0f) {
 		strcat(text, "H");
 	}
-	if (games[index].field_1c8 > 0.0f) {
+	if (games[index].wozma_defeated > 0.0f) {
 		strcat(text, "W");
 	}
-	if (games[index].unk_24[0] || games[index].unk_24[1] || games[index].unk_24[2]) {
+	if (games[index].cheats_used[0] || games[index].cheats_used[1] || games[index].cheats_used[2]) {
 		strcat(text, "I");
 	}
 	sprintf(str, "<FONT FACE=awards.font XSCALE=0.8 YSCALE=0.8>%s</FONT>", text);
@@ -503,42 +503,42 @@ void ui_hdl_loadgame_e::update_arrows()
 	ui_view_e *arrow;
 
 	if (count < 5) {
-		arrow = window->vf_74(3);
+		arrow = window->find_view_by_id(3);
 		if (arrow) {
 			arrow->set_active(false);
-			arrow->vf_77(false);
+			arrow->set_visible(false);
 		}
-		arrow = window->vf_74(4);
+		arrow = window->find_view_by_id(4);
 		if (arrow) {
 			arrow->set_active(false);
-			arrow->vf_77(false);
+			arrow->set_visible(false);
 		}
 		return;
 	}
 	if (first > 0) {
-		arrow = window->vf_74(3);
+		arrow = window->find_view_by_id(3);
 		if (arrow) {
 			arrow->set_active(true);
-			arrow->vf_77(true);
+			arrow->set_visible(true);
 		}
 	} else {
-		arrow = window->vf_74(3);
+		arrow = window->find_view_by_id(3);
 		if (arrow) {
 			arrow->set_active(false);
-			arrow->vf_77(false);
+			arrow->set_visible(false);
 		}
 	}
 	if (first < count - 4) {
-		arrow = window->vf_74(4);
+		arrow = window->find_view_by_id(4);
 		if (arrow) {
 			arrow->set_active(true);
-			arrow->vf_77(true);
+			arrow->set_visible(true);
 		}
 	} else {
-		arrow = window->vf_74(4);
+		arrow = window->find_view_by_id(4);
 		if (arrow) {
 			arrow->set_active(false);
-			arrow->vf_77(false);
+			arrow->set_visible(false);
 		}
 	}
 }
@@ -558,13 +558,13 @@ int ui_hdl_loadgame_e::get_selected()
 	int line = -1;
 
 	for (int i = 0; i < 4; i++) {
-		ui_button_e *button = (ui_button_e *)window->vf_74(i + 200);
-		if (button && button->vf_84()) {
+		ui_button_e *button = (ui_button_e *)window->find_view_by_id(i + 200);
+		if (button && button->is_pushed()) {
 			line = i;
 			break;
 		}
-		button = (ui_button_e *)window->vf_74(i + 500);
-		if (button && button->vf_84()) {
+		button = (ui_button_e *)window->find_view_by_id(i + 500);
+		if (button && button->is_pushed()) {
 			line = i;
 			break;
 		}

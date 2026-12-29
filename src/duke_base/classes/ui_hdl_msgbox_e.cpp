@@ -21,49 +21,49 @@ ui_hdl_msgbox_e::~ui_hdl_msgbox_e()
 {
 }
 
-void ui_hdl_msgbox_e::vf_70()
+void ui_hdl_msgbox_e::on_window_show()
 {
 	char str[512];
 	game_base_proc_t *game = game_module->game;
 
-	ui_handler_default_e::vf_70();
-	ui_text_e *question = (ui_text_e *)window->vf_74(1);
+	ui_handler_default_e::on_window_show();
+	ui_text_e *question = (ui_text_e *)window->find_view_by_id(1);
 	if (question) {
 		sprintf(str, "<FONT FACE=help.font><CENTER>%s</CENTER></FONT>", game->message_text.get_text());
 		question->text = str;
-		question->vf_83(1);
+		question->on_view_changed(1);
 	}
-	ui_button_e *button = (ui_button_e *)window->vf_74(3);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(3);
 	if (button) {
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=1.3 YSCALE=1.3>%s</FONT>", game->message_yes.get_text());
 		button->s_pml = str;
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=1.3 YSCALE=1.3 TYPE=1>%s</FONT>", game->message_yes.get_text());
 		button->s2_pml = str;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
-	button = (ui_button_e *)window->vf_74(2);
+	button = (ui_button_e *)window->find_view_by_id(2);
 	if (button) {
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=1.3 YSCALE=1.3>%s</FONT>", game->message_no.get_text());
 		button->s_pml = str;
 		sprintf(str, "<FONT FACE=main_buttons.font XSCALE=1.3 YSCALE=1.3 TYPE=1>%s</FONT>", game->message_no.get_text());
 		button->s2_pml = str;
-		button->vf_83(1);
+		button->on_view_changed(1);
 	}
-	ui_view_e *focus = window->vf_74(3);
+	ui_view_e *focus = window->find_view_by_id(3);
 	if (focus) {
 		window->set_focus(focus);
 	}
 	accepted = false;
 }
 
-void ui_hdl_msgbox_e::vf_71()
+void ui_hdl_msgbox_e::on_window_hide()
 {
 	game_base_proc_t *game = game_module->game;
 
-	ui_handler_default_e::vf_71();
-	game_module->game->sub_e0ae0(game_module->game->mode_after);
+	ui_handler_default_e::on_window_hide();
+	game_module->game->set_next_mode(game_module->game->mode_after);
 	if (game_module->game->next_mode == 7) {
-		game_module->game->sub_e4a20(false);
+		game_module->game->set_maps_asleep(false);
 	}
 	if (!accepted && game->message_no_command.get_length() > 0) {
 		cmd_execute(game->message_no_command.get_text());
@@ -72,16 +72,16 @@ void ui_hdl_msgbox_e::vf_71()
 	}
 }
 
-bool ui_hdl_msgbox_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_msgbox_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (message == 5) {
 		switch (id) {
 		case 2:
-			sub_a4b70();
+			decline_message();
 			return false;
 		case 3:
-			sub_a4b40();
+			accept_message();
 			return false;
 		default:
 			return false;
@@ -91,26 +91,26 @@ bool ui_hdl_msgbox_e::vf_64(int id, int message, void *data, void *extra)
 	}
 }
 
-bool ui_hdl_msgbox_e::vf_65(ui_view_e *view, int message, void *data, void *extra)
+bool ui_hdl_msgbox_e::handle_view_message(ui_view_e *view, int message, void *data, void *extra)
 {
 	game_base_proc_t *game = game_module->game;
 
-	ui_handler_default_e::vf_65(view, message, data, extra);
+	ui_handler_default_e::handle_view_message(view, message, data, extra);
 	if (message == 10) {
 		unsigned short code = *(unsigned short *)data;
 		const char *key = inp_trigger(code)->key;
 		if (!stricmp(key, "Y")) {
-			sub_a4b40();
+			accept_message();
 		} else if (game->message_key.get_length() > 0 && !stricmp(key, game->message_key.get_text())) {
-			sub_a4b40();
+			accept_message();
 		} else if (!stricmp(key, "N")) {
-			sub_a4b70();
+			decline_message();
 		}
 	}
 	return false;
 }
 
-void ui_hdl_msgbox_e::sub_a4b40()
+void ui_hdl_msgbox_e::accept_message()
 {
 	if (window->is_visible()) {
 		accepted = true;
@@ -118,14 +118,14 @@ void ui_hdl_msgbox_e::sub_a4b40()
 	}
 }
 
-void ui_hdl_msgbox_e::sub_a4b70()
+void ui_hdl_msgbox_e::decline_message()
 {
 	if (window->is_visible()) {
 		cmd_execute("escape");
 	}
 }
 
-bool ui_hdl_msgbox_e::vf_75()
+bool ui_hdl_msgbox_e::use_horizontal_tab_keys()
 {
 	return true;
 }

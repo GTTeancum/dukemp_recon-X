@@ -3,7 +3,7 @@
 #include "game/menu_command.h"
 #include "game/weapon_states.h"
 #include "game/gen/actor_proj_pc_rocket_e.h"
-#include "game/gen/class_12da78.h"
+#include "game/gen/actor_projectile_e.h"
 #include "game/gen/actor_explo_e.h"
 #include "game/gen/boss_porkchopper_e.h"
 #include "game/gen/jet_exhaust_e.h"
@@ -20,7 +20,7 @@ const char *classname_actor_proj_pc_rocket = "actor_proj_pc_rocket";
 
 actor_proj_pc_rocket_e::actor_proj_pc_rocket_e()
 {
-	field_bd4 = 0;
+	engine_sound = 0;
 	exhaust = 0;
 	chopper = 0;
 	gravity_disabled = true;
@@ -32,15 +32,15 @@ actor_proj_pc_rocket_e::~actor_proj_pc_rocket_e()
 
 void actor_proj_pc_rocket_e::init()
 {
-	class_12da78::init();
+	actor_projectile_e::init();
 	hit = false;
 	falling = false;
 	explode_time = 0.0;
 	death_time = 0.0;
 	mass.coll_matcher.deny_superset(2, 0x20000000, false);
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
-	field_bd4 = snd_new("sounds/e01/monst/chopper-fire-rocket.ogg", 5, server);
-	snd_distances(field_bd4, 300.0f, 1000.0f);
+	engine_sound = snd_new("sounds/e01/monst/chopper-fire-rocket.ogg", 5, server);
+	snd_distances(engine_sound, 300.0f, 1000.0f);
 	for (entity_base_t *child = child_list; child; child = child->next_in_context) {
 		if (stricmp(child->name, "jet_exhaust") == 0) {
 			exhaust = (jet_exhaust_e *)child;
@@ -51,18 +51,18 @@ void actor_proj_pc_rocket_e::init()
 
 void actor_proj_pc_rocket_e::destroy()
 {
-	class_12da78::destroy();
-	if (field_bd4) {
-		snd_delete(field_bd4);
-		field_bd4 = 0;
+	actor_projectile_e::destroy();
+	if (engine_sound) {
+		snd_delete(engine_sound);
+		engine_sound = 0;
 	}
 }
 
 // The linker folded this copy with actor_proj_homing_grenade_e::draw (0x4f980).
 void actor_proj_pc_rocket_e::draw(const vec3_t &camera)
 {
-	class_12da78::draw(camera);
-	if (game_module->sub_e6eb0()) {
+	actor_projectile_e::draw(camera);
+	if (game_module->get_debug_level()) {
 		matrix_t m;
 		vec3_t rotation;
 		vec3_t last;
@@ -103,25 +103,25 @@ void actor_proj_pc_rocket_e::draw(const vec3_t &camera)
 
 void actor_proj_pc_rocket_e::c_handler()
 {
-	class_12da78::c_handler();
+	actor_projectile_e::c_handler();
 	if (hit == true && explode_time == 0.0) {
-		vf_136();
+		detonate();
 		return;
 	}
-	if (field_bd4) {
-		snd_position(field_bd4, get_world_pos());
-		if (!snd_playing(field_bd4))
-			snd_play(field_bd4);
+	if (engine_sound) {
+		snd_position(engine_sound, get_world_pos());
+		if (!snd_playing(engine_sound))
+			snd_play(engine_sound);
 	}
 	if (falling)
-		sub_4c250();
+		update_rocket_arc();
 	if (explode_time != 0.0 && server->loc_time - explode_time > 2.0 && !replicated)
 		srv_kill(server, this);
 	if (death_time != 0.0 && server->loc_time > death_time)
 		srv_kill(server, this);
 }
 
-void actor_proj_pc_rocket_e::sub_4c250()
+void actor_proj_pc_rocket_e::update_rocket_arc()
 {
 	if (!hidden) {
 		if (launch_position.dist_squared(get_world_pos()) >= rise_distance_squared) {
@@ -150,8 +150,8 @@ void actor_proj_pc_rocket_e::sub_4c250()
 	}
 }
 
-// The rocket starts to fall on the target; it notes how far from here the start of the fall lies.
-void actor_proj_pc_rocket_e::sub_4c3f0(vec3_t start, vec3_t target, float time, float speed)
+// The rocket will fall on the target once it has risen and waited; it notes how far from here the start of the fall lies.
+void actor_proj_pc_rocket_e::schedule_descent(vec3_t start, vec3_t target, float time, float speed)
 {
 	hidden = false;
 	fall_time = time;
@@ -165,27 +165,27 @@ void actor_proj_pc_rocket_e::sub_4c3f0(vec3_t start, vec3_t target, float time, 
 
 void actor_proj_pc_rocket_e::touch(colldesc_t *c)
 {
-	class_12da78::touch(c);
-	if (c->field_34)
+	actor_projectile_e::touch(c);
+	if (c->is_forward_contact)
 		hit = true;
 }
 
 void actor_proj_pc_rocket_e::physics()
 {
 	actor_mover_e::physics();
-	sub_38fc0(&mass.coll_matcher);
-	sub_38fc0(&mass.stop_matcher);
+	apply_ignored_contacts(&mass.coll_matcher);
+	apply_ignored_contacts(&mass.stop_matcher);
 }
 
-void actor_proj_pc_rocket_e::vf_136()
+void actor_proj_pc_rocket_e::detonate()
 {
 	if (pending_signal)
 		return;
-	vf_135(damage_radius, damage, 0);
-	entity_t *entity = game_module->sub_e9120(server, classname_actor_explo, 0);
+	apply_blast_damage(damage_radius, damage, 0);
+	entity_t *entity = game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (entity) {
 		actor_explo_e *explo = (actor_explo_e *)entity;
-		explo->vf_132("Effect 1");
+		explo->set_explosion_type("Effect 1");
 		explo->init();
 		explo->mass.r_position = mass.r_position;
 	}

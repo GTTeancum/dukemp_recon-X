@@ -10,14 +10,14 @@
 
 class sprite_t {  // size 0x2c
 public:
-	char unk_0[0x28];
+	char draw_data[0x28];
 	particle_t *particle;  // 0x28
 };
 
 class particle_t {  // size 0x38
 public:
 	sprite_t *sprite;  // 0x0
-	char unk_4[0x2c];
+	char simulation_state[0x2c];
 	particle_t *next;  // 0x30
 	particle_t *prev;  // 0x34
 };

@@ -1,4 +1,4 @@
-// mover_sub_train_car: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// mover_sub_train_car: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MOVER_SUB_TRAIN_CAR_E_H
 #define GAME_MOVER_SUB_TRAIN_CAR_E_H
 #include "game/gen/mover_sub_e.h"

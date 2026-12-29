@@ -26,9 +26,9 @@ struct bone_data {                                               // 0xca5e0500
 };
 
 struct bone_box_data {                                           // 0xca5e0502
-	real32 field_0;                                              // 0x00
+	real32 radius;                                              // 0x00
 	uint32 field_4[3];                                           // 0x04
-	vector3 field_10;                                            // 0x10
+	vector3 box_extent;                                            // 0x10
 };
 
 struct mesh_data {                                               // 0xca5e0600
@@ -110,8 +110,8 @@ bool ReadSkeleton(mesh_store &Meshes, skeleton &Skeleton, texture_store &Texture
 	bool Result = false;
 	matrix3 const &Axes = File.GetOrigin().GetAxes();
 	vector3 const &Origin = File.GetOrigin().GetOrigin();
-	Skeleton.field_7c = Origin;
-	Skeleton.field_88 = Axes;
+	Skeleton.source_origin = Origin;
+	Skeleton.file_axes = Axes;
 	texture_map TextureMap;
 	Textures.Read(File, TextureMap);
 	triangle_groups *Groups = File.GetTriangles(1);
@@ -172,8 +172,8 @@ void ReadBones(skeleton &Skeleton, granny_file &File, section_0c00 &Source)
 				}
 				uint32 Number = Names->GetNumber(Index);
 				Bone.Name = GetObjectName(File, Number);
-				Bone.field_4 = GetFileName(File, Number);
-				Bone.field_8 = GetDescription(File, Number);
+				Bone.file_name = GetFileName(File, Number);
+				Bone.description = GetDescription(File, Number);
 			}
 		}
 	}
@@ -215,8 +215,8 @@ void ReadShape(granny_file &File, skeleton &Skeleton, mesh_store &Meshes, triang
 	section_0c03 *Boxes = Source.GetSecond(Index);
 	uint32 CornerCount = CountTriangles(Groups, Index);
 	uint32 TriangleCount = Shape.GetTriangleCount();
-	Mesh.GetPointer()->field_38.Allocate(TriangleCount * 3);
-	uint16 *Corner = Mesh.GetPointer()->field_38.Begin();
+	Mesh.GetPointer()->triangle_point_indices.Allocate(TriangleCount * 3);
+	uint16 *Corner = Mesh.GetPointer()->triangle_point_indices.Begin();
 	for (uint32 Triangle = 0; Triangle < TriangleCount; ++Triangle) {
 		*Corner++ = (uint16)Shape.GetPointNumber(Triangle, 0);
 		*Corner++ = (uint16)Shape.GetPointNumber(Triangle, 1);
@@ -228,12 +228,12 @@ void ReadShape(granny_file &File, skeleton &Skeleton, mesh_store &Meshes, triang
 		uint32 Room = Points->GetPointCount() + CornerCount * 3;
 		Mesh.GetPointer()->Points.Allocate(Room);
 		Mesh.GetPointer()->Normals.Allocate(Room);
-		Mesh.GetPointer()->field_28.Allocate(Room);
-		Mesh.GetPointer()->field_30.Allocate(Room);
+		Mesh.GetPointer()->texcoords.Allocate(Room);
+		Mesh.GetPointer()->vertex_colors.Allocate(Room);
 		growing_array<uint32> Chain(Room, Unused);
 		PointCount = Points->GetPointCount();
-		Mesh.GetPointer()->field_68.Allocate(Groups.GetCount());
-		Mesh.GetPointer()->field_68.Fill(0);
+		Mesh.GetPointer()->mesh_cookies.Allocate(Groups.GetCount());
+		Mesh.GetPointer()->mesh_cookies.Fill(0);
 		for (uint32 GroupIndex = 0; GroupIndex < Groups.GetCount(); ++GroupIndex) {
 			triangle_group *Group = Groups.GetGroup(GroupIndex);
 			if (Group && Index == Group->GetPart()) {
@@ -241,13 +241,13 @@ void ReadShape(granny_file &File, skeleton &Skeleton, mesh_store &Meshes, triang
 				if (Material) {
 					Mesh.GetPointer()->Triangles.Append(array<uint16>());
 					Mesh.GetPointer()->Triangles.Last().Allocate(Group->GetCount() * 3);
-					++Skeleton.field_5c;
+					++Skeleton.triangle_list_count;
 					uint32 Set;
 					uint32 Texture;
-					uint32 field_8;
-					if (Material->GetNumbers(Set, Texture, field_8)) {
+					uint32 texcoord_set;
+					if (Material->GetNumbers(Set, Texture, texcoord_set)) {
 						SkeletonMesh.Textures.Append(*Textures.Find(Texture));
-						AddTriangles(*Mesh.GetPointer(), Chain, *Group, Shape, *Points, true, field_8, vector3(Zero), true, Set, vector3(Zero), Mesh.GetPointer()->Triangles.Last().Begin(), PointCount);
+						AddTriangles(*Mesh.GetPointer(), Chain, *Group, Shape, *Points, true, texcoord_set, vector3(Zero), true, Set, vector3(Zero), Mesh.GetPointer()->Triangles.Last().Begin(), PointCount);
 					} else {
 						SkeletonMesh.Textures.Append(*Textures.Find(0));
 						vector4 Color(1.0f, 1.0f, 1.0f, 1.0f);
@@ -259,20 +259,20 @@ void ReadShape(granny_file &File, skeleton &Skeleton, mesh_store &Meshes, triang
 		}
 		Mesh.GetPointer()->Points.Resize(PointCount, true);
 		Mesh.GetPointer()->Normals.Resize(PointCount, true);
-		Mesh.GetPointer()->field_28.Resize(PointCount, true);
-		Mesh.GetPointer()->field_30.Resize(PointCount, true);
+		Mesh.GetPointer()->texcoords.Resize(PointCount, true);
+		Mesh.GetPointer()->vertex_colors.Resize(PointCount, true);
 		for (uint32 BoxIndex = 0; BoxIndex < Boxes->GetCount(); ++BoxIndex) {
 			section_0c0a *Box = Boxes->GetPart(BoxIndex);
 			bone &Bone = Skeleton.Bones[Box->Get0()];
 			real32 Size = Box->Get4();
-			Bone.field_c = Maximum(Size, Bone.field_c);
+			Bone.radius = Maximum(Size, Bone.radius);
 			vector3 const &From = Box->Get8();
 			vector3 const &To = Box->Get14();
 			// The inner parentheses of the first line are needed: without them the compiler orders one load differently.
 			for (uint32 Axis = 0; Axis < 3; ++Axis) {
 				if (From[Axis] < To[Axis]) {
-					Bone.field_10[Axis] = Maximum(Bone.field_10[Axis], ((real32)fabs(From[Axis])));
-					Bone.field_10[Axis] = Maximum(Bone.field_10[Axis], (real32)fabs(To[Axis]));
+					Bone.box_extent[Axis] = Maximum(Bone.box_extent[Axis], ((real32)fabs(From[Axis])));
+					Bone.box_extent[Axis] = Maximum(Bone.box_extent[Axis], (real32)fabs(To[Axis]));
 				}
 			}
 			Mesh.GetPointer()->Bones.Append(mesh_bone());
@@ -363,8 +363,8 @@ uint32 FindPoint(mesh &Mesh, growing_array<uint32> &Chain, uint32 &PointCount, u
 			}
 			(vector3 &)Mesh.Points[Index] = Point;
 			(vector3 &)Mesh.Normals[Index] = Normal;
-			(vector3 &)Mesh.field_28[Index] = First;
-			(vector3 &)Mesh.field_30[Index] = Second;
+			(vector3 &)Mesh.texcoords[Index] = First;
+			(vector3 &)Mesh.vertex_colors[Index] = Second;
 			break;
 		}
 	}
@@ -373,7 +373,7 @@ uint32 FindPoint(mesh &Mesh, growing_array<uint32> &Chain, uint32 &PointCount, u
 
 bool IsSamePoint(mesh &Mesh, uint32 Index, vector3 const &Point, vector3 const &Normal, vector3 const &First, vector3 const &Second)
 {
-	return Mesh.Points[Index] == Point && Mesh.Normals[Index] == Normal && Mesh.field_28[Index] == First && Mesh.field_30[Index] == Second;
+	return Mesh.Points[Index] == Point && Mesh.Normals[Index] == Normal && Mesh.texcoords[Index] == First && Mesh.vertex_colors[Index] == Second;
 }
 
 bool operator==(vector3 A, vector3 B)
@@ -438,8 +438,8 @@ uint32 ReadBone(skeleton &Skeleton, section const &Section, bone_data const &Dat
 	uint32 Index = Data.Index;
 	bone &Bone = Skeleton.Bones[Index];
 	Bone.Name = Section.GetString(Data.Names[0]);
-	Bone.field_4 = Section.GetString(Data.Names[1]);
-	Bone.field_8 = Section.GetString(Data.Names[2]);
+	Bone.file_name = Section.GetString(Data.Names[1]);
+	Bone.description = Section.GetString(Data.Names[2]);
 	transform &Rest = Bone.Rest;
 	Rest.Position = vector3(Data.Position);
 	Rest.Rotation = quaternion(Data.Rotation);
@@ -465,10 +465,10 @@ uint32 ReadBone(skeleton &Skeleton, section const &Section, bone_data const &Dat
 void ReadBoneBox(skeleton &Skeleton, uint32 BoneIndex, bone_box_data const &Data)
 {
 	bone &Bone = Skeleton.Bones[BoneIndex];
-	Bone.field_c = Data.field_0;
-	Bone.field_10[0] = Data.field_10[0];
-	Bone.field_10[1] = Data.field_10[1];
-	Bone.field_10[2] = Data.field_10[2];
+	Bone.radius = Data.radius;
+	Bone.box_extent[0] = Data.box_extent[0];
+	Bone.box_extent[1] = Data.box_extent[1];
+	Bone.box_extent[2] = Data.box_extent[2];
 }
 
 uint32 ReadMesh(skeleton &Skeleton, mesh_store &Meshes, section const &Section, mesh_data const &Data)
@@ -506,8 +506,8 @@ void ReadComponent(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, component
 	switch (Data.Kind & 0xff000000) {
 		case 0x00000000: Points = &Lock.GetObject()->Points; break;
 		case 0x01000000: Points = &Lock.GetObject()->Normals; break;
-		case 0x02000000: Points = &Lock.GetObject()->field_28; break;
-		case 0x03000000: Points = &Lock.GetObject()->field_30; break;
+		case 0x02000000: Points = &Lock.GetObject()->texcoords; break;
+		case 0x03000000: Points = &Lock.GetObject()->vertex_colors; break;
 	}
 	if (Points) {
 		uint32 Count = Data.Count;
@@ -535,9 +535,9 @@ void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_m
 	uint32 Number = Data.Kind & 0x00ffffff;
 	switch (Data.Kind & 0xff000000) {
 		case 0x00000000: {
-			Mesh->field_38.Allocate(Data.Count);
+			Mesh->triangle_point_indices.Allocate(Data.Count);
 			for (uint32 Index = 0; Index < Data.Count; ++Index) {
-				Mesh->field_38[Index] = (uint16)Value[Index];
+				Mesh->triangle_point_indices[Index] = (uint16)Value[Index];
 			}
 			break;
 		}
@@ -545,16 +545,16 @@ void ReadTriangles(skeleton &Skeleton, uint32 MeshIndex, mesh_store &, texture_m
 			reference<texture> *Texture = Textures.Find(Number);
 			if (Data.Count > 0 && Texture) {
 				Mesh->Triangles.SetCount(Mesh->Triangles.GetCount() + 1);
-				Mesh->field_68.Allocate(Mesh->Triangles.GetCount() + 1);
-				Mesh->field_68.Fill(0);
+				Mesh->mesh_cookies.Allocate(Mesh->Triangles.GetCount() + 1);
+				Mesh->mesh_cookies.Fill(0);
 				Mesh->Triangles.Last().Allocate(Data.Count * 3);
 				uint32 const *Triangle = Data.GetValues();
 				for (uint32 Index = 0; Index < Data.Count; ++Index, ++Triangle) {
-					Mesh->Triangles.Last()[Index * 3 + 0] = Mesh->field_38[*Triangle * 3 + 0];
-					Mesh->Triangles.Last()[Index * 3 + 1] = Mesh->field_38[*Triangle * 3 + 1];
-					Mesh->Triangles.Last()[Index * 3 + 2] = Mesh->field_38[*Triangle * 3 + 2];
+					Mesh->Triangles.Last()[Index * 3 + 0] = Mesh->triangle_point_indices[*Triangle * 3 + 0];
+					Mesh->Triangles.Last()[Index * 3 + 1] = Mesh->triangle_point_indices[*Triangle * 3 + 1];
+					Mesh->Triangles.Last()[Index * 3 + 2] = Mesh->triangle_point_indices[*Triangle * 3 + 2];
 				}
-				++Skeleton.field_5c;
+				++Skeleton.triangle_list_count;
 				Skeleton.Meshes[MeshIndex].Textures.Append(*Texture);
 			}
 			break;

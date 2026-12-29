@@ -304,7 +304,7 @@ class Game:
         if not self.until(lambda: self.in_level('e08p03_a02'), 40): raise Dead(f'no way back: {self.game()}')
         return f'health {full}, {t:.0f} s, hurts the player {len(hurt)} times by {sorted(set(map(round, hurt)))}, skies {sorted(sky)}, back in e08p03_a02 at {self.player()["pos"]}'
     def wozma(self):
-        """The last part once more, after all nukes of the hardest game: the next nuke opens another way in it (actor_player_e::sub_79b90; the results of a part count when it has ended)"""
+        """The last part once more, after all nukes of the hardest game: the next nuke opens another way in it (actor_player_e::collect_nukes; the results of a part count when it has ended)"""
         self.film(); t = self.named('auto_track1', 'game_track_auto')
         if not self.until(lambda: self.pins(t.uid).get('area_active'), 5): raise Dead('the way to the hidden one is closed')
         w = self.named('wozma', 'map_change'); self.ride(t, self.spots(w.uid)[0][0]); self.arrive('e08p03_a02', 'e08p03_a04'); return self.boss_wozma()
@@ -325,7 +325,7 @@ class Game:
             if turn % 8 == 1:
                 ground = [s for s in (self.near((e.pos[0] + dx, y, -7296), 40) for dx in range(-250, 251, 50) for y in (-4400, -4350)) if s and s[3]]
                 if ground: s = min(ground, key=lambda s: abs(s[1][0] - e.pos[0])); self.place(s[1], 270.0 if s[1][0] < e.pos[0] else 90.0)
-            # Every hit puts the moment off when the wires break (vf_102 sets break_time again): he stops shooting now and then
+            # Every hit puts the moment off when the wires break (take_damage sets break_time again): he stops shooting now and then
             if self.frames - quiet > 200 and e.health == mark or e.state == 2:
                 self.up(); self.place((592, -4430, -7296), 270.0); self.step(200); quiet = self.frames; continue
             if e.health != mark: mark, quiet = e.health, self.frames

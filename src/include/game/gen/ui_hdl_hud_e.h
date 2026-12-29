@@ -1,4 +1,4 @@
-// ui_hdl_hud: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_hdl_hud: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HDL_HUD_E_H
 #define GAME_UI_HDL_HUD_E_H
 #include "game/gen/ui_handler_default_e.h"
@@ -23,13 +23,13 @@ public:
 	ui_hdl_hud_e();
 	virtual ~ui_hdl_hud_e();
 	virtual void handler();
-	virtual void vf_68();
-	virtual void vf_70();
-	void sub_a12e0(const char *text, int line);	// line of the map information
-	void sub_a1350();	// clear the map information
-	void sub_a2840(bool on);	// show all views
-	bool sub_a2890(int ammo);	// has the player a weapon with this ammunition?
-	unsigned int sub_a28d0(unsigned int from, unsigned int to, float t);	// colour between two others
+	virtual void on_window_attach();
+	virtual void on_window_show();
+	void set_map_info_line(const char *text, int line);	// 0xa12e0: line of the map information
+	void clear_map_info();	// 0xa1350: clear the map information
+	void set_hud_children_visible(bool on);	// 0xa2840: show all views
+	bool has_weapon_for_ammo(int ammo);	// 0xa2890: has the player a weapon with this ammunition?
+	unsigned int blend_color(unsigned int from, unsigned int to, float t);	// 0xa28d0: colour between two others
 };
 
 #endif

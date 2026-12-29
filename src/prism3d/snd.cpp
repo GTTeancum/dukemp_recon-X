@@ -273,10 +273,10 @@ snd_element_t *snd_alloc()
 	e->min_distance = listener.min_distance;
 	e->max_distance = listener.max_distance;
 	e->rate = 1.0f;
-	e->unk_4c = 0;
+	e->sample_rate = 0;
 	e->occlusion = 0;
 	e->obstruction = 0;
-	e->unk_58 = 1.0f;
+	e->priofactor = 1.0f;
 	e->unk_5c = 0;
 	e->tag = -1;
 	return e;

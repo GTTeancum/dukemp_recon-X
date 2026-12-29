@@ -1,7 +1,7 @@
-// actor_forcefield: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// actor_forcefield: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_ACTOR_FORCEFIELD_E_H
 #define GAME_ACTOR_FORCEFIELD_E_H
-#include "game/gen/class_137000.h"
+#include "game/gen/actor_base_e.h"
 #include "game/game_types.h"
 
 struct skmod_anim_t;	// loaded animation (skmod.cpp)
@@ -32,7 +32,7 @@ public:
 	virtual ~ff_hit_t() { }
 };
 
-class actor_forcefield_e : public class_137000 {	// size 0xf08
+class actor_forcefield_e : public actor_base_e {	// size 0xf08
 public:
 	bool active;	// 0xa64
 	c_item_t *model;	// 0xa68

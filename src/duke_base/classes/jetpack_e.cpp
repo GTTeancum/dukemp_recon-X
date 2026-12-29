@@ -12,7 +12,7 @@ const char *classname_jetpack = "jetpack";
 
 jetpack_e::jetpack_e()
 {
-	vf_98(vec3_t(32.0f, 32.0f, 32.0f));
+	set_dimensions(vec3_t(32.0f, 32.0f, 32.0f));
 	stays = 1;
 }
 
@@ -22,13 +22,13 @@ jetpack_e::~jetpack_e()
 
 int jetpack_e::pick_up(actor_player_e *player)
 {
-	player->sub_792f0(GIVE_JETPACK, 0, 0, true, true);
-	return class_132820::pick_up(player);
+	player->send_give_event(GIVE_JETPACK, 0, 0, true, true);
+	return powerup_e::pick_up(player);
 }
 
 void jetpack_e::c_handler()
 {
-	class_132820::c_handler();
+	powerup_e::c_handler();
 	if (pick_up_time > 0.0f && get_time() - pick_up_time > max_power[0]) {
 		if (respawn_state == 0) {
 			start_respawn();
@@ -41,7 +41,7 @@ void jetpack_e::c_handler()
 
 void jetpack_e::init()
 {
-	class_132820::init();
+	powerup_e::init();
 	if (model_inst) {
 		int count = skmod_get_part_count(model_inst);
 		for (int i = 0; i < count; i++) {

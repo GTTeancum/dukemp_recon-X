@@ -1,4 +1,4 @@
-// fade_to_black: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// fade_to_black: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_FADE_TO_BLACK_E_H
 #define GAME_FADE_TO_BLACK_E_H
 #include "game/game.h"
@@ -8,7 +8,7 @@ extern const char *classname_fade_to_black;
 class fade_to_black_e : public object_e {	// size 0xaf0
 public:
 	float fadetime;	// 0xa14
-	float field_a18;	// 0xa18
+	float fade_remaining;	// 0xa18
 	int fadetype;	// 0xa1c
 	pin_t trigger;	// 0xa20
 	pin_t finished;	// 0xa88

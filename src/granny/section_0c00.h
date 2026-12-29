@@ -8,10 +8,10 @@ template <class T> struct tvector3;
 typedef tvector3<real32> vector3;                                // no vector_types.h here: the original unit has only the six constants of granny_types.h
 
 struct section_0c0a_data {
-	uint32 field_0;
-	real32 field_4;
-	real32 field_8[3];
-	real32 field_14[3];
+	uint32 bone_index;
+	real32 radius;
+	real32 box_minimum[3];
+	real32 box_maximum[3];
 };
 
 class section_0c08 {                                             // 0x14 bytes

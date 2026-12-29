@@ -12,22 +12,22 @@
 void player_state_2_t::enter(actor_player_e *p, int previous)
 {
 	player_state_0_t::enter(p, previous);
-	p->sub_77800(true);
-	p->sub_77620(11);
+	p->clear_movement(true);
+	p->request_additive_anim(11);
 }
 
 void player_state_2_t::leave(actor_player_e *p, int next)
 {
 	player_state_0_t::leave(p, next);
-	p->sub_77620(0);
+	p->request_additive_anim(0);
 }
 
 void player_state_2_t::think(actor_player_e *p)
 {
 	player_state_0_t::think(p);
-	if (p->field_c1c == 11 && sub_89160(p->model_inst, p->field_c60) <= 0.0f) {
-		p->sub_775d0(3);
-		if (p->field_111c->health <= 0)
-			p->sub_79e70(0, 0, -1.0f);
+	if (p->additive_state == 11 && get_anim_time_left(p->model_inst, p->additive_anims) <= 0.0f) {
+		p->set_state(3);
+		if (p->live_stats->health <= 0)
+			p->start_death_sequence(0, 0, -1.0f);
 	}
 }

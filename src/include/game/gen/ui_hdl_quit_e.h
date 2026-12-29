@@ -1,4 +1,4 @@
-// ui_hdl_quit: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ui_hdl_quit: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_UI_HDL_QUIT_E_H
 #define GAME_UI_HDL_QUIT_E_H
 #include "game/gen/ui_handler_default_e.h"
@@ -9,10 +9,10 @@ public:
 	ui_hdl_quit_e();
 	virtual ~ui_hdl_quit_e();
 	virtual void handler();
-	virtual bool vf_64(int id, int message, void *data, void *extra);
-	virtual bool vf_65(ui_view_e *view, int message, void *data, void *extra);
-	virtual void vf_70();
-	virtual bool vf_75();
+	virtual bool handle_view_id_message(int id, int message, void *data, void *extra);
+	virtual bool handle_view_message(ui_view_e *view, int message, void *data, void *extra);
+	virtual void on_window_show();
+	virtual bool use_horizontal_tab_keys();
 };
 
 #endif

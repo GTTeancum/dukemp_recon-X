@@ -1,9 +1,9 @@
-// mover_lin: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// mover_lin: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_MOVER_LIN_E_H
 #define GAME_MOVER_LIN_E_H
-#include "game/gen/class_145ea0.h"
+#include "game/gen/map_object_e.h"
 
-class mover_lin_e : public class_145ea0 {	// size 0xd04
+class mover_lin_e : public map_object_e {	// size 0xd04
 public:
 	vec3_t *way_point;	// 0xb08
 	vec3_t *way_rot;	// 0xb0c
@@ -17,9 +17,9 @@ public:
 	pin_t point_signal;	// 0xb8c
 	pin_t pos_signal;	// 0xbf4
 	pin_t running;	// 0xc5c
-	int field_cc4;	// 0xcc4
-	int field_cc8;	// 0xcc8
-	bool field_ccc;	// 0xccc
+	int from_point;	// 0xcc4
+	int to_point;	// 0xcc8
+	bool is_forward;	// 0xccc
 	vec3_t dir;	// 0xcd0
 	float remaining;	// 0xcdc
 	float distance;	// 0xce0
@@ -27,11 +27,11 @@ public:
 	quat_t rot_to;	// 0xcf4
 	void set_segment()
 	{
-		dir = way_point[field_cc8] - way_point[field_cc4];
+		dir = way_point[to_point] - way_point[from_point];
 		distance = remaining = dir.length();
 		vec3_normalize_fast(&dir, dir);
-		rot_from.set_ypr(way_rot[field_cc4]);
-		rot_to.set_ypr(way_rot[field_cc8]);
+		rot_from.set_ypr(way_rot[from_point]);
+		rot_to.set_ypr(way_rot[to_point]);
 	}
 	mover_lin_e();
 	virtual ~mover_lin_e();
@@ -50,8 +50,8 @@ public:
 	virtual void clip_delta(vec3_t *);
 	virtual void update_local_transforms();
 	void wrap_point(int &index);
-	void sub_fbce0();
-	void sub_fbf00();
+	void advance_segment();	// 0xfbce0
+	void step_along_path();	// 0xfbf00
 	virtual evalue_def_t *get_evalue_root() { return &evd_way_path; }
 	static evalue_def_t evd_start_running, evd_stop_at_point, evd_speed, evd_loop_type, evd_way_point, evd_way_rot, evd_way_path;
 	static evalue_def_t *last_evalue_def() { return &evd_way_path; }

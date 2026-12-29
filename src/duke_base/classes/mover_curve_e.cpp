@@ -15,7 +15,7 @@ static vec3_t start_way_point(0.0f, 0.0f, 0.0f);
 static vec3_t start_way_rot(0.0f, 0.0f, 0.0f);
 static vec3_t start_way_curve(0.0f, 0.0f, 0.0f);
 
-evalue_def_t mover_curve_e::evd_start_running = { class_145ea0::last_evalue_def(), "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(mover_curve_e, start_running), -1, -1, 0, ME_BOOL, 0 };
+evalue_def_t mover_curve_e::evd_start_running = { map_object_e::last_evalue_def(), "start_running", 0, &def_start_running, ET_BOOL, 0x0, 1, -1, offsetof(mover_curve_e, start_running), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_curve_e::evd_stop_at_point = { &mover_curve_e::evd_start_running, "stop_at_point", 0, &def_stop_at_point, ET_BOOL, 0x0, 1, -1, offsetof(mover_curve_e, stop_at_point), -1, -1, 0, ME_BOOL, 0 };
 evalue_def_t mover_curve_e::evd_speed = { &mover_curve_e::evd_stop_at_point, "speed", 0, &def_speed, ET_REAL, 0x0, 4, -1, offsetof(mover_curve_e, speed), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t mover_curve_e::evd_loop_type = { &mover_curve_e::evd_speed, "loop_type", 0, &def_loop_type, ET_ENUM, 0x0, sizeof(int), -1, offsetof(mover_curve_e, loop_type), -1, -1, 0, ME_INT, (void *)enum_loop_type };
@@ -57,9 +57,9 @@ mover_curve_e::mover_curve_e()
 	start_running = true;
 	stop_at_point = false;
 	loop_type = 0;
-	field_cd8 = -1;
-	field_cdc = -1;
-	field_ce0 = true;
+	from_point = -1;
+	to_point = -1;
+	is_forward = true;
 	mass.priority = 9999;
 	mass.coll_matcher.reset_rules(true);
 	mass.stop_matcher.reset_rules(true);
@@ -84,8 +84,8 @@ void mover_curve_e::init()
 	if (way_point_count > 0)
 		mass.r_position += way_point[0];
 	object_e::init();
-	sub_fd0f0();
-	sub_fd330();
+	measure_segments();
+	advance_segment();
 	if (start_running)
 		active.receive(sid, uid, 1);
 }
@@ -93,8 +93,8 @@ void mover_curve_e::init()
 void mover_curve_e::destroy()
 {
 	map_e::destroy();
-	if (field_cd4)
-		mem_sys_free(field_cd4);
+	if (segment_lengths)
+		mem_sys_free(segment_lengths);
 }
 
 // The linker folded this copy with mover_e::draw (0xfbca0).
@@ -106,11 +106,11 @@ void mover_curve_e::draw(const vec3_t &pos)
 	rend_pop();
 }
 
-void mover_curve_e::sub_fd0f0()
+void mover_curve_e::measure_segments()
 {
-	field_cd4 = (float *)mem_sys_alloc((way_point_count - 1) * sizeof(float));
+	segment_lengths = (float *)mem_sys_alloc((way_point_count - 1) * sizeof(float));
 	for (unsigned int i = 0; i < way_point_count - 1; i++) {
-		field_cd4[i] = 0.0f;
+		segment_lengths[i] = 0.0f;
 		vec3_t last;
 		last = way_point[i];
 		for (float t = 0.0f; t <= 1.0f; t += 0.05f) {
@@ -120,7 +120,7 @@ void mover_curve_e::sub_fd0f0()
 			vec3_t to;
 			to = way_curve[i + 1] - way_point[i + 1];
 			smooth_curve(way_point[i], from, way_point[i + 1], to, t, &pos, &tangent);
-			field_cd4[i] += (pos - last).length();
+			segment_lengths[i] += (pos - last).length();
 			last = pos;
 		}
 	}
@@ -130,7 +130,7 @@ void mover_curve_e::handler()
 {
 	map_e::handler();
 	if (active.value) {
-		sub_fd4e0();
+		step_along_path();
 	}
 	if (active.changed) {
 		running.send(sid, uid, active.value);
@@ -140,7 +140,7 @@ void mover_curve_e::handler()
 
 void mover_curve_e::clip_delta(vec3_t *delta)
 {
-	field_ce4 -= delta->length();
+	remaining_distance -= delta->length();
 }
 
 inline void mover_curve_e::wrap_point(int &index)
@@ -152,7 +152,7 @@ inline void mover_curve_e::wrap_point(int &index)
 			index = 0;
 			break;
 		case 1:
-			field_ce0 = !field_ce0;
+			is_forward = !is_forward;
 			index = way_point_count - 2;
 			break;
 		}
@@ -164,57 +164,57 @@ inline void mover_curve_e::wrap_point(int &index)
 			index = way_point_count - 1;
 			break;
 		case 1:
-			field_ce0 = !field_ce0;
+			is_forward = !is_forward;
 			index = 1;
 			break;
 		}
 	}
 }
 
-void mover_curve_e::sub_fd330()
+void mover_curve_e::advance_segment()
 {
 	if (way_point_count >= 2) {
-		field_cd8 += field_ce0 ? 1 : -1;
-		wrap_point(field_cd8);
-		field_cdc = field_cd8 + (field_ce0 ? 1 : -1);
-		wrap_point(field_cdc);
-		field_ce8 = field_ce4 = field_cd4[field_cd8];
-		rot_from.set_ypr(way_rot[field_cd8]);
-		rot_to.set_ypr(way_rot[field_cdc]);
+		from_point += is_forward ? 1 : -1;
+		wrap_point(from_point);
+		to_point = from_point + (is_forward ? 1 : -1);
+		wrap_point(to_point);
+		segment_length = remaining_distance = segment_lengths[from_point];
+		rot_from.set_ypr(way_rot[from_point]);
+		rot_to.set_ypr(way_rot[to_point]);
 	}
 }
 
-void mover_curve_e::sub_fd4e0()
+void mover_curve_e::step_along_path()
 {
 	vec3_t move;
-	if (field_ce4 < 0.1f) {
+	if (remaining_distance < 0.1f) {
 		if (stop_at_point)
 			active.receive(sid, uid, 0);
-		sub_fd330();
-		if (loop_type == 2 && field_cdc == 0) {
-			move = way_point[field_cdc] - way_point[field_cd8];
+		advance_segment();
+		if (loop_type == 2 && to_point == 0) {
+			move = way_point[to_point] - way_point[from_point];
 			mass.r_position += move;
 			set_transforms_dirty();
-			sub_fd330();
+			advance_segment();
 			active.receive(sid, uid, 0);
 		}
 		point_signal.send(sid, uid, 1);
-		pos_signal.send(sid, uid, field_cd8);
+		pos_signal.send(sid, uid, from_point);
 	} else {
 		float step = (float)server->loc_tdelta * speed;
-		if (field_ce4 - step < 0.0f)
-			step = field_ce4;
-		float t = 1.0f - (field_ce4 - step) / field_ce8;
+		if (remaining_distance - step < 0.0f)
+			step = remaining_distance;
+		float t = 1.0f - (remaining_distance - step) / segment_length;
 		vec3_t start;
 		vec3_t from;
-		from = (way_curve[field_cd8] - way_point[field_cd8]) * way_factor[field_cd8];
+		from = (way_curve[from_point] - way_point[from_point]) * way_factor[from_point];
 		start = from;
 		vec3_t end;
 		vec3_t to;
-		to = way_curve[field_cdc] - way_point[field_cdc];
+		to = way_curve[to_point] - way_point[to_point];
 		end = to;
 		vec3_t pos, tangent;
-		smooth_curve(way_point[field_cd8], start, way_point[field_cdc], end, t, &pos, &tangent);
+		smooth_curve(way_point[from_point], start, way_point[to_point], end, t, &pos, &tangent);
 		pos -= get_world_pos();
 		pos.normalize_fast();
 		move = pos * step;

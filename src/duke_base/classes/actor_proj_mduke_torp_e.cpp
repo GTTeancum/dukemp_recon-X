@@ -17,8 +17,8 @@ const char *classname_actor_proj_mduke_torp = "actor_proj_mduke_torp";
 
 actor_proj_mduke_torp_e::actor_proj_mduke_torp_e()
 {
-	field_bd4 = 0;
-	field_bd8 = 0;
+	engine_sound = 0;
+	torpedo_shader = 0;
 	type_user |= 0x400000;
 }
 
@@ -28,41 +28,41 @@ actor_proj_mduke_torp_e::~actor_proj_mduke_torp_e()
 
 void actor_proj_mduke_torp_e::init()
 {
-	class_12da78::init();
-	vf_98(vec3_t(20.0f, 20.0f, 20.0f));
+	actor_projectile_e::init();
+	set_dimensions(vec3_t(20.0f, 20.0f, 20.0f));
 	mass.coll_matcher.reset_rules(false);
 	mass.stop_matcher.reset_rules(false);
 	mass.coll_matcher.accept_superset(2, 0x100, true);
 	mass.stop_matcher.accept_superset(2, 0x100, true);
 	mass.coll_matcher.deny_superset(2, 0x20000000, false);
 	mass.stop_matcher.deny_superset(2, 0x20000000, false);
-	field_bd4 = snd_new("sounds/e08/weap/mduke_torp_loop.ogg", 5, server);
-	field_bd8 = mm_precache("models/e08/monst/mechnukem_torpedo.shd");
+	engine_sound = snd_new("sounds/e08/weap/mduke_torp_loop.ogg", 5, server);
+	torpedo_shader = mm_precache("models/e08/monst/mechnukem_torpedo.shd");
 }
 
 void actor_proj_mduke_torp_e::destroy()
 {
-	class_12da78::destroy();
-	if (field_bd4) {
-		snd_delete(field_bd4);
+	actor_projectile_e::destroy();
+	if (engine_sound) {
+		snd_delete(engine_sound);
 	}
-	field_bd4 = 0;
-	ci_dec_refs(field_bd8);
-	field_bd8 = 0;
+	engine_sound = 0;
+	ci_dec_refs(torpedo_shader);
+	torpedo_shader = 0;
 }
 
 void actor_proj_mduke_torp_e::c_handler()
 {
-	class_12da78::c_handler();
-	if (field_bd4) {
-		snd_position(field_bd4, get_world_pos());
-		if (!snd_playing(field_bd4))
-			snd_play(field_bd4);
+	actor_projectile_e::c_handler();
+	if (engine_sound) {
+		snd_position(engine_sound, get_world_pos());
+		if (!snd_playing(engine_sound))
+			snd_play(engine_sound);
 	}
 	vec3_t target;
-	if (game_module->sub_e7060(server)) {
-		target = game_module->sub_e7060(server)->get_world_pos();
-		target[1] -= game_module->sub_e7060(server)->mass.dimensions[1] * 0.5f;
+	if (game_module->get_local_player(server)) {
+		target = game_module->get_local_player(server)->get_world_pos();
+		target[1] -= game_module->get_local_player(server)->mass.dimensions[1] * 0.5f;
 	}
 	mass.position_velocity = target - get_world_pos();
 	mass.position_velocity.normalize();
@@ -72,9 +72,9 @@ void actor_proj_mduke_torp_e::c_handler()
 
 void actor_proj_mduke_torp_e::touch(colldesc_t *c)
 {
-	class_12da78::touch(c);
+	actor_projectile_e::touch(c);
 	if (c->entity->type & 2)
-		((class_137000 *)c->entity)->vf_102(7, damage, mass.position_velocity, this, this);
+		((actor_base_e *)c->entity)->take_damage(7, damage, mass.position_velocity, this, this);
 	if (!replicated)
 		srv_kill(server, this);
 }
@@ -91,8 +91,8 @@ void actor_proj_mduke_torp_e::draw(const vec3_t &camera)
 	sprite.uv0[1] = 0.0f;
 	sprite.uv1[0] = 1.0f;
 	sprite.uv1[1] = 1.0f;
-	rend_sprite(field_bd8, origin, 255.0f, 1, &sprite, 1.0f, 1.0f, false, -1.0f);
-	if (game_module->sub_e6eb0()) {
+	rend_sprite(torpedo_shader, origin, 255.0f, 1, &sprite, 1.0f, 1.0f, false, -1.0f);
+	if (game_module->get_debug_level()) {
 		rend_set_projection_type((projection_mode_t)1);
 		matrix_t m;
 		m.unify();

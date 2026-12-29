@@ -1,11 +1,11 @@
-// bobber: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// bobber: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_BOBBER_E_H
 #define GAME_BOBBER_E_H
-#include "game/gen/class_145ea0.h"
+#include "game/gen/map_object_e.h"
 
 extern const char *classname_bobber;
 
-class bobber_e : public class_145ea0 {	// size 0xb98
+class bobber_e : public map_object_e {	// size 0xb98
 public:
 	vec3_t start_position;	// 0xb08
 	vec3_t start_rotation;	// 0xb14

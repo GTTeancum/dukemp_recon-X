@@ -1,11 +1,11 @@
-// area_mutate: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// area_mutate: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_AREA_MUTATE_E_H
 #define GAME_AREA_MUTATE_E_H
-#include "game/gen/class_1379c8.h"
+#include "game/gen/area_active_e.h"
 
 extern const char *classname_area_mutate;
 
-class area_mutate_e : public class_1379c8 {	// size 0xaf4
+class area_mutate_e : public area_active_e {	// size 0xaf4
 public:
 	area_mutate_e();
 	virtual ~area_mutate_e();

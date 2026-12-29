@@ -81,7 +81,7 @@ mover_sub_train_car_e::~mover_sub_train_car_e()
 void mover_sub_train_car_e::handler()
 {
 	if (derailed) {
-		if (!track->sub_b7c90(this, &track_point, &track_time, &track_direction, 0x61, &track_speed, 0) && !replicated)
+		if (!track->move_along_track(this, &track_point, &track_time, &track_direction, 0x61, &track_speed, 0) && !replicated)
 			srv_kill(server, this);
 		mass.c_rotation[1] -= 90.0f;
 		way_rotation = mass.c_rotation;
@@ -130,12 +130,12 @@ void mover_sub_train_car_e::derail()
 	snd_position(derail_element, get_world_pos());
 	snd_play(derail_element);
 	game_base_proc_t *game = game_module->game;
-	camera_quake_e *quake = (camera_quake_e *)game_module->sub_e9120(game->world, classname_camera_quake, 0);
+	camera_quake_e *quake = (camera_quake_e *)game_module->spawn_unsaved_entity(game->world, classname_camera_quake, 0);
 	if (quake) {
 		quake->level = 50;
 		quake->ramp_time = 0.1f;
 		quake->init();
-		quake->vf_64();
+		quake->start_shake();
 	}
 }
 

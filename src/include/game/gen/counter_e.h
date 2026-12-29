@@ -1,4 +1,4 @@
-// counter: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// counter: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_COUNTER_E_H
 #define GAME_COUNTER_E_H
 #include "game/game.h"
@@ -15,11 +15,11 @@ public:
 	int count_to;	// 0x28c
 	float frequency;	// 0x290
 	bool start_active;	// 0x294
-	int field_298;	// 0x298
-	int field_29c;	// 0x29c
-	float field_2a0;	// 0x2a0, time since the last count
-	int field_2a4;	// 0x2a4
-	int field_2a8;	// 0x2a8
+	int count_value;	// 0x298
+	int restart_pending;	// 0x29c
+	float count_elapsed;	// 0x2a0, time since the last count
+	int is_counting;	// 0x2a4
+	int is_counting_forward;	// 0x2a8
 	counter_e();
 	virtual ~counter_e();
 	virtual evalue_def_t *get_evalue_root();

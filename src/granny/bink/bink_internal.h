@@ -66,7 +66,7 @@ struct bink {                                                    /* 0x3a4 bytes 
 	unsigned int width, height;                                      /* 0x00, size of the output: the header size, doubled by flags */
 	unsigned int frames;                                             /* 0x08, header; zero: "doesn't contain any compressed frames yet" */
 	unsigned int frame_number;                                       /* 0x0c, counts from 1; indexes frame_offsets */
-	unsigned int field_10;                                           /* 0x10, receives a frame number; not read here */
+	unsigned int saved_frame_number;                                           /* 0x10, receives a frame number; not read here */
 	unsigned int frame_rate, frame_rate_divisor;                     /* 0x14, frame times are divisor * 1000 / rate */
 	volatile int read_error;                                         /* 0x1c, copy of io.read_error; bink_decode_frame then returns 1 */
 	unsigned int open_flags;                                         /* 0x20, the flags of bink_open and some of the header */

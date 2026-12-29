@@ -1,14 +1,14 @@
-// skylink: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// skylink: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_SKYLINK_E_H
 #define GAME_SKYLINK_E_H
-#include "game/gen/class_14af50.h"
+#include "game/gen/portal_base_e.h"
 
-class skylink_e : public class_14af50 {	// size 0x13fc
+class skylink_e : public portal_base_e {	// size 0x13fc
 public:
 	char world_name[1024];	// 0xb04
 	char portal_name[1024];	// 0xf04
 	char unk_1304[12];
-	axial_t field_1310;	// 0x1310
+	axial_t sky_transform;	// 0x1310
 	bool start_active;	// 0x1390
 	pin_t active;	// 0x1394
 	skylink_e();

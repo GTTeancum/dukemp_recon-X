@@ -84,8 +84,8 @@ anim_desc_t *anim_set_t::transition_anim(int from, int to, int variant)
 void anim_set_t::load(const char *file, const char *section, int count)
 {
 	if (!loaded && count > 0) {
-		if (game_module->sub_e6cf0(0))
-			game_module->sub_e6cf0(0)->add_anim_set(this);
+		if (game_module->get_ai_server(0))
+			game_module->get_ai_server(0)->add_anim_set(this);
 		c_item_t *item = mm_precache(file);
 		if (item) {
 			def_pool_t *pool = (def_pool_t *)item->get_mem_fix();

@@ -4,7 +4,7 @@
 #include "game/gen/actor_explo_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_proj_glopp_e.h"
-#include "game/gen/class_12d858.h"
+#include "game/gen/actor_proj_damage_e.h"
 #include "game/gen/flashlight_e.h"
 #include "game/gen/particle_dust_gen_e.h"
 #include "game/game_material.h"
@@ -46,33 +46,33 @@ actor_explo_e::actor_explo_e()
 	strcpy(name, classname_actor_explo);
 	storeable_state = false;
 	explosion_type = def_explosion_type;
-	field_b20.assign(PA_input);
-	field_b20.set_type(PT_logical);
-	regp(&field_b20, "active");
-	field_b88.assign(PA_output);
-	field_b88.set_type(PT_logical);
-	regp(&field_b88, "output");
+	activate.assign(PA_input);
+	activate.set_type(PT_logical);
+	regp(&activate, "active");
+	output.assign(PA_output);
+	output.set_type(PT_logical);
+	regp(&output, "output");
 	start_active = def_start_active;
-	field_b1d = false;
+	keep_after_explosion = false;
 	mass.physics = 0;
-	field_b1c = true;
+	update_enabled = true;
 	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
-	field_c44 = 0.0f;
-	field_c48 = 0.0f;
+	update_time = 0.0f;
+	update_interval = 0.0f;
 	explosion_delay = def_explosion_delay;
 	damage_amount = def_damage_amount;
 	damage_radius = def_damage_radius;
-	field_c38 = false;
-	field_c50 = 0.0f;
+	pending_removal = false;
+	removal_time = 0.0f;
 	light = 0;
-	field_c08 = 0.0f;
-	field_c04 = 0.0f;
-	field_c0c = 0;
+	flash_fade_duration = 0.0f;
+	flash_countdown = 0.0f;
+	flash_phase = 0;
 	field_c1c.set(0.0f, 0.0f, 0.0f);
-	field_c40 = 0;
+	explosion_kind = 0;
 	puddle.used = false;
-	field_c30 = 1.0f;
-	field_c34 = 1;
+	effect_scale = 1.0f;
+	explosion_count = 1;
 }
 
 actor_explo_e::~actor_explo_e()
@@ -93,35 +93,35 @@ void actor_explo_e::destroy()
 void actor_explo_e::init()
 {
 	actor_model_e::init();
-	field_b20.send(sid, uid, start_active);
+	activate.send(sid, uid, start_active);
 }
 
 void precache_explosions(entity_proc_t *server)
 {
-	entity_t *entity = game_module->sub_e90e0(server, "scripts/explosions/decal_scorch.sc", 0);
+	entity_t *entity = game_module->spawn_unsaved_script(server, "scripts/explosions/decal_scorch.sc", 0);
 	if (entity)
 		srv_kill(server, entity);
-	entity = game_module->sub_e9120(server, classname_explo_effect1, 0);
+	entity = game_module->spawn_unsaved_entity(server, classname_explo_effect1, 0);
 	if (entity) {
 		entity->init();
 		srv_kill(server, entity);
 	}
-	entity = game_module->sub_e9120(server, classname_actor_proj_explo, 0);
+	entity = game_module->spawn_unsaved_entity(server, classname_actor_proj_explo, 0);
 	if (entity) {
 		entity->init();
 		srv_kill(server, entity);
 	}
-	entity = game_module->sub_e9120(server, classname_actor_proj_glopp, 0);
+	entity = game_module->spawn_unsaved_entity(server, classname_actor_proj_glopp, 0);
 	if (entity) {
 		entity->init();
 		srv_kill(server, entity);
 	}
-	entity = game_module->sub_e9120(server, classname_flashlight, 0);
+	entity = game_module->spawn_unsaved_entity(server, classname_flashlight, 0);
 	if (entity) {
 		entity->init();
 		srv_kill(server, entity);
 	}
-	entity = game_module->sub_e9120(server, classname_sprite_explosion, 0);
+	entity = game_module->spawn_unsaved_entity(server, classname_sprite_explosion, 0);
 	if (entity) {
 		entity->init();
 		srv_kill(server, entity);
@@ -130,69 +130,69 @@ void precache_explosions(entity_proc_t *server)
 
 void actor_explo_e::c_handler()
 {
-	if (field_b1c) {
+	if (update_enabled) {
 		actor_mover_e::c_handler();
-		field_c44 = (float)server->loc_time;
-		field_c48 = (float)server->loc_tdelta;
-		if (field_b20.changed) {
-			if (field_b20.value == 1) {
+		update_time = (float)server->loc_time;
+		update_interval = (float)server->loc_tdelta;
+		if (activate.changed) {
+			if (activate.value == 1) {
 				start_active = true;
 			} else {
 				start_active = false;
 			}
-			field_b20.reset();
+			activate.reset();
 		}
-		if (field_c38 == true) {
-			if (field_c44 >= field_c50 && !replicated) {
+		if (pending_removal == true) {
+			if (update_time >= removal_time && !replicated) {
 				srv_kill(server, this);
 			}
 		} else if (start_active == true) {
-			explosion_delay -= field_c48;
+			explosion_delay -= update_interval;
 			if (explosion_delay <= 0.0f) {
-				field_b88.send(sid, uid, 1);
-				sub_66d20();
+				output.send(sid, uid, 1);
+				detonate();
 				start_active = false;
 			}
 		}
-		sub_66b20();
+		update_flash();
 	}
 }
 
-void actor_explo_e::sub_66b20()
+void actor_explo_e::update_flash()
 {
 	if (light) {
 		light_pos = get_world_pos();
 		light->mass.r_position = light_pos;
 		light->set_transforms_dirty();
-		switch (field_c0c) {
+		switch (flash_phase) {
 		case 2:
-			if (field_c04 <= 0.0f) {
-				field_c0c = 0;
+			if (flash_countdown <= 0.0f) {
+				flash_phase = 0;
 				light->activate.send(sid, uid, 0);
 			} else {
-				float level = field_c04 / field_c08 * 255.0f;
+				float level = flash_countdown / flash_fade_duration * 255.0f;
 				light->mass.color.set(level, level, level);
 			}
 			break;
 		case 1:
-			if (field_c04 <= 0.0f) {
-				field_c0c = 2;
-				field_c04 = field_c08 = 0.3f;
+			if (flash_countdown <= 0.0f) {
+				flash_phase = 2;
+				flash_countdown = flash_fade_duration = 0.3f;
 				light->activate.send(sid, uid, 1);
 				light->mass.color.set(255.0f, 255.0f, 255.0f);
 			}
 			break;
 		}
-		field_c04 -= field_c48;
+		flash_countdown -= update_interval;
 	}
 }
 
-void actor_explo_e::vf_131(float delay)
+void actor_explo_e::set_explosion_delay(float delay)
 {
 	explosion_delay = delay;
 }
 
-void actor_explo_e::vf_132(const char *type_name)
+void actor_explo_e::set_explosion_type(const char *type_name)
 {
 	if (!stricmp("Glopp 1", type_name))
 		explosion_type = 0;
@@ -202,52 +202,52 @@ void actor_explo_e::vf_132(const char *type_name)
 		explosion_type = 2;
 }
 
-void actor_explo_e::vf_133(int kind)
+void actor_explo_e::set_explosion_kind(int kind)
 {
-	field_c40 = kind;
+	explosion_kind = kind;
 }
 
-void actor_explo_e::sub_66d20()
+void actor_explo_e::detonate()
 {
 	switch (explosion_type) {
 	case 0:
-		sub_67090();
+		spawn_glopp_explosion();
 		break;
 	case 1:
-		sub_671b0();
+		spawn_sprite_explosion();
 		break;
 	case 2:
-		sub_675e0();
+		spawn_explosion_effect();
 		break;
 	}
-	sub_66d90();
-	sub_66e50();
+	spawn_blast();
+	spawn_ground_dust();
 	draw_enabled = false;
-	if (!field_b1d) {
-		field_c38 = true;
-		field_c50 = field_c44 + 3.0f;
+	if (!keep_after_explosion) {
+		pending_removal = true;
+		removal_time = update_time + 3.0f;
 	}
 }
 
-void actor_explo_e::sub_66d90()
+void actor_explo_e::spawn_blast()
 {
 	if (damage_amount <= 0.0f)
 		return;
 	if (damage_radius <= 0.0f)
 		return;
-	entity_t *entity = game_module->sub_e9120(server, classname_actor_proj_explo, 0);
+	entity_t *entity = game_module->spawn_unsaved_entity(server, classname_actor_proj_explo, 0);
 	if (entity) {
 		entity->init();
 		if ((entity->type & 2) && (entity->type_user & 0x400)) {
-			class_12d858 *blast = (class_12d858 *)entity;
+			actor_proj_damage_e *blast = (actor_proj_damage_e *)entity;
 			blast->mass.r_position = mass.r_position;
-			blast->vf_131("radius", damage_radius);
-			blast->vf_131("amount", damage_amount);
+			blast->set_projectile_property("radius", damage_radius);
+			blast->set_projectile_property("amount", damage_amount);
 		}
 	}
 }
 
-void actor_explo_e::sub_66e50()
+void actor_explo_e::spawn_ground_dust()
 {
 	tmatcher_t matcher;
 	matcher.reset_rules(false);
@@ -263,7 +263,7 @@ void actor_explo_e::sub_66e50()
 			game_material_t *material = (game_material_t *)data;
 			if (material) {
 				for (int i = 0; i < 5; i++) {
-					object_e *dust = (object_e *)game_module->sub_e90e0(server, material->dust_script.get_text(), 0);
+					object_e *dust = (object_e *)game_module->spawn_unsaved_script(server, material->dust_script.get_text(), 0);
 					if (dust) {
 						if (dust->get_classname() == classname_particle_dust_gen) {
 							particle_dust_gen_e *gen = (particle_dust_gen_e *)dust;
@@ -285,13 +285,13 @@ void actor_explo_e::sub_66e50()
 	}
 }
 
-void actor_explo_e::sub_67090()
+void actor_explo_e::spawn_glopp_explosion()
 {
 	actor_proj_glopp_e *glopp = (actor_proj_glopp_e *)srv_spawn_entity(server, classname_actor_proj_glopp, 0);
 	if (glopp) {
 		glopp->mass.r_position = get_world_pos();
-		glopp->sub_39000(this, 0.2f, true, false);
-		glopp->sub_39000((entity_t *)owner, 0.2f, true, false);
+		glopp->ignore_contact(this, 0.2f, true, false);
+		glopp->ignore_contact((entity_t *)owner, 0.2f, true, false);
 		glopp->amount = 1;
 		glopp->min_speed = 150.0f;
 		glopp->max_speed = 200.0f;
@@ -305,18 +305,18 @@ void actor_explo_e::sub_67090()
 	}
 }
 
-void actor_explo_e::sub_671b0()
+void actor_explo_e::spawn_sprite_explosion()
 {
 	game_material_t *material = 0;
-	entity_t *effect = game_module->sub_e9120(server, classname_sprite_explosion, 0);
+	entity_t *effect = game_module->spawn_unsaved_entity(server, classname_sprite_explosion, 0);
 	if (effect) {
 		effect->init();
 		((object_e *)effect)->mass.r_position = get_world_pos();
 		((object_e *)effect)->set_transforms_dirty();
 	}
-	game_module->sub_e6cf0(server)->add_explosions(field_c34, field_c40);
+	game_module->get_ai_server(server)->add_explosions(explosion_count, explosion_kind);
 	if (!light) {
-		flashlight_e *flash = (flashlight_e *)game_module->sub_e9120(server, classname_flashlight, 0);
+		flashlight_e *flash = (flashlight_e *)game_module->spawn_unsaved_entity(server, classname_flashlight, 0);
 		if (flash) {
 			flash->mass.distance = 150.0f;
 			flash->mass.cast_shadow = 0;
@@ -334,48 +334,48 @@ void actor_explo_e::sub_671b0()
 			light->activate.send(sid, uid, 1);
 		}
 	}
-	field_c0c = 1;
-	field_c08 = 0.0f;
-	field_c04 = 0.0f;
+	flash_phase = 1;
+	flash_fade_duration = 0.0f;
+	flash_countdown = 0.0f;
 	light_pos = field_c1c;
 	decal_params_t params;
-	game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+	game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 	tmatcher_t matcher;
 	matcher.reset_rules(false);
 	matcher.deny_superset(0x100, 0x10000, false);
 	matcher.deny_superset(0x100, 0x20000, false);
 	matcher.accept_superset(0x100, 0, true);
 	matcher.deny_ptr(this);
-	decal_place(server, get_world_pos(), game_module->sub_e7870(server, get_world_pos(), vec3_t(0.0f, 0.0f, 0.0f), 50.0f, &material, &matcher), &matcher, "scripts/explosions/decal_scorch.sc", &params, 0, -1.0f);
+	decal_place(server, get_world_pos(), game_module->get_decal_trace_end(server, get_world_pos(), vec3_t(0.0f, 0.0f, 0.0f), 50.0f, &material, &matcher), &matcher, "scripts/explosions/decal_scorch.sc", &params, 0, -1.0f);
 	if (material && material->breakable_debris.get_length() > 0) {
-		actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (debris) {
-			debris->sub_655b0(material->breakable_debris.get_text());
-			debris->sub_65780("force_multiplier", 3.0f);
-			debris->sub_65780("amount_min", 5.0f);
-			debris->sub_65780("amount_max", 8.0f);
-			debris->sub_65780("scale_min", 0.4f);
-			debris->sub_65780("scale_max", 0.6f);
-			debris->sub_65780("flare_deg", 360.0f);
+			debris->set_debris_type(material->breakable_debris.get_text());
+			debris->set_debris_value("force_multiplier", 3.0f);
+			debris->set_debris_value("amount_min", 5.0f);
+			debris->set_debris_value("amount_max", 8.0f);
+			debris->set_debris_value("scale_min", 0.4f);
+			debris->set_debris_value("scale_max", 0.6f);
+			debris->set_debris_value("flare_deg", 360.0f);
 			debris->mass.r_position = get_world_pos();
 			debris->init();
 		}
 	}
 }
 
-void actor_explo_e::sub_675e0()
+void actor_explo_e::spawn_explosion_effect()
 {
 	game_material_t *material = 0;
-	explo_effect1_e *effect = (explo_effect1_e *)game_module->sub_e9120(server, classname_explo_effect1, 0);
+	explo_effect1_e *effect = (explo_effect1_e *)game_module->spawn_unsaved_entity(server, classname_explo_effect1, 0);
 	if (effect) {
 		effect->mass.r_position = get_world_pos();
 		effect->mass.position_velocity = mass.position_velocity;
-		effect->scale = field_c30;
+		effect->scale = effect_scale;
 		effect->init();
 	}
-	game_module->sub_e6cf0(server)->add_explosions(field_c34, field_c40);
+	game_module->get_ai_server(server)->add_explosions(explosion_count, explosion_kind);
 	if (!light) {
-		flashlight_e *flash = (flashlight_e *)game_module->sub_e9120(server, classname_flashlight, 0);
+		flashlight_e *flash = (flashlight_e *)game_module->spawn_unsaved_entity(server, classname_flashlight, 0);
 		if (flash) {
 			flash->mass.distance = 150.0f;
 			flash->mass.cast_shadow = 0;
@@ -393,29 +393,29 @@ void actor_explo_e::sub_675e0()
 			light->activate.send(sid, uid, 1);
 		}
 	}
-	field_c0c = 1;
-	field_c08 = 0.0f;
-	field_c04 = 0.0f;
+	flash_phase = 1;
+	flash_fade_duration = 0.0f;
+	flash_countdown = 0.0f;
 	light_pos = field_c1c;
 	tmatcher_t matcher;
 	decal_params_t params;
-	game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+	game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 	matcher.reset_rules(false);
 	matcher.deny_superset(0x100, 0x10000, false);
 	matcher.deny_superset(0x100, 0x20000, false);
 	matcher.accept_superset(0x100, 0, true);
 	matcher.deny_ptr(this);
-	decal_place(server, get_world_pos(), game_module->sub_e7870(server, get_world_pos(), vec3_t(0.0f, 0.0f, 0.0f), 50.0f, &material, &matcher), &matcher, "scripts/explosions/decal_scorch.sc", &params, 0, -1.0f);
+	decal_place(server, get_world_pos(), game_module->get_decal_trace_end(server, get_world_pos(), vec3_t(0.0f, 0.0f, 0.0f), 50.0f, &material, &matcher), &matcher, "scripts/explosions/decal_scorch.sc", &params, 0, -1.0f);
 	if (material && material->index > 0) {
-		actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+		actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 		if (debris) {
-			debris->sub_655b0(material_idx2name(material->index));
-			debris->sub_65780("force_multiplier", 3.0f);
-			debris->sub_65780("amount_min", 5.0f);
-			debris->sub_65780("amount_max", 8.0f);
-			debris->sub_65780("scale_min", 0.4f);
-			debris->sub_65780("scale_max", 0.6f);
-			debris->sub_65780("flare_deg", 360.0f);
+			debris->set_debris_type(material_idx2name(material->index));
+			debris->set_debris_value("force_multiplier", 3.0f);
+			debris->set_debris_value("amount_min", 5.0f);
+			debris->set_debris_value("amount_max", 8.0f);
+			debris->set_debris_value("scale_min", 0.4f);
+			debris->set_debris_value("scale_max", 0.6f);
+			debris->set_debris_value("flare_deg", 360.0f);
 			debris->mass.r_position = get_world_pos();
 			debris->init();
 		}

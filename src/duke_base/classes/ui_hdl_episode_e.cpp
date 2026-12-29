@@ -14,9 +14,9 @@
 #include "game/api.h"
 #include "p3/p3_defs.h"
 
-void ui_hdl_episode_e::vf_71()
+void ui_hdl_episode_e::on_window_hide()
 {
-	ui_handler_default_e::vf_71();
+	ui_handler_default_e::on_window_hide();
 }
 
 ui_hdl_episode_e::ui_hdl_episode_e()
@@ -25,7 +25,7 @@ ui_hdl_episode_e::ui_hdl_episode_e()
 	choice = 0;
 	field_1d4 = 0;
 	field_1d8 = 0;
-	field_1e4 = true;
+	part_row_overflows = true;
 }
 
 ui_hdl_episode_e::~ui_hdl_episode_e()
@@ -37,21 +37,21 @@ void ui_hdl_episode_e::handler()
 	ui_handler_default_e::handler();
 }
 
-void ui_hdl_episode_e::vf_70()
+void ui_hdl_episode_e::on_window_show()
 {
-	ui_handler_default_e::vf_70();
-	strcpy(state.name, game_module->unk_48.get_text());
+	ui_handler_default_e::on_window_show();
+	strcpy(state.name, game_module->selected_save_name.get_text());
 	state.load(0);
-	sub_9fc30();
-	sub_9fd20();
-	sub_a0660();
-	ui_view_e *button = window->vf_74(3);
+	update_difficulty_buttons();
+	update_part_buttons();
+	update_chosen_part();
+	ui_view_e *button = window->find_view_by_id(3);
 	if (button) {
 		window->set_focus(button);
 	}
 }
 
-void ui_hdl_episode_e::sub_9fc30()
+void ui_hdl_episode_e::update_difficulty_buttons()
 {
 	bool open[3];
 	int i;
@@ -65,20 +65,20 @@ void ui_hdl_episode_e::sub_9fc30()
 		open[2] = true;
 	}
 	for (i = 0; i < 3; i++) {
-		ui_view_e *view = window->vf_74(200 + i);
+		ui_view_e *view = window->find_view_by_id(200 + i);
 		if (view) {
-			view->vf_77(open[i]);
+			view->set_visible(open[i]);
 			view->set_active(open[i]);
 		}
 	}
-	ui_button_e *button = (ui_button_e *)window->vf_74(200 + state.difficulty);
+	ui_button_e *button = (ui_button_e *)window->find_view_by_id(200 + state.difficulty);
 	if (button) {
-		button->vf_85(1);
+		button->set_pushed(1);
 	}
 }
 
 // The starting values of proc and group are needed for the match and read by nothing. HYPOTHESIS for this function, PROVEN as a habit in 0x7e3e0 and 0xe2640.
-void ui_hdl_episode_e::sub_9fd20()
+void ui_hdl_episode_e::update_part_buttons()
 {
 	char str[256];
 	entity_proc_t *proc = NULL;
@@ -88,18 +88,18 @@ void ui_hdl_episode_e::sub_9fd20()
 	int count = 0;
 	int last = 9;
 	proc = (entity_proc_t *)process_get("__ui_proc");
-	group = (ui_group_e *)window->vf_74(4);
+	group = (ui_group_e *)window->find_view_by_id(4);
 
 	if (group) {
-		def_pool_t *pool = game_module->sub_e6d10(DEF_EPISODES);
+		def_pool_t *pool = game_module->get_def_pool(DEF_EPISODES);
 		if (pool) {
 			def_obj_t *def;
 			while ((def = pool->find("episode", episode)) != NULL) {
 
-				int open = sub_a0540(episode, 0);
+				int open = get_part_status(episode, 0);
 				int parts = def->get_int("partcount", -1);
 				for (int part = 0; part < parts; part++) {
-					ui_button_e *nuke = (ui_button_e *)group->vf_74(10 + count);
+					ui_button_e *nuke = (ui_button_e *)group->find_view_by_id(10 + count);
 					if (!nuke) {
 						nuke = (ui_button_e *)srv_spawn_child_script(proc, "ui/scripts/episode_nuke.sc", 0, false);
 						group->insert(nuke, 0);
@@ -143,18 +143,18 @@ void ui_hdl_episode_e::sub_9fd20()
 							nuke->p_pml = str;
 						}
 						nuke->set_id(10 + count);
-						nuke->vf_77(true);
+						nuke->set_visible(true);
 						rect_t *rect = &nuke->coords;
 						rect->l = (float)x;
 						rect->r = (float)(x + 16);
 						rect->t = 50.0f;
 						rect->b = 66.0f;
-						nuke->vf_83(-1);
+						nuke->on_view_changed(-1);
 						count++;
 						x += 20;
 					}
 				}
-				ui_text_e *number = (ui_text_e *)group->vf_74(100 + episode);
+				ui_text_e *number = (ui_text_e *)group->find_view_by_id(100 + episode);
 				if (!number) {
 					number = (ui_text_e *)srv_spawn_child_script(proc, "ui/scripts/episode_text.sc", 0, false);
 					group->add_child(number);
@@ -173,7 +173,7 @@ void ui_hdl_episode_e::sub_9fd20()
 					rect->t = 0.0f;
 					rect->b = 60.0f;
 					number->text = str;
-					number->vf_83(1);
+					number->on_view_changed(1);
 				}
 				x += 12;
 				}
@@ -185,87 +185,87 @@ void ui_hdl_episode_e::sub_9fd20()
 		group->coords.b = 328.0f;
 		float width = group->coords.width();
 		if (width > 640.0f) {
-			field_1e4 = true;
+			part_row_overflows = true;
 		} else {
-			field_1e4 = false;
+			part_row_overflows = false;
 			x = 320 - (int)width / 2;
 			group->coords.l = (float)x;
 			group->coords.t = 262.0f;
 			group->coords.r = (float)x + width;
 			group->coords.b = 328.0f;
 		}
-		group->vf_83(1);
+		group->on_view_changed(1);
 	}
 	if (last < count + 9) {
 		last++;
 	}
-	sub_a01f0(last);
+	choose_part(last);
 	part_count = count;
 }
 
-void ui_hdl_episode_e::sub_a01f0(int id)
+void ui_hdl_episode_e::choose_part(int id)
 {
-	ui_view_e *group = window->vf_74(4);
+	ui_view_e *group = window->find_view_by_id(4);
 	choice = id;
 	if (group) {
-		ui_view_e *nuke = group->vf_74(id);
+		ui_view_e *nuke = group->find_view_by_id(id);
 		if (nuke) {
 			float left = nuke->coords.l - 8.0f + group->coords.l;
 			float top = nuke->coords.t - 8.0f + group->coords.t;
-			ui_view_e *mark = window->vf_74(5);
+			ui_view_e *mark = window->find_view_by_id(5);
 			if (mark) {
 				rect_t *rect = &mark->coords;
 				rect->l = left;
 				rect->t = top;
 				rect->r = left + 32.0f;
 				rect->b = top + 32.0f;
-				mark->vf_83(1);
+				mark->on_view_changed(1);
 			}
-			mark = window->vf_74(6);
+			mark = window->find_view_by_id(6);
 			if (mark) {
 				rect_t *rect = &mark->coords;
 				rect->l = left;
 				rect->t = top;
 				rect->r = left + 32.0f;
 				rect->b = top + 32.0f;
-				mark->vf_83(1);
+				mark->on_view_changed(1);
 			}
 		}
 	}
 }
 
-bool ui_hdl_episode_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_episode_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
-	ui_handler_default_e::vf_64(id, message, data, extra);
+	ui_handler_default_e::handle_view_id_message(id, message, data, extra);
 	if (message == 5) {
 		if ((unsigned int)id >= 10 && (unsigned int)id < (unsigned int)(part_count + 10)) {
-			sub_a01f0(id);
-			sub_a0660();
+			choose_part(id);
+			update_chosen_part();
 			return false;
 		}
 		if (id != 3 && id != 2) {
 			if (id == 200) {
 				state.difficulty = 0;
-				sub_9fd20();
-				sub_a0660();
+				update_part_buttons();
+				update_chosen_part();
 				return false;
 			}
 			if (id == 201) {
 				state.difficulty = 1;
-				sub_9fd20();
-				sub_a0660();
+				update_part_buttons();
+				update_chosen_part();
 				return false;
 			}
 			if (id == 202) {
 				state.difficulty = 2;
-				sub_9fd20();
-				sub_a0660();
+				update_part_buttons();
+				update_chosen_part();
 				return false;
 			}
-		} else if (sub_a0540(-1, -1) >= EPS_OPEN) {
+		} else if (get_part_status(-1, -1) >= EPS_OPEN) {
 			int episode, part;
 			char str[256];
-			sub_a04c0(&episode, &part);
+			get_chosen_part(&episode, &part);
 			sprintf(str, "load \"%s\" %d %d %d", state.name, episode, part, state.difficulty);
 			if (id == 2) {
 				strcat(str, " r");
@@ -276,12 +276,12 @@ bool ui_hdl_episode_e::vf_64(int id, int message, void *data, void *extra)
 	return false;
 }
 
-void ui_hdl_episode_e::sub_a04c0(int *episode, int *part)
+void ui_hdl_episode_e::get_chosen_part(int *episode, int *part)
 {
 	int parts = 0;
 	int n = choice - 10;
 	int i = 0;
-	def_pool_t *pool = game_module->sub_e6d10(DEF_EPISODES);
+	def_pool_t *pool = game_module->get_def_pool(DEF_EPISODES);
 
 	if (pool) {
 		def_obj_t *def = pool->find("episode", i);
@@ -300,20 +300,20 @@ void ui_hdl_episode_e::sub_a04c0(int *episode, int *part)
 	}
 }
 
-int ui_hdl_episode_e::sub_a0540(int episode, int part)
+int ui_hdl_episode_e::get_part_status(int episode, int part)
 {
 	if (episode < 0 || part < 0) {
-		sub_a04c0(&episode, &part);
+		get_chosen_part(&episode, &part);
 	}
 	int this_episode = episode;
 	int this_part = part;
-	if (game_module->sub_e7c10(this_episode)) {
+	if (game_module->has_episode_key(this_episode)) {
 		if (episode == 0 && part == 0) {
 			return state.finished[state.difficulty][0][0] ? EPS_FINISHED : EPS_OPEN;
 		}
 		if (part == 0 && episode > 0) {
 			episode--;
-			def_pool_t *pool = game_module->sub_e6d10(DEF_EPISODES);
+			def_pool_t *pool = game_module->get_def_pool(DEF_EPISODES);
 			if (pool) {
 				def_obj_t *def = pool->find("episode", episode);
 				if (def) {
@@ -333,15 +333,15 @@ int ui_hdl_episode_e::sub_a0540(int episode, int part)
 	return EPS_LOCKED;
 }
 
-void ui_hdl_episode_e::sub_a0660()
+void ui_hdl_episode_e::update_chosen_part()
 {
 	bool open = false;
 	int episode, part;
 	char str[256];
 
-	sub_a04c0(&episode, &part);
-	int choice_state = sub_a0540(-1, -1);
-	ui_button_e *play = (ui_button_e *)window->vf_74(3);
+	get_chosen_part(&episode, &part);
+	int choice_state = get_part_status(-1, -1);
+	ui_button_e *play = (ui_button_e *)window->find_view_by_id(3);
 	if (play) {
 		if (choice_state == EPS_LOCKED) {
 			play->s_pml = "<FONT FACE=main_buttons.font><RIGHT>@@i_buy@@</RIGHT></FONT>";
@@ -359,9 +359,9 @@ void ui_hdl_episode_e::sub_a0660()
 				play->set_active(false);
 			}
 		}
-		play->vf_83(1);
+		play->on_view_changed(1);
 	}
-	ui_button_e *replay = (ui_button_e *)window->vf_74(2);
+	ui_button_e *replay = (ui_button_e *)window->find_view_by_id(2);
 	if (replay) {
 		replay->s_pml = "<FONT FACE=main_buttons.font><RIGHT>@@i_replay@@</RIGHT></FONT>";
 		replay->s2_pml = "<FONT FACE=main_buttons.font TYPE=1><RIGHT>@@i_replay@@</RIGHT></FONT>";
@@ -372,9 +372,9 @@ void ui_hdl_episode_e::sub_a0660()
 		} else {
 			replay->set_active(false);
 		}
-		replay->vf_83(1);
+		replay->on_view_changed(1);
 	}
-	ui_text_e *monitor = (ui_text_e *)window->vf_74(7);
+	ui_text_e *monitor = (ui_text_e *)window->find_view_by_id(7);
 	if (monitor) {
 		if (open) {
 			sprintf(str, "<IMG SRC=ui/shd_episode/e%02d_p%02d_mon.shd XSCALE=STRETCH YSCALE=STRETCH>", episode + 1, part + 1);
@@ -382,9 +382,9 @@ void ui_hdl_episode_e::sub_a0660()
 			strcpy(str, "<IMG SRC=ui/shd_episode/blank_mon.shd XSCALE=STRETCH YSCALE=STRETCH>");
 		}
 		monitor->text = str;
-		monitor->vf_83(1);
+		monitor->on_view_changed(1);
 	}
-	ui_text_e *story = (ui_text_e *)window->vf_74(500);
+	ui_text_e *story = (ui_text_e *)window->find_view_by_id(500);
 	if (story) {
 		sprintf(str, "scripts/story/e%02d_int.txt", episode + 1);
 		void *file = vfs_open(str, 0, 0666);
@@ -401,14 +401,14 @@ void ui_hdl_episode_e::sub_a0660()
 			}
 			strcat(text, "</CENTER></FONT>");
 			story->text = text;
-			story->vf_83(1);
+			story->on_view_changed(1);
 			vfs_close(file);
 			mem_sys_free(text);
 		}
 	}
 }
 
-bool ui_hdl_episode_e::vf_75()
+bool ui_hdl_episode_e::use_horizontal_tab_keys()
 {
 	return true;
 }

@@ -18,11 +18,11 @@ ui_hdl_shortcuts_e::~ui_hdl_shortcuts_e()
 {
 }
 
-bool ui_hdl_shortcuts_e::vf_64(int id, int message, void *data, void *extra)
+bool ui_hdl_shortcuts_e::handle_view_id_message(int id, int message, void *data, void *extra)
 {
 	game_base_proc_t *game = game_module->game;
 
-	ui_handler_e::vf_64(id, message, data, extra);
+	ui_handler_e::handle_view_id_message(id, message, data, extra);
 	if (game && game->skipable_script) {
 		if (id == 999 && message == 10 && *(unsigned short *)data == 0x39) {
 			cmd_execute("skip");
@@ -43,9 +43,9 @@ bool ui_hdl_shortcuts_e::vf_64(int id, int message, void *data, void *extra)
 	return false;
 }
 
-// The linker folded this copy with hdl_console_e::vf_68 (0x9ed80).
-void ui_hdl_shortcuts_e::vf_68()
+// The linker folded this copy with hdl_console_e::on_window_attach (0x9ed80).
+void ui_hdl_shortcuts_e::on_window_attach()
 {
-	ui_handler_default_e::vf_68();
+	ui_handler_default_e::on_window_attach();
 	window->set_id(999);
 }

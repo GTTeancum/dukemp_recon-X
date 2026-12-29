@@ -31,29 +31,29 @@ void ui_hdl_letterbox_e::handler()
 		}
 		ui_view_e *view;
 		if (state == 2) {
-			view = window->vf_74(1);
+			view = window->find_view_by_id(1);
 			if (view) {
 				view->coords.b = height;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
-			view = window->vf_74(2);
+			view = window->find_view_by_id(2);
 			if (view) {
 				view->coords.t = 480.0f - height;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 			if (done) {
 				state = 1;
 			}
 		} else {
-			view = window->vf_74(1);
+			view = window->find_view_by_id(1);
 			if (view) {
 				view->coords.b = 60.0f - height;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
-			view = window->vf_74(2);
+			view = window->find_view_by_id(2);
 			if (view) {
 				view->coords.t = height + 420.0f;
-				view->vf_83(1);
+				view->on_view_changed(1);
 			}
 			if (done) {
 				ui_whide(window);
@@ -63,13 +63,13 @@ void ui_hdl_letterbox_e::handler()
 	}
 }
 
-void ui_hdl_letterbox_e::sub_a2fa0()
+void ui_hdl_letterbox_e::start_letterbox_open()
 {
 	state = 2;
 	start_time = get_time();
 }
 
-void ui_hdl_letterbox_e::sub_a2fc0()
+void ui_hdl_letterbox_e::start_letterbox_close()
 {
 	state = 3;
 	start_time = get_time();

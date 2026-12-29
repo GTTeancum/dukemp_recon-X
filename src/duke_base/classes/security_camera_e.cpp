@@ -69,7 +69,7 @@ security_camera_e::~security_camera_e()
 
 void security_camera_e::init()
 {
-	class_137000::init();
+	actor_base_e::init();
 	(&active)->receive(sid, uid, start_active);
 	if (overlay) {
 		show_overlay(true, false);
@@ -82,7 +82,7 @@ void security_camera_e::destroy()
 	if (overlay) {
 		show_overlay(false, false);
 	}
-	class_137000::destroy();
+	actor_base_e::destroy();
 }
 
 void security_camera_e::show_overlay(bool show, bool switch_view)
@@ -126,10 +126,10 @@ void security_camera_e::follow_target(entity_t *target, bool snap)
 	vec3_t from = get_world_pos();
 	if ((target->type & 2) && (target->type_user & 0x10)) {
 		camera_shot_t shot;
-		((class_137378 *)target)->vf_99(&shot);
+		((actor_game_fielder_e *)target)->get_camera_shot(&shot);
 		from = from - shot.rotation;
 		to = shot.rotation;
-		from *= ((class_137378 *)target)->field_b50;
+		from *= ((actor_game_fielder_e *)target)->camera_distance_scale;
 		from += shot.rotation;
 	}
 	if (snap) {
@@ -138,8 +138,8 @@ void security_camera_e::follow_target(entity_t *target, bool snap)
 		old_target = to;
 		old_pos = from;
 	} else {
-		game_module->sub_e8ab0(&camera_target, camera_target, to, old_target, 4.0f, 0.1f, 25.0f, server->loc_tdelta);
-		game_module->sub_e8ab0(&camera_pos, camera_pos, from, old_pos, 4.0f, 0.1f, 25.0f, server->loc_tdelta);
+		game_module->apply_camera_spring(&camera_target, camera_target, to, old_target, 4.0f, 0.1f, 25.0f, server->loc_tdelta);
+		game_module->apply_camera_spring(&camera_pos, camera_pos, from, old_pos, 4.0f, 0.1f, 25.0f, server->loc_tdelta);
 	}
 }
 
@@ -167,12 +167,12 @@ void security_camera_e::build_camera_matrices(matrix_t *matrix, matrix_t *invers
 	vec3_t shake_rotation(0.0f, 0.0f, 0.0f);
 	vec3_t shake_roll(0.0f, 0.0f, 0.0f);
 	axial_t axial;
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	update_transforms();
 	vec3_t rotation;
 	rotation = camera_target - camera_pos;
 	cartes_2_ypr(&rotation, rotation);
-	game_module->sub_e8fc0(server, &shake_pos, &shake_rotation, &shake_roll);
+	game_module->get_camera_shake(server, &shake_pos, &shake_rotation, &shake_roll);
 	float z_near, z_far, fov;
 	rend_projection_get(&z_near, &z_far, &fov);
 	if (atof(cvar_get("g_cam_near")->value) != z_near || atof(cvar_get("g_cam_far")->value) != z_far || atof(cvar_get("g_cam_fov")->value) != fov)
@@ -191,7 +191,7 @@ void security_camera_e::build_camera_matrices(matrix_t *matrix, matrix_t *invers
 
 void security_camera_e::system()
 {
-	actor_player_e *player = game_module->sub_e7060(0);
+	actor_player_e *player = game_module->get_local_player(0);
 	entity_t::system();
 	update_transforms();
 	if (overlay && overlay_any_key && active.value && !any_key.value && !ui_wget("securitycam", 0, 1))
@@ -199,14 +199,14 @@ void security_camera_e::system()
 	if (active.changed && player) {
 		active.reset();
 		if (active.value) {
-			game_module->game->sub_e55d0(this);
+			game_module->game->set_view_object(this);
 			any_key.value = 0;
 			if (time_out > 0.0f)
 				release_time = get_time() + time_out;
 			if (no_control) {
-				player->sub_77800(true);
-				player->sub_77610(1);
-				player->sub_775d0(0);
+				player->clear_movement(true);
+				player->request_main_anim(1);
+				player->set_state(0);
 			}
 			if (overlay)
 				show_overlay(true, true);
@@ -223,9 +223,9 @@ void security_camera_e::system()
 		} else {
 			if (wm_get_object(0) == this) {
 				game_base_proc_t *game = game_module->game;
-				game->sub_e55d0(game_module->sub_e70e0(0));
-				if (no_control && !player->field_a14)
-					player->sub_775d0(3);
+				game->set_view_object(game_module->find_actor_camera(0));
+				if (no_control && !player->is_suspended)
+					player->set_state(3);
 			}
 			if (overlay)
 				show_overlay(false, true);
@@ -235,9 +235,9 @@ void security_camera_e::system()
 
 void security_camera_e::c_handler()
 {
-	actor_player_e *player = game_module->sub_e7060(0);	// not used, but the call is in the original
+	actor_player_e *player = game_module->get_local_player(0);	// not used, but the call is in the original
 	bool moved = false;
-	class_137000::c_handler();
+	actor_base_e::c_handler();
 	if (wm_get_object(0) != this)
 		return;
 	if (last_position[0] != get_world_pos()[0] || last_position[1] != get_world_pos()[1] || last_position[2] != get_world_pos()[2]) {
@@ -254,8 +254,8 @@ void security_camera_e::c_handler()
 		spawn_search_stop();
 	}
 	if (manual_release && active.value) {
-		actor_player_e *user = game_module->sub_e7060(0);
-		if (user && user->field_e00)
+		actor_player_e *user = game_module->get_local_player(0);
+		if (user && user->input_bits)
 			active.send(sid, uid, 0);
 	}
 	if (active.value && time_out > 0.0f && get_time() >= release_time)

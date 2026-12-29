@@ -3,7 +3,7 @@
 #include "game/weapon_states.h"
 #include "game/state_dirs.h"
 #include "game/menu_command.h"
-#include "game/gen/class_12b4d8.h"
+#include "game/gen/monst_securitymech_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/actor_explo_e.h"
@@ -21,9 +21,9 @@ const char *classname_monst_securitymech1 = "monst_securitymech1";
 const char *classname_monst_securitymech2 = "monst_securitymech2";
 const char *classname_monst_securitymech3 = "monst_securitymech3";
 
-monst_anim_set_t class_12b4d8::anims;
+monst_anim_set_t monst_securitymech_e::anims;
 
-class_12b4d8::class_12b4d8()
+monst_securitymech_e::monst_securitymech_e()
 {
 	field_bdc = 0;
 	monst_type = 12;
@@ -35,7 +35,7 @@ class_12b4d8::class_12b4d8()
 	walk_step1 = 0.6f;
 	run_step1 = 0.52f;
 	turn_step1 = 0.3f;
-	sub_2ac10(false);
+	clear_anim_events(false);
 	flags.can_hyper = true;
 	flags.gun_light = true;
 	advance_state = 0;
@@ -45,15 +45,15 @@ class_12b4d8::class_12b4d8()
 	field_f14 = 1;
 }
 
-class_12b4d8::~class_12b4d8()
+monst_securitymech_e::~monst_securitymech_e()
 {
 }
 
-void class_12b4d8::init()
+void monst_securitymech_e::init()
 {
-	class_12b838::init();
+	monst_base_e::init();
 	gun_light->light->mass.distance = 100.0f;
-	field_b60 = scale * 1.8f;
+	shadow_width = scale * 1.8f;
 	sounds.voice[MSND_IDLE].set("sounds/e05/monst/securitymech_idle.ogg", server);
 	sounds.voice[MSND_IDLE].set_delay(6.0f, 14.0f);
 	sounds.voice[MSND_DEATH].set("sounds/e05/monst/securitymech_death.ogg", server);
@@ -110,7 +110,7 @@ void class_12b4d8::init()
 	flags.face_attacker = false;
 }
 
-void class_12b4d8::destroy()
+void monst_securitymech_e::destroy()
 {
 	if (walk_sound1) {
 		snd_delete(walk_sound1);
@@ -136,23 +136,23 @@ void class_12b4d8::destroy()
 		snd_delete(attack_sound);
 		attack_sound = 0;
 	}
-	class_12b838::destroy();
+	monst_base_e::destroy();
 }
 
-void class_12b4d8::c_handler()
+void monst_securitymech_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	if (hyper_mode)
-		sub_34e30();
+		update_hyper_particles();
 	if (walk_sound1) {
 		float now = skmod_get_time();
-		sub_2abd0(now);
+		dispatch_due_anim_events(now);
 	}
 	if (flags.dead == true)
 		return;
@@ -171,7 +171,7 @@ void class_12b4d8::c_handler()
 			advance_state++;
 			vec3_t direction;
 			ypr_2_cartes(&direction, mass.c_rotation);
-			vf_182(mass.r_position + direction * 50.0f);
+			set_destination(mass.r_position + direction * 50.0f);
 			state = 6;
 		}
 		break;
@@ -188,13 +188,13 @@ void class_12b4d8::c_handler()
 	alert_shown = flags.alert;
 }
 
-void class_12b4d8::vf_152()
+void monst_securitymech_e::update_attack_ai()
 {
 	float now = server->loc_time;
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	if (!flags.sees_player) {
-		vf_151();
+		update_combat_fallback();
 		return;
 	}
 	float dist = player->mass.r_position.dist(mass.r_position);
@@ -207,90 +207,90 @@ void class_12b4d8::vf_152()
 		if ((anim < 24 || anim > 40) && now > next_attack_time)
 			state = 15;
 	} else if (!advance_state) {
-		if (vf_181(&destination))
-			vf_182(mass.r_position + direction * 50.0f);
+		if (has_reached_point(&destination))
+			set_destination(mass.r_position + direction * 50.0f);
 		state = 6;
 	}
 }
 
-void class_12b4d8::vf_199(int anim)
+void monst_securitymech_e::on_anim_start(int anim)
 {
 	float delay;
-	sub_2ac10(true);
+	clear_anim_events(true);
 	switch (anim) {
 	case 14:
-		sub_2ab60(0.0f, 0);
+		schedule_anim_event(0.0f, 0);
 		left_foot = true;
-		sub_2ab60(sub_35420(0.5f), 1);
+		schedule_anim_event(scale_hyper_delay(0.5f), 1);
 		break;
 	case 13:
-		sub_2ab60(0.0f, 0);
+		schedule_anim_event(0.0f, 0);
 		left_foot = true;
-		sub_2ab60(sub_35420(turn_step2), 1);
+		schedule_anim_event(scale_hyper_delay(turn_step2), 1);
 		break;
 	case 15:
 	case 16:
-		sub_2ab60(0.0f, 0);
+		schedule_anim_event(0.0f, 0);
 		left_foot = true;
 		break;
 	case 17:
-		sub_2ab60(0.6f, 2);
-		sub_2ab60(0.1f, 0);
+		schedule_anim_event(0.6f, 2);
+		schedule_anim_event(0.1f, 0);
 		left_foot = true;
 		break;
 	case 60:
 	case 62:
-		delay = sub_35420(1.0f / move_speed) * 0.2f;
-		sub_2ab60(delay, 3);
+		delay = scale_hyper_delay(1.0f / move_speed) * 0.2f;
+		schedule_anim_event(delay, 3);
 		break;
 	case 61:
 	case 63:
-		delay = sub_35420(1.0f / move_speed) * 0.45f;
-		sub_2ab60(delay, 3);
+		delay = scale_hyper_delay(1.0f / move_speed) * 0.45f;
+		schedule_anim_event(delay, 3);
 		break;
 	}
-	class_12b838::vf_199(anim);
+	monst_base_e::on_anim_start(anim);
 }
 
-void class_12b4d8::vf_201(int anim)
+void monst_securitymech_e::on_anim_end(int anim)
 {
 	if (anim == 17) {
-		vf_155();
+		finish_turn();
 		next_turn_time = server->loc_time;
 		state = 13;
 	}
-	class_12b838::vf_201(anim);
+	monst_base_e::on_anim_end(anim);
 }
 
-void class_12b4d8::vf_101(int type, float damage, const damage_source_t *source)
+void monst_securitymech_e::take_damage_from_hit(int type, float damage, const damage_source_t *source)
 {
 	vec3_t local;
 	mass.axial.inverse.mult_point(&local, source->pos);
 	if (!source->blast && !(scale * 10.0f < local[1])) {
-		sub_2ea30(20.0f, false);
+		set_alert_time(20.0f, false);
 		if (player) {
 			vec3_t toward;
 			toward = player->mass.r_position - mass.r_position;
 			toward[1] = 0.0f;
 			toward.normalize();
 			toward += mass.r_position;
-			if (flags.turn_clear && !vf_158(toward) && state != 13 && state != 12 && anim != 13 && anim != 14)
+			if (flags.turn_clear && !is_point_in_front(toward) && state != 13 && state != 12 && anim != 13 && anim != 14)
 				state = 13;
 		}
 	} else {
-		class_12b838::vf_102(type, damage, *(const vec3_t *)source, source->inflictor, source->attacker);
+		monst_base_e::take_damage(type, damage, *(const vec3_t *)source, source->inflictor, source->attacker);
 	}
 }
 
-void class_12b4d8::vf_104(entity_t *entity)
+void monst_securitymech_e::on_bullet_hit(entity_t *entity)
 {
 	if (entity == player)
 		advance_state = 0;
 }
 
-void class_12b4d8::sub_2ab60(float delay, int type)
+void monst_securitymech_e::schedule_anim_event(float delay, int type)
 {
-	int i = sub_2abb0();
+	int i = find_free_anim_event();
 	if (i != -1) {
 		events[i].active = true;
 		events[i].time = skmod_get_time() + delay;
@@ -298,7 +298,7 @@ void class_12b4d8::sub_2ab60(float delay, int type)
 	}
 }
 
-int class_12b4d8::sub_2abb0()
+int monst_securitymech_e::find_free_anim_event()
 {
 	for (int i = 0; i < 5; i++) {
 		if (!events[i].active)
@@ -307,17 +307,17 @@ int class_12b4d8::sub_2abb0()
 	return -1;
 }
 
-void class_12b4d8::sub_2abd0(float now)
+void monst_securitymech_e::dispatch_due_anim_events(float now)
 {
 	for (int i = 0; i < 5; i++) {
 		if (events[i].active && !(now < events[i].time)) {
 			events[i].active = false;
-			sub_2ac80(events[i].type);
+			run_anim_event(events[i].type);
 		}
 	}
 }
 
-void class_12b4d8::sub_2ac10(bool keep_step)
+void monst_securitymech_e::clear_anim_events(bool keep_step)
 {
 	int i;
 	if (keep_step == true) {
@@ -341,11 +341,11 @@ void class_12b4d8::sub_2ac10(bool keep_step)
 	}
 }
 
-void class_12b4d8::sub_2ac80(int type)
+void monst_securitymech_e::run_anim_event(int type)
 {
 	switch (type) {
 	case 0:
-		sub_2add0();
+		play_and_schedule_steps();
 		break;
 	case 1:
 		if (left_foot)
@@ -369,7 +369,7 @@ void class_12b4d8::sub_2ac80(int type)
 	}
 }
 
-static __inline void play_step(class_12b4d8 *mech)
+static __inline void play_step(monst_securitymech_e *mech)
 {
 	if (mech->left_foot)
 		snd_play(mech->walk_sound1b);
@@ -381,30 +381,30 @@ static __inline void play_step(class_12b4d8 *mech)
 		snd_rate(mech->walk_sound2b, 1.5f);
 	}
 }
-void class_12b4d8::sub_2add0()
+void monst_securitymech_e::play_and_schedule_steps()
 {
 	float delay;
 	switch (anim) {
 	case 15:
 		play_step(this);
-		delay = sub_35420(1.0f / move_speed) * walk_step1;
-		sub_2ab60(delay, 0);
-		delay = sub_35420(1.0f / move_speed) * walk_step2;
-		sub_2ab60(delay, 1);
+		delay = scale_hyper_delay(1.0f / move_speed) * walk_step1;
+		schedule_anim_event(delay, 0);
+		delay = scale_hyper_delay(1.0f / move_speed) * walk_step2;
+		schedule_anim_event(delay, 1);
 		break;
 	case 16:
 		play_step(this);
-		delay = sub_35420(1.0f / move_speed) * run_step1;
-		sub_2ab60(delay, 0);
-		delay = sub_35420(1.0f / move_speed) * run_step2;
-		sub_2ab60(delay, 1);
+		delay = scale_hyper_delay(1.0f / move_speed) * run_step1;
+		schedule_anim_event(delay, 0);
+		delay = scale_hyper_delay(1.0f / move_speed) * run_step2;
+		schedule_anim_event(delay, 1);
 		break;
 	case 13:
 		play_step(this);
-		delay = sub_35420(turn_step1);
-		sub_2ab60(delay, 0);
-		delay = sub_35420(turn_step2);
-		sub_2ab60(delay, 1);
+		delay = scale_hyper_delay(turn_step1);
+		schedule_anim_event(delay, 0);
+		delay = scale_hyper_delay(turn_step2);
+		schedule_anim_event(delay, 1);
 		break;
 	case 17:
 		play_step(this);
@@ -412,21 +412,21 @@ void class_12b4d8::sub_2add0()
 	}
 }
 
-void class_12b4d8::vf_186()
+void monst_securitymech_e::launch_ranged_attack()
 {
 	vec3_t direction;
 	ypr_2_cartes(&direction, mass.c_rotation);
 	direction[1] = 0.0f;
-	actor_proj_bullet_e *bullet = (actor_proj_bullet_e *)game_module->sub_e9120(server, classname_actor_proj_bullet, 0);
+	actor_proj_bullet_e *bullet = (actor_proj_bullet_e *)game_module->spawn_unsaved_entity(server, classname_actor_proj_bullet, 0);
 	if (bullet) {
 		bullet->init();
 		bullet->damage = damage_ranged;
 		bullet->mass.r_position = get_world_pos();
 		bullet->mass.r_position[1] += eye_height - 6.0f;
 		bullet->mass.position_velocity = direction * 2000.0f;
-		bullet->sub_39000(this, 0.2f, true, false);
-		bullet->vf_131("clip_to_frustrum", 0.0f);
-		bullet->sub_39980(this);
+		bullet->ignore_contact(this, 0.2f, true, false);
+		bullet->set_projectile_property("clip_to_frustrum", 0.0f);
+		bullet->set_shooter(this);
 		gun_light->state = 1;
 		gun_light->time = (float)get_time() + 0.05f;
 		gun_light->position.set(0.0f, 0.0f, 100.0f);
@@ -443,34 +443,34 @@ void class_12b4d8::vf_186()
 	}
 }
 
-void class_12b4d8::vf_188()
+void monst_securitymech_e::explode_on_gib()
 {
 	draw_enabled = false;
-	entity_t *explosion = game_module->sub_e9120(server, classname_actor_explo, 0);
+	entity_t *explosion = game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (explosion) {
 		explosion->set_value("explosion_type", "1");
 		explosion->set_value("damage_amount", "40");
 		explosion->init();
 		((object_e *)explosion)->mass.r_position = mass.r_position;
 	}
-	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (debris) {
-		debris->sub_655b0("robot");
-		debris->sub_65780("force_multiplier", 3.0f);
-		debris->sub_65780("amount_min", 50.0f);
-		debris->sub_65780("amount_max", 50.0f);
-		debris->sub_65780("scale_min", 0.8f);
-		debris->sub_65780("scale_max", 2.0f);
-		debris->sub_65780("flare_deg", 180.0f);
+		debris->set_debris_type("robot");
+		debris->set_debris_value("force_multiplier", 3.0f);
+		debris->set_debris_value("amount_min", 50.0f);
+		debris->set_debris_value("amount_max", 50.0f);
+		debris->set_debris_value("scale_min", 0.8f);
+		debris->set_debris_value("scale_max", 2.0f);
+		debris->set_debris_value("flare_deg", 180.0f);
 		debris->mass.r_position = mass.r_position;
 		debris->init();
 	}
-	field_b80 = 1;
+	corpse_remove_frames = 1;
 }
 
-void class_12b4d8::touch(colldesc_t *desc)
+void monst_securitymech_e::touch(colldesc_t *desc)
 {
-	class_12b838::touch(desc);
+	monst_base_e::touch(desc);
 	if (charging && !(desc->entity->type & 2)) {
 		snd_play(walk_sound1);
 		charging = false;
@@ -478,18 +478,18 @@ void class_12b4d8::touch(colldesc_t *desc)
 	}
 }
 
-void class_12b4d8::draw(const vec3_t &camera)
+void monst_securitymech_e::draw(const vec3_t &camera)
 {
-	class_12b838::draw(camera);
-	sub_34e70(camera);
+	monst_base_e::draw(camera);
+	draw_hyper_particles(camera);
 }
 
-void class_12b4d8::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_securitymech_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 }
 
-void class_12b4d8::store_user_state(void *file)
+void monst_securitymech_e::store_user_state(void *file)
 {
 	int version = 1;
 	vfs_write(file, &version, sizeof(version));
@@ -499,10 +499,10 @@ void class_12b4d8::store_user_state(void *file)
 	vfs_write(file, events, sizeof(events));
 	vfs_write(file, &advance_time, sizeof(advance_time));
 	vfs_write(file, &advance_state, sizeof(advance_state));
-	class_12b838::store_user_state(file);
+	monst_base_e::store_user_state(file);
 }
 
-void class_12b4d8::restore_user_state(void *file)
+void monst_securitymech_e::restore_user_state(void *file)
 {
 	int version;
 	vfs_read(file, &version, sizeof(version));
@@ -512,26 +512,26 @@ void class_12b4d8::restore_user_state(void *file)
 	vfs_read(file, events, sizeof(events));
 	vfs_read(file, &advance_time, sizeof(advance_time));
 	vfs_read(file, &advance_state, sizeof(advance_state));
-	class_12b838::restore_user_state(file);
+	monst_base_e::restore_user_state(file);
 }
 
 void monst_securitymech1_e::init()
 {
-	class_12b4d8::init();
+	monst_securitymech_e::init();
 	field_f14 = 1;
 }
 
 void monst_securitymech2_e::init()
 {
-	class_12b4d8::init();
+	monst_securitymech_e::init();
 	field_f14 = 2;
 	burst_delay = 0.05f;
 	shots = 3;
 }
 
-void monst_securitymech2_e::vf_186()
+void monst_securitymech2_e::launch_ranged_attack()
 {
-	class_12b4d8::vf_186();
+	monst_securitymech_e::launch_ranged_attack();
 	shots--;
 	if (shots > 0) {
 		flags.idle_pending = true;
@@ -550,7 +550,7 @@ void monst_securitymech2_e::store_user_state(void *file)
 	int version = 1;
 	vfs_write(file, &version, 4);
 	vfs_write(file, &shots, 4);
-	class_12b4d8::store_user_state(file);
+	monst_securitymech_e::store_user_state(file);
 }
 
 void monst_securitymech2_e::restore_user_state(void *file)
@@ -558,12 +558,12 @@ void monst_securitymech2_e::restore_user_state(void *file)
 	int version;
 	vfs_read(file, &version, 4);
 	vfs_read(file, &shots, 4);
-	class_12b4d8::restore_user_state(file);
+	monst_securitymech_e::restore_user_state(file);
 }
 
 void monst_securitymech3_e::init()
 {
-	class_12b4d8::init();
+	monst_securitymech_e::init();
 	gun_rate = attack_rate;
 	rocket_rate = attack_rate + 3.0f;
 	field_f14 = 3;
@@ -572,10 +572,10 @@ void monst_securitymech3_e::init()
 	srv_kill(server, srv_spawn_script(server, "scripts/proj/proj_smech_r_no_light.sc", "smech_r"));
 }
 
-void monst_securitymech3_e::vf_186()
+void monst_securitymech3_e::launch_ranged_attack()
 {
 	if (player && get_world_pos().dist_squared(player->get_world_pos()) < 300.0f * 300.0f) {
-		class_12b4d8::vf_186();
+		monst_securitymech_e::launch_ranged_attack();
 		attack_rate = gun_rate;
 		return;
 	}
@@ -593,8 +593,8 @@ void monst_securitymech3_e::vf_186()
 			mass.axial.matrix.mult_point(&rocket->mass.r_position, rocket->mass.r_position);
 			rocket->path_position = get_world_pos();
 			rocket->apply_acceleration(direction * 800.0f);
-			rocket->sub_39000(this, 5.0f, true, false);
-			rocket->sub_39980(this);
+			rocket->ignore_contact(this, 5.0f, true, false);
+			rocket->set_shooter(this);
 			attack_rate = rocket_rate;
 		}
 	}

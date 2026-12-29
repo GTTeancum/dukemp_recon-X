@@ -1,4 +1,4 @@
-// ramp_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// ramp_light: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_RAMP_LIGHT_E_H
 #define GAME_RAMP_LIGHT_E_H
 #include "game/game.h"
@@ -13,8 +13,8 @@ public:
 	float fall_time;	// 0xa94
 	bool start_on;	// 0xa98
 	pin_t activate;	// 0xa9c
-	float field_b04;	// 0xb04
-	int field_b08;	// 0xb08
+	float phase_time;	// 0xb04
+	int ramp_phase;	// 0xb08
 	ramp_light_e();
 	virtual ~ramp_light_e();
 	virtual evalue_def_t *get_evalue_root();

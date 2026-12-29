@@ -35,7 +35,7 @@ actor_forcefield_e::actor_forcefield_e()
 	memset(trails, 0, sizeof(trails));
 	memset(trail_bones, 0, sizeof(trail_bones));
 	active = false;
-	vf_98(vec3_t(shield_radius, shield_radius, shield_radius));
+	set_dimensions(vec3_t(shield_radius, shield_radius, shield_radius));
 }
 
 actor_forcefield_e::~actor_forcefield_e()
@@ -44,7 +44,7 @@ actor_forcefield_e::~actor_forcefield_e()
 
 void actor_forcefield_e::init()
 {
-	class_137000::init();
+	actor_base_e::init();
 	build_mesh(&hit_mesh, shield_radius, 16, hit_mesh_size);
 	hit_shader = mm_precache("shaders/effects/player_ff_hem.shd");
 	hits.init_mm(8, &game_module->mm);
@@ -84,7 +84,7 @@ void actor_forcefield_e::destroy()
 {
 	int i;
 
-	class_137000::destroy();
+	actor_base_e::destroy();
 	mem_sys_free(hit_mesh.xyz);
 	mem_sys_free(hit_mesh.normals);
 	mem_sys_free(hit_mesh.uv);
@@ -112,7 +112,7 @@ void actor_forcefield_e::destroy()
 void actor_forcefield_e::c_handler()
 {
 	float dt = server->loc_tdelta;
-	class_137000::c_handler();
+	actor_base_e::c_handler();
 	fade_hits();
 	actor_player_e *player;
 	if (owner && (owner->type & 2) && (owner->type_user & 0x100)) {
@@ -122,8 +122,8 @@ void actor_forcefield_e::c_handler()
 		active = false;
 	}
 	if (player) {
-		bool dead = player->field_111c->health <= 0;
-		if (player->field_111c && !dead && player->field_111c->power[1] > 0.0f) {
+		bool dead = player->live_stats->health <= 0;
+		if (player->live_stats && !dead && player->live_stats->power[1] > 0.0f) {
 			if (!active) {
 				memset(trails, 0, sizeof(trails));
 				for (int i = 0; i < 3; i++) {
@@ -170,7 +170,7 @@ void actor_forcefield_e::c_handler()
 		}
 		if (crouch_anim && anim) {
 			float weight = skmod_get_anim_parm(model, crouch_anim, 4);
-			if (anim_state == 2 && player->field_c10 == 4)
+			if (anim_state == 2 && player->main_anim_state == 4)
 				weight = V_MIN(1.0f, weight + dt * 2.0f);
 			else
 				weight = V_MAX(0.0f, weight - dt * 2.0f);
@@ -309,7 +309,7 @@ void actor_forcefield_e::draw_hit(ff_mesh_t *mesh, c_item_t *shader, const vec3_
 		player = (actor_player_e *)owner;
 	m.unify();
 	m.translate(get_world_pos());
-	if (player && player->field_c10 == 4) {
+	if (player && player->main_anim_state == 4) {
 		m.translate(vec3_t(0.0f, -(player->mass.dimensions[1] * 0.5f), 0.0f));
 		m.scale(vec3_t(0.75f, 0.75f, 0.75f));
 	}

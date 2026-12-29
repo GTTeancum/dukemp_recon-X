@@ -27,9 +27,9 @@ const char *ui_logview_e::get_classname()
 	return "ui_logview";
 }
 
-void ui_logview_e::vf_70()
+void ui_logview_e::draw_view()
 {
-	ui_view_e::vf_70();
+	ui_view_e::draw_view();
 	if (!is_visible()) {
 		return;
 	}

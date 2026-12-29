@@ -3,7 +3,7 @@
 #include "game/gen/actor_debris_e.h"
 #include "game/gen/game_module_t.h"
 #include "game/gen/map_settings_e.h"
-#include "game/gen/class_130c50.h"
+#include "game/gen/actor_weapon_e.h"
 #include "game/game_types.h"
 #include "p3/if_rend.h"
 #include <math.h>
@@ -43,28 +43,28 @@ actor_debris_e::actor_debris_e()
 	type_user |= 0x80000;
 	strcpy(name, classname_actor_debris);
 	storeable_state = 0;
-	field_bed = true;
+	update_enabled = true;
 	debug_draw_level = 3;
 	mass.physics = 0;
 	mass.c_rotation = def_rotation;
 	mass.position_velocity.set(0.0f, 0.0f, 0.0f);
-	vf_98(vec3_t(50.0f, 50.0f, 50.0f));
-	field_f90 = true;
+	set_dimensions(vec3_t(50.0f, 50.0f, 50.0f));
+	was_visible = true;
 	radius_squared = 10000.0f;
-	field_c1c = false;
-	field_f68 = 1.0f;
+	spawn_offscreen = false;
+	map_gravity_scale = 1.0f;
 	gravity.set(0.0f, -800.0f, 0.0f);
 	field_f6c = -900.0f;
 	use_gravity = def_use_gravity;
-	field_c0c = 0.5f;
-	field_c10 = 1.5f;
+	scale_min = 0.5f;
+	scale_max = 1.5f;
 	flare_degree = def_flare_degree;
 	force_multiplier = def_force_multiplier;
 	amount_min = def_amount_min;
 	amount_max = def_amount_max;
 	type = def_type;
 	number_of_uses = def_number_of_uses;
-	field_c08 = false;
+	unlimited_uses = false;
 	auto_reset = def_auto_reset;
 	activate.assign((pin_assign_t)1);
 	activate.set_type((pin_type_t)0);
@@ -73,24 +73,24 @@ actor_debris_e::actor_debris_e()
 	output.set_type((pin_type_t)0);
 	regp(&output, "output");
 	start_active = def_start_active;
-	field_f50 = 0;
+	update_time = 0;
 	delay = def_delay;
-	field_f58 = 0.0f;
-	field_f60 = delay;
-	field_c00 = 1.0f;
-	field_f4c = false;
-	field_f4d = false;
-	field_c0a = false;
-	field_c25 = false;
-	field_c18 = -1;
+	last_update_time = 0.0f;
+	spawn_countdown = delay;
+	time_multiplier = 1.0f;
+	uses_exhausted = false;
+	keep_after_emission = false;
+	clear_output = false;
+	use_box = false;
+	collision_override = -1;
 	particles.debris_type = 1;
 	particles.color = 0xffffff;
-	field_c20 = 0.0f;
-	field_f88 = 0.0f;
-	field_f8c = 0.0f;
-	field_f84 = 0;
+	casing_rotation = 0.0f;
+	spin_min = 0.0f;
+	spin_max = 0.0f;
+	spin_steps = 0;
 	use_shader_name = false;
-	field_c24 = true;
+	use_casing_sound = true;
 	sound_name = "sounds/e01/weap/casing.ogg";
 	sound = 0;
 }
@@ -111,7 +111,7 @@ void actor_debris_e::destroy()
 void actor_debris_e::init()
 {
 	actor_model_e::init();
-	field_f98 = get_world_pos();
+	particle_center = get_world_pos();
 	mass.coll_matcher.reset_rules(false);
 	mass.stop_matcher.reset_rules(false);
 	mass.stop_matcher.deny_superset(0x100, 0x10000, false);
@@ -125,21 +125,21 @@ void actor_debris_e::init()
 	particles.stop_matcher.accept_superset(0x100, 0, true);
 	activate.send(sid, uid, start_active);
 	float now = (float)get_time();
-	field_f58 = now;
-	field_f60 = delay;
+	last_update_time = now;
+	spawn_countdown = delay;
 	field_f64 = now;
 	if (owner && (owner->type & 0x100)) {
-		field_f4d = true;
+		keep_after_emission = true;
 	}
 	if (number_of_uses <= 0) {
-		field_c08 = true;
+		unlimited_uses = true;
 	}
-	map_settings_e *settings = game_module->sub_e7020(server);
+	map_settings_e *settings = game_module->get_map_settings(server);
 	if (settings) {
-		field_f68 = settings->gravity_scale * 0.01f;
+		map_gravity_scale = settings->gravity_scale * 0.01f;
 	}
-	field_f7c = (int)((field_c10 - field_c0c) * 100.0f);
-	sub_662c0(field_f88, field_f8c);
+	size_steps = (int)((scale_max - scale_min) * 100.0f);
+	set_spin_range(spin_min, spin_max);
 	switch (type) {
 	case 0:
 		init_glopp();
@@ -181,8 +181,8 @@ void actor_debris_e::init()
 		init_robot();
 		break;
 	}
-	gravity *= field_f68;
-	field_f6c *= field_f68;
+	gravity *= map_gravity_scale;
+	field_f6c *= map_gravity_scale;
 	particles.gravity = gravity;
 }
 
@@ -222,7 +222,7 @@ void actor_debris_e::init_casing()
 		particles.set_shader("shaders/particles/bullet_casing.shd");
 	}
 	particles.alloc(get_amount(50), 0);
-	if (field_c24) {
+	if (use_casing_sound) {
 		particles.sounds.count = 3;
 		particles.sounds.load(sound_name.get_text(), server);
 	}
@@ -314,7 +314,7 @@ void actor_debris_e::init_robot()
 	particles.alloc(0, get_amount(100));
 	set_sound("sounds/e01/explo/metal-debris.ogg");
 	particles.meshes[0].used = true;
-	particles.meshes[0].item = sub_3e3e0("models/e01/effect/robot.shd", "models/e01/effect/robot_big.grn");
+	particles.meshes[0].item = load_particle_mesh("models/e01/effect/robot.shd", "models/e01/effect/robot_big.grn");
 	if (particles.meshes[0].item) {
 		particles.electric.set_model(particles.meshes[0].item);
 	}
@@ -335,16 +335,16 @@ void actor_debris_e::spawn_glopp()
 {
 	vec3_t velocity = mass.position_velocity;
 	float amount = rand() % (amount_max - amount_min + 1) + amount_min;
-	int count = (int)(game_module->sub_e7f40() * amount);
+	int count = (int)(game_module->get_effects_scale() * amount);
 	if (!count)
 		count = 1;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	int collision = 1;
-	if (field_c18 >= 0)
-		collision = field_c18;
+	if (collision_override >= 0)
+		collision = collision_override;
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
 	mass.axial.matrix.mult_point(&pos);
@@ -352,7 +352,7 @@ void actor_debris_e::spawn_glopp()
 		psys_particle_t *p = particles.add_particle();
 		if (!p)
 			break;
-		if (field_c25 == true) {
+		if (use_box == true) {
 			random_position(&p->pos);
 			p->pos += pos;
 		} else {
@@ -383,9 +383,9 @@ void actor_debris_e::spawn_glopp()
 void actor_debris_e::spawn_pipe_bomb()
 {
 	vec3_t velocity = mass.position_velocity;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
@@ -394,7 +394,7 @@ void actor_debris_e::spawn_pipe_bomb()
 		if (!particles.meshes[i].used)
 			continue;
 		float amount = rand() % (particles.meshes[i].max_count - particles.meshes[i].min_count + 1) + particles.meshes[i].min_count;
-		int count = (int)(game_module->sub_e7f40() * amount);
+		int count = (int)(game_module->get_effects_scale() * amount);
 		if (!count)
 			count = 1;
 		c_item_t *model = (c_item_t *)particles.meshes[i].item;
@@ -405,7 +405,7 @@ void actor_debris_e::spawn_pipe_bomb()
 			if (!d)
 				break;
 			d->mesh = &particles.meshes[i];
-			if (field_c25 == true) {
+			if (use_box == true) {
 				random_position(&d->position);
 				d->position += pos;
 			} else {
@@ -437,12 +437,12 @@ void actor_debris_e::spawn_smoke()
 {
 	vec3_t velocity = mass.position_velocity;
 	float amount = rand() % (amount_max - amount_min + 1) + amount_min;
-	int count = (int)(game_module->sub_e7f40() * amount);
+	int count = (int)(game_module->get_effects_scale() * amount);
 	if (!count)
 		count = 1;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
@@ -451,7 +451,7 @@ void actor_debris_e::spawn_smoke()
 		psys_particle_t *p = particles.add_particle();
 		if (!p)
 			break;
-		if (field_c25 == true) {
+		if (use_box == true) {
 			random_position(&p->pos);
 			p->pos += pos;
 		} else {
@@ -468,7 +468,7 @@ void actor_debris_e::spawn_smoke()
 		p->velocity *= (rand() % 60 + 40.0f);
 		p->velocity *= force_multiplier;
 		p->velocity += velocity;
-		p->life = field_c00;
+		p->life = time_multiplier;
 		p->size = random_size();
 		p->shrink = 0.0f;
 		p->gravity = false;
@@ -484,16 +484,16 @@ void actor_debris_e::spawn_casing()
 {
 	vec3_t velocity = mass.position_velocity;
 	float amount = rand() % (amount_max - amount_min + 1) + amount_min;
-	int count = (int)(game_module->sub_e7f40() * amount);
+	int count = (int)(game_module->get_effects_scale() * amount);
 	if (!count)
 		count = 1;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	int collision = 2;
-	if (field_c18 >= 0)
-		collision = field_c18;
+	if (collision_override >= 0)
+		collision = collision_override;
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
 	mass.axial.matrix.mult_point(&pos);
@@ -501,7 +501,7 @@ void actor_debris_e::spawn_casing()
 		psys_particle_t *p = particles.add_particle();
 		if (!p)
 			break;
-		if (field_c25 == true) {
+		if (use_box == true) {
 			random_position(&p->pos);
 			p->pos += pos;
 		} else {
@@ -517,7 +517,7 @@ void actor_debris_e::spawn_casing()
 		p->velocity *= (rand() % 50 + 100.0f);
 		p->velocity *= force_multiplier;
 		p->velocity += velocity;
-		p->life = field_c00 * 3.0f;
+		p->life = time_multiplier * 3.0f;
 		p->size = random_size();
 		p->shrink = 0.0f;
 		p->gravity = use_gravity;
@@ -526,7 +526,7 @@ void actor_debris_e::spawn_casing()
 		p->fade = 1.0f / p->life;
 		p->set_collision(collision);
 		p->is_trail = 0;
-		p->rest_rotation = p->rotation = field_c20;
+		p->rest_rotation = p->rotation = casing_rotation;
 		p->spin = random_spin();
 	}
 }
@@ -535,24 +535,24 @@ void actor_debris_e::spawn_sparks()
 {
 	vec3_t velocity = mass.position_velocity;
 	float amount = rand() % (amount_max - amount_min + 1) + amount_min;
-	int count = (int)(game_module->sub_e7f40() * amount);
+	int count = (int)(game_module->get_effects_scale() * amount);
 	if (!count)
 		count = 1;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
 	mass.axial.matrix.mult_point(&pos);
 	int collision = 0;
-	if (field_c18 >= 0)
-		collision = field_c18;
+	if (collision_override >= 0)
+		collision = collision_override;
 	for (int i = 0; i < count; i++) {
 		psys_particle_t *p = particles.add_particle();
 		if (!p)
 			break;
-		if (field_c25 == true) {
+		if (use_box == true) {
 			random_position(&p->pos);
 			p->pos += pos;
 		} else {
@@ -568,7 +568,7 @@ void actor_debris_e::spawn_sparks()
 		p->velocity *= (rand() % 100 + 100.0f);
 		p->velocity *= force_multiplier;
 		p->velocity += velocity;
-		p->life = field_c00 * 1.5f;
+		p->life = time_multiplier * 1.5f;
 		p->size = random_size();
 		p->shrink = 0.0f;
 		p->gravity = use_gravity;
@@ -586,9 +586,9 @@ void actor_debris_e::spawn_sparks()
 void actor_debris_e::spawn_generic()
 {
 	vec3_t velocity = mass.position_velocity;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
@@ -597,7 +597,7 @@ void actor_debris_e::spawn_generic()
 		if (!particles.meshes[i].used)
 			continue;
 		float amount = rand() % (particles.meshes[i].max_count - particles.meshes[i].min_count + 1) + particles.meshes[i].min_count;
-		int count = (int)(game_module->sub_e7f40() * amount);
+		int count = (int)(game_module->get_effects_scale() * amount);
 		if (!count)
 			count = 1;
 		c_item_t *model = (c_item_t *)particles.meshes[i].item;
@@ -608,7 +608,7 @@ void actor_debris_e::spawn_generic()
 			if (!d)
 				break;
 			d->mesh = &particles.meshes[i];
-			if (field_c25 == true) {
+			if (use_box == true) {
 				random_position(&d->position);
 				d->position += pos;
 			} else {
@@ -639,9 +639,9 @@ void actor_debris_e::spawn_generic()
 void actor_debris_e::spawn_pieces()
 {
 	vec3_t velocity = mass.position_velocity;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
@@ -650,7 +650,7 @@ void actor_debris_e::spawn_pieces()
 		if (!particles.meshes[i].used)
 			continue;
 		float amount = rand() % (particles.meshes[i].max_count - particles.meshes[i].min_count + 1) + particles.meshes[i].min_count;
-		int count = (int)(game_module->sub_e7f40() * amount);
+		int count = (int)(game_module->get_effects_scale() * amount);
 		if (!count)
 			count = 1;
 		c_item_t *model = (c_item_t *)particles.meshes[i].item;
@@ -661,7 +661,7 @@ void actor_debris_e::spawn_pieces()
 			if (!d)
 				break;
 			d->mesh = &particles.meshes[i];
-			if (field_c25 == true) {
+			if (use_box == true) {
 				random_position(&d->position);
 				d->position += pos;
 			} else {
@@ -693,9 +693,9 @@ void actor_debris_e::spawn_robot()
 {
 	vec3_t velocity = mass.position_velocity;
 	bool first = true;
-	if (field_c25 == true) {
+	if (use_box == true) {
 		box_matrix.unify();
-		box_matrix.rotate(field_c74);
+		box_matrix.rotate(box_rotation);
 	}
 	vec3_t pos(0.0f, 0.0f, 0.0f);
 	update_transforms();
@@ -704,7 +704,7 @@ void actor_debris_e::spawn_robot()
 		if (!particles.meshes[i].used)
 			continue;
 		float amount = rand() % (particles.meshes[i].max_count - particles.meshes[i].min_count + 1) + particles.meshes[i].min_count;
-		int count = (int)(game_module->sub_e7f40() * amount);
+		int count = (int)(game_module->get_effects_scale() * amount);
 		if (!count)
 			count = 1;
 		c_item_t *model = (c_item_t *)particles.meshes[i].item;
@@ -715,7 +715,7 @@ void actor_debris_e::spawn_robot()
 			if (!d)
 				break;
 			d->mesh = &particles.meshes[i];
-			if (field_c25 == true) {
+			if (use_box == true) {
 				random_position(&d->position);
 				d->position += pos;
 			} else {
@@ -750,27 +750,27 @@ void actor_debris_e::spawn_robot()
 
 float actor_debris_e::random_size()
 {
-	if (field_f7c <= 0)
-		return field_c0c;
-	return (rand() % field_f7c) * 0.01f + field_c0c;
+	if (size_steps <= 0)
+		return scale_min;
+	return (rand() % size_steps) * 0.01f + scale_min;
 }
 
 float actor_debris_e::random_spin()
 {
-	if (field_f84 <= 0)
-		return field_f88;
-	return (rand() % field_f84) * 0.01f + field_f88;
+	if (spin_steps <= 0)
+		return spin_min;
+	return (rand() % spin_steps) * 0.01f + spin_min;
 }
 
 void actor_debris_e::c_handler()
 {
-	if (field_bed) {
+	if (update_enabled) {
 		actor_mover_e::c_handler();
-		field_f50 = (float)server->loc_time;
-		if (field_f58 > 0.0f) {
-			field_f54 = field_f50 - field_f58;
+		update_time = (float)server->loc_time;
+		if (last_update_time > 0.0f) {
+			update_interval = update_time - last_update_time;
 		}
-		field_f58 = field_f50;
+		last_update_time = update_time;
 		if (activate.changed) {
 			if (activate.value == 1) {
 				start_active = true;
@@ -779,30 +779,30 @@ void actor_debris_e::c_handler()
 			}
 			activate.reset();
 		}
-		if (field_c0a == true) {
-			field_c0a = false;
+		if (clear_output == true) {
+			clear_output = false;
 			output.send(sid, uid, 0);
 		}
-		if (field_f4c == true) {
-			if (!particles.active() && !field_f4d) {
+		if (uses_exhausted == true) {
+			if (!particles.active() && !keep_after_emission) {
 				if (!replicated) {
 					srv_kill(server, this);
 				}
 				return;
 			}
 		} else if (start_active == true) {
-			field_f60 -= field_f54;
-			if (field_f60 <= 0.0f) {
+			spawn_countdown -= update_interval;
+			if (spawn_countdown <= 0.0f) {
 				if (auto_reset == true) {
 					start_active = false;
 				}
 				output.send(sid, uid, 1);
-				field_c0a = true;
+				clear_output = true;
 				spawn();
 			}
 		}
 		set_transforms_dirty();
-		field_f98 = get_world_pos();
+		particle_center = get_world_pos();
 		radius_squared = 100.0f;
 		particles.origin = get_world_pos();
 		particles.radius_squared = 100.0f;
@@ -813,7 +813,7 @@ void actor_debris_e::c_handler()
 
 void actor_debris_e::spawn()
 {
-	if (field_c1c || field_f90) {
+	if (spawn_offscreen || was_visible) {
 		switch (type) {
 		case 0:
 			spawn_glopp();
@@ -846,17 +846,17 @@ void actor_debris_e::spawn()
 			break;
 		}
 	}
-	if (!field_c08) {
+	if (!unlimited_uses) {
 		number_of_uses--;
 	}
-	if (!field_c08 && number_of_uses <= 0) {
-		field_f4c = true;
+	if (!unlimited_uses && number_of_uses <= 0) {
+		uses_exhausted = true;
 	}
 	if (sound) {
 		snd_position(sound, get_world_pos());
 		snd_play(sound);
 	}
-	field_f60 = delay;
+	spawn_countdown = delay;
 }
 
 int actor_debris_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edit_draw_state_t, const vec3_t &)
@@ -875,7 +875,7 @@ int actor_debris_e::edit_draw(edit_draw_command_t *commands, vec3_t *points, edi
 	commands[command_count].color = 0xff80ff80;
 	point_count += 2;
 	command_count++;
-	game_module->sub_e71f0(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
+	game_module->append_bounds_outline(this, vec3_t(0.0f, 0.0f, 0.0f), commands, &command_count, points, &point_count, 0xff80ff80);
 	return command_count;
 }
 
@@ -885,16 +885,16 @@ void actor_debris_e::draw(const vec3_t &camera)
 		actor_model_e::draw(camera);
 		set_transforms_dirty();
 		update_transforms();
-		if (!rend_sphere_visible(field_f98, (float)sqrt(radius_squared))) {
-			field_f90 = false;
+		if (!rend_sphere_visible(particle_center, (float)sqrt(radius_squared))) {
+			was_visible = false;
 			return;
 		}
-		field_f90 = true;
+		was_visible = true;
 		particles.draw(camera, true);
 	}
 }
 
-void actor_debris_e::sub_655b0(const char *type_name)
+void actor_debris_e::set_debris_type(const char *type_name)
 {
 	if (!stricmp("glopp particles", type_name))
 		type = 0;
@@ -924,34 +924,34 @@ void actor_debris_e::sub_655b0(const char *type_name)
 		type = 12;
 }
 
-void actor_debris_e::sub_65780(const char *name, float value)
+void actor_debris_e::set_debris_value(const char *name, float value)
 {
 	if (!strcmp("amount_min", name)) {
 		amount_min = (int)value;
 	} else if (!strcmp("amount_max", name)) {
 		amount_max = (int)value;
 	} else if (!strcmp("scale_min", name)) {
-		field_c0c = value;
+		scale_min = value;
 	} else if (!strcmp("scale_max", name)) {
-		field_c10 = value;
+		scale_max = value;
 	} else if (!strcmp("force_multiplier", name)) {
 		force_multiplier = value;
 	} else if (!strcmp("flare_deg", name)) {
 		flare_degree = value;
 	} else if (!strcmp("time_multiplier", name)) {
-		field_c00 = value;
+		time_multiplier = value;
 	} else if (!strcmp("use_box", name)) {
 		if (value == 1.0f) {
-			field_c25 = true;
+			use_box = true;
 		} else {
-			field_c25 = false;
+			use_box = false;
 		}
 	} else if (!strcmp("box_size_x", name)) {
-		field_c28[0] = value;
+		box_size[0] = value;
 	} else if (!strcmp("box_size_y", name)) {
-		field_c28[1] = value;
+		box_size[1] = value;
 	} else if (!strcmp("box_size_z", name)) {
-		field_c28[2] = value;
+		box_size[2] = value;
 	} else if (!strcmp("color_b", name)) {
 		particles.color = (particles.color & 0xff00ffff) | ((unsigned char)(value * 255.0f) << 16);
 	} else if (!strcmp("color_g", name)) {
@@ -971,12 +971,12 @@ void actor_debris_e::get_position(vec3_t *position)
 void actor_debris_e::random_position(vec3_t *position)
 {
 	vec3_t corner;
-	corner[0] = field_c28[0] * -0.5f;
-	int x = (int)(field_c28[0] * 100.0f + 2.0f);
-	corner[1] = field_c28[1] * -0.5f;
-	int y = (int)(field_c28[1] * 100.0f + 2.0f);
-	corner[2] = field_c28[2] * -0.5f;
-	int z = (int)(field_c28[2] * 100.0f + 2.0f);
+	corner[0] = box_size[0] * -0.5f;
+	int x = (int)(box_size[0] * 100.0f + 2.0f);
+	corner[1] = box_size[1] * -0.5f;
+	int y = (int)(box_size[1] * 100.0f + 2.0f);
+	corner[2] = box_size[2] * -0.5f;
+	int z = (int)(box_size[2] * 100.0f + 2.0f);
 	if (!x)
 		(*position)[0] = 0.0f;
 	else
@@ -1152,7 +1152,7 @@ void actor_debris_e::get_radius(float *radius)
 	*radius = (float)sqrt(radius_squared);
 }
 
-void actor_debris_e::vf_101(int, float, const damage_source_t *source)
+void actor_debris_e::take_damage_from_hit(int, float, const damage_source_t *source)
 {
 	if (!source->blast)
 		return;
@@ -1171,13 +1171,13 @@ void actor_debris_e::vf_101(int, float, const damage_source_t *source)
 	}
 }
 
-void actor_debris_e::sub_66250(const char *name)
+void actor_debris_e::set_particle_shader(const char *name)
 {
 	use_shader_name = true;
 	shader_name = name;
 }
 
-void actor_debris_e::sub_66270(const char *name)
+void actor_debris_e::set_casing_sound(const char *name)
 {
 	sound_name = name;
 }
@@ -1198,9 +1198,9 @@ float actor_debris_e::random_fraction(int range, float min)
 	return (rand() % range) * 0.01f + min;
 }
 
-void actor_debris_e::sub_662c0(float min, float max)
+void actor_debris_e::set_spin_range(float min, float max)
 {
-	field_f88 = min;
-	field_f8c = max;
-	field_f84 = (int)((max - min) * 100.0f);
+	spin_min = min;
+	spin_max = max;
+	spin_steps = (int)((max - min) * 100.0f);
 }

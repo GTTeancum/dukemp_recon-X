@@ -1,4 +1,4 @@
-// player_start: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders.
+// player_start: layout and slots recovered by tools/classgen.py; field_*, vf_*, unk_* are our placeholders, config/names.json lists the names that are ours.
 #ifndef GAME_PLAYER_START_E_H
 #define GAME_PLAYER_START_E_H
 #include "game/game.h"
@@ -16,8 +16,8 @@ public:
 	virtual int edit_draw(edit_draw_command_t *, vec3_t *, edit_draw_state_t, const vec3_t &);
 	virtual const char *get_default_name() { return classname_player_start; }
 	virtual void draw(const vec3_t &);
-	virtual void vf_94();	// slot 94
-	virtual void vf_95();	// slot 95
+	virtual void load_spawn_dimensions();	// slot 94
+	virtual void send_ready();	// slot 95
 	static evalue_def_t evd_rotation;
 	static evalue_def_t *last_evalue_def() { return &evd_rotation; }
 };

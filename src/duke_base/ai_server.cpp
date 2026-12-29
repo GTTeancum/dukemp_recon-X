@@ -11,7 +11,7 @@
 #include "game/game_state.h"
 #include "game/gen/actor_player_e.h"
 #include "game/gen/camera_effect_explosion_e.h"
-#include "game/gen/class_12b838.h"
+#include "game/gen/monst_base_e.h"
 #include "game/gen/game_module_t.h"
 #include "p3/p3_system.h"
 
@@ -105,7 +105,7 @@ void ai_server_t::serve(double now, request_t *request)
 	if (request->pending) {
 		request->pending = 0;
 		if (request->entity->type & 2 && request->entity->type_user & 1 && request->entity->alive())
-			((class_136e40 *)request->entity)->vf_107(now, request->type);
+			((actor_ai_e *)request->entity)->handle_ai_request(now, request->type);
 	}
 }
 
@@ -237,19 +237,19 @@ void ai_server_t::play_explosions()
 			snd_play(explo_sounds[i][order[j]]);
 		}
 		if (total > 5 && rand() % 4 == 0) {
-			actor_player_e *player = game_module->sub_e7060(0);
+			actor_player_e *player = game_module->get_local_player(0);
 			if (player)
-				player->sub_77fb0("holycrap", 0.5f, false, false);
+				player->play_voice("holycrap", 0.5f, false, false);
 		}
 	}
 	if (total > 0) {
 		if (game_module->game->world) {
 			game_base_proc_t *game = game_module->game;
-			camera_effect_explosion_e *effect = (camera_effect_explosion_e *)game_module->sub_e9120(game->world, classname_camera_effect_explosion, 0);
+			camera_effect_explosion_e *effect = (camera_effect_explosion_e *)game_module->spawn_unsaved_entity(game->world, classname_camera_effect_explosion, 0);
 			if (effect) {
 				effect->strength = __min(10.0f, (float)total);
 				effect->init();
-				effect->vf_64();
+				effect->start_shake();
 			}
 		}
 	}
@@ -303,7 +303,7 @@ void ai_server_t::add_explosions(int count, int kind)
 void ai_server_t::monster_seen(entity_t *monst, int kind)
 {
 	game_state_t *state = game_module->state;
-	actor_player_e *player = game_module->sub_e7060(0);
+	actor_player_e *player = game_module->get_local_player(0);
 	if (!player || !(monst->type & 2) || !(monst->type_user & 0x20))
 		return;
 	if (kind == 1) {
@@ -312,21 +312,21 @@ void ai_server_t::monster_seen(entity_t *monst, int kind)
 	}
 	if (kind != 0 && kind != 2 && kind != 3)
 		return;
-	if (((class_12b838 *)monst)->flags.shrunk)
+	if (((monst_base_e *)monst)->flags.shrunk)
 		return;
 	char name[16];
 	v_strncpy(name, monst->get_classname(), 15);
 	name[12] = 0;
-	unsigned char id = game_module->sub_e7720(name);
+	unsigned char id = game_module->get_name_check(name);
 	if (++state->kill_counts[id][kind] > 0) {
-		int n = player->sub_7bbe0(monst, kind);
+		int n = player->comment_on_monster(monst, kind);
 		state->kill_counts[id][kind] -= rand() % n + n;
 	}
 	if (kind == 2 || kind == 3) {
 		memmove(&state->kill_times[1], &state->kill_times[0], 7 * sizeof(float));
 		state->kill_times[0] = sys_get_time();
 		if ((float)sys_get_time() - state->kill_times[4] <= 1.0f && rand() % 2 == 0)
-			player->sub_7bbe0(monst, 5);
+			player->comment_on_monster(monst, 5);
 	}
 }
 

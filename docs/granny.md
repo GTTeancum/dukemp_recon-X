@@ -463,7 +463,7 @@ The rules that only this module needs are in `tools/match.py` (RTTI word in fron
 ## GR21, second round: the same datum reached in two ways
 
 STRICT now (2026-12-23):
-- 0x13790 ReadTriangles: the mesh through the local pointer everywhere, no local pointer to the corners: `Mesh->field_38[Index] = (uint16)Value[Index]` in the loop. That alone gives the mesh two registers.
+- 0x13790 ReadTriangles: the mesh through the local pointer everywhere, no local pointer to the corners: `Mesh->triangle_point_indices[Index] = (uint16)Value[Index]` in the loop. That alone gives the mesh two registers.
   In the second case `Data.Count` and `*Triangle` are read directly each time; a local copy of the count or of the triangle number is NEGATIVE.
 - 0x36fa0 GetBoneState: `matrix_transform const &World = Source->CurrentMatrix;` used for WriteBone and `World.Position`, but `Source->CurrentMatrix.Matrix` for the two uses of the matrix.
   World (or Source->CurrentMatrix) in all places is NEGATIVE, a reference to the position only too.
@@ -509,8 +509,8 @@ thousands of spellings of the product itself had not helped. The rows above that
 
 ## Small members with a constructor, and mixed access (2026-12-24)
 
-- PROVEN (0x15af0 skeleton(), strict): one small member behind `Meshes` has a constructor of its own. With it the first store of the array (0x60) moves in front of the one to field_5c, as in the original, and the
-  budget for inline functions fits without a helper of ours. A constructor on the member at 0x5c moves that store instead. It is open which member it is: the two switches, field_70, field_74 or field_78.
+- PROVEN (0x15af0 skeleton(), strict): one small member behind `Meshes` has a constructor of its own. With it the first store of the array (0x60) moves in front of the one to triangle_list_count, as in the original, and the
+  budget for inline functions fits without a helper of ours. A constructor on the member at 0x5c moves that store instead. It is open which member it is: the two switches, binding_master, attachment_parent or last_update_frame.
 - Method: compile every layout with a listing and look only at the order of the stores. That shows what a constructor in a place does, also when the byte count gets no better.
 - PROVEN (0x27650 transform::Blend, strict): the nine sums of Scale do not all have the same form. Some go through `Mix` (reference and a named sum), others stand directly. 168 of the 512 ways to split them are
   exact; about 150 forms that treat all nine alike are not. The first one has to be a `Mix`. Ours: the first row through `Mix`; which split the author had is open.

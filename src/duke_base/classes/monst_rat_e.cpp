@@ -12,7 +12,7 @@ monst_anim_set_t monst_rat_e::anims;
 
 void monst_rat_e::destroy()
 {
-	class_12c940::destroy();
+	monst_shrunk_e::destroy();
 }
 
 monst_rat_e::monst_rat_e()
@@ -26,34 +26,34 @@ monst_rat_e::~monst_rat_e()
 
 void monst_rat_e::init()
 {
-	class_12c940::init();
-	field_b60 = 0.5f;
+	monst_shrunk_e::init();
+	shadow_width = 0.5f;
 }
 
 void monst_rat_e::c_handler()
 {
-	if (field_a14) {
-		class_137378::c_handler();
+	if (is_suspended) {
+		actor_game_fielder_e::c_handler();
 		return;
 	}
-	class_12b838::c_handler();
+	monst_base_e::c_handler();
 	if (pending_signal == SIG_term)
 		return;
 	if (!flags.dead) {
 		if (rand() % 2)
-			sub_37a70("sounds/e03/monst/rat01.ogg", 5, 15);
+			play_periodic_sound("sounds/e03/monst/rat01.ogg", 5, 15);
 		else
-			sub_37a70("sounds/e03/monst/rat02.ogg", 5, 15);
+			play_periodic_sound("sounds/e03/monst/rat02.ogg", 5, 15);
 	}
 }
 
-void monst_rat_e::vf_192(bool gib, bool in_front, int chance, int type)
+void monst_rat_e::handle_death(bool gib, bool in_front, int chance, int type)
 {
-	class_12b838::vf_192(gib, in_front, chance, type);
+	monst_base_e::handle_death(gib, in_front, chance, type);
 	if (flags.stomped) {
 		tmatcher_t matcher;
 		decal_params_t params;
-		game_module->sub_e7850(&params.no_decal_materials, &params.no_decal_count);
+		game_module->get_no_decal_materials(&params.no_decal_materials, &params.no_decal_count);
 		matcher.reset_rules(false);
 		matcher.deny_superset(0x100, 0x10000, false);
 		matcher.deny_superset(0x100, 0x20000, false);

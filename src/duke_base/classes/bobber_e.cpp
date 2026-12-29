@@ -13,7 +13,7 @@ static const float def_phase = 0.0f;
 static const bool def_start_active = true;
 static const bool def_outside_lit = true;
 
-evalue_def_t bobber_e::evd_frequency = { class_145ea0::last_evalue_def(), "frequency", 0, &def_frequency, ET_REAL, 0x0, 4, -1, offsetof(bobber_e, frequency), -1, -1, 0, ME_REAL, 0 };
+evalue_def_t bobber_e::evd_frequency = { map_object_e::last_evalue_def(), "frequency", 0, &def_frequency, ET_REAL, 0x0, 4, -1, offsetof(bobber_e, frequency), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t bobber_e::evd_amplitude = { &bobber_e::evd_frequency, "amplitude", 0, &def_amplitude, ET_REAL, 0x0, 4, -1, offsetof(bobber_e, amplitude), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t bobber_e::evd_phase = { &bobber_e::evd_amplitude, "phase", 0, &def_phase, ET_REAL, 0x0, 4, -1, offsetof(bobber_e, phase), -1, -1, 0, ME_REAL, 0 };
 evalue_def_t bobber_e::evd_start_active = { &bobber_e::evd_phase, "start_active", 0, &def_start_active, ET_BOOL, 0x0, 1, -1, offsetof(bobber_e, start_active), -1, -1, 0, ME_BOOL, 0 };

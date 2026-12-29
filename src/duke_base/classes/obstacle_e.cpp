@@ -32,15 +32,15 @@ obstacle_e::obstacle_e()
 	manager_name[0] = 0;
 	debris_name[0] = 0;
 	sound[0] = 0;
-	field_15ac = 0;
+	move_sound = 0;
 	track = 0;
-	field_15b0 = -1;
-	field_15b4 = -1;
-	field_15b8 = 0;
+	track_point = -1;
+	route_point_step = -1;
+	track_elapsed = 0;
 	speed = def_speed;
 	damage_ = def_damage;
 	health = def_health;
-	field_15bc = vec3_t(0.0f, 0.0f, 0.0f);
+	track_velocity = vec3_t(0.0f, 0.0f, 0.0f);
 	s_role = NET_authority;
 	c_role = NET_simulated;
 }
@@ -54,13 +54,13 @@ void obstacle_e::init()
 	model_e::init();
 	draw_enabled = false;
 	mass.physics = 0;
-	field_15b0 = 0;
-	field_15b4 = 1;
-	field_15b8 = 0;
+	track_point = 0;
+	route_point_step = 1;
+	track_elapsed = 0;
 	if (sound[0]) {
-		field_15ac = snd_new(sound, 5, server);
+		move_sound = snd_new(sound, 5, server);
 	} else {
-		field_15ac = 0;
+		move_sound = 0;
 	}
 	mass.stop_matcher.reset_rules(false);
 }
@@ -84,8 +84,8 @@ void obstacle_e::post_init()
 
 void obstacle_e::destroy()
 {
-	if (field_15ac) {
-		snd_delete(field_15ac);
+	if (move_sound) {
+		snd_delete(move_sound);
 	}
 	model_e::destroy();
 }
@@ -93,17 +93,17 @@ void obstacle_e::destroy()
 void obstacle_e::c_handler()
 {
 	model_e::c_handler();
-	if (mass.physics && field_15ac) {
-		snd_position(field_15ac, mass.r_position);
-		if (!snd_playing(field_15ac))
-			snd_play(field_15ac);
+	if (mass.physics && move_sound) {
+		snd_position(move_sound, mass.r_position);
+		if (!snd_playing(move_sound))
+			snd_play(move_sound);
 	}
 	if (!track && manager && manager->track) {
 		track = manager->track;
 		mass.r_position = track->route_point[0];
 	}
 	if (health <= 0 && draw_enabled && manager)
-		vf_129();
+		break_apart();
 }
 
 void obstacle_e::touch(colldesc_t *desc)
@@ -112,45 +112,45 @@ void obstacle_e::touch(colldesc_t *desc)
 	if (health > 0) {
 		if (draw_enabled && (desc->entity->type & 2)) {
 			if (desc->entity->type_user & 0x8000)
-				vf_129();
+				break_apart();
 			else if ((desc->entity->type_user & 0x100) || (desc->entity->type_user & 0x20))
-				((class_137000 *)desc->entity)->vf_102(2, (float)damage_, field_15bc, this, this);
+				((actor_base_e *)desc->entity)->take_damage(2, (float)damage_, track_velocity, this, this);
 		} else if (draw_enabled && (desc->entity->type & 0x100) && (desc->entity->type_user & 0x2000)) {
 			((object_e *)desc->entity)->damage(this, (float)damage_);
 		}
 	}
 }
 
-void obstacle_e::vf_129()
+void obstacle_e::break_apart()
 {
-	if (field_15ac && snd_playing(field_15ac))
-		snd_stop(field_15ac);
-	entity_t *explo = game_module->sub_e9120(server, classname_actor_explo, 0);
+	if (move_sound && snd_playing(move_sound))
+		snd_stop(move_sound);
+	entity_t *explo = game_module->spawn_unsaved_entity(server, classname_actor_explo, 0);
 	if (explo) {
 		explo->set_value("explosion_type", "1");
 		explo->set_value("damage_amount", "0");
 		explo->init();
 		((object_e *)explo)->mass.r_position = mass.r_position;
 	}
-	actor_debris_e *debris = (actor_debris_e *)game_module->sub_e9120(server, classname_actor_debris, 0);
+	actor_debris_e *debris = (actor_debris_e *)game_module->spawn_unsaved_entity(server, classname_actor_debris, 0);
 	if (debris) {
-		debris->sub_655b0(debris_name);
-		debris->sub_65780("force_multiplier", 3.0f);
-		debris->sub_65780("amount_min", 50.0f);
-		debris->sub_65780("amount_max", 50.0f);
-		debris->sub_65780("scale_min", 0.8f);
-		debris->sub_65780("scale_max", 2.0f);
-		debris->sub_65780("flare_deg", 180.0f);
+		debris->set_debris_type(debris_name);
+		debris->set_debris_value("force_multiplier", 3.0f);
+		debris->set_debris_value("amount_min", 50.0f);
+		debris->set_debris_value("amount_max", 50.0f);
+		debris->set_debris_value("scale_min", 0.8f);
+		debris->set_debris_value("scale_max", 2.0f);
+		debris->set_debris_value("flare_deg", 180.0f);
 		debris->mass.r_position = mass.r_position;
 		debris->init();
 	}
 	if (manager)
-		manager->vf_94(this);
+		manager->remove_moving_obstacle(this);
 	draw_enabled = false;
 	mass.physics = 0;
 }
 
-void obstacle_e::vf_102(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
+void obstacle_e::take_damage(int type, float damage, const vec3_t &direction, object_e *source, entity_t *owner)
 {
 	if (type == 9) {
 		damage += damage;
@@ -168,10 +168,10 @@ void obstacle_e::store_user_state(void *file)
 	model_e::store_user_state(file);
 	vfs_write(file, &version, 4);
 	vfs_write(file, &mass.physics, 1);
-	vfs_write(file, &field_15b0, 4);
-	vfs_write(file, &field_15b4, 4);
-	vfs_write(file, &field_15b8, 4);
-	vfs_write(file, &field_15bc, sizeof(vec3_t));
+	vfs_write(file, &track_point, 4);
+	vfs_write(file, &route_point_step, 4);
+	vfs_write(file, &track_elapsed, 4);
+	vfs_write(file, &track_velocity, sizeof(vec3_t));
 	vfs_write(file, &field_15c8, 1);
 }
 
@@ -181,13 +181,13 @@ void obstacle_e::restore_user_state(void *file)
 	int version;
 	vfs_read(file, &version, 4);
 	vfs_read(file, &mass.physics, 1);
-	vfs_read(file, &field_15b0, 4);
-	vfs_read(file, &field_15b4, 4);
-	vfs_read(file, &field_15b8, 4);
-	vfs_read(file, &field_15bc, sizeof(vec3_t));
+	vfs_read(file, &track_point, 4);
+	vfs_read(file, &route_point_step, 4);
+	vfs_read(file, &track_elapsed, 4);
+	vfs_read(file, &track_velocity, sizeof(vec3_t));
 	vfs_read(file, &field_15c8, 1);
 	if (!mass.physics && manager) {
-		manager->vf_94(this);
+		manager->remove_moving_obstacle(this);
 		draw_enabled = false;
 	}
 }

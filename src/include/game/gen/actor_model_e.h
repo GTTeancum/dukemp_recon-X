@@ -2,11 +2,11 @@
 // members without a property record are ours.
 #ifndef GAME_ACTOR_MODEL_E_H
 #define GAME_ACTOR_MODEL_E_H
-#include "game/gen/class_136e40.h"
+#include "game/gen/actor_ai_e.h"
 
 extern const char *classname_actor_model;
 
-class actor_model_e : public class_136e40 {	// size 0xb00
+class actor_model_e : public actor_ai_e {	// size 0xb00
 public:
 	char model_path[64];	// 0xa68
 	vec3_t model_scale;	// 0xaa8
@@ -48,7 +48,7 @@ public:
 	virtual bool exact_collision(object_e *, const vec3_t &, const vec3_t &, const vec3_t &, vec3_t *, vec4_t *, void **);
 	virtual void update_local_transforms();
 	virtual unsigned int vis_samplepoints(const vec3_t **);
-	virtual void vf_96();
+	virtual void resume_gameplay();
 	virtual void load_model();	// slot 111
 	virtual void load_attachments();	// slot 112
 	virtual void set_model(const char *path, const char **shaders, int shader_count);	// slot 113
