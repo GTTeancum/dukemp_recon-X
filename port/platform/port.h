@@ -112,6 +112,7 @@ struct port_situation_t {
 	bool jetpack;                // PO_JUMP throws it away
 	bool paused;                 // the player has stopped the game: PO_GO lets it go on
 	bool menu;                   // the menu is open
+	bool over_game;              // and closing it goes back to a game
 	const void *group;           // the line of the main menu that is open under the pointer, as NEW GAME with EASY, NORMAL, HARD in its place; 0: none
 	int weapon, weapons;         // number in the hand, and a bit for each that can be chosen
 	int state;                   // of the player, -1: there is none; for the tests

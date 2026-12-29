@@ -93,7 +93,7 @@ SCENES = {
     'walk': ('e01p01_a01', f'''17000 touch 0 {finger('pad')}\n17100 slide 0 {finger('pad', .1)}\n19000 lift 0 0 0\n19500 touch 0 {finger('pad')}\n19600 slide 0 {finger('pad', 0, .1)}\n21000 lift 0 0 0
 21500 give weap 2\n23000 give weap 1\n23100 give ammo\n24000 give jetpack\n26000 key 0x01\n28000 quit\n''', [
         ('film that cannot be skipped', 12000, 0, ''), ('stands', 16900, 3, WALK + ' look'), ('walks', 18900, 3, WALK), ('crouches', 20900, 3, WALK.replace(' kick', '')),
-        ('two weapons', 22900, 3, WALK + ' weapon look'), ('bombs', 23900, 3, WALK + ' weapon bomb look'), ('jetpack', 25900, 12, 'pad jump fire weapon bomb menu'), ('menu', 27900, -1, '')]),
+        ('two weapons', 22900, 3, WALK + ' weapon look'), ('bombs', 23900, 3, WALK + ' weapon bomb look'), ('jetpack', 25900, 12, 'pad jump fire weapon bomb menu'), ('menu', 27900, -1, 'menu')]),
     'ladder': ('e01p01_a01', f'''16000 put 2848 -300 128\n18000 touch 0 {finger('use')}\n20000 lift 0 0 0\n22000 kill\n23800 quit\n''', [
         ('ladder', 17900, 3, WALK + ' use look'), ('climbs', 19900, 6, 'pad jump fire menu'), ('rests on it', 21900, 6, 'pad jump fire look menu'), ('dead', 23700, 0, '')]),
     'switches': ('e01p01_a02', '16000 put 8344 -1336 128\n18000 put 8160 -1352 128\n20000 put 7906 -1724 128\n22000 put 5156 -1440 128\n24000 quit\n', [

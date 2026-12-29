@@ -180,7 +180,10 @@ def touch(a):
         g.w, g.h = 1280, 720; want = g.want; g.level(); g.tap((640, 200)); g.look('level'); x, y = float(own[1]), float(own[2]); g.tap(((x + (1280 / 720 if x < 0 else 0)) * 720, ((1 if y > 0 else 0) - y) * 720)); g.seconds(0.5)
         want('name:dialog' in g.shown() or bool(g.game()['name']), f'the button saves: {g.shown()}'); g.shot('name'); v = next(v for w in g.ui() if w[1].startswith('name') for v in w[3] if v['id'] == 1); g.tap(((v['at'][0] + v['at'][2]) / 2 * g.w, (v['at'][1] + v['at'][3]) / 2 * g.h)); g.seconds(1); want(list(g.dir.rglob('*.sav')) != [], 'the game is there')
         t = lambda: float(g.game()['loc_time']); x, y = map(int, finger('menu').split()); g.say(f'touch 0 {x} {y}'); g.step(40); g.look('menu_list'); g.say(f'lift 0 {x} {y}'); g.step(20)
-        want(g.game()['mode'] == '7' or 'menu_main:screen' in g.shown(), f'the menu button: {g.shown()}'); g.quit()
+        want(g.game()['mode'] == '7' or 'menu_main:screen' in g.shown(), f'the menu button: {g.shown()}')
+        button = (x, y); mode = lambda: g.game()['mode']; mode() == '10' or g.tap(button); g.seconds(0.5); want(mode() == '10' and 'menu_main:screen' in g.shown(), f'the menu over the game: {g.shown()}'); g.look('menu_over'); g.tap(button); g.seconds(0.5); want(mode() == '7' and 'menu_main:screen' not in g.shown(), f'the same button goes back to the game: {g.shown()}')
+        g.tap(button); g.seconds(0.5); g.open(); g.tap(ITEM + 1); want('CHOOSE' in g.message(), 'a line asks'); g.tap(button); want(g.is_open() and 'CHOOSE' not in g.message(), 'the button is no answer to it'); g.look('menu_page'); g.tap(button); g.seconds(0.5); want(mode() == '10' and not g.is_open(), f'from a page to the menu: {g.shown()}'); g.tap(button); g.seconds(0.5); want(mode() == '7', 'and to the game')
+        g.say('uset touch_mirror 1'); g.step(5); right = (g.w - x, y); g.tap(right); g.seconds(0.5); want(mode() == '10', 'mirrored: it opens'); g.look('menu_mirror'); g.tap(right); g.seconds(0.5); want(mode() == '7', 'mirrored: and closes'); g.quit()
     return bad + g.bad, count + g.count
 
 

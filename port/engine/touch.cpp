@@ -708,6 +708,11 @@ static void finger_down(const port_event_t &p)
 			port_touch_edit();
 			return;
 		}
+		if (at(MENU_C).alpha > 0.0f && is_near(at(MENU_C), p.x, p.y, 1.2f, &distance)) {
+			if (!port_capture_end())
+				tap("escape");
+			return;
+		}
 		for (i = 0; i < PORT_FINGERS; i++)
 			if (fingers[i].what == POINTER || fingers[i].what == POINTS || fingers[i].what == SCROLL)
 				return;
@@ -983,7 +988,18 @@ void port_touch_frame()
 			button(SLOTS + t, ground.x + (t % 6 - (t < 6 ? 2.5f : 2.0f)) * 0.15f * unit, area_y + (0.25f + t / 6 * 0.15f) * unit, 0.062f * unit, tool_pictures[t],
 				(t == MIRROR && is_on(&touch_mirror)) || (t == ALL && is_on(&touch_all)), t == FAINTER ? 0.5f : is_tool(t) ? 1.0f : 0.25f);
 	} else if (!game) {
-		button(OPEN, area_x + area_w - 0.08f * unit, area_y + 0.08f * unit, 0.055f * unit, places, false, alpha);
+		// The button that has opened the menu closes it, too. Wherever the player has put it, here it is in a corner at the top and not over the menu:
+		// the left one, or the right one if his is on that side. The button for the places has the other.
+		port_control_t &d = at(MENU_C);
+		bool right = s.over_game && d.x > area_x + 0.5f * area_w;
+		if (s.over_game) {
+			float edge = d.r > 0.09f * unit * scale ? d.r : 0.09f * unit * scale;
+			offered[MENU_C] = true;
+			d.alpha = alpha;
+			d.x = right ? area_x + area_w - edge : area_x + edge;
+			d.y = area_y + edge;
+		}
+		button(OPEN, right ? area_x + 0.08f * unit : area_x + area_w - 0.08f * unit, area_y + 0.08f * unit, 0.055f * unit, places, false, alpha);
 	} else if (held[PAD]) {
 		port_control_t &knob = port_controls[KNOB];
 		knob.line_count = 0;

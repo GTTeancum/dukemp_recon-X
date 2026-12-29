@@ -66,6 +66,7 @@ static void touch_situation(game_base_proc_t *game)
 
 	s.frame++;
 	s.menu = game->mode == 6 || game->mode == 10;
+	s.over_game = game->mode == 10 && game->world;  // as game_base_proc_t::cmd_escape
 	s.group = touch_open_group();
 	s.state = -1;
 	s.skip = s.jetpack = false;

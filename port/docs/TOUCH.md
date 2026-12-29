@@ -37,7 +37,7 @@ Added later on demand: size, transparency and position of the controls; gamepads
 | At something that waits for the player | see below | + "use": a hand, a door with an arrow, or a ladder |
 | Looks at a babe, caught by a gator | states 1, 2 | menu button only |
 | The game is paused | `port_situation.paused` | menu button; "continue", or a tap anywhere |
-| Menu, dialog | bindings of the game off (`inp_game_keys`) | the finger is the pointer; in the menu also the button for the places |
+| Menu, dialog | bindings of the game off (`inp_game_keys`) | the finger is the pointer; in the menu also the button for the places, and over a game (`over_game`) the menu button in its corner: it goes back as Escape does, from a page to the menu and from there to the game |
 | Film, loading, death | state 0, `field_a14`, `health`, `field_534` of the game process | nothing, or one button: skip when `skipable_script` is set, continue when a view waits for a key |
 | Looking around | 0.6 s without an action in the states 3, 6, 8, 10 | + small eye; held, the directions turn the camera |
 

@@ -482,6 +482,8 @@ static bool caught(int code)
 	return true;
 }
 
+bool port_capture_end() { return caught(-1); }
+
 // Called by window.cpp for keys, buttons and the wheel; true: nobody else gets the event. Fingers do not come here (touch.cpp makes them a pointer), and the lowest part of the window has buttons
 bool port_capture_event(const port_event_t &p)
 {

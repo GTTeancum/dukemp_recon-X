@@ -16,6 +16,7 @@ void port_controls_frame();
 void port_executed(const char *name);
 int port_unbound(int code, char *line, int size);
 bool port_capture_event(const port_event_t &p);
+bool port_capture_end();  // the player does not want to; false: nobody has asked
 bool port_pad_moved(const inp_event_t *e, inp_message_t *m);
 bool port_pad_button(trigger_t *t, bool down);
 bool port_pad_tells(const trigger_t *t);
