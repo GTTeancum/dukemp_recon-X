@@ -77,6 +77,7 @@ An emulator of its own for the tests, without a window; the folder keeps it apar
 | `... run.py first_level`, `levels` | one level, all 63 levels: loads, draws, saves, ends with code 0; `--window 1600x720`: in that size |
 | `... run.py demos` | the four demos of the disc begin: whole saved states of the original are read in step |
 | `... run.py threads` | the four demos look the same to the last bit with and without the threads of OpenGL ES, joined draws and short ways, and everything in them moves the same |
+| `... run.py answers` | in the four demos every short way of the engine's work gives the answer of the original (`DUKEMP_CHECK=1`) |
 | `... run.py mods` | the same with the shaders of the game rewritten at random, for what only levels and mods of others would use; about four minutes |
 | `... run.py frames` | a walk and a jump are the same at 30, 60, 120 and 240 frames in a second, and the steps are even |
 | `... run.py shapes` | a wide window frames the world as the original: the width of 4:3, less above and below; shots fly equally far; size and render scale change while the game runs; with `r_widescreen 100` all of the 4:3 picture and more at the sides |
@@ -124,7 +125,7 @@ The one for Linux draws nothing and does not wait for the screen: with `none` it
 
 `DUKEMP_SPEED=1`: the log says every ten seconds how fast the game runs.
 Environment variables for tests: `DUKEMP_GL=core`, `es3` or `es2` (only that OpenGL; for players too), `DUKEMP_RAM_MB=48` (as if the computer had that much memory), `DUKEMP_HIDDEN=1`, `DUKEMP_WINDOW=1600x720` (a window of that size in the place of the whole screen), `DUKEMP_STEP=8333` (every frame lasts that many microseconds), `DUKEMP_CLOCK=4294940` (the clock starts as if the program had run that many seconds: 2147460 and 4294940 are shortly before the ends of 31 and 32 bits of milliseconds), `DUKEMP_SCRIPT=file` (keys, pointer, pictures and console commands at given times, `engine/check.cpp`), `DUKEMP_TEST_PAD=1` (a gamepad that the script moves; `0`: none, not even a real one), `DUKEMP_TALK=1` (lines of the script come on standard input and are answered on standard output, `engine/check.cpp`; together with `DUKEMP_STEP` nothing is shown and the game runs as fast as it can),
-`DUKEMP_TOUCH=1` (controls for fingers on the PC), `DUKEMP_THREAD=0`, `DUKEMP_JOIN=0`, `DUKEMP_ASIDE=0`, `DUKEMP_PLAIN=1` (no thread for OpenGL, no joined draws, no thread for models and drawing, none of the short ways of the port), `DUKEMP_TRACE=FILE` (a timeline, ARCHITECTURE.md "Threads"). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
+`DUKEMP_TOUCH=1` (controls for fingers on the PC), `DUKEMP_THREAD=0`, `DUKEMP_JOIN=0`, `DUKEMP_ASIDE=0`, `DUKEMP_PLAIN=1` (no thread for OpenGL, no joined draws, no thread for models and drawing, none of the short ways of the port), `DUKEMP_CHECK=1` (short ways of the engine's work are compared with the way of the original, ARCHITECTURE.md "Work that repeats"), `DUKEMP_TRACE=FILE` (a timeline, ARCHITECTURE.md "Threads"). The debug APK takes them from the intent: `am start -n org.dukemp.port/.GameActivity --es DUKEMP_SCRIPT script.txt`.
 A crash prints addresses on stderr; `python -I port/tools/trace.py dukemp.exe < stderr.txt` names them.
 
 ## When src/ changes

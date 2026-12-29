@@ -26,6 +26,7 @@ struct block_t {
 	unsigned short *index;
 	int v_room, i_room, v_used, i_used;
 	unsigned int has;        // the arrays that were used
+	Uint64 given;            // when it was full, without the waits for an empty one before it in this picture
 };
 struct entry_t {
 	void (*play)(char *values);
@@ -93,12 +94,15 @@ void play_draw(char *p)
 }
 
 Uint64 drawing, since;  // of the thread, in nanoseconds: for this picture before the block that is played; start of the block
+Uint64 ready;           // when this picture would be drawn if the screen never held anybody back
+Uint64 stalled;         // of those who write: how long they have waited for an empty block in this picture
 
 void play(block_t *b)
 {
 	port_trace_t trace("draw", PT_WORK, b->v_used);
 	since = SDL_GetTicksNS();
 	playing = b;
+	ready = SDL_max(ready, b->given);
 	if (buffers && b->v_used)
 		fill_buffers(b);
 	for (unsigned int at = 0; at < b->used;) {
@@ -106,7 +110,9 @@ void play(block_t *b)
 		e->play((char *)(e + 1));
 		at += e->size;
 	}
-	drawing += SDL_GetTicksNS() - since;
+	Uint64 took = SDL_GetTicksNS() - since;
+	drawing += took;
+	ready += took;
 }
 
 void sleep_until(SDL_Semaphore *s, const char *what, port_trace_kind_t kind)
@@ -116,11 +122,8 @@ void sleep_until(SDL_Semaphore *s, const char *what, port_trace_kind_t kind)
 	SDL_WaitSemaphore(s);
 	if (kind == PT_WAIT) {
 		Uint64 waited = SDL_GetTicksNS() - start;
-		if (SDL_GetCurrentThreadID() == engine) {
-			port_gl_waited += waited;
+		if (SDL_GetCurrentThreadID() == engine)
 			port_sums[PORT_FOR_GL] += (unsigned int)(waited / 1000);
-		} else
-			port_sums[PORT_BLOCKS] += (unsigned int)(waited / 1000);
 	}
 }
 
@@ -144,9 +147,12 @@ int SDLCALL work(void *)
 void hand_over()
 {
 	if (thread) {
+		Uint64 now = SDL_GetTicksNS();
+		blocks[writing].given = now - stalled;
 		SDL_SignalSemaphore(filled);
 		writing = (writing + 1) % BLOCKS;
 		sleep_until(empty, "all blocks full", PT_WAIT);
+		stalled += SDL_GetTicksNS() - now;
 		port_trace_count("blocks", BLOCKS - 1 - (int)SDL_GetSemaphoreValue(empty));
 	} else
 		play(&blocks[writing]);
@@ -211,21 +217,28 @@ struct show_t {
 	int value;
 };
 int unseen;             // pictures that the engine has not waited for
-Uint64 began, need;     // the picture of the engine; nanoseconds that both threads need for one
-SDL_AtomicInt drawn;    // nanoseconds of the thread for the last one
-Uint64 aside;           // port_work_time() at the last one
+Uint64 started[4];      // when the engine began the last pictures
+unsigned int making, showing;  // the picture of the engine and that of the thread, counted
+SDL_AtomicInt time_for_one;    // nanoseconds
+SDL_AtomicInt ahead;    // there is not enough time to wait for each picture
+Uint64 late, last_shown;       // a bit for each of the last 64 pictures; of the thread, as `showing'
 
 void play_show(char *p)
 {
 	show_t *s = (show_t *)p;
 	Uint64 now = SDL_GetTicksNS();
 	drawing += now - since;
-	SDL_SetAtomicInt(&drawn, (int)SDL_min(drawing, 1000000000));
+	ready += now - since;
+	Sint64 took = ready - started[showing++ & 3], most = SDL_GetAtomicInt(&time_for_one);
 	s->f(s->value);
 	port_sums[PORT_DRAWN] += (unsigned int)(drawing / 1000);
 	drawing = 0;
 	since = SDL_GetTicksNS();
 	port_sums[PORT_SHOWN] += (unsigned int)((since - now) / 1000);
+	ready = 0;
+	late = late << 1 | (took > most / 10 * 9 || (Sint64)(since - last_shown) > most / 2 * 3);  // the second: whatever else may be slow, as the graphics chip
+	last_shown = since;
+	SDL_SetAtomicInt(&ahead, (late & late - 1) != 0);  // two or more; a single one is no reason
 	SDL_SignalSemaphore(shown);
 }
 
@@ -525,7 +538,9 @@ bool start_thread()
 	done = SDL_CreateSemaphore(0);
 	shown = SDL_CreateSemaphore(0);
 	unseen = 0;
-	need = 0;
+	making = showing = 0;
+	started[0] = SDL_GetTicksNS();
+	late = 0;
 	if (!filled || !empty || !done || !shown || !make_blocks(BLOCKS))
 		return false;
 	SDL_PropertiesID p = SDL_CreateProperties();
@@ -538,8 +553,6 @@ bool start_thread()
 }
 
 }
-
-unsigned long long port_gl_waited;
 
 bool port_threads(int cores)
 {
@@ -736,25 +749,25 @@ void port_gl_show(void (*f)(int), int value)
 	s->f = f;
 	s->value = value;
 	hand_over();
+	stalled = 0;
 }
 
-// The engine may be one picture ahead, no more: what the player does would be seen later and later. If there is time for the work of both threads one after the other,
-// it is not even that: it waits until its own picture is shown, and the next one starts with what the player does then. `period' is the time for one picture in
-// nanoseconds, 0: as fast as it goes. What the thread for models and drawing (aside.cpp) works counts as well.
+// The engine may be one picture ahead, no more: what the player does would be seen later and later. If there is time enough, it is not even that: it waits until its
+// own picture is shown, and the next one starts with what the player does then. `period' is the time for one picture in nanoseconds, 0: as fast as it goes.
+// What counts is how long pictures take from the start of the frame to the last draw (play_show), not what the threads work: they do much of it at the same time.
 void port_gl_shown(unsigned long long period)
 {
 	if (!thread)
 		return;
-	Uint64 now = SDL_GetTicksNS(), own = now - began - port_gl_waited, all = port_work_time();  // what the engine has worked
-	own += all - aside;
-	aside = all;
-	unseen++;
-	need = SDL_max(own + (Uint32)SDL_GetAtomicInt(&drawn), need - need / 256);  // the most of the last seconds counts
-	need = SDL_min(need, (Uint64)period * 2);
-	bool close = need < period / 4 * 3;
+	SDL_SetAtomicInt(&time_for_one, (int)SDL_min(period, 1000000000ull));
+	bool close = period && !SDL_GetAtomicInt(&ahead);
 	port_trace_count("ahead", !close);
-	for (; unseen > !close; unseen--)
+	for (unseen++; unseen > !close; unseen--)
 		sleep_until(shown, unseen > 1 ? "picture before" : "own picture", PT_WAIT);
-	began = SDL_GetTicksNS();
-	port_gl_waited = 0;
+}
+
+// The engine begins its next frame now
+void port_gl_begin()
+{
+	started[++making & 3] = SDL_GetTicksNS();
 }

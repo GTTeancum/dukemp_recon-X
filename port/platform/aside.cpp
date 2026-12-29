@@ -15,7 +15,6 @@ struct job_t {
 } jobs[MOST];
 SDL_Semaphore *begin, *end;
 unsigned int given, over;  // jobs until now; over: that the engine knows of
-SDL_AtomicInt worked;      // microseconds
 unsigned int granny;       // its job
 void (*granny_work)();
 
@@ -29,13 +28,10 @@ int SDLCALL run(void *)
 			SDL_WaitSemaphore(begin);
 		}
 		const job_t &j = jobs[k % MOST];
-		Uint64 start = SDL_GetTicksNS();
-		unsigned int waited = port_sums[PORT_BLOCKS];
 		{
 			port_trace_t trace(j.name);
 			j.f(j.arg);
 		}
-		SDL_AddAtomicInt(&worked, (int)((SDL_GetTicksNS() - start) / 1000 - (port_sums[PORT_BLOCKS] - waited)));
 		SDL_SignalSemaphore(end);
 	}
 }
@@ -55,9 +51,7 @@ void wait(unsigned int job)
 	Uint64 start = SDL_GetTicksNS();
 	for (; (int)(over - job) < 0; over++)
 		SDL_WaitSemaphore(end);
-	Uint64 waited = SDL_GetTicksNS() - start;
-	port_sums[PORT_FOR_MODELS] += (unsigned int)(waited / 1000);
-	port_gl_waited += waited;
+	port_sums[PORT_FOR_MODELS] += (unsigned int)((SDL_GetTicksNS() - start) / 1000);
 }
 
 unsigned int give(void (*f)(void *), void *arg, const char *name)
@@ -88,8 +82,6 @@ void wait_granny()
 	port_aside_busy = false;
 }
 }
-
-unsigned long long port_work_time() { return (unsigned int)SDL_GetAtomicInt(&worked) * 1000ull; }
 
 // Once; the thread stays until the program ends. Without it, or DUKEMP_ASIDE=0, the engine does the work itself.
 void port_aside_start()

@@ -116,7 +116,7 @@ void port_gl_do(void (*f)(int), int value);                                  // 
 void port_gl_show(void (*f)(int), int value);                                // the same for the end of a picture, does not wait
 void port_gl_shown(unsigned long long period);                               // the engine: waits for it, if there is time
 bool port_gl_hold();                                                         // the engine: another thread may use OpenGL from now on, in its place
-extern unsigned long long port_gl_waited;                                    // nanoseconds of the engine's thread since the last one that were not work
+void port_gl_begin();                                                       // the engine: its next frame begins now
 void port_gl_release();                                                      // the context is again that of the caller, until the next call of OpenGL
 void port_gl_stop();
 
@@ -166,6 +166,8 @@ extern void (*port_ask)(const char *what);                                    //
 // Timelines of the threads (trace.cpp): on only with the environment variable DUKEMP_TRACE, the name of the file
 enum port_trace_kind_t { PT_WORK, PT_WAIT, PT_SHOW, PT_IDLE, PT_NUMBER };      // WAIT: for another thread; SHOW: for the screen or the clock; IDLE: nothing to do
 extern bool port_plain;  // DUKEMP_PLAIN=1: without the short ways for levels, lamps and models, to compare them with those of the original
+extern bool port_compare;  // DUKEMP_CHECK=1: where a short way of the engine's work was taken, the way of the original is gone as well and the answers are compared
+void port_compared(const char *what, bool same);  // counts; on stderr: the first differences, and at the end how many there were
 extern bool port_trace_on;
 void port_trace_start();
 void port_trace_save();
@@ -181,7 +183,7 @@ struct port_trace_t {                                                          /
 };
 
 // speed.cpp: how fast the game is, for the log. Each sum has one thread that adds to it; the last four are microseconds.
-enum port_sum_t { PORT_DRAWS, PORT_CORNERS, PORT_TEXTURES, PORT_DRAWN, PORT_SHOWN, PORT_FOR_GL, PORT_FOR_MODELS, PORT_BLOCKS, PORT_SUMS };  // BLOCKS: the wait of the other thread for OpenGL
+enum port_sum_t { PORT_DRAWS, PORT_CORNERS, PORT_TEXTURES, PORT_DRAWN, PORT_SHOWN, PORT_FOR_GL, PORT_FOR_MODELS, PORT_SUMS };
 extern unsigned int port_sums[PORT_SUMS];
 void port_speed_thread(const char *name);
 bool port_speed(char (*text)[256]);
@@ -192,7 +194,6 @@ void port_aside_start();
 extern unsigned int (*port_work)(void (*f)(void *), void *arg, const char *name);  // 0: there is no thread for it. Gives the job a number; one after the other
 extern bool (*port_work_over)(unsigned int job);
 extern void (*port_work_wait)(unsigned int job);
-unsigned long long port_work_time();                                          // nanoseconds until now
 extern void (*port_aside)(void (*work)());                                    // the same for Granny: from here to port_aside_wait it belongs to the other thread
 extern void (*port_aside_wait)();                                             // for the end of the work, if port_aside_busy
 extern bool port_aside_busy;                                                  // only the engine's thread reads and writes it

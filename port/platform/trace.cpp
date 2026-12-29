@@ -15,7 +15,7 @@
 #endif
 #include "port.h"
 
-bool port_trace_on, port_plain;
+bool port_trace_on, port_plain, port_compare;
 
 namespace {
 
@@ -105,10 +105,40 @@ span_t *add(track_t *t, const char *name, int kind, int value)
 
 }
 
+static struct { const char *what; int count, different; } checks[8];  // only the engine's thread
+
+static void print_check(int i)
+{
+	fprintf(stderr, "check: %s: %d compared, %d different\n", checks[i].what, checks[i].count, checks[i].different);
+}
+
+static void print_checks()
+{
+	for (int i = 0; i < 8 && checks[i].what; i++)
+		print_check(i);
+}
+
+void port_compared(const char *what, bool same)
+{
+	int i = 0;
+	while (i < 7 && checks[i].what && strcmp(checks[i].what, what))
+		i++;
+	checks[i].what = what;
+	checks[i].count++;
+	if (!same && checks[i].different++ < 10)
+		fprintf(stderr, "check: %s: number %d is DIFFERENT\n", what, checks[i].count);
+	if (checks[i].count % 1000 == 0)  // a program that is ended from outside prints no sum
+		print_check(i);
+}
+
 void port_trace_start()
 {
 	const char *plain = SDL_getenv("DUKEMP_PLAIN");
 	port_plain = plain && *plain == '1';
+	const char *check = SDL_getenv("DUKEMP_CHECK");
+	port_compare = check && *check == '1' && !port_plain;
+	if (port_compare)
+		atexit(print_checks);
 	path = SDL_getenv("DUKEMP_TRACE");
 	port_trace_on = path && *path;
 }

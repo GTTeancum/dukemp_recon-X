@@ -516,16 +516,18 @@ void port_gl_swap(bool sync, float max_rate, void (*give)(void (*show)(int), int
 		port_gl_show(swap, synced);
 	port_gl_shown(fast && !synced ? 0 : (Uint64)(1e9 / rate));
 	frames++;
-	if (fast)
+	if (fast) {
+		port_gl_begin();
 		return;
+	}
 	Uint64 now = SDL_GetTicksNS(), step = fixed_step();
 	Uint64 least = step ? step * 1000 : (Uint64)(1e9 / (synced && rate <= max_rate * 1.02f ? rate * 1.01 : max_rate));
 	due = SDL_max(due + least, now - least);
 	if (due > now) {
 		port_trace_t trace("limit", PT_SHOW);
 		SDL_DelayPrecise(due - now);
-		port_gl_waited += SDL_GetTicksNS() - now;
 	}
+	port_gl_begin();
 }
 
 #ifndef __vita__  // vita.cpp

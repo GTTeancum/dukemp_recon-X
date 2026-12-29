@@ -224,6 +224,22 @@ Together 24 and 21% of the cycles. 64-bit: 3.64 and 4.02 before, 2.84 and 3.20 n
 | A profile from two demos (PGO) | 3 to 4% (2% with 64 bits). Not used: the profile, 665 KB of text, would have to be made again whenever functions change |
 | Loops and lines made SIMD by the compiler | on ARMv7 it refuses floating point, because NEON there is not exact to the last bit for the smallest numbers: 274 places against 1,656 with 64 bits. The loops that matter are written for it (`lamps.h`, `skinning.h`, `vectors.h`, `map_e.cpp`) |
 
+**Work that repeats** (2026-12-29). Which questions get the same input as the last time was counted in four demos, together with what they cost of the engine's thread (`demo002`, `demo003`):
+
+| | the same again | cost | |
+|---|---|---|---|
+| Rays of debris: what lies still falls a little in each frame, up to 400 pieces, and each ray went through all objects of the level | 72 to 99% | 6.6%, 3.4% | The level itself is asked first (`functions/particle_system.cpp`). If a piece lies on it, no other object can change the answer. Nothing is remembered |
+| Light maps with a lamp that turns or flickers: all of the map was copied for the few points that change, 119 KB a frame in `demo002` | all but the patch | 2.8%, 1.8% | Only the part that this frame or the last one changes (`functions/r_device.cpp`) |
+| Boxes under standing monsters (`check_ground`) | 23 to 64% | 5.0%, 2.3% | Not there: remembering 64 answers gave 2% in `demo003`, nothing in `demo002`, for 60 lines and a rule when to forget |
+| Shadows under standing characters | 41 to 68% | 2.4%, 3.5% for the polygons | Not there: at most 1.3 to 2.4% |
+| Lamps near a mesh | up to 83% | 1.6%, 2.6% | Not there: the lamps move, so each would have to say when |
+| Steps of the physics for what moves | 0 to 13% | | What does not move was left out by the original already |
+
+The first two take 8% of the engine's cycles in `demo002` and 2% in `demo003`, and 18 and 5% of its reads from memory. A table with the last 4,096 answers for rays and boxes saved more instructions and no time in `demo002`: it was one more thing to read from memory.
+
+`DUKEMP_CHECK=1` goes the way of the original as well wherever a short way of this kind was taken, and compares: differences are on stderr at once, sums every 1,000 and at the end. `run.py answers` does it with the demos. With the campaign, all 63 levels and the tests of play, 7.2 million answers were compared and none differs; two faults put in on purpose were found.
+A new short way for the engine's work calls `port_compared`. The renderer's are compared by pictures (`run.py threads`, `mods`).
+
 **What did not pay, and is not there**
 
 - *The meshes of a level in buffers of the driver*, so that nobody copies their vertices. 1 to 3% less for the engine, but the Pi went from 420 to 356 frames in a second in `demo002` and the tablet from 87 to 36: its driver seems to work through everything between the lowest and the highest vertex of a draw.
@@ -282,41 +298,44 @@ The rules are few:
 The tests compare all four demos with `DUKEMP_PLAIN=1`: states and pictures are the same to the last bit. **That is not enough for a change here.** The first version passed them, and still read packets that the engine had already used for something else: on the PC the other thread was always quick enough.
 A build with `-fsanitize=thread` on the Pi (clang here, `libtsan` of Debian there) found it in seconds. It knows nothing of the atomics of SDL, so it complains about `sdl_sound.cpp` and `texture_names`, which are right.
 
-**What it changed.** Pi 5, 32 bits, a stand-in for the graphics chip with the code of vitaGL, sound on, two fights (`demo002`, `demo003`); before, now. Counters of the processor at 1500 MHz, three cores, for one frame:
+**What it changed.** Pi 5, 32 bits, a stand-in for the graphics chip with the code of vitaGL, sound on, two fights (`demo002`, `demo003`), 2026-12-29. First without, then with the drawing lent, last also without the work that repeats (see "Memory, SIMD and compilers"). Counters of the processor at its real 1500 MHz, three cores, for one frame:
 
 | | `demo002` | `demo003` |
 |---|---|---|
-| Million cycles: engine | 3.18, now 2.64 | 2.87, now 2.16 |
-| models | 0.40, now 1.05 | 0.45, now 1.33 |
-| all threads | 4.47, now 4.55 (+1.8%) | 4.90, now 5.09 (+4%) |
-| Thousand lines from memory, all threads | 45.3, now 46.0 | 62.4, now 64.9 |
-| Times a thread goes to sleep | 8.4, now 6.1 | 11.6, now 9.6 |
-| Times one is pushed from its core | 0.04, now 0.8 | 0.1, now 1.7 |
+| Million cycles: engine | 3.13, 2.65, now 2.43 | 2.83, 2.13, now 2.08 |
+| models | 0.41, 1.18, now 1.16 | 0.44, 1.34, now 1.35 |
+| all threads | 4.43, 4.47, now 4.29 | 4.18, 4.35, now 4.30 |
+| Thousand lines from memory, engine | 29.2, 25.8, now 21.1 | 23.4, 18.1, now 17.2 |
+| all threads | 44.4, 44.8, now 42.4 | 38.1, 40.0, now 39.8 |
+| Mean frame as fast as it goes, ms | 2.14, 1.82, now 1.69 | 2.00, 1.70, now 1.72 |
 
-A clock of 300 MHz, emulated (every thread is held up after its work), as fast as it goes, part of the time of a frame:
-
-| | `demo002` | `demo003` |
-|---|---|---|
-| Two of the three threads or all work at once | 25%, now 45% | 18%, now 28% |
-| All three | 0%, now 9% | 0%, now 6% |
-| Only the engine | 74%, now 53% | 45%, now 24% |
-| Median frame, ms | 11.9, now 9.8 | 8.9, now 6.8 |
-
-A job is given three times a frame. A third to half of them find the thread at work and wait in line; the others begin after 13 microseconds (median). In `demo002` the engine waits for others 0.14 ms of a frame, before as now; in `demo003` 7.7 ms, before 5.4, most likely behind the long calls below.
-
-**The delay did not get better, a little worse.** From the start of a frame, when the keys are read, until its picture is given to the screen, ms, median and 95%:
+Slower clocks are emulated: every thread is held up after its work. The Pi itself does not go below 1500 MHz, and memory is not slowed down with it, so this shows how the threads fit together and not how fast a console is. As fast as it goes, median, 95% and 99% in ms:
 
 | | `demo002` | `demo003` |
 |---|---|---|
-| 60 a second at 1500 MHz | 2.3, 2.9; now 2.3, 2.9 | 1.7, 3.9; now 1.8, 4.6 |
-| 60 a second at 400 MHz | 8.7, 10.8; now 9.0, 12.0 | 6.5, 14.0; now 6.7, 20.0 |
-| 30 a second at 200 MHz | 17.7, 22.8; now 18.2, 24.2 | 13.2, 29.9; now 13.7, 50.7 |
-| As fast as it goes at 300 MHz | 11.9, 15.2; now 12.9, 17.7 | 8.6, 19.4; now 9.5, 40.8 |
+| 400 MHz | 8.4, 14.4, 16.2; now 6.4, 10.4, 12.6 | 7.6, 14.5, 19.0; now 6.2, 12.5, 16.8 |
+| 300 MHz | 11.1, 18.9, 21.3; now 8.5, 13.8, 16.3 | 10.0, 18.9, 25.6; now 8.1, 16.8, 23.2 |
+| Two of the three threads or all work at once, 300 MHz | 23%, now 47% | 27%, now 50% |
+| All three | 0%, now 12% | 0%, now 12% |
+| Only the engine | 76%, now 52% | 71%, now 42% |
 
-The long ones of `demo003` are single calls of OpenGL that take up to 130 ms at 1500 MHz, before as now. The engine used to stand still behind one with a full queue; now it has already begun the next frame when the call comes, so two pictures are late instead of one. Without those frames the 95% are 11.9, now 13.4, at 60 a second.
-Letting the engine wait when the other thread finds the queue full changed nothing: at the time it decides, the call has not come yet.
+The engine waits for the others 0.1 ms of a frame in `demo002` and 0.9 in `demo003`, and in all but 7% of the time it is at work itself. So a frame is as long as the work of the engine, and more threads would not make it shorter: about half of that is the game, half choosing and writing down what is seen, and the second reads what the first moves.
+A job is given three times a frame. A third to half of them find the thread at work and wait in line; the others begin after 12 microseconds (median).
 
-Slowest clock at which 95 of 100 frames of `demo002` are short enough, three cores: for 60 a second about 340 MHz, now 275; for 30 about 175, now 140. That is a core of the Pi, not one of the Vita. A fourth core gives nothing. With two cores the mean frame is 15% (`demo002`) and 10% (`demo003`) shorter with the other thread, and 2 to 5% longer than before without it, so it is started from two cores on.
+**The delay on a screen of 60 pictures a second** (emulated), from the start of a frame, when the keys are read, until its picture is given to the screen; ms, median and 95%:
+
+| | `demo002` | `demo003` |
+|---|---|---|
+| 1500 MHz | 16.6, 33.0; now 16.6, 16.6 | 16.6, 32.9; now 16.6, 16.6 |
+| 400 MHz | 16.6, 33.0; now 16.6, 16.6 | 30.2, 32.5; now 16.6, 33.1 |
+| 300 MHz | 31.9, 33.2; now 16.6, 33.3 | 29.9, 32.9; now 16.6, 33.3 |
+
+It comes from the new rule for beginning a frame ("Order of the pictures" below). Its price: at 400 MHz 0.5% of the pictures of `demo003` come one late, before 0.1 to 0.2%, at 300 MHz 1.0% (before 0.6), and 0.3% in `demo002` (before none). At 1500 MHz there are none.
+
+**The long calls of OpenGL were a fault of the measuring.** In every 16th frame `settle` moves light maps that have been quiet for a second to their common page. The stand-in for a Vita copied that whole page, 4 MB, for each of them, up to 130 ms at 1500 MHz. The program for the Vita writes them in place (`vita_idle_part`), which the program on the Pi had not called.
+With it the slowest 1% of `demo003` at 300 MHz went from 137 to 21 ms. On real graphics chips: the longest block of draws takes 4.6 ms on the Pi's own at 1500 MHz; on the tablet such a frame takes about 3 ms more. There it was tried never to move a light map (median 16.7 ms and not 14.8), to move every 64 frames, and only 16 or more at once (no gain): it stays as it was.
+
+Slowest clock at which 95 of 100 frames are short enough for 60 a second, three cores, from the figures at 300 MHz: `demo002` 340 MHz, now 250; `demo003` 340, now 300. That is a core of the Pi, not one of the Vita. A fourth core gives nothing. With two cores the mean frame is 15% (`demo002`) and 10% (`demo003`) shorter with the other thread, and 2 to 5% longer than before without it, so it is started from two cores on.
 On the tablet the number of frames is the same as before, also at a quarter of the size of the picture: there the engine is not what holds it back (its work went from 10.0 to 8.7 ms and from 11.1 to 10.2).
 
 **The models are lent, not shared.** After `GrannyAdvanceTime` the engine goes on with the interface and the game and does not touch Granny for a while; that is when the other thread has it. The first call of any of Granny's functions waits until the work is done, so everybody sees finished bones, and nothing is copied or locked: two semaphores for a frame.
@@ -331,8 +350,8 @@ On with Android, the Vita and Linux on ARM where there are two cores or more; `D
 
 More than nine tenths of the work happen while the engine works too. Few more frames come of it here, because the graphics chip holds back both devices; it is meant for a Vita, whose cores are slow.
 
-**Order of the pictures.** The engine asks for events and begins a frame only when the thread of OpenGL has begun to show the last but one. So at most one finished picture waits, and what the player presses is seen soon.
-Waiting for the own picture would cost a tenth of the frames; more pictures or more blocks in the queue give 1 to 3% more frames and up to 6 ms more delay for the slowest twentieth. The place of a block's end (`ENOUGH`) matters little between 1,024 and 4,096 vertices.
+**Order of the pictures.** The engine reads the keys and begins a frame when its last picture has been shown (`port_gl_shown`). So what the player presses is seen with the next picture. Only when two or more of the last 64 pictures were late does it begin while one still waits: then no picture is lost, and the keys are seen one later.
+Late is a picture whose work, from the beginning of its frame to its last draw, takes more than 0.9 of the time between two pictures, or that came more than one and a half such times after the one before. An earlier rule added up the work of the threads, although they work at the same time, and forgot a slow picture only after many quick ones; so it stayed ahead for nearly all of a demo that needed half the time.
 
 **What moved, 2026-12-27**, each because a timeline showed somebody waiting:
 

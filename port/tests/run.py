@@ -212,6 +212,18 @@ def demos(a):
     return out or [(False, 'no demos')]
 
 
+@check
+def answers(a):
+    """DUKEMP_CHECK=1: wherever the port takes a short way to an answer of the engine, the way of the original is gone as well. In the four demos both must say the same each time"""
+    names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); total = {}; out = []
+    with ThreadPoolExecutor(4) as ex: runs = list(ex.map(lambda n: play(a, 'answers_' + n, f'{MENU}4000 play {n}\n30500 quit\n', 100, {'DUKEMP_CHECK': '1', 'DUKEMP_STEP': '33333'}), names))
+    for n, r in zip(names, runs):
+        last = {what: (int(count), int(other)) for what, count, other in re.findall(r'(?m)^check: (.+): (\d+) compared, (\d+) different', (r.dir / 'stderr.txt').read_text())}
+        for what, c in last.items(): t = total.setdefault(what, [0, 0]); t[0] += c[0]; t[1] += c[1]
+        out.append((r.code == 0, f'{n}: exit code {r.code}'))
+    return out + [(total.get(w, [0, 1])[0] > 100 and not total[w][1], f'{w}: %d compared, %d different' % tuple(total.get(w, [0, 0]))) for w in ('debris that lies', 'part of a light map')]
+
+
 def both_ways(a, name, files={}):
     """The demos played as the original draws (no thread, no joined draws, none of the short ways of the port) and with all of these: the same pictures and the same places and velocities of everything, to the last bit"""
     names = sorted(p.stem for p in (a.data / 'duke/base/demo').glob('*.dem')); times = range(10, 31, 5); jobs = [(n, t) for n in names for t in '01']
