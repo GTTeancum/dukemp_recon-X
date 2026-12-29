@@ -32,6 +32,7 @@ def difference(p, q, top=0, width=0):
 class Run:
     def __init__(self, a, name, args, files={}, env={}, timeout=60):
         self.dir = ROOT / 'build/run/tests' / name; shutil.rmtree(self.dir, ignore_errors=True); self.dir.mkdir(parents=True)
+        files = {'duke/base/config.cfg': 'uset g_demo "0"\n', **files}     # not the settings that the original left in the folder of the game
         for f, t in files.items(): p = self.dir / f; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(t, newline='\n')
         t = time.time(); e = {**os.environ, 'DUKEMP_DATA': str(a.data), 'DUKEMP_HIDDEN': '1', 'DUKEMP_TEST_PAD': '0', 'DUKEMP_WINDOW': a.window, 'SDL_AUDIO_DRIVER': 'dummy', **env}
         try: self.code = subprocess.run([str(a.exe), *args], cwd=self.dir, env=e, timeout=timeout, stdout=subprocess.DEVNULL, stderr=(self.dir / 'stderr.txt').open('w')).returncode
