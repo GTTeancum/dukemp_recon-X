@@ -165,6 +165,11 @@ def touch(a):
             for n in range(1, 11): g.say(f'slide 0 {x} {y + dy * n // 10}'); g.step(1)
             g.step(8); g.say(f'lift 0 {x} {y + dy}'); g.step(20)
         first = g.rows(); drag(-126); r = g.rows(); want(r != first and r[0] in first and 'CHOOSE' not in g.message(), f'the list follows: {r[0]}'); drag(400, y=200); want(g.rows() == first, 'and back to the first line'); [drag(-250) for n in range(5)]; want(g.rows()[-1][0] == 'X3000', f'to the last line: {g.rows()[-1]}'); g.shot('touch')
+        for dy, y in ((250, 300), (-250, 500)):     # a fast one goes on, but not at the end of the list: a tap there is one at once
+            for n in range(5): drag(dy, y=y)
+            g.say(f'touch 0 640 {y}'); g.step(1)
+            for n in range(1, 6): g.say(f'slide 0 640 {y + dy * n // 5}'); g.step(1)
+            g.say(f'lift 0 640 {y + dy}'); g.step(8); g.tap(ITEM + 3); want('CHOOSE' in g.message(), f'a tap after a fast one at the end: {g.rows()[0]}'); g.tap(ACCEPT); want(g.is_open() and 'CHOOSE' not in g.message(), 'CANCEL')
         i = [r[0] for r in g.rows()].index('RESTART PART'); g.tap(ITEM + i); want('CHOOSE' in g.message(), f'a tap asks: {g.message()}'); g.shot('touch_asks'); g.tap(DEFAULTS); want(g.rows()[i][1] == '', f'CLEAR: {g.rows()[i]}'); g.tap(ITEM + i); g.tap((200, 300)); want('CHOOSE' not in g.message() and g.is_open(), 'a tap beside it cancels')
         g.tap(PAGE); g.tap(PAGE); want(page().startswith('TOUCH'), f'the page for it: {page()}'); g.shot('touch_page'); r = g.rows(); size = r[1][1]; g.tap(ITEM); want(g.rows()[1][1] != size, f'another layout: {g.rows()[:2]}')
         while g.rows()[0][1] != 'STANDARD': g.tap(ITEM)

@@ -27,6 +27,7 @@ public:
 	virtual int device() { return port_device; }
 	virtual void list_here(float top, float bottom, float line);
 	virtual int list_steps();
+	virtual void list_end() { port_touch_list_end(); }
 	virtual bool has_screen() { return port_has_touch(); }
 	virtual bool on_screen(int i) { return port_touch_has(i); }
 	virtual bool put_on_screen(int i, bool on) { return port_touch_put(i, on); }

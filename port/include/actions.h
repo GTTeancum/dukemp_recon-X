@@ -34,6 +34,7 @@ public:
 	// Lists that are longer than the window. Whoever shows one says so in every frame; the wheel and a finger that moves along it give lines to go.
 	virtual void list_here(float top, float bottom, float line) = 0;  // from the top edge of the menu, whose height is 480
 	virtual int list_steps() = 0;                         // since the last call, down positive
+	virtual void list_end() = 0;                          // it cannot go further that way: it stands still, and the next tap is one again
 
 	// The controls on the screen, engine/touch.cpp
 	virtual bool has_screen() = 0;                        // one for fingers

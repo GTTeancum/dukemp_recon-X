@@ -4227,7 +4227,7 @@
     [
      "src/duke_base/classes/ui_hdl_loadgame_e.cpp",
      "\tui_handler_default_e::handler();\n\tsub_a3ed0(false);\n",
-     "\tui_handler_default_e::handler();\n\tif (count > 4 && window && window->is_visible()) {\n\t\tport_input->list_here(50.0f, 418.0f, 150.0f);\n\t\tint steps = port_input->list_steps();\n\t\tif (steps < 0 && first > 0 || steps > 0 && first < count - 4)\n\t\t\tvf_64(steps < 0 ? 3 : 4, 5, 0, 0);\n\t}\n\tsub_a3ed0(false);\n"
+     "\tui_handler_default_e::handler();\n\tif (count > 4 && window && window->is_visible()) {\n\t\tport_input->list_here(50.0f, 418.0f, 150.0f);\n\t\tint steps = port_input->list_steps();\n\t\tif (steps < 0 && first > 0 || steps > 0 && first < count - 4)\n\t\t\tvf_64(steps < 0 ? 3 : 4, 5, 0, 0);\n\t\telse if (steps)\n\t\t\tport_input->list_end();\n\t}\n\tsub_a3ed0(false);\n"
     ]
    ]
   }

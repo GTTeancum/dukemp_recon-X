@@ -454,8 +454,8 @@ void ui_hdl_options_controls_e::handler()
 	if (rows > LINES)
 		port_input->list_here((float)TOP, (float)(TOP + LINES * HEIGHT), (float)HEIGHT);
 	int lines = port_input->list_steps();
-	if (lines)
-		scroll(lines);
+	if (lines && !scroll(lines))
+		port_input->list_end();
 	if (pads != inp_joy_get_count())
 		update_lines();
 }

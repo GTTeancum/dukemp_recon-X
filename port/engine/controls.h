@@ -33,5 +33,6 @@ bool port_touch_has(int action);
 bool port_touch_put(int action, bool on);
 int port_touch_preset(int step);                          // PT_...
 void port_touch_defaults();
+void port_touch_list_end();
 void port_touch_edit();
 #endif

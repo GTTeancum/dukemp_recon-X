@@ -48,7 +48,7 @@ A `config.cfg` of an older version (without `port_controls`): bindings stay; wha
 KEYS AND BUTTONS, GAMEPAD, TOUCH SCREEN (only with one). LB and RB, or left and right in the line PAGE, turn them. Twelve lines are shown, as in the original; the list moves when the choice goes over its edge, with the wheel, page up and down, home and end, the two arrows (those of LOAD GAME),
 or with a finger. A finger that has moved chooses nothing. Texts that are too wide are made narrower. The page opens where it was left. In LOAD GAME the wheel and a finger turn the pages of four.
 
-A longer list in another window: call `port_input->list_here(top, bottom, line)` in each frame while it is shown, and go `port_input->list_steps()` lines.
+A longer list in another window: call `port_input->list_here(top, bottom, line)` in each frame while it is shown, and go `port_input->list_steps()` lines; `port_input->list_end()` if it cannot go further.
 
 ## Pause
 

@@ -665,6 +665,8 @@ static void scroll_frame()
 		scroll.speed = scroll.rest = 0.0f;
 }
 
+void port_touch_list_end() { scroll.speed = scroll.rest = 0.0f; }
+
 static void begin_click(const port_event_t &p, bool lifted)
 {
 	click.on = true;
