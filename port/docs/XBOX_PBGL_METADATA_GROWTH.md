@@ -50,3 +50,17 @@ unchanged. V48 tests the ordinary clean64 candidate with the previously
 verified compact ZIP, staging and app-only stack options, with the
 rejected draw-use observer disabled (strict source ticker/reclaim policy
 unchanged). Campaign acceptance is still pending.
+
+Actual normal V48: initial named census cap64, requested24,832,
+pre/open physical8668/7398 compared with V47 8665/7363: observed
+32-page mode cost difference and +3 pre-mode pages (draw diagnostic
+removed). Actual later cap128/request49,664 with 56 live names including
+default. Genuine renderer activity reached 336 completed logical
+uploads and 152 presents; prior strict source LRU freed 53 real cold
+owners, final strict cold0. A later distinct 256x256 RGB8 texture27
+still required64 pages with only17 available after the stage owner
+had returned (resource before2/converted17, GL0x505 before chunks).
+Minimum deficit47 pages. Texture residency timing varies; this run
+was not first playable and no full campaign memory guarantee. The
+clean normal source build with the explicit candidate passed existing
+owner-map checks.
