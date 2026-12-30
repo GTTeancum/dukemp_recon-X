@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the pinned public MIT NXDK HAL audio owner.
-Standard AV qualifies analog ownership; other packs retain original dual
-endpoint operations. Keep actual matched completion credits and connection
+DukeMP explicitly selects analog stereo only on all AV packs; digital remains
+reset/paused and is never submitted. Keep real completion credits and connection
 lifetime. No game, sample, or diagnostic data in this generated owner.
 """
 import hashlib
@@ -23,12 +23,11 @@ def replace(old,new):
     src=src.replace(old,new)
 replace(b"#include <xboxkrnl/xboxkrnl.h>\n",b"""#include <xboxkrnl/xboxkrnl.h>
 #include <stdint.h>
-#include <hal/video.h>
 
-/* DukeMP alteration: retain actual completion credits across DPC queue
- * coalescing and use real analog ownership for a standard AV pack only.
- * No digital descriptor is submitted on that analog-only route. */
-static bool standard_analog_only;
+/* DukeMP alteration: user selected analog stereo only on all AV packs.
+ * Retain actual completion credits across DPC queue coalescing.
+ * Digital remains reset/paused; never start/submit a digital descriptor. */
+static const bool standard_analog_only=true;
 static uint32_t callback_gate,interrupt_connected,completion_pending;
 static uint32_t ring_ready,ring_head,ring_fault;
 #define GET(v) __atomic_load_n(&(v),__ATOMIC_ACQUIRE)
@@ -98,7 +97,6 @@ replace(b"""\tULONG vector;
 \tSET(callback_gate,0);
 \t(void)__atomic_exchange_n(&completion_pending,0,__ATOMIC_ACQ_REL);
 \tSET(ring_ready,0);
-\tstandard_analog_only=(XVideoGetEncoderSettings()&VIDEO_ADAPTER_MASK)==AV_PACK_STANDARD;
 
 \t// Hack""")
 replace(b"""\tpac97device->mmio[0x170>>2] = MmGetPhysicalAddress((void *)spdifAddress);""",b"""\tif(!standard_analog_only)

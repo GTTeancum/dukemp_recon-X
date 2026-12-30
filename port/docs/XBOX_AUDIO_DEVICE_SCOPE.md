@@ -1,4 +1,4 @@
-# Actual SDK audio wait: port integration remains unverified
+# Xbox audio ownership: analog stereo only
 
 The game keeps the existing shared mixer, existing SDK SDL2 device and
 normal original audio path. No synthesized playback, substitute media,
@@ -233,9 +233,8 @@ HAL symbols and is explicitly linked as a single owner in the target build.
 The original standard AV selection and verified ordinary descriptor
 retirement, synchronization, genuine completion credits and connected ISR
 lifetime remain. No test metadata or test app code enters normal game links.
-Other AV packs retain dual-output operation; they are **not yet qualified**
-by the standard-route test. Do not infer an analog cable from unrelated
-saved configuration or force an endpoint silently.
+At this historical checkpoint, other AV packs retained dual-output operation.
+The later explicit analog-only scope below supersedes that policy.
 
 Independent actual clean native sustained fixture with exact original
 app callback/SDL driver semantics passed both real standard AV cycles:
@@ -255,3 +254,28 @@ USB Return issued, then original TV intro script UI command at serial568.
 The guest reinitialized before the first playable level. Low physical and
 internal pool budgets remain a separate game port problem; no audio
 completion failure attributed to that reset without evidence.
+
+## User-directed analog-only scope (08:00 ET)
+
+The clean production generator now selects analog stereo for every AV pack.
+Digital remains reset/paused; it has no active descriptor ownership, starts,
+submissions, or fabricated completion. There is no cable selection query in
+the generated HAL object. The ordinary real analog descriptor publication,
+retirement, DPC credits and SDL waits are unchanged.
+
+Actual native default HDTV-profile fixture (SDK AV adapter 4), linked against
+the clean analog-only HAL, passed two genuine open/play/pause/close/subsystem
+quit cycles: 383 callbacks / 1,568,768 bytes in 3,014 guest ms; 292 callbacks /
+1,196,032 bytes in 3,006 guest ms. The genuine SDL driver recorded 679 posts,
+677 completed waits, four buffer releases and two semaphore destructions.
+No incorrect scalar callback, fabricated device completion or output-route
+fallback. This qualifies ownership and callback progression under that
+configuration, not analog audibility, physical-console audio or exact sample
+rate. Digital output is deliberately unsupported. The earlier composite
+test qualified the historical clean standard-route owner; repeat with this
+exact all-pack generator before broader release qualification.
+
+The normal game's later reset is traced to an explicit GL1 compatibility
+adapter abort on the main thread, after 282 completed texture uploads.
+The exact reason is still under investigation; no audio or emulator
+attribution is established. First playable level and campaign unverified.

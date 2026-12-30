@@ -13,8 +13,8 @@ def exports(p):
  return out
 if exports(baseline)!=expected or exports(candidate)!=expected: raise SystemExit('HAL exports differ')
 undef=[x.split() for x in subprocess.check_output([nm,'-u',candidate],text=True).splitlines()]
-for sym in ('_XVideoGetEncoderSettings','__imp__KeSynchronizeExecution@12'):
- if undef.count(['U',sym])!=1: raise SystemExit('missing real HAL owner import '+sym)
+if undef.count(['U','__imp__KeSynchronizeExecution@12'])!=1: raise SystemExit('missing real HAL synchronization owner')
+if ['U','_XVideoGetEncoderSettings'] in undef: raise SystemExit('unexpected cable-dependent route selection')
 rows=[x.split() for x in pathlib.Path(map_path).read_text().splitlines()]
 owner=pathlib.Path(candidate).name
 for sym in expected:
