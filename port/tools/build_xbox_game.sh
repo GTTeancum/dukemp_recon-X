@@ -66,6 +66,13 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_DRAW_MEASURE:BOOL=ON' "$B/CMakeCache.txt"; then
 fi
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
+# Independent opt-in app playback stack candidate; all other SDK, decoder
+# and primary stack owners remain unchanged. Keep default prior selector.
+if [[ -n "${DUKEMP_XBOX_APP_STACK_KIB:-}" ]]; then
+    [[ "$DUKEMP_XBOX_APP_STACK_KIB" == 128 ]] || { echo "invalid app stack candidate" >&2; exit 2; }
+    rm "$O/src/sdl_sound.cpp"
+    python3 -I "$R/tools/prepare_xbox_app_stack_candidate.py" "$R/platform/sdl_sound.cpp" "$O/src/sdl_sound.cpp"
+fi
 sources+=("$O/src/xbox_sdl_audio_trace.c")
 cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h,xbox_gl1_pixel_math.h} "$O/src/"
 if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then

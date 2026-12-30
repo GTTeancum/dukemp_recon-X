@@ -78,3 +78,35 @@ available pages in the last display receipt and 5,453,960 referenced audio
 cache bytes (compared to 4,554,324 in the prior V22). The controlled saving
 is real; subsequent allocations consumed much of the recovered headroom.
 No first playable level or normal campaign checkpoint is accepted.
+
+## Actual 128 KiB app-only qualification (09:31 ET)
+
+A separate native CPU A/B with the same exact allocator and same actual
+app-owned callback compared 256 KiB and 128 KiB SDK workers. Both
+completed 40 real callbacks, 40,960 frames, 81,920 exact scalar
+comparisons and 1,345 per-worker checks. All 21 selector controls
+passed with no errors. Actual 256 KiB physical pages 15,580 -> 15,516
+-> 15,580; 128 KiB 15,580 -> 15,548 -> 15,580, an exact 32-page
+difference with full release. Candidate stack 131,072 bytes, sampled
+local marker margin 125,796 bytes. No primary or decoder stack change.
+
+The actual clean analog HDTV device fixture independently passed
+two sustained cycles, 348 and 377 real app callbacks (725 total,
+742,400 frames), 3,020 and 3,009 guest ms, true 131,072-byte worker
+stacks, sampled lower margin 125,812 each, and actual pause, close,
+drain, release and quit. Each cycle had 15,584 -> 15,550 -> 15,584
+physical pages. SDK driver source recorded 728 posts and 726
+waits/returns, both semaphore owners and four buffer frees.
+This verifies callback ownership/lifecycle, not audible audio or pitch.
+
+Reproduce with `port/tests/build_xbox_app_stack_128_cpu.sh NXDK
+XIPH_PARENT LLVM_BIN XIPH_LIB NEW_OUT` and
+`port/tests/build_xbox_app_stack_128_device.sh NXDK XIPH_PARENT LLVM_BIN
+XIPH_LIB hdtv NEW_OUT`, running actual guest separately. The original
+256 fixture and production source remain available unchanged. The
+normal game builder accepts explicit `DUKEMP_XBOX_APP_STACK_KIB=128`
+and generates the exact narrow selector change in a private copy;
+all callback identity, negotiated stream, format, capture and original
+SDK stack guards remain unchanged. Absent the opt-in, prior 256 KiB
+selector remains. V47 is an actual normal-game candidate; no campaign
+acceptance is inferred from these isolated tests.
