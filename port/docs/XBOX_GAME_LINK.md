@@ -95,3 +95,43 @@ v5 source launch is required before claiming reclaimed memory or a menu.
 The original GL1-specific menu source selection is confined to Xbox,
 with the host modern UI bytes preserved in the independently audited
 overlay; actual native UI execution is not yet proved.
+
+## Real native main menu achieved
+
+Actual v5 32 MiB source budget: real 33,554,432-byte pool allocated
+(using original cvar precedence), 13,016 available pages before and
+4,816 after registration. PBGL 4,382→3,016 pages. Source reported
+actual SDL2 Xbox audio device, which is not playback/completion proof.
+The original intro naturally rendered real Sunstorm/Arush/3D Realms
+logos (actual guest PNG SHA256
+5962c333220f17cd6552458736c365911db5bf7714baeda6f48b5cb7ba270bf1),
+then loaded actual menu_nuke backdrop script. 152 real presents,
+1,166 draws; only four physical pages free. Actual exception C0000005:
+own PE VA 0x2cf1b4 (original Granny FindPoint, Normals array index0),
+write to address0. Real allocation exhaustion is strongly supported;
+no synthetic mesh or success fallback.
+
+Actual v6 linked XBE SHA256
+50c61689f2a9e36bafe31d510bdfcb991a89105db2f19c11e0fb87a5a79bccc6
+and private test XISO SHA256
+2705b64fb3a9fb5d6724e673ac026232cc6f76460004cf877a1e3719c0d8b0d7.
+Measured stock 64 MiB target chooses 24 MiB through original real
+pool allocation, explicit existing byte-size cvar remains authoritative.
+Source requested 25,165,824 B, registered actual pool, real free pages
+13,009→6,859. Actual PBGL 6,425→5,059 pages before audio and other
+real resource allocation. At real menu source snapshot the original
+pool had cap25,165,824 B, used6,063,000, free/largest19,101,432,
+header/gaps1,392, sum exact; physical free about 429 pages at later
+menu sample. Source naturally loaded the genuine main menu script
+ui/scripts/scr_mmenu.sc. Actual native Xemu framebuffer displayed
+Duke Nukem Manhattan Project logo, NEW GAME / LOAD GAME / OPTIONS /
+HELP / QUIT and the original textured rotating three-dimensional
+menu backdrop. Authentic guest buffer screenshot SHA256
+53be2c22fb4427cd847b6dbed46293b517fa2c147979fb8ea02b5638547b1748.
+Observed more than 1,000 actual presents with real indexed triangles
+and texture uploads. No gameplay/level entry yet; ordinary physical
+controller/emulation input to navigate New Game is next.
+Source log also reported actual theme sound load error; no claim of
+audible playback or assumption about why a particular audio asset
+fails. Retail data reached menu and is sufficient for current bring-up;
+installed patch is not a blocker unless a concrete content issue arises.

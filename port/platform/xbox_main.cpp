@@ -68,6 +68,35 @@ extern "C" void port_xbox_startup_mark(unsigned stage,unsigned detail)
     ++source_seq;__atomic_store_n(&duke_xbox_source_receipt.sequence,source_seq,__ATOMIC_RELEASE);
 }
 
+struct pool_snapshot {
+    uint32_t magic[4], version, size, sequence, samples, valid, cap, used, free_bytes,
+             largest, overhead, available_pages, page_valid, min_free, max_used;
+};
+static_assert(sizeof(pool_snapshot)==72,"pool snapshot");
+extern "C" {
+alignas(16) volatile pool_snapshot duke_xbox_pool_receipt={
+    {0x454b5544,0x4c4f4f50,0x31504352,0x54504352},1,sizeof(pool_snapshot),0,0,0,0,0,0,0,0,0,0,UINT32_MAX,0
+};
+}
+static uint32_t pool_seq;
+extern "C" void port_xbox_pool_observe(unsigned valid,unsigned cap,unsigned used,unsigned free_bytes,unsigned largest,unsigned overhead)
+{
+    ++pool_seq; __atomic_store_n(&duke_xbox_pool_receipt.sequence,pool_seq,__ATOMIC_SEQ_CST);
+    duke_xbox_pool_receipt.samples++;
+    duke_xbox_pool_receipt.valid=valid;
+    if(valid){
+        duke_xbox_pool_receipt.cap=cap;duke_xbox_pool_receipt.used=used;
+        duke_xbox_pool_receipt.free_bytes=free_bytes;duke_xbox_pool_receipt.largest=largest;
+        duke_xbox_pool_receipt.overhead=overhead;
+        if(free_bytes<duke_xbox_pool_receipt.min_free)duke_xbox_pool_receipt.min_free=free_bytes;
+        if(used>duke_xbox_pool_receipt.max_used)duke_xbox_pool_receipt.max_used=used;
+    }
+    port_xbox_memory_t mem;
+    duke_xbox_pool_receipt.page_valid=port_xbox_memory_info(&mem)?1:0;
+    duke_xbox_pool_receipt.available_pages=duke_xbox_pool_receipt.page_valid?mem.available_pages:0;
+    ++pool_seq;__atomic_store_n(&duke_xbox_pool_receipt.sequence,pool_seq,__ATOMIC_RELEASE);
+}
+
 static uint32_t receipt_seq;
 static void publish(uint32_t stage, uint32_t status, uint32_t native_error, int result,
                     const port_xbox_memory_t *mem = NULL)

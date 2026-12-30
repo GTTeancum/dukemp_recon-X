@@ -52,3 +52,11 @@ all 14 interface stages, actual source timestamp log, native CPU speed733,
 and stage30 hw_open true. Display receipt 5 real completed presents, 4
 draws/16 vertices, 1 upload, actual 52 pages free at last frame; actual
 black submitted frame. Original source intro script read OK.
+
+V6 now reaches the actual original game main menu and rendered 3D
+backdrop via native PBGL, after reducing the real stock native source
+pool budget to 24MiB. Source-owned pool receipt checks metadata bounds
+and exact used/free/header sum; observation only, no payload reads,
+no game-state mutation. At menu cap25165824, used6063000,
+free19101432, overhead1392, physical free429 pages at a later real
+snapshot. See XBOX_GAME_LINK.md for exact actual screenshot hash.
