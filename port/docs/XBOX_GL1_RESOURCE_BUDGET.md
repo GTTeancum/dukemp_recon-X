@@ -334,3 +334,30 @@ remain required. No further cold source owners could be reclaimed at
 the observed final boundary. The next independent work concerns
 legitimate port memory ownership and actual draw-use qualification,
 not quality reduction or eviction of currently protected textures.
+## V42 actual command-buffer measurement (09:00 ET)
+
+V42 retained the existing 512 KiB nominal PBKit push buffer and observed
+actual public pinned PBKit source pointer extents only, without reading
+commands or changing submission/reset behavior. The named numeric owner
+reported 36,288 completed blocks, 140 source resets and 140 software-head
+returns, zero invalid samples and zero overruns. Maximum completed end
+and maximum reset-entry offset were both 141,132 bytes; maximum single
+block 484 bytes. The backing request was 532,480 bytes (nominal 524,288
+plus the existing 8,192-byte padding). These are source software-pointer
+observations, not GPU completion acknowledgments.
+
+The 256 KiB nominal candidate leaves 121,008 bytes beyond the observed
+maximum plus four bytes for the existing source reset jump. Its exact
+prospective backing request is 270,336 bytes, 64 fewer 4 KiB pages.
+This supports a separate native lifecycle test before any game candidate
+is accepted. It does not yet establish high-water behavior across the
+remaining campaign; 128 KiB is below the measured extent and is rejected.
+
+V42 also included the native-qualified lazy store backing. The actual
+ordinary launch reached 139 presents and 345 successful logical source
+uploads, then held on a genuine 128x128 RGBA storage request (65,536
+bytes, 16 pages, nine available), GL0x505 before chunks. The required
+minimum is seven additional pages, subject to suitable backing. Source
+log remains at the same TV UI command; this is not playable-level proof.
+Normal run timing and residency differ, so V41's 351 uploads and V42's
+345 uploads are separate observations, not a deterministic regression.
