@@ -41,3 +41,19 @@ exactly after timestamp normalization. Actual link preserves module
 and constructor ordering; no change to original mount, directory,
 or gameplay logic. No complete game or native real unmount acceptance
 is claimed from the first mount aggregate.
+
+V46 actual ordinary launch and texture boundary follow-up (09:27 ET):
+the source mount aggregate remained valid through the observed TV
+transition. The matching early display before/after mode opening had
+8,665/7,363 available pages, versus V45's 8,617/7,315 (+48 pages at
+both observed early boundaries). Other timing and residency are not
+identical, so this is measured game headroom, not a universal allocator
+saving. Existing static source audit preserves 12 module tables,
+198 ordered constructor identities and 3,111 export roots. The
+63-member prism3d archive changes only the two intended VFS units;
+mapped PE size estimate unchanged. V46 held on a real 256x256 RGB8
+64-page storage request, resource before/converted 47/62 available
+pages, GL0x505 before any chunks; minimum deficit two pages. The
+last genuine source log is the TV UI command. The actual 334 completed
+uploads and 96 presents do not establish first playable or campaign
+acceptance.
