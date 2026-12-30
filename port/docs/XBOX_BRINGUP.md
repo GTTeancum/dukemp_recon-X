@@ -47,3 +47,21 @@ The original retail disc data was staged privately, but the upstream
 normal-startup test additionally requires the installed 1.01 patch
 archive. The supplied patch installer was not executed. No false gameplay
 or menu claims, no original data/assets/firmware or binaries in Git.
+
+## Native fixed-function renderer candidate
+
+The pinned MIT [PBGL](https://github.com/fgsfdsfgs/pbgl) candidate
+commit 017ab17c4530bf3e2ad446a50de9b18ea6011548 is built
+outside this source tree. Native Xemu fixed-function diagnostic passed all
+12 checks, using the actual SDK/PBKit-backed GL state, matrix transforms,
+contiguous interleaved vertex arrays, texture upload/subimage update,
+glDrawArrays and glDrawElements, glReadPixels, and buffer presentation.
+GL reported 4 texture units and 4096 maximum texture size. The native
+RGBA samples were FF0000FF, FF00FF00 and FFFF0000 (little-endian words;
+red, green and blue RGB). Actual 640x480x32 GPU buffer screenshot SHA256
+5e1f80556cdbed1a528ce041dcf3fb494bc4a0fb643fe56a057c1d939a48a2b1.
+Both observed vblank counters were 6: no observed vblank wait is claimed.
+This synthetic fixture is not the game renderer or a gameplay screenshot.
+Build with tests/build_xbox_pbgl_smoke.sh and an externally pinned
+checkout; confirm runtime receipt independently. Original fixed-function
+renderer adaptation is still in progress.
