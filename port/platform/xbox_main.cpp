@@ -191,11 +191,25 @@ int main(int argc, char **argv)
     // Exact NXDK CRT provides argc=0/argv={NULL}. Source cdl_init/cdl_param
     // expects argv[0], so provide the actual loaded XBE pathname only.
     // No fabricated game switches, map choice or host scripted input.
-    char program[MAX_PATH], *native_argv[2] = { program, NULL };
+    char program[MAX_PATH];
+#ifdef DUKEMP_XBOX_DIAGNOSTIC_MAP
+    char map_switch[]="-map";
+    char map_name[]=DUKEMP_XBOX_DIAGNOSTIC_MAP;
+    char *native_argv[4] = { program, map_switch, map_name, NULL };
+#else
+    char *native_argv[2] = { program, NULL };
+#endif
     if (!argc) {
         nxGetCurrentXbeNtPath(program);
         if (!*program) return hold(1, "no loaded XBE pathname", GetLastError());
+#ifdef DUKEMP_XBOX_DIAGNOSTIC_MAP
+        // Explicit separate developer diagnostic through the game's own
+        // original -map CLI parser, never a manual game routine or state edit.
+        note("explicit original -map diagnostic");
+        argc = 3;
+#else
         argc = 1;
+#endif
         argv = native_argv;
     }
     if (!adequate_arguments(argc, argv)) return hold(1, "unsupported argument extent", ERROR_INVALID_PARAMETER);

@@ -131,7 +131,7 @@
       ]
     },
     {
-      "why": "Measured v4 and v5 actual physical shortfall before menu model allocation: stock Xbox 24 MiB target default through original cvar precedence and actual allocation",
+      "why": "Measured v6 rendered menu has 19.1MiB internal spare and only 429 physical pages: stock 16MiB next level candidate via existing source cvar precedence, measure actual capacity",
       "edits": [
         [
           "src/prism3d/core.cpp",
@@ -141,7 +141,7 @@
         [
           "src/prism3d/core.cpp",
           "\tvar = cvar_get(\"mm_pool_size\");",
-          "\tvar = cvar_get(\"mm_pool_size\");\n#ifdef DUKEMP_XBOX\n    // Real 64 MiB budget: v4 measured as little as 52 available pages.\n    // Use a smaller real stock-console budget after v5 exhausted physical RAM; explicit cvar remains authoritative.\n    if (!var && phys_total <= 64UL * 1024UL * 1024UL) {\n        pool_size = 24 * 1024 * 1024;\n        message(\"using Xbox 24MiB default memory pool (actual total %dK, free %dK)\", phys_total >> 10, phys_free >> 10);\n    }\n#endif"
+          "\tvar = cvar_get(\"mm_pool_size\");\n#ifdef DUKEMP_XBOX\n    // Real 64 MiB budget: v4 measured as little as 52 available pages.\n    // Use a smaller real stock-console budget after v5 exhausted physical RAM; explicit cvar remains authoritative.\n    if (!var && phys_total == 64UL * 1024UL * 1024UL) {\n        pool_size = 16 * 1024 * 1024;\n        message(\"using Xbox 16MiB default memory pool (actual total %dK, free %dK)\", phys_total >> 10, phys_free >> 10);\n    }\n#endif"
         ],
         [
           "src/prism3d/core.cpp",

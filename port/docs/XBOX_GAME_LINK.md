@@ -135,3 +135,35 @@ Source log also reported actual theme sound load error; no claim of
 audible playback or assumption about why a particular audio asset
 fails. Retail data reached menu and is sufficient for current bring-up;
 installed patch is not a blocker unless a concrete content issue arises.
+
+## Explicit source-command-line level diagnostic
+
+The normal game build still has no added game arguments. Separately,
+setting DUKEMP_XBOX_DIAGNOSTIC_MAP=e01p01_a01 for the native builder
+opts into the original source -map startup argument with the real
+loaded XBE path. The name is an actual first playable original map,
+confirmed as an existing world.scr in the owner-provided retail
+archive metadata and in upstream test source. This is a legitimate
+original command-line route through normal source entry/port_main,
+cmd_map, source VFS open, queued map request, world open and precache.
+It is not physical controller input, menu New Game or campaign proof.
+
+Actual V7 diagnostic stock budget16MiB (v6 menu source pool had 19.1MiB
+spare and only429 physical pages). Actual real 16MiB source pool,
+valid sample cap16777216/used25020/free16751652/overhead544, actual
+4545 physical pages then. Source argc3 and original map command
+accepted, normal menu scripts loaded and original map-request step
+began. Actual first specific hold: original optional UI hide log
+format "<ui> (h) %s:%s was not found" passed a genuine null pointer;
+pinned SDK PDCLib string formatting dereferenced strlen(NULL) at
+0x00345b44. Actual own source stack confirmed null read, original
+vprocess::verror→v_vsnprintf→SDK formatter. This is not a missing map,
+not proven memory exhaustion, and not a reason to skip source UI.
+
+The generated target formatter from the exact pinned public-domain
+PDCLib source leaves SDK checkout unchanged, changes only null
+string handling to the original Windows-compatible "(null)" display,
+and links explicitly in the Xbox game executable. Actual V8 link
+map proves __PDCLIB_print owned by that object, ordinary source
+printf argument handling otherwise stays intact. Native execution
+pending. No injected input or asset changes.
