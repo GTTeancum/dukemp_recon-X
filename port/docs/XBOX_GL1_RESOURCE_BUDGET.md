@@ -190,3 +190,37 @@ needed at that exact point.
 The next work is source-owned renderer/cache lifetime and platform
 allocation efficiency, not changing resolution, detail, format or
 skipping the texture. No first playable map or full campaign yet.
+
+## Native source-owner cache measurements (V35/V36, 08:30 ET)
+
+V35 measured the original engine's actual renderer cache after the
+ordinary render/present and before the original command dispatch.
+The complete valid sample covered five actual source slabs / 1,280
+slots, 727 source image items, 635 unloaded and 92 live, all 92
+referenced. Actual resident physical bytes 7,696,384; zero conservative
+unreferenced candidates, 26 source-dependent/noneligible items. The
+subsequent same real 512x512 RGB8 storage request failed at 197 free
+pages. Different natural render/audio timing produced a different
+available-page count than V34's five; no claim of fixed allocation slack.
+
+V36 tested a guarded shared source render-state update to touch each
+actual active source image via the original `ci_get_hw`, refresh stale
+numeric texture names from their real owner, use the original upload
+and bind path for dirty or new images, and retain unchanged binds when
+the actual owner is identical. No texture was evicted. The complete
+native post-present sample at 213 free pages found 93 live referenced
+source image items, 67 strictly eligible CPU-retained referenced items
+with 6,070,272 resident bytes, and 44 not touched in the current
+actual source ticker with 2,465,792 resident physical bytes (602 pages).
+This is a real cold cohort, not a demonstration of reclaimed memory.
+The same later 512x512 persistent storage call failed with 212 free
+pages, no conversion chunks submitted. The next candidate must call the
+original source owner's hardware-free callback at a safe frame boundary
+only for proven cold CPU-retained items, verify actual page release and
+source identity, and permit the genuine source reload/rebind as needed.
+No backend unilateral deletion, no mid-draw reclaim, no quality reduction.
+
+Both private measurement variants left the original source checkout
+unchanged. Independent host sanitizer tests at O0/O2 passed 1,048,576
+classification cases plus aggregate and untouched rejection checks.
+No first playable level yet.
