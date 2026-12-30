@@ -155,3 +155,13 @@ all21 allocator/23 PBGL/30 SDL owners. PE file -5120 bytes, SizeOfImage
 -12288 bytes, estimated three mapped pages. No native behavior or physical
 savings measured. Not promoted: the benefit is small relative to the
 controlled 384-page audio stack and 64-page rendering allocation savings.
+
+## V28 separate size-optimized hybrid
+
+Fresh all-595-source target build with the same original 198 ctor-owning
+units final O0 and only ctor-free units switched from O2 to Os. Every one
+of the 198 actual pre-isolation normalized COFF objects matches V24 exactly
+and generated module table stayed byte-identical. Strict linked diagnostic
+PASS12/198 constructors/3111 dynamic API identities/10 receipt roots.
+Actual PE file -204288 bytes, image -204800 (50 mapped pages estimated)
+versus V24. No native behavior or performance claim; not promoted.

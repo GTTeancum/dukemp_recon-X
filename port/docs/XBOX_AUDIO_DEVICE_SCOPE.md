@@ -156,3 +156,71 @@ boundary for that actual route without bypassing real buffer consumption.
 Digital/other AV routes are still unqualified, and the game must be
 tested with its real source mixer, input and level progression. No new
 production HAL owner is enabled by this fixture.
+
+## Full-game V27 and sustained callback investigation
+
+The same standard AV route was linked as a private diagnostic to the actual
+normal game with V24's same core. Actual title and New Game input reached the
+original intro avatar/camera/HUD. The app mixer recorded 102 genuine callback
+entries and returns / 104,448 processed frames. Then the actual HAL recorded
+104 submissions, 104 ordinary IOC observations, 103 genuine consumption
+decrements and 103 real matched retirement gates, but 102 successful DPC
+queues/entries/callbacks. One matching completion credit was lost when the
+queue coalesced. Actual SDK WaitDevice entered 103 times and returned 102;
+digital ownership stayed zero. Later the full game reinitialized at the
+prior HUD frontier, 258 actual available pages and the same 5,453,960 bytes
+referenced audio cache. The exact source cause of the reset is not established.
+
+Sustained synthetic actual device test demanded >=120 callbacks and
+>=3000 ms before real close, then another real reopen/close. Baseline held
+after 8014 ms with 64 app callbacks; actual HAL 65 submissions, 64 IOC
+observations but only 63 genuine consumption matches, all 63 DPC deliveries.
+A separate credit-conservation fixture held after 8020 ms/84 app callbacks:
+83 real matched credits, 83 claimed, 83 delivered and zero discarded/pending.
+Thus queue-credit accounting does not itself fix suppressed new retirement.
+
+Actual named descriptor/status source observation captured the cause of the
+remaining suppression. After actual old terminal consumption, the source
+latched drained. Actual new descriptor submissions advanced the native LVI
+while the old latch remained set. A subsequent active IOC with current
+advanced to the next owned descriptor, and a later terminal IOC for a
+different real newly submitted descriptor, were both suppressed by that
+stale state. The source trace also observed a real ISR interleaved between
+submission before/after records. These are actual ordinary audio owner
+observations, not raw IRQs counted as free buffers. A new candidate must
+qualify real FIFO retirement, actual publication synchronization, real
+completion credits and the complete reopen cycle; no fake callback or
+digital completion is permitted.
+
+## Native sustained standard-route PASS (07:41 ET)
+
+Use `port/tests/build_xbox_standard_av_sustain_probe.sh NXDK LLVM_BIN NEW_OUT
+baseline|credit|descriptor|ring` with private fresh standard-composite
+hardware setup. Source-only fixture variants and actual stable named
+receipts reproduce the hold and the qualifying correction separately.
+No game files or music required. Other AV packs remain outside this test.
+
+The test-only ring candidate retires genuine published source owner slots
+in order based on the actual observed active/terminal descriptor progress.
+Publication is synchronized with the one real connected ISR owner, and
+consumed-buffer credits are preserved across DPC coalescing. Destructive
+source reset cancels only pending old ownership, never invents consumption or
+posts it to a new owner. Digital engine is genuinely inactive on standard AV.
+
+Actual two-cycle fixture PASS: 231 and 233 real app callbacks / 946,176 and
+954,368 bytes, both over 3,019 guest ms, exact scalar test sample checks,
+genuine pause, close, subsystem quit, reopen and second close. Actual HAL
+4 source resets, 1 real successful interrupt connection, 3 connection reuses
+and no failure. Real 467 analog owner submissions and 467 retirements,
+467 synchronized returns / zero failures, ring faults zero, cancelled zero,
+credit claimed=delivered=467 / pending0 / discarded0, actual DPC entries
+464 and max genuine credit batch2. Digital started/submitted/consumed all
+zero. Actual SDK posts467 and completed waits465, four allocated buffers
+genuinely freed across two device cycles. Last 128 descriptor rows sequence
+1275–1402 contiguous, all 42 complete submission pairs B/after without
+interleaving; real terminal row1356 retired two actual owners in sequence.
+
+This is actual sustained native callback and lifetime ownership proof, not
+an assertion about analog sound audibility/pitch, real-world physical Xbox
+or other output adapters. Full game qualification and a clean production
+owner without diagnostic traces are separate. No quality or media changes.
