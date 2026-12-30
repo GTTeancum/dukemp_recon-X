@@ -8,6 +8,7 @@ struct port_xbox_gl1_buffer_t {
 struct port_xbox_gl1_mode_t { int width, height, refresh; };
 bool port_xbox_gl1_mode_next(port_xbox_gl1_mode_t *out, void **cursor);
 bool port_xbox_gl1_live();
+uint32_t port_xbox_gl1_free_pages();
 bool port_xbox_gl1_open(int width, int height);
 int port_xbox_gl1_init_result();
 bool port_xbox_gl1_backbuffer(port_xbox_gl1_buffer_t *out);

@@ -164,6 +164,12 @@ bool gl_device_t::mode_init(bool windowed, bool keep_window)
     memset(&reg.current, 0, sizeof(reg.current));
     reset_state(&reg.current);
     gl.glGetIntegerv(GL_MAX_TEXTURE_SIZE, (GLint *)&renderer->max_texture_size);
+    // The pinned backend's physical limit may exceed its complete mip
+    // table. Retain the original source's own mip skip at the actual
+    // complete-chain-compatible limit.
+    message("<gl> native physical max texture %d", renderer->max_texture_size);
+    if (renderer->max_texture_size > port_xbox_gl1_complete_mip_limit())
+        renderer->max_texture_size = port_xbox_gl1_complete_mip_limit();
     gl_hw.ptr((const char *)gl.glGetString(GL_RENDERER));
     gl_vendor.ptr((const char *)gl.glGetString(GL_VENDOR));
     gl_version.ptr((const char *)gl.glGetString(GL_VERSION));

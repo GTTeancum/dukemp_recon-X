@@ -46,7 +46,7 @@ if [[ -n "${DUKEMP_XBOX_USB_KEYBOARD:-}" ]]; then
 fi
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
-cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h} "$O/src/"
+cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h} "$O/src/"
 if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then
     [[ "$DUKEMP_XBOX_DIAGNOSTIC_MAP" =~ ^[a-z0-9_]{1,64}$ ]] || { echo "invalid explicit diagnostic map name" >&2; exit 2; }
     printf '#define DUKEMP_XBOX_DIAGNOSTIC_MAP "%s"\n' "$DUKEMP_XBOX_DIAGNOSTIC_MAP" > "$O/src/diagnostic_map.h"
@@ -59,7 +59,8 @@ if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_NOSOUND:-}" ]]; then
     map_flag="$map_flag -DDUKEMP_XBOX_DIAGNOSTIC_NOSOUND=1"
 fi
 python3 -I "$R/tools/prepare_xbox_printf.py" "$NXDK_DIR" "$O/src/xbox_pdclib_print.c"
-sources+=("$O/src/xbox_pdclib_print.c")
+cp "$R/platform/xbox_float_body.c" "$O/src/"
+sources+=("$O/src/xbox_pdclib_print.c" "$O/src/xbox_float_body.c")
 cat >"$O/Makefile" <<MAKE
 XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}

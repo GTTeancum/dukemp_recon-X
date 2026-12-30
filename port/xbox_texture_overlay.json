@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Xbox original GL1 knows exact mip count before uploading: use real PBGL expected mip parameter to allocate its chain once, preserving all source mip uploads and final filter choices",
+      "edits": [
+        [
+          "src/gl/gl.cpp",
+          "\t\tmip_set_ptr(image, surface);",
+          "\t\tport_xbox_gl1_expect_mips(count > 1);\n\t\tmip_set_ptr(image, surface);"
+        ]
+      ]
+    }
+  ]
+}

@@ -30,7 +30,7 @@ alignas(16) volatile display_receipt_t duke_xbox_display_receipt={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 };
 }
-static uint32_t free_pages()
+uint32_t port_xbox_gl1_free_pages()
 {
     MM_STATISTICS stats;
     memset(&stats,0,sizeof(stats));
@@ -118,7 +118,7 @@ bool port_xbox_gl1_open(int width, int height)
 {
     if (live || width <= 0 || height <= 0) { init_result = -100; return false; }
     ++mode_attempts;
-    before_mode=free_pages();
+    before_mode=port_xbox_gl1_free_pages();
     after_mode=at_present=0;
     publish(1,GL_NO_ERROR,nullptr,nullptr,0,0);
     if (!XVideoSetMode(width, height, 32, REFRESH_DEFAULT)) {
@@ -130,7 +130,7 @@ bool port_xbox_gl1_open(int width, int height)
     pb_set_color_format(NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8, false);
     init_result = pbgl_init(1);
     if (init_result) {
-        after_mode=free_pages();
+        after_mode=port_xbox_gl1_free_pages();
         publish(4,GL_NO_ERROR,nullptr,nullptr,0,0);
         return false;
     }
@@ -142,12 +142,12 @@ bool port_xbox_gl1_open(int width, int height)
         pbgl_shutdown();
         live = false;
         init_result = -102;
-        after_mode=free_pages();
+        after_mode=port_xbox_gl1_free_pages();
         publish(4,error,nullptr,nullptr,0,0);
         return false;
     }
     ++mode_opens;
-    after_mode=free_pages();
+    after_mode=port_xbox_gl1_free_pages();
     publish(2,GL_NO_ERROR,nullptr,&frame,0,0);
     return true;
 }
@@ -170,7 +170,7 @@ bool port_xbox_gl1_present(bool sync)
     port_xbox_frame_sync((float)mode.refresh, sync && after != before && mode.refresh > 0);
     GLenum error=glGetError();
     bool next_ok=port_xbox_gl1_backbuffer(&next);
-    at_present=free_pages();
+    at_present=port_xbox_gl1_free_pages();
     if (error!=GL_NO_ERROR || !next_ok) {
         publish(4,error,&submitted,next_ok?&next:nullptr,before,after);
         return false;
@@ -186,6 +186,6 @@ void port_xbox_gl1_close()
     pbgl_shutdown();
     live = false;
     port_xbox_frame_sync(0.0f, false);
-    at_present=free_pages();
+    at_present=port_xbox_gl1_free_pages();
     publish(5,GL_NO_ERROR,nullptr,nullptr,0,0);
 }
