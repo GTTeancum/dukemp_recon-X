@@ -268,3 +268,21 @@ source run had roughly 49 more free pages at matching early stage;
 the final same 512x512 storage request failed with 246 free pages.
 At least ten additional pages and suitable contiguous storage are still
 required in that run. No first playable level or campaign claim.
+
+V40 used the independently native-qualified app-only 256 KiB playback
+worker with the same V39 hybrid optimized core and reserve768. Actual
+normal game SDK and app mixer thread receipts confirmed the 262,144-byte
+worker with actual ongoing callbacks. Source LRU completed 25 actual
+callbacks; at final pre-TV frame109 eight valid original callbacks
+released 516,096 bytes (126 pages) and measured free pages650 ->776,
+with 16 cold owners sampled before reclaim. This stopped at the general
+target, retaining some legitimate cold cache rather than reclaiming
+every available item. The subsequent source burst completed six additional
+resource uploads compared with V39, then failed a new 512x512 BGRA-to-
+RGBA8 storage attempt (source287/286) at actual free247 pages, GL0x505,
+no conversion chunks. Nine additional pages and suitable contiguous
+storage remained required. General reserve can absorb efficiency savings
+by retiring fewer cold items; it is not a fixed physical memory gain
+at the next source allocation. V41 tests the general reserve1024
+with unchanged source ownership/current-frame protection to preserve
+more headroom, not a one-off TV or texture rule.

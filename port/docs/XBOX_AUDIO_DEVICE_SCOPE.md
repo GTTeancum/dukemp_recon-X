@@ -350,3 +350,20 @@ frames without a conversion stream; all other owners and existing
 explicit stack choices remain untouched. Digital output remains
 inactive. No physical audible, ideal cadence, or exact pitch claim.
 Normal gameplay test remains separate.
+
+To rebuild the app device fixture directly from the promoted source:
+```sh
+sh port/tests/build_xbox_app_stack_256_qualification.sh NXDK XIPH_PARENT LLVM_BIN EXISTING_XIPH_LIB hdtv NEW_OUT
+sh port/tests/build_xbox_app_stack_256_qualification.sh NXDK XIPH_PARENT LLVM_BIN EXISTING_XIPH_LIB composite NEW_OUT
+```
+Use the actual selected AV adapter at native execution. Both build
+profiles use the existing public dependency archives (link only), the
+clean analog-only HAL, the exact SDK playback selector and actual SDL
+driver metadata owner. The composite profile was separately link-verified
+at 256 KiB; its native app-stack test is still pending. Prior clean
+analog-only composite qualification remains independent.
+
+Actual V40 normal game used the same 256 KiB app-owned SDK worker and
+actual source mixer callbacks, with its separate 256 KiB decoder unchanged.
+This verifies the smaller selector in a real game startup, not a campaign
+or physical sound claim.
