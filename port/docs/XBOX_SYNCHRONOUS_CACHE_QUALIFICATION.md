@@ -38,3 +38,19 @@ candidate. The detached fixture is not a playable-game or campaign test.
 
 Rebuild both private test images using
 `port/tests/build_xbox_rend_cache_smoke.sh NXDK LLVM_BIN NEW_OUT`.
+
+## Actual full-game diagnostic V24
+
+Fresh hybrid core compiled all 595 original units; normalized COFF comparison
+against V22 changed exactly the single shared cache replacement unit, with
+594 identical units. The generated module table stayed byte-identical.
+Strict linked audit passed 12 modules, 198 constructor slots, 3111 dynamic API
+identities, 10 receipt roots and all exclusive allocator/PBGL/SDL owners.
+Actual native normal title menu rendered, logical cache 262144 and all four
+async callback words were zero. Same source-pool stable V24 title sample
+2255 free pages, V23 2191. Genuine USB Up/Enter then reached intro avatar,
+camera and HUD source as V23; last actual display V24 259 free pages vs
+V23 195, both with the same actual audio cache 5,453,960 bytes, exactly
+64 observed pages more. The guest subsequently reset. No campaign checkpoint
+is accepted; this is an actual full-game memory improvement, not a complete
+playable result.

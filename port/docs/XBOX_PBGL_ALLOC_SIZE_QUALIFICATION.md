@@ -47,3 +47,13 @@ cloud interruption**. An actual successful native run must verify query
 semantics and physical free-page deltas before introducing a sparse-safe
 production texture allocation census. No game setting or resource allocation
 behavior is changed by this fixture.
+
+## Actual native qualification (Dec 30 07:17 ET)
+
+R2 of the standalone no-game fixture reached stable terminal PASS26 on
+Xemu 0.8.141, two identical actual receipt reads. Requested 64, 256, 4095,
+and 4096 bytes each returned 4096 allocated bytes (one physical page);
+4097 returned 8192 (two); 65536 returned 65536 (sixteen). Actual free pages
+15835 -> 15813 -> 15835 across all six live owners and release. This proves
+querying exact returned allocation bases and page granularity for those
+owners, not the live game texture cohort or memory saved by a new allocator.

@@ -1,4 +1,4 @@
-# Actual SDK audio wait and Xemu compatibility hold
+# Actual SDK audio wait: port integration remains unverified
 
 The game keeps the existing shared mixer, existing SDK SDL2 device and
 normal original audio path. No synthesized playback, substitute media,
@@ -39,11 +39,11 @@ The public HAL header explicitly prefers SDL2 for apps. No other genuine
 output implementation is available through this pinned SDL Xbox driver.
 Artificial semaphore posts, timers standing in for consumption, fabricated
 IRQ/descriptor completion or forced mixer invocation would violate the
-actual buffer lifetime and are not valid fixes. Leave the existing source
-path intact while distinguishing emulator limitation from physical console
-verification.
+actual buffer lifetime and are not valid fixes. Keep the real source path intact. The port must account for its actual
+device initialization, paused-first-buffer ordering, callback ownership and
+real consumption. The observed wait alone does not identify the cause.
 
-## Upstream evidence
+## External context, not attribution
 
 The official Xemu issue [#1529](https://github.com/xemu-project/xemu/issues/1529)
 reports an NXDK XAudio sample that runs on actual Xbox but stalls in Xemu.
@@ -51,13 +51,12 @@ A Nov 25, 2026 report on Xemu0.8.139 says the AC97 buffer-completion
 interrupt does not fire and callback-driven playback stays stopped; an
 experiment using real descriptor progress still produced no sound, while
 ordinary APU emulation worked. Xemu maintainer mborgerson acknowledged the
-known issue and planned future work. This is consistent with the direct
-HAL and actual SDL2 traces from our Xemu0.8.141 environment. It is not
-proof about this game's physical Xbox output, nor a claim that a future
-Xemu fix is already installed. Retest the exact genuine driver on physical
-Xbox or a verified emulator release with the fix, using independently
-licensed/synthetic no-media playback for device qualification before
-claiming full sound-enabled game acceptance. The explicit original
+known issue and planned future work. This describes another report, not the cause of this port's failure.
+The port owns its own correctness. Investigate and qualify the exact real
+device lifecycle and native callback/consumption using synthetic no-media
+fixtures; do not treat an emulator issue as an excuse or assume a fix
+requires physical-console access. A physical test may corroborate the
+result but does not replace port-side verification. The explicit original
 `-nosound` run remains a separately labeled gameplay diagnostic only.
 
 Actual V18-R2 normal original New Game: true SDK playback receipt
@@ -73,3 +72,15 @@ pages. Native kernel hold was on verified decoder stack; exact
 faulting instruction not captured because fewer than 4096 stack
 bytes remained above ESP, so attribution beyond source phase is
 not established. No actual hardware audio acceptance claimed.
+
+## V23/V24 findings
+
+The actual SDK playback thread now reports 512 KiB after a specifically
+qualified app callback-only stack change. The separate decoder remains
+256 KiB and primary stack 2 MiB. Actual V24 uses the independently verified
+synchronous renderer cache; compared with V23's last intro display receipt,
+V24 held 64 additional physical pages at the same 5,453,960 bytes referenced
+audio cache and same source HUD stage. Both runs reset before a playable level
+and neither demonstrates audible output or real completed playback. The
+startup wait is a concrete port integration investigation, not an attributed
+root cause.

@@ -145,3 +145,13 @@ receipt roots. Relative to V20 baseline PE file bytes down570368,
 image bytes down573440 (140 mapped page estimate), actual virtual
 section bytes down570080. No actual native free-page saving or
 normal game behavior claimed until an actual original entry run.
+
+## V25 isolated OPT:REF comparison
+
+Same V24 core and platform sources, private link with only -opt:noref replaced
+by -opt:ref, retaining -opt:noicf. Strict static diagnostic PASS 12 modules,
+198 ordered constructors, 3111 dynamic API identities, 10 receipt roots;
+all21 allocator/23 PBGL/30 SDL owners. PE file -5120 bytes, SizeOfImage
+-12288 bytes, estimated three mapped pages. No native behavior or physical
+savings measured. Not promoted: the benefit is small relative to the
+controlled 384-page audio stack and 64-page rendering allocation savings.
