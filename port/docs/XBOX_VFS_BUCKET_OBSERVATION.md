@@ -88,3 +88,38 @@ observer macro rejected; no q8 physical savings inferred from q16
 aggregate. Actual project overlay generator produced exact normalized
 target object identical to the real V50 test object, conditional off
 exact to prior baseline. Normal launch qualification in progress.
+
+## V50 actual original first map allocation (09:54 ET)
+
+Normal q8 source run at the matching early display boundary measured
+8,779/7,509 free pages before/after mode versus V48 8,668/7,398:
+111 more actual free pages at both observed stages, consistent with
+the independently qualified 112-page representative fixture. At
+the ordinary main-menu boundary, surrounding original mem_sys_allocated
+samples also differed by about 492,636 bytes (timing/accounting may
+differ; measured actual total). Source compact ZIP cohort unchanged.
+The exact source archive retains all 63 members/order, changes only
+one original VFS unit; normalized machine object has only the two
+growth immediates changed (mask 15 to7, byte increment64 to32),
+plus COFF section checksum. PE mapped size unchanged.
+
+The original TV transition progressed beyond all prior runs:
+former texture storage allocations actually completed, source upload
+count reached 438 and actual display 260 presents. The TV overlay
+naturally hid (serial569). The ordinary original world transition
+then read the named e01p01_a01 map, actual original scripts and
+volumes, with real source `server_load('e01p01_a01') : loaded`
+and `world_alloc('e01p01_a01') : allocated` at serial646/647.
+An original prior GrannyInvalidHandle warning did not stop map allocation.
+
+First playable is NOT established: during original intro disconnect,
+serial650 reported the port's optional shared source texture reclaim
+postcondition failure. Actual named owner receipt status4/reason6:
+attempt19 of its frame, completed18, 18 postchecks and 18 verified
+absence checks, last texture69/65,536 physical bytes; total real
+callbacks91/completions90. Source map is allocated, but genuine
+avatar/controlled first-level motion is not verified. This is a
+different blocker from memory allocation failure. Preserve the actual
+owner invariant and diagnose the specific failing postcondition;
+do not mask it, infer a successful release or skip the normal transition.
+No first-level screenshot, save or campaign completion claimed.
