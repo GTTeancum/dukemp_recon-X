@@ -3,7 +3,12 @@
 // See port.h. One thread owns the sounds: their list, the voices, the decoders and the memory. The engine only writes down what it wants (order_t) and never waits.
 // SDL calls mix() on another thread, which has to be in time for the device, so it only mixes what is decoded already. Between these two there is the lock of
 // the stream: mix() has it, the sound thread takes it for a moment to carry out orders and to hand over a piece, never while it decodes.
+#if defined(DUKEMP_XBOX)
+#include "xbox_sdl2_audio.h"
+#include <limits.h>
+#else
 #include <SDL3/SDL.h>
+#endif
 #include <stdio.h>
 #include <vorbis/vorbisfile.h>
 #include "port.h"
@@ -125,7 +130,26 @@ enum { PIECE = 1024, AHEAD = 16384 };  // frames that are decoded at once; that 
 enum { MOST_KEPT = 16 << 20 };         // bytes of decoded sounds; those that nobody plays make room
 enum { LONG_STREAM = 4 << 20 };        // bytes; from there on a loop is not kept but decoded again in each round
 
+#if defined(DUKEMP_XBOX)
+static SDL_AudioDeviceID output;
+static SDL_AudioSpec native_spec;
+#if defined(DUKEMP_XBOX_AUDIO_DIAGNOSTIC)
+#include "xbox_audio_receipt.h"
+static SDL_atomic_t callback_count, callback_frames, callback_nonzero;
+void port_xbox_audio_receipt(port_xbox_audio_receipt_t *out)
+{
+    if (!out) return;
+    // SDL's actual callback lock gives one consistent snapshot.
+    if (output) SDL_LockAudioDevice(output);
+    *out={output,(uint32_t)native_spec.freq,native_spec.format,native_spec.channels,
+          native_spec.samples,(uint32_t)SDL_AtomicGet(&callback_count),
+          (uint32_t)SDL_AtomicGet(&callback_frames),(uint32_t)SDL_AtomicGet(&callback_nonzero)};
+    if (output) SDL_UnlockAudioDevice(output);
+}
+#endif
+#else
 static SDL_AudioStream *output;
+#endif
 static int output_rate;
 static port_voice_t *voices;
 static port_sound_t *sounds;
@@ -246,6 +270,68 @@ static void mix_voice(port_voice_t *v, float *out, int frames)
 static SDL_AtomicInt silent;
 void port_sound_silence(bool on) { SDL_SetAtomicInt(&silent, on); }
 
+// Shared measured mixer and voice publication; only the device I/O is
+// different between SDL3 streams and the native Xbox SDL2 callback.
+static void mix_frames(float *buffer,int frames)
+{
+    SDL_memset(buffer,0,(size_t)frames*2*sizeof(float));
+    for (port_voice_t *v=voices;v;v=v->next)
+        if (v->playing) mix_voice(v,buffer,frames);
+    for (int i=0;i<frames*2;i++)
+        buffer[i]=SDL_clamp(buffer[i],-1.f,1.f);
+    if (SDL_GetAtomicInt(&silent))
+        SDL_memset(buffer,0,(size_t)frames*2*sizeof(float));
+}
+
+static void publish_positions()
+{
+    for (port_voice_t *v=voices;v;v=v->next)
+        SDL_SetAtomicInt(&v->at,(int)(v->loop && v->sound->length ? v->position%v->sound->length : v->position));
+    SDL_SignalSemaphore(wake);
+}
+
+#if defined(DUKEMP_XBOX)
+static void SDLCALL mix(void *, Uint8 *native, int bytes)
+{
+    // The SDK's real AC97 backend requests signed 16-bit stereo at 48kHz.
+    // The original shared mixer runs at the actual callback rate, retaining
+    // its voice/resampler state and gain ramps. No simulated consumption.
+    static bool known;
+    if (!known) port_speed_thread("mixer");
+    known=true;
+    if (port_trace_on) {
+        port_trace_thread("mixer");
+        port_trace_frame();
+    }
+    port_trace_t trace("mix",PT_WORK,bytes);
+    if (bytes<=0) return;
+    SDL_memset(native,0,(size_t)bytes);
+#if defined(DUKEMP_XBOX_AUDIO_DIAGNOSTIC)
+    int actual_frames=bytes/4,actual_nonzero=0;
+#endif
+    float buffer[1024];
+    while (bytes>=4) {
+        int frames=SDL_min(bytes/4,(int)(sizeof(buffer)/(2*sizeof(float))));
+        mix_frames(buffer,frames);
+        Sint16 *dst=(Sint16 *)native;
+        for (int i=0;i<frames*2;i++) {
+            float scaled=buffer[i]*32768.f;
+            dst[i]=(Sint16)(scaled>=32767.f?32767:scaled<=-32768.f?-32768:(int)scaled);
+#if defined(DUKEMP_XBOX_AUDIO_DIAGNOSTIC)
+            actual_nonzero+=dst[i]!=0;
+#endif
+        }
+        native+=frames*4;
+        bytes-=frames*4;
+    }
+#if defined(DUKEMP_XBOX_AUDIO_DIAGNOSTIC)
+    SDL_AtomicAdd(&callback_count,1);
+    SDL_AtomicAdd(&callback_frames,actual_frames);
+    SDL_AtomicAdd(&callback_nonzero,actual_nonzero);
+#endif
+    publish_positions();
+}
+#else
 static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 {
 	static bool known;
@@ -262,21 +348,13 @@ static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 		int frames = SDL_min(more, (int)sizeof(buffer)) / (2 * (int)sizeof(float));
 		if (!frames)
 			break;
-		SDL_zeroa(buffer);
-		for (port_voice_t *v = voices; v; v = v->next)
-			if (v->playing)
-				mix_voice(v, buffer, frames);
-		for (int i = 0; i < frames * 2; i++)
-			buffer[i] = SDL_clamp(buffer[i], -1.0f, 1.0f);
-		if (SDL_GetAtomicInt(&silent))
-			SDL_zeroa(buffer);
+		mix_frames(buffer,frames);
 		SDL_PutAudioStreamData(stream, buffer, frames * 2 * sizeof(float));
 		more -= frames * 2 * sizeof(float);
 	}
-	for (port_voice_t *v = voices; v; v = v->next)
-		SDL_SetAtomicInt(&v->at, (int)(v->loop && v->sound->length ? v->position % v->sound->length : v->position));
-	SDL_SignalSemaphore(wake);
+	publish_positions();
 }
+#endif
 
 static int bytes_of(const port_sound_t *s) { return s->frames * s->channels * (int)sizeof(short); }
 
@@ -528,7 +606,12 @@ static void order(order_kind_t kind, port_sound_t *s, port_voice_t *v, int numbe
 // What port_sound_open has begun, also if that was not all
 static void let_go()
 {
+#if defined(DUKEMP_XBOX)
+	if (output) SDL_CloseAudioDevice(output);
+	SDL_zero(native_spec);
+#else
 	SDL_DestroyAudioStream(output);
+#endif
 	take();
 	output = 0;
 	while (voices)
@@ -561,6 +644,52 @@ void port_sound_close()
 	let_go();
 }
 
+#if defined(DUKEMP_XBOX)
+const char *port_sound_open(int rate)
+{
+    if (output) return 0;
+    if (rate<=0) return "invalid mixer rate";
+    SDL_SetAtomicInt(&stop,0);
+#if defined(DUKEMP_XBOX_AUDIO_DIAGNOSTIC)
+    SDL_AtomicSet(&callback_count,0);
+    SDL_AtomicSet(&callback_frames,0);
+    SDL_AtomicSet(&callback_nonzero,0);
+#endif
+    // Actual SDK backend is 48000Hz/S16LE/stereo. Request that contract
+    // directly; retain original voice rates via the shared mixer step.
+    SDL_AudioSpec want;
+    SDL_zero(want);
+    want.freq=48000;
+    want.format=AUDIO_S16LSB;
+    want.channels=2;
+    want.samples=1024;
+    want.callback=mix;
+    if (!(wake=SDL_CreateSemaphore(0)) || SDL_InitSubSystem(SDL_INIT_AUDIO)!=0)
+        return failed();
+    output=SDL_OpenAudioDevice(0,0,&want,&native_spec,0);
+    if (!output) return failed();
+    if (native_spec.freq!=48000 || native_spec.format!=AUDIO_S16LSB ||
+        native_spec.channels!=2 || !native_spec.samples ||
+        !SDL_GetCurrentAudioDriver() || SDL_strcmp(SDL_GetCurrentAudioDriver(),"xbox")) {
+        SDL_SetError("native Xbox AC97 format/driver unavailable");
+        return failed();
+    }
+    output_rate=native_spec.freq;
+    thread=SDL_CreateThreadWithStackSize(work,"sound",1<<18,0);
+    if (!thread) return failed();
+    SDL_PauseAudioDevice(output,0);
+    if (SDL_GetAudioDeviceStatus(output)!=SDL_AUDIO_PLAYING) {
+        SDL_SetError("native Xbox audio device did not start");
+        // Stop the actual worker before calling cleanup on failed open.
+        SDL_SetAtomicInt(&stop,1);
+        SDL_SignalSemaphore(wake);
+        SDL_WaitThread(thread,0);
+        thread=0;
+        return failed();
+    }
+    return 0;
+}
+#else
 const char *port_sound_open(int rate)
 {
 	if (!output) {
@@ -581,6 +710,7 @@ const char *port_sound_open(int rate)
 	}
 	return 0;
 }
+#endif
 
 const char *port_sound_driver() { return output ? SDL_GetCurrentAudioDriver() : "none"; }
 
@@ -613,6 +743,41 @@ static bool ogg_look(port_sound_t *s)
 	return s->channels > 0 && s->channels <= 2 && s->rate > 0 && frames > 0 && frames < 0x7fffffff / 4;
 }
 
+#if defined(DUKEMP_XBOX)
+static bool wav_read(port_sound_t *s,const void *file,int size)
+{
+    if (!file || size<=0) return false;
+    SDL_AudioSpec has;
+    Uint8 *data=0;
+    Uint32 length=0;
+    SDL_RWops *rw=SDL_RWFromConstMem(file,size);
+    if (!rw || !SDL_LoadWAV_RW(rw,1,&has,&data,&length)) return false;
+    if (!has.channels || has.freq<=0 || !length || length>(Uint32)INT_MAX) {
+        SDL_FreeWAV(data); return false;
+    }
+    SDL_AudioCVT cvt;
+    int channels=SDL_min(has.channels,2);
+    int result=SDL_BuildAudioCVT(&cvt,has.format,has.channels,has.freq,AUDIO_S16LSB,
+                                 (Uint8)channels,has.freq);
+    if (result<0 || cvt.len_mult<=0 || length>(Uint32)(INT_MAX/cvt.len_mult)) {
+        SDL_FreeWAV(data); return false;
+    }
+    cvt.len=(int)length;
+    cvt.buf=(Uint8 *)SDL_malloc((size_t)cvt.len*cvt.len_mult);
+    if (!cvt.buf) { SDL_FreeWAV(data); return false; }
+    SDL_memcpy(cvt.buf,data,length);
+    SDL_FreeWAV(data);
+    if (SDL_ConvertAudio(&cvt)<0 || cvt.len_cvt<=0 ||
+        cvt.len_cvt%(channels*(int)sizeof(short))) {
+        SDL_free(cvt.buf); return false;
+    }
+    s->channels=channels;
+    s->rate=has.freq;
+    s->all.data=(short *)cvt.buf;
+    s->all.count=s->all.room=s->frames=cvt.len_cvt/(channels*(int)sizeof(short));
+    return s->frames>0;
+}
+#else
 static bool wav_read(port_sound_t *s, const void *file, int size)
 {
 	SDL_AudioSpec has, wanted;
@@ -633,9 +798,13 @@ static bool wav_read(port_sound_t *s, const void *file, int size)
 	s->all.count = s->all.room = s->frames = bytes / (int)(s->channels * sizeof(short));
 	return ok && s->frames > 0;
 }
+#endif
 
 port_sound_t *port_sound_new(const void *file, int size)
 {
+#if defined(DUKEMP_XBOX)
+	if (!file || size<=0 || size==INT_MAX) return 0;
+#endif
 	port_sound_t *s = output ? (port_sound_t *)SDL_calloc(1, sizeof(port_sound_t)) : 0;
 	if (!s)
 		return 0;

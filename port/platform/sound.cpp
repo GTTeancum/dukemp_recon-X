@@ -183,7 +183,11 @@ bool sound_device_t::init()
 		error("<ds8> no sound [%s]", problem);
 		return false;
 	}
+#if defined(DUKEMP_XBOX)
+	message("<ds8> sound through actual Xbox SDL2 (%s)", port_sound_driver());
+#else
 	message("<ds8> sound through SDL3 (%s)", port_sound_driver());
+#endif
 	guard->lock();
 	snd_device_t::init();
 	listener_pos = vec3_t(66666666.6f, 66666666.6f, 66666666.6f);

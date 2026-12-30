@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Normal source entry and modules. No game data is packaged by this script.
+set -euo pipefail
+if (($# != 2)); then
+    echo "usage: NXDK_DIR=... LLVM_BIN=... PBGL_DIR=... XIPH_DEPS=... XIPH_LIB=... bash build_xbox_game.sh /absolute/core /new/private/output" >&2
+    exit 2
+fi
+: "${NXDK_DIR:?set NXDK_DIR}"
+: "${LLVM_BIN:?set LLVM_BIN}"
+: "${PBGL_DIR:?set PBGL_DIR}"
+: "${XIPH_DEPS:?set XIPH_DEPS containing the pinned libogg and libvorbis}"
+: "${XIPH_LIB:?set XIPH_LIB to native COFF Xiph build}"
+NXDK_DIR="$(cd "$NXDK_DIR" && pwd)"
+PBGL_DIR="$(cd "$PBGL_DIR" && pwd)"
+XIPH_DEPS="$(cd "$XIPH_DEPS" && pwd)"
+XIPH_LIB="$(realpath "$XIPH_LIB")"
+test "$(git -C "$NXDK_DIR" rev-parse HEAD)" = 112f0f4a52076a6db1f8f67c6ca7b118cc9341e9
+test "$(git -C "$PBGL_DIR" rev-parse HEAD)" = 017ab17c4530bf3e2ad446a50de9b18ea6011548
+test "$(git -C "$XIPH_DEPS/libogg-1.1.3" rev-parse HEAD)" = 3daf430dd4186a450caaaa8bd19b3ef2942cfe40
+test "$(git -C "$XIPH_DEPS/libvorbis-1.2.0" rev-parse HEAD)" = aa7deae7d778550e5e9e16d6318c72a1f5f42a99
+test -f "$XIPH_LIB"
+export NXDK_DIR PBGL_DIR XIPH_DEPS XIPH_LIB PATH="$LLVM_BIN:$NXDK_DIR/bin:$PATH"
+B="$(cd "$1" && pwd)"
+grep -qx 'DUKEMP_XBOX_CORE_ONLY:BOOL=ON' "$B/CMakeCache.txt"
+grep -qx 'DUKEMP_GRANNY_ALLOC_TEST:BOOL=OFF' "$B/CMakeCache.txt"
+grep -qx 'DUKEMP_XBOX_GRANNY_NOEXCEPT:BOOL=ON' "$B/CMakeCache.txt"
+modules=(client ds8 duke_base gl input loaders p3shared pmd prism3d psm skmod granny)
+archives=()
+for m in "${modules[@]}"; do test -f "$B/modules/$m.a"; archives+=("-wholearchive:$B/modules/$m.a"); done
+for f in "$B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj" "$B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj" "$B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj"; do test -f "$f"; done
+# Do not link any test-only Granny instrumentation or unresolved test hooks.
+if "$LLVM_BIN/llvm-nm" -u "$B/modules/granny.a" | grep -q 'port_granny_test_'; then echo "instrumented Granny is forbidden in game build" >&2; exit 3; fi
+test ! -e "$2"
+mkdir -p "$2/src"
+O="$(cd "$2" && pwd)"
+R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+names=(xbox_main xbox_files xbox_fd xbox_memory xbox_system xbox_optional store sort xbox_pbgl_display xbox_pbgl_compat xbox_window xbox_gamepad sdl_sound)
+sources=()
+for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
+cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h} "$O/src/"
+cat >"$O/Makefile" <<MAKE
+XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
+SRCS = ${sources[*]}
+NXDK_SDL = y
+CXXFLAGS += -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
+LDFLAGS += ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+include $NXDK_DIR/Makefile
+include $PBGL_DIR/config_pbgl.make
+CFLAGS += \$(PBGL_CFLAGS)
+CXXFLAGS += \$(PBGL_CFLAGS)
+main.exe: \$(PBGL_LIB) $XIPH_LIB
+MAKE
+make -C "$O" -j4
+python3 - "$O/bin/default.xbe" <<'PY'
+import struct,sys
+b=open(sys.argv[1],"rb").read(0x134)
+if b[:4]!=b'XBEH' or struct.unpack_from("<I",b,0x130)[0]!=2097152:
+    raise SystemExit("XBE does not declare the intended 2 MiB stack")
+PY
+grep -i duke_xbox_entry_receipt "$O/main.map"
+echo "Native source executable linked. Game data and native execution are still required."
