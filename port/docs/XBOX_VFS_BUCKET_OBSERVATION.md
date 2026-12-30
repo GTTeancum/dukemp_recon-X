@@ -148,3 +148,22 @@ for the stall, or player control. This does not supersede the V50 map
 allocation evidence. A second ordinary launch of the same diagnostic
 binary uses a longer observation window. No source correction is
 activated based on the V51 run alone.
+
+V51 second original-entry run reached `pig.sc` in first-map creation
+then restarted. The existing ordinary abort owner independently retained
+actual return address 0x20d70c; the exact linked symbol and call at
+0x20d707 identify the source-reclaim status4/reason6 error followed by
+the original abort. The live detailed masks were not sampled before
+restart. This confirms the actual renderer guard fired again, not which
+individual predicate failed. No source alteration is justified by an
+uncaptured mask alone.
+
+V52 adds optional `DUKEMP_XBOX_SOURCE_RECLAIM_PERSIST=ON`, requiring
+DETAIL and an explicitly linked existing diagnostic `port_xbox_abort_reason`
+owner. It encodes exactly the six numeric fields and slot-safe bit in a
+fixed 87-character reason before the identical error/abort, with no
+allocation, new file access, or changed source callback. Normal core
+builds leave both detail/persistence disabled. The same original private
+V51 translation-unit compiler flags reproduced its raw object modulo the
+COFF timestamp; V52 replaced only `042_rend_if.cpp.obj` in the 63-member
+archive and link succeeded. V52 ordinary native testing is pending.

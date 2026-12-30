@@ -109,6 +109,9 @@ __attribute__((aligned(16))) volatile reclaim_failure_receipt_t duke_source_recl
     {0x454b5544,0x4c494146,0x31435253,0x54504352},1,sizeof(reclaim_failure_receipt_t)
 };
 }
+#if defined(DUKEMP_XBOX_SOURCE_RECLAIM_PERSIST)
+extern "C" void port_xbox_abort_reason(const char *why);
+#endif
 static uint32_t reclaim_failure_seq;
 #endif
 static uint32_t reclaim_seq,reclaim_calls,reclaim_retired;
@@ -264,6 +267,15 @@ static void reclaim_source_cache(const source_cache_receipt_t &s,const port_xbox
             volatile unsigned char *fd=(volatile unsigned char*)&duke_source_reclaim_failure+7u*sizeof(uint32_t);
             for(size_t j=0;j<sizeof(q)-7u*sizeof(uint32_t);++j)fd[j]=fq[j];
             __atomic_store_n(&duke_source_reclaim_failure.sequence,++reclaim_failure_seq,__ATOMIC_RELEASE);
+#if defined(DUKEMP_XBOX_SOURCE_RECLAIM_PERSIST)
+            // Persist only the exact named fatal predicates through the existing abort owner.
+            char reason[]="reclaim f=00000000 id=00000000 root=00000000 link=00000000 item=00000000 p=00000000 s=0";
+            const uint32_t values[6]={q.frame,q.id,q.root_mask,q.link_mask,q.item_mask,q.physical_after};
+            const unsigned offsets[6]={10,22,36,50,64,75};
+            for(unsigned k=0;k<6;++k)for(unsigned n=0;n<8;++n)reason[offsets[k]+n]="0123456789abcdef"[(values[k]>>(28u-4u*n))&15u];
+            reason[86]=q.slot_safe?'1':'0';
+            port_xbox_abort_reason(reason);
+#endif
             r.status=4;r.reason=6;publish_reclaim(r);error("<rnd> source texture reclaim postcondition");abort();
         }
 #else
