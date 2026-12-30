@@ -85,3 +85,38 @@ alone is not a production go-ahead, memory-saving claim, native execution
 proof or completed campaign. Keep binary/maps/receipts and original user
 data private; only source of the read-only checker, synthetic fixtures and
 this scope note belong in source control.
+
+## Actual source-identical compiler qualification (not OPT:REF)
+
+After VM recovery, the actual existing CMake Release C/CXX flags
+were empty and the generated Clang core commands had no optimization
+token. A separate fresh all12-module build of the same original and
+port source with only Release -O2, all other ABI/FP/prelude options
+unchanged, compiled all595 ordered units and linked normally with
+the same one-owner allocator and PBGL. Same source-generated module
+table was byte-identical. Actual PE raw size 5,375,488→4,305,408 bytes;
+SizeOfImage delta −1,081,344 B, static mapped page estimate −264.
+Actual .text virtual delta −1,086,176 B. This is a real port-code
+footprint measurement, not actual native free RAM.
+
+The strict actual auditor passes baseline12/198 and 3,111 original
+dynamic API entries, detects 10 ordinary receipt roots. It holds the
+all-O2 candidate because compiler output has 44 delayed constructor
+pointers instead of 198. Actual COFF member inventory confirms
+154 original pointer entries removed by the compiler. API identities
+match in the independent observational comparison, but we do not
+infer compiler-eliminated initialization is benign. No native or
+production all-O2 promotion.
+
+Next source-identical hybrid diagnostic preserves all198 actual
+original constructor-bearing TUs at baseline compiler settings and
+uses O2 for only 397 verified ctor-free TUs. Actual archival COFF
+section census estimates 797,120 fewer code bytes for those selected
+objects; actual hybrid link and full strict identity checks then
+native behavior required before any promotion. No fabricated ctor
+slots or relaxing the strict checker.
+
+Actual host static checker fixtures 18/18 passed after cloud recovery.
+The parser now follows the existing generated symbol and module
+terminal rows exactly (no trailing comma); synthetic tests updated
+to same grammar. No production linker garbage collection change.

@@ -142,7 +142,7 @@ def generated(text):
     for m,body in re.findall(r'^static const port_symbol_t t_(\w+)\[\] = \{\n(.*?)^\};$',text,re.M|re.S):
         need(m in MODULES and m not in tables,'unexpected/duplicate symbol table')
         lines=[line.strip() for line in body.splitlines() if line.strip()]
-        need(bool(lines) and lines[-1]=='{ 0, 0 },','missing generated symbol sentinel')
+        need(bool(lines) and lines[-1]=='{ 0, 0 }','missing generated symbol sentinel')
         pairs=[];seen=set()
         for line in lines[:-1]:
             z=re.fullmatch(r'\{\s*"(\w+)",\s*&(s_\w+)\s*\},',line)
@@ -154,7 +154,7 @@ def generated(text):
     rows=re.findall(r'^port_module_t port_modules\[\] = \{\n(.*?)^\};$',text,re.M|re.S)
     need(len(rows)==1,'missing generated module table')
     lines=[line.strip() for line in rows[0].splitlines() if line.strip()]
-    need(len(lines)==13 and lines[-1]=='{ 0, 0, 0, 0, 0, false },','generated module extent')
+    need(len(lines)==13 and lines[-1]=='{ 0, 0, 0, 0, 0, false }','generated module extent')
     out=[];seen=set()
     for line in lines[:-1]:
         z=re.fullmatch(r'\{\s*"([^"\\]*)",\s*t_(\w+),\s*FIRST\((\w+)\),\s*LAST\((\w+)\),\s*(?:"([^"\\]*)"|0),\s*false\s*\},',line)

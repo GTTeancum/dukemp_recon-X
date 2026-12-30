@@ -36,7 +36,7 @@ def fixture(base=0x10000, extra=True):
     for i,(m,name) in enumerate(MODULES.items()):
         api='FixtureApi';alias='s_'+m+'_'+api;decor='_FixtureApi'+('' if m=='p3shared' else '.'+m)
         decl.append(f'extern char {alias} __asm__("{decor}");')
-        tables.extend([f'static const port_symbol_t t_{m}[] = {{',f'\t{{ "{api}", &{alias} }},','\t{ 0, 0 },','};'])
+        tables.extend([f'static const port_symbol_t t_{m}[] = {{',f'\t{{ "{api}", &{alias} }},','\t{ 0, 0 }','};'])
         code=0x1800+i*4;symbol(decor,code,m+':fixture_api.obj')
         sp=rdata(struct.pack('<4I',string(api),va(code),0,0))
         ptrs=[];manifest[m]=[]
@@ -55,7 +55,7 @@ def fixture(base=0x10000, extra=True):
         if m=='duke_base':loc['dep_ptr']=0x3400+24*i+16
     assert slot==198
     loc.update(rdata_flags=sh+40+36,rdata_raw_ptr=sh+40+20,terminal=0x3400+12*24,receipt_va=va(0x4400))
-    source='\n'.join(decl+tables+['port_module_t port_modules[] = {']+moduledata+['\t{ 0, 0, 0, 0, 0, false },','};',''])
+    source='\n'.join(decl+tables+['port_module_t port_modules[] = {']+moduledata+['\t{ 0, 0, 0, 0, 0, false }','};',''])
     return buf,'\n'.join(rows),source,loc,manifest
 
 
