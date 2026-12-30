@@ -30,3 +30,29 @@ and `3efe91723f4fd1d3bbad49b83e15a640d0b0a6ab94f262e2f2105fef8d4244ff`.
 The original source is unchanged. The full normal game still needs an
 actual matching failed predicate and native rerun; this fixture alone
 is not proof of a first playable map or a production renderer fix.
+
+## Actual original-game confirmation (10:12 ET)
+
+The ordinary V52 native run again reached actual original source
+`server_load('e01p01_a01') : loaded` (646) and `world_alloc : allocated`
+(647), 231 rendered presents and 455 completed source texture uploads.
+After the unchanged fatal guard, the existing ordinary abort owner
+retained an exact preopened-file record: version3, 380 bytes read,
+matching token, checksum verified, real caller 0x20d885 and same thread.
+The exact 87-byte reason was:
+
+```
+reclaim f=000000e7 id=00000045 root=00000000 link=00000002 item=00000000 p=00000000 s=1
+```
+
+Only the surviving older/new-head backlink predicate failed (frame231,
+texture69). Root and item masks zero, source slot valid, physical owner
+zero. The detached A/B isolated the exact original source defect. It is
+now justified to enable the narrow correction in the Xbox core via
+`DUKEMP_XBOX_HWLRU_HEAD_FIX=ON`, leaving the default and original `src/`
+unchanged. The actual overlay OFF object matched the existing 19029-byte
+raw and 19712-byte namespaced source object modulo COFF timestamp; ON
+retains all 93 global/undefined symbols. V53 archive order unchanged,
+only `023_memory.cpp.obj` replaced of 63 members. The existing strict
+renderer postcondition is unchanged. Actual ordinary V53 gameplay test
+is underway; first controllable level is not yet verified.

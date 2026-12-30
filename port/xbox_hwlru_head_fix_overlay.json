@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Native-confirmed original hardware LRU head removal drops the surviving head backward link; preserve every other original field, callback and strict renderer postcondition. Target-only candidate.",
+      "edits": [
+        [
+          "src/prism3d/memory.cpp",
+          "\t\tlru->first = hw_lru.next;\n",
+          "\t\tlru->first = hw_lru.next;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_HWLRU_HEAD_FIX)\n\t\tif (lru->first)\n\t\t\tlru->first->hw_lru.prev = 0;\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}
