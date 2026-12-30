@@ -1,7 +1,7 @@
 #!/bin/sh
 # No game inputs. Build actual XBE/XISO using separately supplied pinned SDKs.
 set -eu
-[ "$#" -eq 5 ] || { echo "usage: $0 NXDK PBGL LLVM_BIN NEW_OUT direct|compat|resource" >&2; exit 2; }
+[ "$#" -eq 5 ] || { echo "usage: $0 NXDK PBGL LLVM_BIN NEW_OUT direct|compat|resource|sparse" >&2; exit 2; }
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 NXDK_DIR=$(CDPATH= cd -- "$1" && pwd)
 PBGL_DIR=$(CDPATH= cd -- "$2" && pwd)
@@ -12,6 +12,7 @@ case "$5" in
 direct)  sample=xbox_pbgl_smoke.cpp; compat_src='' ;;
 compat)  sample=xbox_pbgl_compat_smoke.cpp; compat_src='$(CURDIR)/src/xbox_pbgl_compat.cpp' ;;
 resource) sample=xbox_pbgl_resource_smoke.cpp; compat_src='$(CURDIR)/src/xbox_pbgl_compat.cpp' ;;
+sparse) sample=xbox_pbgl_sparse_smoke.cpp; compat_src='' ;;
 *) exit 2 ;;
 esac
 [ ! -e "$4" ] || { echo "output already exists" >&2; exit 2; }
@@ -38,4 +39,4 @@ export NXDK_DIR PBGL_DIR
 export PATH="$LLVM_BIN:$NXDK_DIR/bin:$PATH"
 make -C "$out" -j4
 sha256sum "$out/bin/default.xbe" "$out/duke-pbgl-$5.iso"
-grep -iE "duke_pbgl_|duke_gl_resource_smoke|duke_xbox_resource_receipt" "$out/main.map"
+grep -iE "duke_pbgl_|duke_gl_resource_smoke|duke_xbox_resource_receipt|duke_gl_sparse_smoke" "$out/main.map"

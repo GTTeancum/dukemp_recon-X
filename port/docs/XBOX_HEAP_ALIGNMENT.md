@@ -61,3 +61,22 @@ established. This is distinct from the former make_level_view
 primary-thread alignment fault; do not claim gameplay or a proven
 world renderer until the original source reaches it. The shared
 allocator remains verified in its actual isolated native fixture.
+
+V17 independent original -nosound diagnostic (no -map, original
+New Game Normal UI, same aligned allocator and previous verified
+16 MiB source budget), XBE
+2620ddf877779f9b7caaaaf1ca1a8947fa4f74797119fc4f2795a863717441b7.
+Real source reached rendered HUD, original story text and scene,
+genuine Enter from visible Press Any Key, original animated TV
+news scene with rendered 3D geometry and actors, then naturally
+requested e01p01_a01. The former make_level_view MOVAPS alignment
+fault was traversed in this actual diagnostic; at 1,194 real
+presents, 47,781 draws, 28,779 indexed draws and 355 actual uploads,
+first playable-world loading was held after source pig script read.
+The captured primary exception now points instead to actual
+bmem_manager::alloc at 0x00201341, write through ECX=0 after original
+virtual source allocation returned NULL. Exact allocation exhaustion
+cause/size under investigation. Last renderer snapshot 1,362
+physical pages was earlier than late loading and is not actual
+fault-time available memory. This separate sound-disabled run proves
+the intro renderer/transition path, not completed normal gameplay.
