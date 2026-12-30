@@ -89,3 +89,37 @@ for all sphere arrays. Fix the shared allocator contract rather
 than suppressing the geometry, or masking the access violation.
 Actual aligned allocation and a native source rerun remain
 required before claiming the source fault resolved.
+
+## Actual normal-game texture conversion failure (08:04 ET)
+
+V32 used the clean all-pack analog-only HAL, the ordinary game entry and
+real USB keyboard menu selection at normal difficulty. Native game audio
+continued through 6,515 genuine mixer calls. The original 3D story
+rendered, followed by genuine Return and the original TV intro UI command
+at source log serial573. The last observed resource receipt showed
+284 completed uploads, no observed GL error and 200 available physical
+pages. The earlier 282/282 result was a separate run; no missing upload
+is inferred from either sampled receipt.
+
+The unchanged actual abort path persisted a bounded source-owned reason
+in a private 152-byte version-two file, read back on the genuine restart.
+The record had matching run token, checksum, thread28 and complete literal
+length29: **texture conversion allocation**. This is the existing shared
+GL1 adapter's explicit failed temporary conversion allocation, not an
+audio or emulator attribution. The exact failed request size was not
+sampled before the abort; the last completed upload is not that request.
+
+The live texture census at the last sampled event accounted for 7,566,328
+bytes of image payload in 7,671,808 physical bytes (105,480 bytes padding).
+The source pool's last sampled free/largest values were 1,227,844 and
+1,227,484 bytes, respectively. These are samples, not proof of the exact
+allocator state at failure. The next shared adapter change must qualify
+bounded intermediate conversion storage and preserve original texture
+dimensions, channels, 16-bit packing, mip levels, filtering and final
+pixel contents. No quality reduction or skipped failed texture is valid.
+
+No first playable map or campaign completion is claimed. Native XBE
+SHA256 `92770badd4d99cbd5200c6cb0a966aa90f579802ff48124a1e3962579bbbe66b`,
+XISO SHA256 `fcd6fefdef2cb8c69cb57c01b97d46fe8e25f2dbd86595f377efcef289e04c2d`.
+Original game assets, native artifacts and persistent diagnostic file
+remain private.
