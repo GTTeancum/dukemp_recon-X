@@ -40,3 +40,41 @@ physical pages; the guest subsequently reset, and the capture segment stopped.
 No first playable level, normal campaign checkpoint or physical audio claim.
 The native hybrid still requires further qualification. No original source,
 content, renderer quality, or previously held overlay change was included.
+
+## V2 selector and actual game playback-thread ownership
+
+The app-specific stack policy is now qualified for the target build. The
+SDK generated copy delegates stack size selection after real negotiation and
+conversion creation, only when its original size is zero, playback is not
+capture, no conversion stream is present, the callback is the actual app
+`mix` with null userdata and both specs are exactly 48000 Hz / S16LE / 2
+channels / 1024 frames / 4096 bytes. Everything else keeps the original SDK
+size. The 2 MiB primary XBE stack and 256 KiB decoder remain unchanged.
+The optional SDK trace stays independent; untraced build still uses the
+same stack policy.
+
+V2 standalone actual Xemu probe passed all 21 selector controls (including
+each mismatching field and unrelated callback), all 40 CPU callbacks per
+stack size, identical 81,920 scalar comparisons and the same exact 384 page
+difference. The actual V23 private game link retained all 21 allocator, 23
+PBGL texture and 30 pinned SDL audio code symbols with their respective
+exclusive owners. Real normal startup SDK playback thread ID 96 reported
+524,288 bytes, not the 2 MiB prior default. The primary entry and separate
+decoder sizes were unchanged. The real title menu appeared. Its stable
+same-source-pool sample showed 2191 available pages compared to V22's 1806;
+scheduling and cache timings vary, so the isolated 384-page result is the
+controlled comparison. An independent untraced combined stack/cache build
+also linked and passed those owner checks. The generated default trace-only
+mode remains byte-identical to the prior trace source.
+
+The SDK still reached its first real WaitDevice call (phase 13) without a
+confirmed return on Xemu; this is **not** an audible playback or HAL completion
+claim. No workaround fabricates an interrupt or callback. Campaign proof is
+still pending.
+
+After genuine USB Up/Enter, V23 progressed through actual intro avatar/camera
+and HUD setup, but the guest reset at the next segment boundary, with 195
+available pages in the last display receipt and 5,453,960 referenced audio
+cache bytes (compared to 4,554,324 in the prior V22). The controlled saving
+is real; subsequent allocations consumed much of the recovered headroom.
+No first playable level or normal campaign checkpoint is accepted.

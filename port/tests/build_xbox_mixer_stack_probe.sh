@@ -12,8 +12,8 @@ XIPH_LIB=$(CDPATH= cd -- "$(dirname -- "$4")" && pwd)/$(basename -- "$4")
 [ -f "$XIPH_LIB" ] || exit 3
 [ "$("$LLVM_BIN/llvm-ar" t "$XIPH_LIB" | wc -l)" -eq 23 ] || exit 3
 [ "$(git -C "$NXDK_DIR/lib/sdl/SDL2" rev-parse HEAD)" = 6e358f7ae77c2df55541cf63a6b1c878764ee1f5 ] || exit 3
-[ "$(sha256sum "$root/port/platform/sdl_sound.cpp" | cut -d' ' -f1)" = 85649ed784102deda02252a18e4f0ccaead499bdc47c13053727d1556adf18f0 ] || exit 3
-[ "$(sha256sum "$root/port/tests/xbox_mixer_stack_probe.inc" | cut -d' ' -f1)" = 1c6b09014ae1756e76db75b76113955fd09b81bc4606a3d9b341a3548bf05a04 ] || exit 3
+[ "$(sha256sum "$root/port/platform/sdl_sound.cpp" | cut -d' ' -f1)" = d3384476dd25438056fae1bcd0401a531fa23fff3f98456653e1539cbb872111 ] || exit 3
+[ "$(sha256sum "$root/port/tests/xbox_mixer_stack_probe.inc" | cut -d' ' -f1)" = b6ef6e32c4bf00b834ded1c227a41238e9d66f35b457634ea1fcbe7ba9b0fd7a ] || exit 3
 [ ! -e "$5" ] || { echo "output already exists" >&2; exit 2; }
 mkdir -p "$5/src"
 out=$(CDPATH= cd -- "$5" && pwd)

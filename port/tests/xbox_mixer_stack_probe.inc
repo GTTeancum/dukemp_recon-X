@@ -14,13 +14,14 @@ struct row_t {
 struct receipt_t {
     uint32_t magic[4],version,size,sequence,status,checks,hold;
     row_t row[2];
+    uint32_t selector_checks,selector_hold;
 };
-static_assert(sizeof(receipt_t)==184,"stack probe receipt");
+static_assert(sizeof(receipt_t)==192,"stack probe receipt");
 }
 extern "C" {
 alignas(16) volatile stack_probe::receipt_t duke_mixer_stack_probe={
     {0x454b5544,0x43415453,0x31584d4b,0x54504352},1,sizeof(stack_probe::receipt_t),
-    0,0,0,0,{}
+    0,0,0,0,{},0,0
 };
 }
 
@@ -139,6 +140,52 @@ static int SDLCALL worker(void *arg) {
     if(SDL_SemWait(release_worker)!=0)return 2;
     return ok?0:1;
 }
+
+// Only a different function identity for the selector negative control;
+// it is never invoked and is not an audio driver or fabricated callback event.
+static void SDLCALL unrelated(void *,Uint8 *,int) {}
+static bool selector_controls(volatile receipt_t &r) {
+    SDL_AudioSpec request={},device={};
+    request.freq=48000;request.format=AUDIO_S16LSB;request.channels=2;
+    request.samples=1024;request.size=4096;request.callback=mix;
+    device=request;
+    auto test=[&](size_t original,int capture,int stream,const SDL_AudioSpec *a,
+                  const SDL_AudioSpec *b,size_t want) {
+        if(port_xbox_sdl_audio_stack_size(original,capture,stream,a,b)!=want) {
+            if(!r.selector_hold)r.selector_hold=r.selector_checks+1;
+            return false;
+        }
+        ++r.selector_checks;return true;
+    };
+    if(!test(0,0,0,&request,&device,512u<<10) ||
+       !test(64u<<10,0,0,&request,&device,64u<<10) ||
+       !test(2u<<20,0,0,&request,&device,2u<<20) ||
+       !test(0,1,0,&request,&device,0) ||
+       !test(0,0,1,&request,&device,0))return false;
+    SDL_AudioSpec wrong=request;
+    int local=0;wrong.userdata=&local;
+    if(!test(0,0,0,&wrong,&device,0))return false;
+    wrong=request;wrong.callback=unrelated;
+    if(!test(0,0,0,&wrong,&device,0))return false;
+    wrong=request;wrong.callback=nullptr;
+    if(!test(0,0,0,&wrong,&device,0)||
+       !test(0,0,0,nullptr,&device,0)||
+       !test(0,0,0,&request,nullptr,0)||
+       !test(0,0,0,nullptr,nullptr,0))return false;
+    for(unsigned which=0;which<2;++which)for(unsigned field=0;field<5;++field) {
+        wrong=which?device:request;
+        switch(field) {
+        case 0:wrong.freq=44100;break;
+        case 1:wrong.format=AUDIO_S16MSB;break;
+        case 2:wrong.channels=1;break;
+        case 3:wrong.samples=512;break;
+        default:wrong.size=4092;break;
+        }
+        if(!test(0,0,0,which?&request:&wrong,which?&wrong:&device,0))return false;
+    }
+    return r.selector_checks==21;
+}
+
 static bool cycle(volatile row_t &r,uint32_t size) {
     r.requested=size;
     uint32_t n=0;if(!pages(n))return false;r.before=n;
@@ -167,6 +214,10 @@ int main() {
     bool ok=output==0&&thread==nullptr&&wake==nullptr&&voices==nullptr&&sounds==nullptr&&
             kept==0&&!port_trace_on&&SDL_Init(0)==0;
     if(ok)++r.checks;else r.hold=1;
+    if(ok) {
+        ok=selector_controls(r);
+        if(!ok)r.hold=5;
+    }
     if(ok) {
         wake=SDL_CreateSemaphore(0);ready=SDL_CreateSemaphore(0);release_worker=SDL_CreateSemaphore(0);
         ok=wake&&ready&&release_worker;

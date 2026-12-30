@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
-"""Generate an optional diagnostic copy of the exact pinned SDK SDL2
-playback source. Preserve its license and every real audio operation.
+"""Generate the exact pinned SDK SDL2 playback owner with optional metadata
+trace and/or the qualified callback-only stack policy. Preserve its license
+and every real audio operation.
 No SDK checkout edits, audio files or sample reads."""
 import hashlib
 import pathlib
 import subprocess
 import sys
 
-if len(sys.argv) != 3:
-    raise SystemExit("usage: prepare_xbox_sdl_audio_trace.py NXDK NEW_OUT_C")
+if len(sys.argv) not in (3, 4):
+    raise SystemExit("usage: prepare_xbox_sdl_audio_trace.py NXDK NEW_OUT_C [trace|stack|stack-trace]")
+mode = sys.argv[3] if len(sys.argv) == 4 else "trace"
+if mode not in ("trace", "stack", "stack-trace"):
+    raise SystemExit("unsupported SDL audio owner mode")
 root = pathlib.Path(sys.argv[1]) / "lib/sdl/SDL2"
 if subprocess.check_output(["git","-C",str(root),"rev-parse","HEAD"], text=True).strip() != "6e358f7ae77c2df55541cf63a6b1c878764ee1f5":
     raise SystemExit("unexpected pinned SDL2 revision")
@@ -17,7 +21,7 @@ if hashlib.sha256(data).hexdigest() != "25f13ceeeffc5cd6f7db033084762d3bdb62285c
     raise SystemExit("unexpected pinned SDL2 playback source")
 start = data.index(b"SDL_RunAudio(void *devicep)\n{")
 end = data.index(b"/* !!! FIXME: this needs to deal with device spec changes. */", start)
-body = data[start:end]
+original_body = body = data[start:end]
 before = data[:start]
 after = data[end:]
 def once(old, new, count=1):
@@ -53,11 +57,27 @@ once(b"    current_audio.impl.PrepareToClose(device);",
 once(b"    current_audio.impl.ThreadDeinit(device);\n\n    return 0;",
      b"    current_audio.impl.ThreadDeinit(device);\n    "+hook(17)+b"\n    "+hook(18)+b"\n\n    return 0;")
 # Keep the SDK's entire license notice and include graph, with a clearly
-# marked alteration and one external metadata-only observer declaration.
+# marked alteration and only the selected stack-policy/metadata declarations.
 anchor = b'#include "../thread/SDL_systhread.h"\n'
 if before.count(anchor) != 1:
     raise SystemExit("unexpected SDL include anchor")
-before = before.replace(anchor, anchor + b'\n/* DukeMP optional diagnostic alteration: actual playback thread metadata only. */\nextern void port_xbox_sdl_audio_thread_trace(unsigned device, unsigned phase, int argument);\n')
+declarations = b''
+if mode in ("trace", "stack-trace"):
+    declarations += b'\n/* DukeMP optional diagnostic alteration: actual playback thread metadata only. */\nextern void port_xbox_sdl_audio_thread_trace(unsigned device, unsigned phase, int argument);\n'
+else:
+    body = original_body
+if mode in ("stack", "stack-trace"):
+    declarations += (b'\n/* DukeMP qualified callback-only native stack policy. */\n'
+        b'extern size_t port_xbox_sdl_audio_stack_size(size_t original, int iscapture, int has_stream,\n'
+        b'    const SDL_AudioSpec *callback_spec, const SDL_AudioSpec *device_spec);\n')
+    old = b"        const size_t stacksize = is_internal_thread ? 64 * 1024 : 0;"
+    new = (b"        const size_t stacksize = port_xbox_sdl_audio_stack_size(\n"
+           b"            is_internal_thread ? 64 * 1024 : 0, device->iscapture,\n"
+           b"            device->stream != NULL, &device->callbackspec, &device->spec);")
+    if after.count(old) != 1:
+        raise SystemExit("unexpected SDK playback stack anchor")
+    after = after.replace(old, new)
+before = before.replace(anchor, anchor + declarations)
 output = pathlib.Path(sys.argv[2])
 if output.exists():
     raise SystemExit("refusing to replace existing generated output")

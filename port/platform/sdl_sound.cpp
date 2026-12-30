@@ -419,6 +419,23 @@ static void SDLCALL mix(void *, Uint8 *native, int bytes)
     DUKE_MIX_TRACE(MIX_POSITIONS_RETURN,0);
     DUKE_MIX_TRACE(MIX_RETURN,0);
 }
+// The actual app-owned playback callback has been independently qualified on
+// real 512 KiB SDL worker stacks. All other SDK callback/stream owners keep
+// the pinned library's original stack sizing policy.
+extern "C" size_t port_xbox_sdl_audio_stack_size(
+    size_t original,int iscapture,int has_stream,
+    const SDL_AudioSpec *callback_spec,const SDL_AudioSpec *device_spec)
+{
+    if(original!=0||iscapture||has_stream||!callback_spec||!device_spec||
+       callback_spec->callback!=mix||callback_spec->userdata!=nullptr)
+        return original;
+    auto exact=[](const SDL_AudioSpec &s) {
+        return s.freq==48000&&s.format==AUDIO_S16LSB&&s.channels==2&&
+               s.samples==1024&&s.size==4096;
+    };
+    if(!exact(*callback_spec)||!exact(*device_spec))return original;
+    return 512u<<10;
+}
 #else
 static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 {

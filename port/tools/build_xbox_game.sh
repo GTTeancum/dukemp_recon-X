@@ -50,17 +50,20 @@ if [[ -n "${DUKEMP_XBOX_AUDIO_THREAD_TRACE:-}" ]]; then
     cp "$R/platform/xbox_audio_threads.h" "$R/platform/xbox_audio_cache_split.h" "$O/src/"
     audio_trace_flag="-DDUKEMP_XBOX_AUDIO_THREAD_TRACE=1"
 fi
-sdk_audio_trace_rule=""
+# Use the qualified app-only playback stack owner in every normal target build.
+# Optional SDK metadata tracing remains independent and keeps its prior opt-in.
+sdk_audio_mode=stack
 if [[ -n "${DUKEMP_XBOX_SDL_AUDIO_THREAD_TRACE:-}" ]]; then
     [[ "$DUKEMP_XBOX_SDL_AUDIO_THREAD_TRACE" == 1 ]] || { echo "invalid optional SDK playback trace" >&2; exit 2; }
     names+=(xbox_sdl_audio_thread_trace)
     cp "$R/platform/xbox_sdl_audio_thread_trace.h" "$O/src/"
-    python3 -I "$R/tools/prepare_xbox_sdl_audio_trace.py" "$NXDK_DIR" "$O/src/xbox_sdl_audio_trace.c"
-    sdk_audio_trace_rule="$O/src/xbox_sdl_audio_trace.obj: CFLAGS := -I$NXDK_DIR/lib/sdl/SDL2/src/audio"
+    sdk_audio_mode=stack-trace
 fi
+python3 -I "$R/tools/prepare_xbox_sdl_audio_trace.py" "$NXDK_DIR" "$O/src/xbox_sdl_audio_trace.c" "$sdk_audio_mode"
+sdk_audio_trace_rule="$O/src/xbox_sdl_audio_trace.obj: CFLAGS := -I$NXDK_DIR/lib/sdl/SDL2/src/audio"
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
-if [[ -n "$sdk_audio_trace_rule" ]]; then sources+=("$O/src/xbox_sdl_audio_trace.c"); fi
+sources+=("$O/src/xbox_sdl_audio_trace.c")
 cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h} "$O/src/"
 if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then
     [[ "$DUKEMP_XBOX_DIAGNOSTIC_MAP" =~ ^[a-z0-9_]{1,64}$ ]] || { echo "invalid explicit diagnostic map name" >&2; exit 2; }
@@ -104,6 +107,7 @@ MAKE
 make -C "$O" -j4
 python3 -I "$R/tools/prepare_xbox_allocator.py" --map "$O/main.map"
 python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$O/src/xbox_pbgl_texture_lifetime.obj" "$O/main.map"
+python3 -I "$R/tools/verify_xbox_sdl_audio_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR/lib/sdl/SDL2/src/audio/SDL_audio.obj" "$O/src/xbox_sdl_audio_trace.obj" "$O/main.map"
 python3 - "$O/bin/default.xbe" <<'PY'
 import struct,sys
 b=open(sys.argv[1],"rb").read(0x134)
