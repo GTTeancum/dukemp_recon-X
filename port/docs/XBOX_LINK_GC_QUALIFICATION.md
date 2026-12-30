@@ -120,3 +120,28 @@ Actual host static checker fixtures 18/18 passed after cloud recovery.
 The parser now follows the existing generated symbol and module
 terminal rows exactly (no trailing comma); synthetic tests updated
 to same grammar. No production linker garbage collection change.
+
+## Actual hybrid source-identical static qualification
+
+A separate fresh full build kept the original baseline compile
+optimization for all198 baseline ctor-bearing TUs and applied O2 only
+to the 397 verified ctor-free TUs. The creator read actual baseline
+Ninja source/object paths, actual ordered archive members, and both
+pre-isolation and isolated native COFF ctor relocations; it generated
+private per-source final -O0 properties. Actual compile_commands
+matched the all-O2 command for all595 units except the sole final
+-O0 token on the 198, and all595 actual raw objects matched their
+selected earlier baseline or O2 normalized COFF SHA (timestamp only).
+Generated modules_table.cpp remained byte-identical. The private
+tool `derive_xbox_hybrid_flags.py` reproduces the manifest/private
+CMake include from those actual approved build directories, not
+a production flag change or binary splice.
+
+Actual full V22 hybrid diagnostic link passed all21 allocator and23
+texture owner checks and the strict PE/map auditor:
+12 modules,198 original ordered delayed constructor pointers,
+3,111 dynamic API name/symbol/owner identities, 10 original ordinary
+receipt roots. Relative to V20 baseline PE file bytes down570368,
+image bytes down573440 (140 mapped page estimate), actual virtual
+section bytes down570080. No actual native free-page saving or
+normal game behavior claimed until an actual original entry run.
