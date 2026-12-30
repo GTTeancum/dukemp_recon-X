@@ -35,6 +35,15 @@ mkdir -p "$2/src"
 O="$(cd "$2" && pwd)"
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 names=(xbox_main xbox_files xbox_fd xbox_memory xbox_system xbox_optional store sort xbox_pbgl_display xbox_pbgl_compat xbox_window xbox_gamepad sdl_sound xbox_runtime_receipts)
+hid_flag=""
+hid_make=""
+if [[ -n "${DUKEMP_XBOX_USB_KEYBOARD:-}" ]]; then
+    [[ "$DUKEMP_XBOX_USB_KEYBOARD" == 1 ]] || { echo "invalid USB keyboard opt-in" >&2; exit 2; }
+    names+=(xbox_keyboard)
+    cp "$R/platform/xbox_keyboard.h" "$O/src/"
+    hid_flag="-DDUKEMP_XBOX_USB_KEYBOARD=1"
+    hid_make="NXDK_USB_ENABLE_HID = y"
+fi
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
 cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h} "$O/src/"
@@ -45,13 +54,18 @@ if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then
 else
     map_flag=""
 fi
+if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_NOSOUND:-}" ]]; then
+    [[ "$DUKEMP_XBOX_DIAGNOSTIC_NOSOUND" == 1 ]] || { echo "invalid explicit no-sound diagnostic flag" >&2; exit 2; }
+    map_flag="$map_flag -DDUKEMP_XBOX_DIAGNOSTIC_NOSOUND=1"
+fi
 python3 -I "$R/tools/prepare_xbox_printf.py" "$NXDK_DIR" "$O/src/xbox_pdclib_print.c"
 sources+=("$O/src/xbox_pdclib_print.c")
 cat >"$O/Makefile" <<MAKE
 XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
-CXXFLAGS += $map_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+$hid_make
+CXXFLAGS += $map_flag $hid_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
 LDFLAGS += ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map

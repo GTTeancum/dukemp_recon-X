@@ -3,6 +3,9 @@
 #include <SDL.h>
 #include "port.h"
 #include "xbox_gamepad.h"
+#if defined(DUKEMP_XBOX_USB_KEYBOARD)
+#include "xbox_keyboard.h"
+#endif
 #include <stdio.h>
 #include <string.h>
 
@@ -48,6 +51,9 @@ bool port_xbox_pads_started() { return started; }
 void port_pads_open()
 {
     port_pads_close();
+#if defined(DUKEMP_XBOX_USB_KEYBOARD)
+    port_xbox_keyboard_start();
+#endif
     if (SDL_InitSubSystem(SDL_INIT_GAMECONTROLLER)!=0) {
         printf("DukeMP Xbox controller init failed: %s\n",SDL_GetError());
         return;
@@ -58,6 +64,9 @@ void port_pads_open()
 int port_pads_count() { update_devices(); return count; }
 void port_pads_close()
 {
+#if defined(DUKEMP_XBOX_USB_KEYBOARD)
+    port_xbox_keyboard_stop();
+#endif
     while (count) {
         pad_t &p=pads[--count];
         if (p.rumble) SDL_GameControllerRumble(p.handle,0,0,0);

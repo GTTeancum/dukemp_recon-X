@@ -183,3 +183,36 @@ pages at display; actual kernel halt observed on a stack not within
 the declared main-thread range, cause undetermined. Don't claim
 controller-driven New Game, gameplay rendering, audio or level
 completion. Real game content not reported missing.
+
+V9 separately labeled original -nosound plus -map e01p01_a01
+diagnostic (normal game defaults unchanged) naturally advanced
+beyond player acknowledgment to original HUD attachment but then
+repeated actual token 'coords' errors and faulted on a real NULL
+dstring read inside ui_hdl_hud_e::on_window_attach. Actual physical
+3597 pages remained; this is not the same observed V8 unknown
+secondary-thread halt, and does not establish the cause of audio's
+prior fault. Source inspection identified the pinned SDK's lack of
+floating-point format conversion as an independent real shared
+compatibility gap, under investigation. No visible level claim yet.
+
+V10 actual normal game entry (no -map/-nosound) with optional real
+SDK USB boot keyboard reached main menu, real Up moved selection to
+NEW GAME's difficulty group and visible Normal highlighted, real
+standard Enter triggered original new 1, source world_alloc(e01_intro),
+server_load and original world.scr read. Actual USB HID reports
+and screen observed; no programmatic game state or menu command
+injection. See XBOX_USB_KEYBOARD.md for actual exact source/input
+evidence. No physical gamepad test or audible playback claim.
+
+V10 ordinary keyboard-driven campaign route also reached actual HUD
+initialization and the same repeated source coords errors before the
+identical primary-thread dstring get_length read fault as V9. Actual
+source audit: the existing script processor substitutes variables
+using sprintf("%f", value). Pinned SDK float formatting is unimplemented
+(and fails to consume the promoted argument), so real generated HUD
+coords and ID variables become invalid. The actual V9 HUD attach
+observed a failed ID0 lookup/type interpretation followed by the null
+dstring read; the original dstring constructor normally supplies a real
+empty sentinel. Do not mask this with a dummy HUD or fabricated string:
+fix shared real floating formatting to preserve original source script
+semantics. No missing game content is established by this fault.

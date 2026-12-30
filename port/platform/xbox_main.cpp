@@ -192,24 +192,31 @@ int main(int argc, char **argv)
     // expects argv[0], so provide the actual loaded XBE pathname only.
     // No fabricated game switches, map choice or host scripted input.
     char program[MAX_PATH];
+    char *native_argv[5] = { program, NULL, NULL, NULL, NULL };
 #ifdef DUKEMP_XBOX_DIAGNOSTIC_MAP
     char map_switch[]="-map";
     char map_name[]=DUKEMP_XBOX_DIAGNOSTIC_MAP;
-    char *native_argv[4] = { program, map_switch, map_name, NULL };
-#else
-    char *native_argv[2] = { program, NULL };
+#endif
+#ifdef DUKEMP_XBOX_DIAGNOSTIC_NOSOUND
+    char nosound_switch[]="-nosound";
 #endif
     if (!argc) {
         nxGetCurrentXbeNtPath(program);
         if (!*program) return hold(1, "no loaded XBE pathname", GetLastError());
+        argc = 1;
+#ifdef DUKEMP_XBOX_DIAGNOSTIC_NOSOUND
+        // Existing source option, explicit test-only separation of audio.
+        note("explicit original -nosound diagnostic");
+        native_argv[argc++] = nosound_switch;
+#endif
 #ifdef DUKEMP_XBOX_DIAGNOSTIC_MAP
         // Explicit separate developer diagnostic through the game's own
         // original -map CLI parser, never a manual game routine or state edit.
         note("explicit original -map diagnostic");
-        argc = 3;
-#else
-        argc = 1;
+        native_argv[argc++] = map_switch;
+        native_argv[argc++] = map_name;
 #endif
+        native_argv[argc] = NULL;
         argv = native_argv;
     }
     if (!adequate_arguments(argc, argv)) return hold(1, "unsupported argument extent", ERROR_INVALID_PARAMETER);

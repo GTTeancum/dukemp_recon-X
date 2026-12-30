@@ -3,6 +3,9 @@
 #include "xbox_pbgl_display.h"
 #include "xbox_pbgl_compat.h"
 #include "port.h"
+#if defined(DUKEMP_XBOX_USB_KEYBOARD)
+#include "xbox_keyboard.h"
+#endif
 #include <hal/video.h>
 #include <math.h>
 #include <stdint.h>
@@ -96,14 +99,19 @@ void port_view_size(int w,int h)
 
 bool port_next_event(port_event_t *e)
 {
-    if (!e || !window.bound || !port_xbox_gl1_live() || !focus_pending)
-        return false;
-    // The real fullscreen window became active; no simulated pad input,
-    // desktop keyboard, pointer, user choice or synthetic close event.
-    memset(e,0,sizeof(*e));
-    e->type=PE_FOCUS;
-    focus_pending=false;
-    return true;
+    if (!e || !window.bound || !port_xbox_gl1_live()) return false;
+    if (focus_pending) {
+        // The real fullscreen window became active. No generated input.
+        memset(e,0,sizeof(*e));
+        e->type=PE_FOCUS;
+        focus_pending=false;
+        return true;
+    }
+#if defined(DUKEMP_XBOX_USB_KEYBOARD)
+    return port_xbox_keyboard_event(e); // actual USB HID key report only
+#else
+    return false;
+#endif
 }
 void port_pointer_grab(bool) {
     // No OS mouse capture on the controller-only native platform.
