@@ -84,3 +84,39 @@ audio cache and same source HUD stage. Both runs reset before a playable level
 and neither demonstrates audible output or real completed playback. The
 startup wait is a concrete port integration investigation, not an attributed
 root cause.
+
+## Actual, isolated device-lifecycle evidence (07:23 ET)
+
+Rebuild the independent fixture with
+`port/tests/build_xbox_audio_device_trace.sh NXDK LLVM_BIN NEW_OUT`.
+It reuses the existing synthetic nonmusical scalar app probe unchanged.
+The generated test-only copies pin the exact public HAL and SDL Xbox sources
+and count only existing source outcomes, without additional hardware access,
+sample inspection or artificial callback/IRQ/semaphore signals. Link
+verification retains the six original HAL code/data symbols and the SDL
+driver bootstrap in their respective exclusive generated owners. The SDK
+and game source checkouts remain unchanged.
+
+Actual native Xemu trace, stable same-run owner receipt reads while the guest
+was stopped after the genuine test hold: actual SDK open succeeded (48kHz,
+S16LE, stereo, 1024 frames), app callback called **once** (4096 bytes) then
+held after 3013 ms. The first missing lifecycle boundary is now localized:
+
+- HAL initialization and interrupt connection both returned successfully,
+  one real Play, two real submitted buffers / 8192 bytes.
+- Two actual ISR calls, two analog IOC events and two analog consumption
+  decrements. Actual analog outstanding count zero.
+- Two digital nonzero status observations but **zero digital IOC events or
+  consumption decrements**. Actual digital outstanding count remained two.
+- Real shared completion gate never became true: zero DPC queue attempts,
+  DPC entries, driver callback, actual semaphore post or WaitDevice return.
+- Real SDK two allocated buffers, one prequeued, one ordinary loop submit,
+  one WaitDevice entered, zero returns.
+
+Therefore the pinned HAL's dual-output buffer-consumption ownership rule
+cannot release a buffer in this run. This is a concrete port/driver lifecycle
+boundary, not an attribution to the emulator. The next fix must prove the
+configured output path and genuine ownership: if an output is not used,
+it must not own submitted buffers; otherwise restore its genuine device
+completion. Do not pretend digital consumed or manufacture a completion
+signal. No physical playback, normal game or campaign acceptance claimed.
