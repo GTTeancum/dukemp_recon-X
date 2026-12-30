@@ -224,3 +224,28 @@ Both private measurement variants left the original source checkout
 unchanged. Independent host sanitizer tests at O0/O2 passed 1,048,576
 classification cases plus aggregate and untouched rejection checks.
 No first playable level yet.
+
+## Actual source-owned cold reclaim (V37, 08:38 ET)
+
+The private normal game run used the guarded current source ticker and
+actual source LRU chain to recycle strict cold CPU-retained referenced
+textures after the ordinary render/present, before original commands.
+Every actual callback uses original hw_free and verifies source CPU
+identity/refs/group/links, real source hardware ownership cleared and
+actual backend slot absent. At sampled frame110/ticker109, six real
+callbacks completed six source and six absence checks, returning 380,928
+physical bytes (93 pages) with measured available pages421 ->514.
+16 cumulative actual callbacks/completions were recorded. A separate
+native source-style release and rebind fixture passed113 checks with
+8,617,984 exact synthetic bytes and true numeric ID reuse; see
+XBOX_TEXTURE_REBIND_QUALIFICATION.md.
+
+The original TV transition then advanced to a different real allocation
+failure: source texture6, 128x128 RGB8, 65,536 native bytes/16 pages,
+actual GL0x505, one free page, before any chunk. Source upload280/279
+and chunk86/85. The preceding transition burst consumed the measured
+512-page reserve; a small in-flight free-page snapshot is not the
+pre-command reserve. This is further actual source progression but not
+a playable level. The next private general reserve candidate is 768
+pages, with the same source eligibility, pressure check, callback and
+bounded cap. No direct backend deletion or quality reduction.
