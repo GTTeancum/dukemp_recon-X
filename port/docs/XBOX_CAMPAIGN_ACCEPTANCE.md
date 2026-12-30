@@ -38,3 +38,22 @@ issues, never count as normal campaign completion. Keep owner data,
 screens, physical memory receipts and actual save files private;
 source-only harness and documentation belong in Git. Do not use
 teleport/give/debug helpers or source-event injection to pass.
+
+The canonical plan SHA256 is
+fa34598216c71e6513c9703789bad3f3f30bdcc1400682ee83ca2b26a130e316.
+The evidence validator checks JSONL ordering, build identity, actual
+input transport and hashed receipt artifacts, event/observation order,
+objective counts, every playable map including the final map,
+genuine linked save/reload and credits/menu return. It is a validator
+of recorded evidence integrity, not a source of gameplay evidence.
+15 structural synthetic tests pass; the explicit fixture mode can
+never register a completed campaign. No actual route checkpoint has
+yet passed. Run:
+
+    python3 port/tests/test_xbox_campaign_validate.py
+    python3 port/tests/xbox_campaign_validate.py --plan private-plan.json \
+      --events private-evidence.jsonl --evidence-root private-run/
+
+Source event metadata alone does not establish an actual playable
+frame, rendered HUD or completed objective. Collect those observations
+independently and keep the original raw receipt artifacts private.
