@@ -1,0 +1,88 @@
+# Normal campaign: input, story and save evidence
+
+The required route is the canonical observational 80-row campaign plan. A
+normal launch uses the original entry, no launch map or no-sound diagnostic,
+and a fresh private test HDD. A diagnostic is not campaign acceptance.
+The generic collector retains raw standard source-log, HID, display, pool
+and frame artifacts; a loaded map or a keyboard event alone is not playable.
+
+## New Game and first world
+
+* Use the actual visible menu and real keyboard/controller. Original
+  `ui_hdl_mainmenu_e::handle_view_id_message` maps difficulty buttons
+  11/12/13 to New Game 0/1/2. `game_base_proc_t::cmd_new` starts the
+  original new episode; the first expected normal world is `e01_intro`.
+* Wait until the story is actually visible. `ui_window_e::handle_ui_event`
+  dispatches real key release as message 11; the visible original
+  `ui_hdl_security_cam_e` hides its story window on that message. Press
+  and release Enter once, then watch the actual film and source progress.
+  The upstream test inventory describes a story, Enter, film and first
+  level; its debug movement/arrival helpers are not acceptance controls.
+* The original Space shortcut only asks an actually active skippable
+  script to skip in non-demo game mode with a world. Prefer normal film
+  completion; if an actual skippable scene is visible, a real Space
+  keystroke is legitimate. Never issue game commands or force a map,
+  source flag, camera, player state or time to advance the campaign.
+* Observe actual `e01_intro` transition into `e01p01_a01`: standard source
+  load/allocate messages, actual rendered world/HUD and real control
+  response. Once the player is visibly controllable, one short left/right
+  press with captured before/after frames and confirmed guest input is a
+  useful first movement test. HUD script read or avatar spawn is not proof.
+* The route inventory's first playable map has no mandatory named objective
+  types, only its normal exit to `e01p01_a02`. Reach the visible exit using
+  ordinary movement and use; do not use game test placement/teleport or
+  console commands. Subsequent ordered objectives need actual evidence.
+
+## Ordinary controls
+
+Upstream `port/tests/play.py` has a literal keyboard reference, not a
+native test result: arrows left/right/up/down are PC CB/CD/C8/D0; LCtrl
+(jump) 1D, LAlt (attack) 38, Space (kick/film) 39, Z (pipe bomb) 2C,
+RCtrl (look) 9D, X (zoom) 2D, Esc 01, Enter 1C, F1 (help) 3B,
+F5 (save) 3F and F9 (quick load) 43. Actual configured bindings may differ;
+confirm in visible Options/Controls and through genuine gameplay. The
+original player interaction code uses a fresh Up action at an active,
+overlapping interactable; follow visible use hints. Only confirmed guest
+input events and actual visible game response constitute control evidence.
+
+## Durable save and resume
+
+1. Save only in an actual recordable playable world, with local player
+   input and without an active letterbox scene. The original `cmd_save`
+   rejects inappropriate times. Use a real F5 key (if configured).
+2. The actual name dialog accepts normal keyboard input and has a default
+   name. Select a fresh short test name and accept through its visible UI.
+   Original `save_map_state` logs a saving message *before* writing;
+   dialog close or that message is not a successful durable save by itself.
+3. The original save owner writes `save/<name>.sav` under the writable
+   test home `E:\DukeMP-port`; map-state files may also appear under
+   `state/`. Independently verify the exact test save exists, nonzero,
+   stable size and last-write time, and record its SHA-256 for the private
+   evidence. Do not parse, alter or distribute save bytes. If read-only
+   file evidence is unavailable, hold rather than invent a save receipt.
+4. Cleanly quit through original UI, preserve the actual test HDD, and
+   start the same binary/data again normally. Choose the same actual
+   named LOAD GAME card, not Delete or Replay. The original
+   `load_selected` invokes the actual saved-game path. A source log
+   of restoring the expected saved map, plus actual resumed world,
+   visible state and controls, is stronger than fresh map loading.
+   F9 alone is not sufficient: without a prior quicksave the source
+   may restart instead. Compare genuine before/after state and frames.
+5. Link same build/difficulty, actual save artifact SHA and prior save ID,
+   actual input and source observations in the validator. Do not accept
+   a new segment that was a reset or a different save. Repeat a fresh,
+   cold-resume test in Episode 8, comparing actual map/checkpoint, health,
+   ammo and objective state, then its next genuine transition. The final
+   route additionally requires actual credits and natural return to the menu.
+
+## Metadata feasibility and scope
+
+The pinned SDK implements `GetFileAttributesExA` as a genuine read-only
+file metadata query and `GetFileSizeEx`/`GetFileTime` on a real handle.
+An isolated metadata diagnostic may use the exact named test file on a
+quiescent copy of the test HDD; no formatting, writes or unrelated file
+scan. Reading its bytes solely to hash, if needed, is separate from
+parsing or exposing them. A host QCOW size/hash is not proof of a file's
+existence or contents. Current campaign evidence requires the genuine
+private save artifact and linked normal resume; no unverified storage
+claim can satisfy it. The first actual campaign run remains incomplete.

@@ -446,6 +446,85 @@ static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
 
 static int bytes_of(const port_sound_t *s) { return s->frames * s->channels * (int)sizeof(short); }
 
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_AUDIO_THREAD_TRACE)
+#include "xbox_audio_cache_split.h"
+extern "C" {
+alignas(16) volatile port_xbox_audio_cache_split_t duke_xbox_audio_cache_split_receipt={
+    {0x454b5544,0x54445541,0x31504c53,0x54504352},1,sizeof(port_xbox_audio_cache_split_t),
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+};
+}
+static uint32_t split_checked(uint64_t n,uint32_t &overflow) {
+    if(n>UINT32_MAX) {++overflow;return UINT32_MAX;}
+    return (uint32_t)n;
+}
+static uint64_t split_bytes(int frames,int channels,uint32_t &invalid) {
+    if(frames<0||channels<1||channels>2) {++invalid;return 0;}
+    return (uint64_t)(unsigned)frames*(unsigned)channels*sizeof(short);
+}
+// Source worker is the sole writer; the actual mixer lock is already held.
+// Operational counters describe current real metadata, not PCM contents.
+static void observe_audio_cache_split(bool force)
+{
+    static int last_kept=-1;
+    if(!force && kept==last_kept)return;
+    last_kept=kept;
+    uint64_t decoded_only=0,eligible=0,referenced=0,encoded=0,private_ring=0,under=0,largest_ref=0,largest_eligible=0;
+    uint32_t shared_count=0,wav_count=0,eligible_count=0,ref_count=0,under_count=0;
+    uint32_t voice_count=0,shared_voice=0,playing_shared=0,ring_voice=0,playing_ring=0,allocated_ring=0,invalid=0,overflow=0;
+    for(port_sound_t *s=sounds;s;s=s->next) {
+        if(s->file) {
+            if(s->size>0)encoded+=(unsigned)s->size;else ++invalid;
+        }
+        if(!s->all.data)continue;
+        ++shared_count;
+        const uint64_t bytes=split_bytes(s->frames,s->channels,invalid);
+        if(!s->file) {decoded_only+=bytes;++wav_count;}
+        else if(!s->voices) {
+            eligible+=bytes;++eligible_count;
+            if(bytes>largest_eligible)largest_eligible=bytes;
+        } else if(s->voices>0) {
+            referenced+=bytes;++ref_count;
+            if(bytes>largest_ref)largest_ref=bytes;
+            if(bytes<=(unsigned)LONG_STREAM) {under+=bytes;++under_count;}
+        } else ++invalid;
+    }
+    for(port_voice_t *v=voices;v;v=v->next) {
+        ++voice_count;
+        if(v->from==&v->own) {
+            ++ring_voice;if(v->playing)++playing_ring;
+            if(v->own.data) {
+                ++allocated_ring;
+                if(v->sound)private_ring+=split_bytes(v->own.room,v->sound->channels,invalid);
+                else ++invalid;
+            }
+        } else if(v->sound && v->from==&v->sound->all) {
+            ++shared_voice;if(v->playing)++playing_shared;
+        } else ++invalid;
+    }
+    volatile port_xbox_audio_cache_split_t &r=duke_xbox_audio_cache_split_receipt;
+    const uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);
+    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);
+    ++r.snapshots;
+    r.accounted=split_checked(decoded_only+eligible+referenced,overflow);
+    r.kept=kept>=0?(uint32_t)kept:0;
+    r.decoded_only=split_checked(decoded_only,overflow);r.eligible=split_checked(eligible,overflow);
+    r.referenced=split_checked(referenced,overflow);r.encoded_copy_bytes=split_checked(encoded,overflow);
+    r.private_ring_bytes=split_checked(private_ring,overflow);
+    r.shared_sound_count=shared_count;r.decoded_only_count=wav_count;r.eligible_count=eligible_count;r.referenced_count=ref_count;
+    r.voice_count=voice_count;r.shared_voice_count=shared_voice;r.playing_shared=playing_shared;
+    r.ring_voice_count=ring_voice;r.playing_ring=playing_ring;r.allocated_ring_count=allocated_ring;
+    r.ref_under_stream_bytes=split_checked(under,overflow);r.ref_under_count=under_count;
+    r.largest_ref=split_checked(largest_ref,overflow);r.largest_eligible=split_checked(largest_eligible,overflow);
+    r.invalid=invalid;r.overflow=overflow;
+    r.valid=kept>=0 && !invalid && !overflow && r.accounted==r.kept;
+    __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);
+}
+#define DUKE_CACHE_SPLIT(force) observe_audio_cache_split(force)
+#else
+#define DUKE_CACHE_SPLIT(force) ((void)0)
+#endif
+
 static void forget_data(port_sound_t *s)
 {
 	if (s->all.ogg)
@@ -613,6 +692,7 @@ static bool go_on()
 	DUKE_WORK_TRACE(WORK_LOCK_RETURN,1);
 	take();
 	port_voice_t *v = hungry();
+	DUKE_CACHE_SPLIT(v==0);
 	if (!v) {
 		SDL_UnlockAudioStream(output);
 		DUKE_WORK_TRACE(WORK_GO_FALSE,0);
@@ -649,6 +729,7 @@ static bool go_on()
 		d->start += d->count - (AHEAD + PIECE);
 		d->count = AHEAD + PIECE;
 	}
+	DUKE_CACHE_SPLIT(false);
 	SDL_UnlockAudioStream(output);
 	if (!ring && d->count >= s->length && d->ogg) {
 		ogg_close(d->ogg);

@@ -47,11 +47,20 @@ fi
 audio_trace_flag=""
 if [[ -n "${DUKEMP_XBOX_AUDIO_THREAD_TRACE:-}" ]]; then
     [[ "$DUKEMP_XBOX_AUDIO_THREAD_TRACE" == 1 ]] || { echo "invalid optional audio thread trace" >&2; exit 2; }
-    cp "$R/platform/xbox_audio_threads.h" "$O/src/"
+    cp "$R/platform/xbox_audio_threads.h" "$R/platform/xbox_audio_cache_split.h" "$O/src/"
     audio_trace_flag="-DDUKEMP_XBOX_AUDIO_THREAD_TRACE=1"
+fi
+sdk_audio_trace_rule=""
+if [[ -n "${DUKEMP_XBOX_SDL_AUDIO_THREAD_TRACE:-}" ]]; then
+    [[ "$DUKEMP_XBOX_SDL_AUDIO_THREAD_TRACE" == 1 ]] || { echo "invalid optional SDK playback trace" >&2; exit 2; }
+    names+=(xbox_sdl_audio_thread_trace)
+    cp "$R/platform/xbox_sdl_audio_thread_trace.h" "$O/src/"
+    python3 -I "$R/tools/prepare_xbox_sdl_audio_trace.py" "$NXDK_DIR" "$O/src/xbox_sdl_audio_trace.c"
+    sdk_audio_trace_rule="$O/src/xbox_sdl_audio_trace.obj: CFLAGS := -I$NXDK_DIR/lib/sdl/SDL2/src/audio"
 fi
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
+if [[ -n "$sdk_audio_trace_rule" ]]; then sources+=("$O/src/xbox_sdl_audio_trace.c"); fi
 cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h} "$O/src/"
 if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then
     [[ "$DUKEMP_XBOX_DIAGNOSTIC_MAP" =~ ^[a-z0-9_]{1,64}$ ]] || { echo "invalid explicit diagnostic map name" >&2; exit 2; }
@@ -75,6 +84,7 @@ NXDK_SDL = y
 $hid_make
 CXXFLAGS += $map_flag $hid_flag $audio_trace_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
+$sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
 LDFLAGS += $O/src/xbox_pdclib_malloc.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
