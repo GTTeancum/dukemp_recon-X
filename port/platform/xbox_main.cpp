@@ -184,8 +184,15 @@ int main(int argc, char **argv)
         duke_xbox_entry_receipt.stack_limit = limit;
         duke_xbox_entry_receipt.stack_local = stack_local;
         if (base > limit) duke_xbox_entry_receipt.stack_span = base - limit;
+#if defined(DUKEMP_XBOX_PRIMARY_STACK_1536_DIAG)
+        // Separately qualified 1.5 MiB test variant; require the actual kernel
+        // stack extent and local probe, preserving the ordinary 2 MiB default.
+        if (base <= stack_local || stack_local <= limit || base - limit < 1536u * 1024u)
+            return hold(1, "real main thread stack below required diagnostic 1536 KiB", ERROR_NOT_ENOUGH_MEMORY);
+#else
         if (base <= stack_local || stack_local <= limit || base - limit < 2u * 1024u * 1024u)
             return hold(1, "real main thread stack below required 2 MiB", ERROR_NOT_ENOUGH_MEMORY);
+#endif
     } else return hold(1, "thread/stack query failed", ERROR_INVALID_PARAMETER);
     publish(1, 0, 0, 0);
     // Exact NXDK CRT provides argc=0/argv={NULL}. Source cdl_init/cdl_param
