@@ -4,6 +4,11 @@
 #include <string.h>
 #include <hal/video.h>
 
+#ifndef DUKEMP_TEST_AV_PACK
+#error define DUKEMP_TEST_AV_PACK for the real composite or HDTV fixture cable
+#endif
+static_assert(DUKEMP_TEST_AV_PACK==AV_PACK_STANDARD||DUKEMP_TEST_AV_PACK==AV_PACK_HDTV,"fixture cable must be standard or HDTV");
+
 struct Cycle {
     uint32_t phase, hold, device, rate, format, channels, samples, size;
     uint32_t elapsed, callbacks, bytes, words, bad, closed, quit, paused;
@@ -55,7 +60,7 @@ int main() {
     Cycle r={};
     g_standard_av_sustain_receipt.encoder=XVideoGetEncoderSettings();
     g_standard_av_sustain_receipt.adapter=g_standard_av_sustain_receipt.encoder&VIDEO_ADAPTER_MASK;
-    if(g_standard_av_sustain_receipt.adapter!=AV_PACK_HDTV) hold(0,r,1);
+    if(g_standard_av_sustain_receipt.adapter!=DUKEMP_TEST_AV_PACK) hold(0,r,1);
     for(unsigned i=0;i<2;++i) {
         r={};
         SDL_AtomicSet(&calls,0);SDL_AtomicSet(&bytes,0);

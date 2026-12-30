@@ -272,10 +272,41 @@ No incorrect scalar callback, fabricated device completion or output-route
 fallback. This qualifies ownership and callback progression under that
 configuration, not analog audibility, physical-console audio or exact sample
 rate. Digital output is deliberately unsupported. The earlier composite
-test qualified the historical clean standard-route owner; repeat with this
-exact all-pack generator before broader release qualification.
+test qualified the historical clean standard-route owner; the separate
+repeat with this exact all-pack generator is documented below.
 
 The normal game's later reset is traced to an explicit GL1 compatibility
 adapter abort on the main thread, after 282 completed texture uploads.
 The exact reason is still under investigation; no audio or emulator
 attribution is established. First playable level and campaign unverified.
+
+
+## Actual native composite repeat and reproducible fixtures (08:08 ET)
+
+The exact same clean production analog-only HAL object was linked into the
+independent composite fixture (actual SDK adapter1). The two genuine
+cycles passed: 280 callbacks / 1,146,880 bytes in 3,020 guest ms; 195
+callbacks / 798,720 bytes in 3,012 guest ms. Actual SDL posts478, completed
+waits476, four released buffers, two destroyed semaphores, no bad app
+callback, both actual pause/close/quit. Together with HDTV this qualifies
+real callback and lifecycle ownership on the two tested native AV profiles;
+digital output is deliberately unsupported. No acoustic, pitch, hardware
+console or precise sample-rate claim.
+
+Rebuild either independent fixture using the production generator:
+
+```sh
+port/tests/build_xbox_analog_only_sustain.sh NXDK LLVM_BIN composite NEW_OUT
+port/tests/build_xbox_analog_only_sustain.sh NXDK LLVM_BIN hdtv NEW_OUT
+```
+
+Both fixture configurations compiled and linked with exact exclusive HAL
+and SDK SDL driver owners; the clean generated HAL SHA256 for both is
+`b0cbc5df7f6fe1628f98dda04429f630802e5c09891d028b8469f7b93d9659d9`.
+The actual cable gate uses the source SDK adapter, not a fabricated setting.
+The fixture requires both real 3,000+ ms cycles, at least 120 app callbacks
+each, exact scalar size, pause, close and subsystem quit. No game data or
+music is required. The parametrized reproducible build is link-qualified;
+actual native results above used its equivalent individually gated fixture
+sources. The remaining normal game blocker is separately documented as
+the shared renderer's temporary texture conversion allocation failure.
