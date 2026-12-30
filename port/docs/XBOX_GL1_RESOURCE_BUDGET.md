@@ -168,3 +168,25 @@ run natively; the baseline adapter is the preceding source revision
 (216e1543bd660960727e7ac374389f00352048fa). This does not yet verify
 the first playable game level or a complete campaign. V33 normal game
 rerun is required before claiming the V32 allocation failure resolved.
+
+## Actual next allocation boundary (V34, 08:22 ET)
+
+The normal V33 game reached the original story and TV transition through
+genuine input. The failed conversion allocation hold changed to the
+existing texture upload/release abort, with 83/83 previously observed
+chunked uploads and 282/282 previously observed total source uploads.
+V34 persisted the numeric resource and chunk owners at that exact abort:
+source texture name95, level0, 512x512, original RGB unsigned-byte source
+786,432 bytes, native RGB8 (4 bytes per pixel), exact full storage payload
+1,048,576 bytes. Actual GL error 0x0505 (GL_OUT_OF_MEMORY) in the real
+storage call before any conversion chunk was submitted; source upload
+attempt285/completed284, chunk attempt85/completed84. Both actual before
+and after-storage physical snapshots were **five free pages**. The new
+4 KiB conversion workspace remained bounded and did not allocate full
+scratch. Native 256-page persistent storage is still required. At least
+251 additional free pages and a suitable contiguous allocation are
+needed at that exact point.
+
+The next work is source-owned renderer/cache lifetime and platform
+allocation efficiency, not changing resolution, detail, format or
+skipping the texture. No first playable map or full campaign yet.
