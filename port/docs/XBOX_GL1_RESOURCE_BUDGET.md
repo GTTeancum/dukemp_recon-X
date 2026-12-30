@@ -308,3 +308,29 @@ retirement and real rebind prerequisites; the optional generalized
 reserve is still a candidate for native level/campaign qualification,
 not a claim of complete game acceptance. Original game data remains
 user supplied and private.
+
+## V41 actual further TV render progression (08:55 ET)
+
+The generic 1024-page reserve, same real source-owned LRU callback,
+size-optimized hybrid core and independently qualified 256 KiB app
+playback stack reached a genuinely later native render boundary.
+The formerly failing 512x512 BGRA-to-RGBA8 1 MiB storage request
+completed: actual chunk87/87, name5, all 256 chunks, zero GL error,
+free pages414 ->158 (actual 256-page backing). Additional original
+source renderer activity reached 150 actual presents and 351 successful
+logical source uploads (V40 stopped at286). The original TV UI command
+at source serial568 is still the last observed source log; this is not
+first playable level evidence.
+
+53 actual cold source-owner frees completed. The final valid sampled
+source cohort had 622 image items, 565 unloaded, 57 live referenced,
+29 dependent/noneligible, strict CPU-retained28/6,819,840 resident bytes,
+zero current-ticker cold. Total measured live source texture backing
+8,720,384 bytes. New exact failing allocation: name26 level0 256x256
+RGB-to-RGB8, 262,144 native bytes (64 pages), actual free24 pages,
+GL0x505 before any chunk; source352 attempts/351 completed.
+At least 40 additional free pages and suitable contiguous storage
+remain required. No further cold source owners could be reclaimed at
+the observed final boundary. The next independent work concerns
+legitimate port memory ownership and actual draw-use qualification,
+not quality reduction or eviction of currently protected textures.
