@@ -30,14 +30,20 @@ alignas(16) volatile display_receipt_t duke_xbox_display_receipt={
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 };
 }
-uint32_t port_xbox_gl1_free_pages()
+bool port_xbox_gl1_query_free_pages(uint32_t &out)
 {
     MM_STATISTICS stats;
     memset(&stats,0,sizeof(stats));
     stats.Length=sizeof(stats);
     if (!NT_SUCCESS(MmQueryStatistics(&stats)) ||
-        !stats.TotalPhysicalPages || stats.AvailablePages>stats.TotalPhysicalPages) return 0;
-    return stats.AvailablePages;
+        !stats.TotalPhysicalPages || stats.AvailablePages>stats.TotalPhysicalPages) return false;
+    out=stats.AvailablePages;
+    return true;
+}
+uint32_t port_xbox_gl1_free_pages()
+{
+    uint32_t pages=0;
+    return port_xbox_gl1_query_free_pages(pages)?pages:0;
 }
 static uint32_t before_mode,after_mode,at_present;
 static void publish(uint32_t status, GLenum error, const port_xbox_gl1_buffer_t *submitted,

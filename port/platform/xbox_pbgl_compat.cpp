@@ -6,6 +6,9 @@
 #include "xbox_gl1_resource_receipt.h"
 #include "xbox_gl1_pixel_math.h"
 #include <windows.h>
+#if defined(DUKEMP_XBOX_STAGE_PRESSURE)
+#include <xboxkrnl/xboxkrnl.h>
+#endif
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glext.h>
 #include <pbgl.h>
@@ -24,6 +27,20 @@ alignas(16) volatile resource_receipt_t duke_xbox_resource_receipt={
 };
 }
 
+#if defined(DUKEMP_XBOX_STAGE_PRESSURE)
+// Source pressure retirement of the disposable staging owner after the
+// existing GPU fence. This is not a texture allocation success receipt.
+struct stage_trim_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,attempts,retired,
+             texture_id,minimum_pages,stage_bytes,stage_physical,free_before,free_after;
+};
+static_assert(sizeof(stage_trim_receipt_t)==64,"stage trim receipt ABI");
+extern "C" {
+alignas(16) volatile stage_trim_receipt_t duke_xbox_stage_trim_receipt={
+    {0x454b5544,0x4d495254,0x314c4758,0x54504352},1,sizeof(stage_trim_receipt_t),0,0,0,0,0,0,0,0,0,0
+};
+}
+#endif
 namespace {
 uint32_t receipt_sequence,attempts,completed,staging_peak,staging_allocations;
 void start_receipt() {
@@ -90,6 +107,35 @@ array_t arrays[7]; // vertex, normal, color, four texture coordinates
 unsigned client_unit, server_unit;
 unsigned char *arena;
 size_t arena_size;
+void drop_stage_after_finish() {
+    if (arena) pbgl_free(arena);
+    arena = nullptr;
+    arena_size=0;
+    stage_receipt(0,false);
+}
+#if defined(DUKEMP_XBOX_STAGE_PRESSURE)
+uint32_t stage_owned_bytes() {
+    if(!arena||!arena_size||((uintptr_t)arena&4095u))return 0;
+    SIZE_T actual=MmQueryAllocationSize(arena);
+    if(actual<arena_size||actual>64u*1024u*1024u||(actual&4095u))return 0;
+    return (uint32_t)actual;
+}
+uint32_t stage_trim_sequence,stage_trim_attempts,stage_trim_retired;
+void stage_trim_publish(uint32_t status,GLuint id,uint32_t need,uint32_t bytes,
+                        uint32_t physical,uint32_t before,uint32_t after) {
+    __atomic_store_n(&duke_xbox_stage_trim_receipt.sequence,++stage_trim_sequence,__ATOMIC_SEQ_CST);
+    duke_xbox_stage_trim_receipt.status=status;
+    duke_xbox_stage_trim_receipt.attempts=stage_trim_attempts;
+    duke_xbox_stage_trim_receipt.retired=stage_trim_retired;
+    duke_xbox_stage_trim_receipt.texture_id=id;
+    duke_xbox_stage_trim_receipt.minimum_pages=need;
+    duke_xbox_stage_trim_receipt.stage_bytes=bytes;
+    duke_xbox_stage_trim_receipt.stage_physical=physical;
+    duke_xbox_stage_trim_receipt.free_before=before;
+    duke_xbox_stage_trim_receipt.free_after=after;
+    __atomic_store_n(&duke_xbox_stage_trim_receipt.sequence,++stage_trim_sequence,__ATOMIC_RELEASE);
+}
+#endif
 GLuint bound[4];
 struct texture_t { GLuint name; GLint internal; GLsizei base_width,base_height; bool expected_mips; texture_t *next; };
 texture_t *textures;
@@ -136,10 +182,7 @@ void stage(unsigned first, unsigned count) {
     glFinish();
     checked("prior draw completion");
     if (bytes > arena_size) {
-        if (arena) pbgl_free(arena);
-        arena = nullptr;
-        arena_size=0;
-        stage_receipt(0,false);
+        drop_stage_after_finish();
         arena = (unsigned char *)pbgl_alloc(bytes);
         if (!arena) hold("contiguous vertex allocation");
         arena_size = bytes;
@@ -224,6 +267,28 @@ pixel_plan_t plan_pixels(GLint internal,GLsizei w,GLsizei h,GLenum fmt,GLenum ty
 void convert_into(const pixel_plan_t &p,GLint internal,unsigned char *out,const unsigned char *data,size_t n) {
     port_xbox_gl1_convert_pixels({p.components,p.bgr,p.deep,p.rgba4,p.rgb5,internal==GL_RGB8},out,data,n);
 }
+#if defined(DUKEMP_XBOX_STAGE_PRESSURE)
+void trim_stage_for_new_image(const texture_t &t,GLint level,const pixel_plan_t &p) {
+    // Act only on fresh source level-zero backing and a physical deficit
+    // for even the unchanged native base storage.
+    if(level||t.internal||!arena||!arena_size||!p.n||!p.bytespp||
+       p.n>UINT32_MAX/p.bytespp)return;
+    uint32_t base=(uint32_t)(p.n*p.bytespp);
+    uint32_t need=base/4096u+(base%4096u!=0),before=0,after=0;
+    if(!port_xbox_gl1_query_free_pages(before)||before>=need)return;
+    ++stage_trim_attempts;
+    uint32_t bytes=(uint32_t)arena_size,physical=stage_owned_bytes();
+    if(!physical) {
+        stage_trim_publish(3,t.name,need,bytes,0,before,0);
+        return; // No unproved release. Original image path remains intact.
+    }
+    stage_trim_publish(1,t.name,need,bytes,physical,before,0);
+    drop_stage_after_finish();
+    ++stage_trim_retired;
+    bool measured=port_xbox_gl1_query_free_pages(after);
+    stage_trim_publish(measured?2u:4u,t.name,need,bytes,physical,before,after);
+}
+#endif
 pixels_t convert(const pixel_plan_t &p,GLint internal,const void *data) {
     if(!p.scratch_bytes)return {data,nullptr,p.native_type,p.source_bytes,0,false};
     const size_t scratch_bytes=p.scratch_bytes,source_bytes=p.source_bytes;
@@ -356,9 +421,7 @@ void port_xbox_gl1_reset_clients() {
 }
 void port_xbox_gl1_release_clients() {
     glFinish();
-    if (arena) pbgl_free(arena);
-    arena = nullptr; arena_size = 0;
-    stage_receipt(0,false);
+    drop_stage_after_finish();
     while (textures) forget(textures->name);
     port_xbox_gl1_reset_clients();
 }
@@ -447,6 +510,9 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
         hold("complete mip chain exceeds pinned backend storage");
     glFinish(); checked("prior texture use");
     pixel_plan_t p=plan_pixels(internal,w,h,fmt,type,data);
+#if defined(DUKEMP_XBOX_STAGE_PRESSURE)
+    trim_stage_for_new_image(*t,level,p);
+#endif
     GLsizei mw=0,mh=0;
     bool exact=level==0||(mip_extent(*t,level,mw,mh)&&w==mw&&h==mh);
     if(exact&&chunk_allowed(p)) {

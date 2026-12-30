@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "why": "Optional exact contiguous same-lifetime ZIP inode and private metadata owner. Ordinary source mount, reference, and entry semantics unchanged. No independent tail allocation/free.",
+      "edits": [
+        [
+          "src/prism3d/vfs.cpp",
+          "vfs_inode *vfs_new_inode()\n{\n\tvfs_inode *n = (vfs_inode *)mem_sys_alloc(sizeof(vfs_inode));\n\n\tn->refs = 1;\n\tn->links = 0;\n\tn->mount = 0;\n\tn->mode = 0;\n\tn->ops = 0;\n\tn->priv = 0;\n\treturn n;\n}\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_COMPACT_ZIP_INODE)\n#include \"xbox_vfs_inode_owner.h\"\n#endif\nvfs_inode *vfs_new_inode()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_COMPACT_ZIP_INODE)\n    vfs_inode *n=port_xbox_vfs_inode_alloc(0);\n    if(!n){error(\"<vfs> inode allocation failed\");abort();}\n    return n;\n#else\n\tvfs_inode *n = (vfs_inode *)mem_sys_alloc(sizeof(vfs_inode));\n\n\tn->refs = 1;\n\tn->links = 0;\n\tn->mount = 0;\n\tn->mode = 0;\n\tn->ops = 0;\n\tn->priv = 0;\n\treturn n;\n#endif\n}\n"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "static void zip_release(vfs_inode *n)\n{\n\tmem_sys_free(n->priv);\n\tvfs_free_inode(n);\n}\n",
+          "#include \"xbox_zip_compact_measure.inc\"\nstatic void zip_release(vfs_inode *n)\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_COMPACT_ZIP_INODE)\n    zip_compact_begin();unsigned bytes=0;\n    if(!n||n->refs>0||!zip_compact_size(n,bytes)){\n        zip_compact_bad();zip_compact_end();error(\"<zipfs> contiguous inode release invalid\");abort();\n    }\n    vfs_free_inode(n);\n    zip_compact_retire(bytes);\n#else\n\tmem_sys_free(n->priv);\n\tvfs_free_inode(n);\n#endif\n}\n"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "static vfs_inode *zip_new_inode(const zip_central_t *h)\n{\n\tvfs_inode *n = vfs_new_inode();\n\tzip_entry_t *e;\n\n\tn->ops = &zipfs_ops;\n\te = (zip_entry_t *)mem_sys_alloc(sizeof(zip_entry_t));\n\tn->priv = e;\n\tif (h) {\n\t\te->method = GET16(h->method);\n\t\te->packed_size = GET32(h->packed_size);\n\t\te->size = GET32(h->size);\n\t\te->offset = GET32(h->offset);\n\t\te->data = 0;\n\t}\n\treturn n;\n}\n",
+          "static vfs_inode *zip_new_inode(const zip_central_t *h)\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_COMPACT_ZIP_INODE)\n    vfs_inode *n=port_xbox_vfs_inode_alloc(sizeof(zip_entry_t));\n    if(!n){error(\"<zipfs> contiguous inode allocation failed\");abort();}\n    zip_entry_t *e;\n    n->ops=&zipfs_ops;\n    e=(zip_entry_t*)port_xbox_vfs_zip_tail(n);\n#else\n\tvfs_inode *n = vfs_new_inode();\n\tzip_entry_t *e;\n\n\tn->ops = &zipfs_ops;\n\te = (zip_entry_t *)mem_sys_alloc(sizeof(zip_entry_t));\n#endif\n\tn->priv = e;\n\tif (h) {\n\t\te->method = GET16(h->method);\n\t\te->packed_size = GET32(h->packed_size);\n\t\te->size = GET32(h->size);\n\t\te->offset = GET32(h->offset);\n\t\te->data = 0;\n\t}\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_COMPACT_ZIP_INODE)\n    zip_compact_create(n);\n#endif\n\treturn n;\n}\n"
+        ]
+      ]
+    }
+  ]
+}

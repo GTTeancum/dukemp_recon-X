@@ -444,3 +444,37 @@ explicit standalone draw-marker owner only when the core option is on.
 The marked receipt is ABI v3, 176 bytes; the ZIP aggregate is 60 bytes,
 two identical reads with begins=ends and active=bad=0. No game asset
 paths, file contents or arbitrary heap traversals are reported.
+
+## Actual disposable vertex staging retirement (09:23 ET)
+
+The independent native synthetic fixture passed all 14 checks.
+A 58,320-byte staged vertex array occupied 61,440 physical bytes;
+a real fenced retirement restored exactly 15 pages (14,370 to 14,385).
+A different real 256x256 RGBA8 texture then consumed 64 pages. Smaller
+array and indexed draws restaged in a single page, preserving four
+exact numeric red/green/blue GPU readback results. Actual texture
+deletion restored 65 pages, final staging retirement one, followed by
+ordinary display close.
+
+Normal V45 independently exercised the shared staging owner at actual
+source pressure after the existing checked glFinish. A fresh level0
+texture27 needed 16 pages; 6 were available. The real source retired
+58,336 staged bytes / 61,440 physical bytes, measured 6 -> 21 free
+pages, and the subsequent 128x128 image completed all 16 chunks with
+no GL error. A later distinct 128x64 RGBA texture needed 32,768 bytes
+(8 pages) with no free pages before the attempt, and failed GL0x505;
+the staging owner was already absent, no further retirement claimed.
+The run reached 337 successful logical uploads and 164 presents and
+was not first playable.
+
+Reproduce the detached fixture with
+`port/tests/build_xbox_gl1_stage_smoke.sh NXDK PBGL LLVM_BIN NEW_OUT`.
+The fresh source builder passes the exact texture-owner link check.
+The optional game step `DUKEMP_XBOX_STAGE_PRESSURE=1` calls the same
+general disposable staging owner only on a genuine base-storage
+physical deficit, never inside a subimage or existing texture owner.
+Shared free-page query reports genuine success separately from zero
+available pages. Original texture dimensions, actual GL upload,
+errors, active array registrations and next real restaging are
+unchanged. The normal fresh build with both this option and the
+qualified PBKit candidate passed all existing owner-map verifiers.
