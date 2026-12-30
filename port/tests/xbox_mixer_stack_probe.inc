@@ -157,7 +157,7 @@ static bool selector_controls(volatile receipt_t &r) {
         }
         ++r.selector_checks;return true;
     };
-    if(!test(0,0,0,&request,&device,512u<<10) ||
+    if(!test(0,0,0,&request,&device,256u<<10) ||
        !test(64u<<10,0,0,&request,&device,64u<<10) ||
        !test(2u<<20,0,0,&request,&device,2u<<20) ||
        !test(0,1,0,&request,&device,0) ||
@@ -224,11 +224,11 @@ int main() {
         if(ok)++r.checks;else r.hold=2;
     }
     if(ok) {
-        ok=cycle(r.row[0],2u<<20);
+        ok=cycle(r.row[0],512u<<10);
         if(ok)++r.checks;else r.hold=3;
     }
     if(ok) {
-        ok=cycle(r.row[1],512u<<10);
+        ok=cycle(r.row[1],256u<<10);
         if(ok)++r.checks;else r.hold=4;
     }
     // Keep failed or timed-out worker-owned state intact for diagnosis.

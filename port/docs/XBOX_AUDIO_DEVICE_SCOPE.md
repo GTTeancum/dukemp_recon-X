@@ -310,3 +310,43 @@ music is required. The parametrized reproducible build is link-qualified;
 actual native results above used its equivalent individually gated fixture
 sources. The remaining normal game blocker is separately documented as
 the shared renderer's temporary texture conversion allocation failure.
+
+## Independently scoped app playback stack candidate (08:45 ET)
+
+The exact existing app mixer was tested on real explicitly created
+512 KiB and 256 KiB workers, using the same synthetic nonmusical scalar
+fixture, not actual game audio. Both actual native workers completed
+1,345 checks, 40 real callbacks / 40,960 frames / 81,920 scalar
+comparisons. The actual stack bounds matched requested sizes, with
+sampled local marker 5,276 bytes below the top in both (the candidate
+sampled margin was 256,868 bytes). All 21 existing selector controls
+passed for the unchanged production selector. Actual physical pages
+15580 ->15452 ->15580 on the 512 KiB worker, and
+15580 ->15516 ->15580 on the 256 KiB worker: exactly 64 fewer live
+stack pages in this isolated test. The candidate is not yet production;
+independent actual analog-only SDL device open/play/close/reopen with
+the exact app-owned 256 KiB selector is required. Other callbacks,
+streams, capture, and existing nonzero stacks remain unchanged.
+
+## Actual app-owned 256 KiB playback stack (08:48 ET)
+
+The exact existing native SDL2 app mix callback used the narrowed
+selector and the same clean analog-only HAL. Actual HDTV adapter4:
+two real app playback cycles completed 288 and 355 callbacks over
+3,018 and 3,009 guest ms, 294,912 and 363,520 actual frames,
+respectively; every returned callback's semaphore post was drained.
+Both real workers used the exact 262,144-byte kernel stack and each
+sampled margin was 256,884 bytes. SDL reported actual pause, close,
+subsystem quit, and second real open. Actual driver 645 posts, 643
+completed waits, four buffer releases, two destroyed semaphores.
+Both cycles' available pages 15584 ->15518 ->15584 (device plus
+worker). The prior controlled CPU fixture independently establishes
+the 64-page reduction from the 512 KiB worker; do not attribute the
+whole combined device footprint to stack alone.
+
+The production selector now returns 256 KiB only for the actual
+known app-owned exact callback, signed16 stereo 48 kHz and 1024
+frames without a conversion stream; all other owners and existing
+explicit stack choices remain untouched. Digital output remains
+inactive. No physical audible, ideal cadence, or exact pitch claim.
+Normal gameplay test remains separate.

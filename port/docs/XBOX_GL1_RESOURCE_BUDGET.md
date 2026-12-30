@@ -249,3 +249,22 @@ pre-command reserve. This is further actual source progression but not
 a playable level. The next private general reserve candidate is 768
 pages, with the same source eligibility, pressure check, callback and
 bounded cap. No direct backend deletion or quality reduction.
+
+## Actual reserve and code footprint follow-up (08:44 ET)
+
+V38 used a general 768-page pressure reserve with the unchanged original
+source-owned cold LRU callback and bounded cap. It completed 43 actual
+source-owned frees/identity checks/absence checks. The final pre-command
+frame had 750 free pages and no remaining strict cold candidates;
+the subsequent actual TV burst completed another source upload beyond
+V37 and then failed a distinct 512x512 BGRA-to-RGBA8 native 1 MiB
+storage request with 221 pages free, GL0x505 before chunks.
+
+V39 retained the same source policy and independently built the known
+size-optimized hybrid C++ core, preserving original constructor-bearing
+O0 units and the exact source overlays. PE SizeOfImage decreased
+5,963,776 to 5,758,976 bytes (50 mapped pages). The actual early native
+source run had roughly 49 more free pages at matching early stage;
+the final same 512x512 storage request failed with 246 free pages.
+At least ten additional pages and suitable contiguous storage are still
+required in that run. No first playable level or campaign claim.
