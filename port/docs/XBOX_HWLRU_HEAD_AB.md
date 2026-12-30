@@ -56,3 +56,19 @@ retains all 93 global/undefined symbols. V53 archive order unchanged,
 only `023_memory.cpp.obj` replaced of 63 members. The existing strict
 renderer postcondition is unchanged. Actual ordinary V53 gameplay test
 is underway; first controllable level is not yet verified.
+
+## V53 ordinary source fix progression (10:19 ET)
+
+The narrow correction passed the previously failing normal renderer
+transition. Original first campaign map connection and real avatar
+spawn reached source serials 674–682: source spawn request, original
+player script, connection/spawn ACK, actual entity found and avatar
+spawned before camera attachment. All 96 sampled original reclaim
+callbacks completed, 227 real presents and 445 completed texture
+uploads. No prior fatal reclaim receipt appeared. Last sampled free
+pages were170; that sample is not a current fault-time allocation.
+The bounded monitor stopped with source serial682 unchanged for120s;
+camera/WM/HUD attachment and actual controlled movement were not
+verified. The cause is not established. A second unmodified binary
+launch will observe the running guest instruction pointer at a stable
+hold, without changing source flow or replaying a later routine.
