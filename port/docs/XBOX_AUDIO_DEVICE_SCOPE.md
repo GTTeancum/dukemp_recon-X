@@ -224,3 +224,34 @@ This is actual sustained native callback and lifetime ownership proof, not
 an assertion about analog sound audibility/pitch, real-world physical Xbox
 or other output adapters. Full game qualification and a clean production
 owner without diagnostic traces are separate. No quality or media changes.
+
+## Clean normal HAL owner (actual native qualification 07:48 ET)
+
+The clean, non-instrumented pinned HAL source generator
+`port/tools/prepare_xbox_hal_audio.py` preserves the six original public
+HAL symbols and is explicitly linked as a single owner in the target build.
+The original standard AV selection and verified ordinary descriptor
+retirement, synchronization, genuine completion credits and connected ISR
+lifetime remain. No test metadata or test app code enters normal game links.
+Other AV packs retain dual-output operation; they are **not yet qualified**
+by the standard-route test. Do not infer an analog cable from unrelated
+saved configuration or force an endpoint silently.
+
+Independent actual clean native sustained fixture with exact original
+app callback/SDL driver semantics passed both real standard AV cycles:
+191 callbacks / 782,336 bytes in 3,011 guest ms and 205 callbacks /
+839,680 bytes in 3,016 guest ms; actual pause, close, subsystem quit and
+reopen verified, exact scalar checks, no bad callback size. Actual SDL
+driver posted 399 times, 397 completed waits, four real buffers released
+and two semaphores destroyed. This confirms removing HAL diagnostic metadata
+did not regress the verified real callback/close progression. No physical
+audio output or exact rate claim.
+
+Actual V29 full game diagnostic with the verified ring trace owner reached a
+real normal title, sustained thousands of real game mixer callbacks and
+existing source cache eligibility/reclamation, then genuine normal intro
+past the prior HUD reset. Real 3D story rendered (Press Any Key), genuine
+USB Return issued, then original TV intro script UI command at serial568.
+The guest reinitialized before the first playable level. Low physical and
+internal pool budgets remain a separate game port problem; no audio
+completion failure attributed to that reset without evidence.
