@@ -48,6 +48,31 @@ def piece(t, first, where):
     return t[i:e] + '\n'
 
 
+def xbox_granny_noexcept(text, get):
+    # Closed static Xbox source, with one actual allocation-failure throw
+    # represented explicitly below. Changes to the source require a new audit.
+    def once(f, old, new):
+        t = get(f)
+        if t.count(old) != 1: raise SystemExit(f'Xbox Granny source changed: {f}: {old!r}')
+        text[f] = t.replace(old,new)
+    h='src/granny/session.h'; t=get(h)
+    m=list(re.finditer(r'(?m)^\t~session\(\);[^\n]*\n',t))
+    if len(m)!=1: raise SystemExit('Xbox Granny destructor declaration changed')
+    i=m[0].end(); text[h]=t[:i]+'\tbool HasRequiredCollections() const { return Textures.GetPointer() && Meshes.GetPointer() && Animations.GetPointer(); }\n'+t[i:]
+    f='src/granny/session.cpp'
+    once(f,'\t\tthrow GrannyOutOfMemory;','\t\treturn;  // caller observes actual partial collection allocation and cleans up')
+    once(f,'session::~session()\n{\n','session::~session()\n{\n\tif (!HasRequiredCollections()) return;  // member destructors still run, as for failed construction\n')
+    f='src/granny/granny.cpp'
+    old='\t\tif (!AddHandle(Sessions, *Granny, Session)) {'
+    once(f,old,'\t\tif (!Session->HasRequiredCollections()) {\n\t\t\tdelete Session;\n\t\t\treturn Call.End(GrannyUnknownError);  // original failed-constructor catch result\n\t\t}\n'+old)
+    for f,count in [('src/granny/granny.cpp',81),('src/granny/callback_read_stream.cpp',3),('src/granny/callback_file_system.cpp',1),('src/granny/session.cpp',1)]:
+        t=get(f)
+        t,n=re.subn(r'(?m)^([ \t]*)try \{$',r'\1if (true) {',t)
+        t,k=re.subn(r'(?m)^([ \t]*)\} catch \(\.\.\.\) \{$',r'\1} else {',t)
+        if n!=count or k!=count: raise SystemExit(f'Xbox Granny closed-world exception scope changed: {f}: {n}/{k}, expected {count}')
+        text[f]=t
+
+
 def main():
     out = Path(sys.argv[1]).resolve(); text, log, whole = {}, [], set()
     get = lambda f: text.get(f) or (near().parent if f.startswith('near/') else ROOT).joinpath(f).read_text(encoding='latin1').replace('\r\n', '\n')  # near/...: a function that waits there for its place in src/
@@ -98,10 +123,12 @@ def main():
         if not i: raise SystemExit(f'port/drafts.json: no line "{d["before"]}" in {u}')
         text[u] = t[:i] + f'// from {f}\n'.replace('//', '/*' if u.endswith('.c') else '//').replace('\n', ' */\n' if u.endswith('.c') else '\n') + x + t[i:]
     for x in sys.argv[2:]:
+        if x == "--xbox-granny-noexcept": continue
         for c in json.loads(Path(x).read_text(encoding='utf8'))['changes']:
             for f, old, new, *k in c['edits']:
                 if get(f).count(old) != (k or [1])[0]: raise SystemExit(f'{x}: {get(f).count(old)} times in {f}: {old}')
                 text[f] = get(f).replace(old, new)
+    if "--xbox-granny-noexcept" in sys.argv[2:]: xbox_granny_noexcept(text,get)
     for f in text:  # port/include/prelude.h
         if f.endswith(('.cpp', '.h')): text[f] = text[f].replace('(__int64)', '(port_int64)')
     roots = []; headers = not (out / 'headers.stamp').exists()

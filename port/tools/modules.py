@@ -41,8 +41,13 @@ HEAD = """#ifdef _WIN32
 #endif"""
 
 
-def units():
+def units(xbox=False):
     new = {l.split()[0]: l.split()[1] for l in (ROOT / 'port/replaced.txt').read_text().splitlines() if l and l[0] != '#'}
+    if xbox:
+        for u in ('src/gl/gl_dll.cpp', 'src/gl/gl.cpp', 'src/gl/gl_read.cpp'):
+            if new.get(u) != 'port/platform/render.cpp':
+                raise SystemExit(f'Unexpected original Xbox GL replacement map: {u}')
+            del new[u]
     for m, c in json.loads((ROOT / 'config/link.json').read_text()).items():
         if not isinstance(c, dict): continue
         l = []
@@ -191,5 +196,6 @@ def table(out, tools, libs):
 if __name__ == '__main__':
     a = sys.argv[1:]
     if a[0] == 'units': units()
+    elif a[0] == 'units-xbox': units(True)
     elif a[0] == 'isolate': isolate(a[1], a[2], a[3], a[4:])
     else: table(a[1], a[2], a[3:])

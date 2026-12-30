@@ -18,6 +18,7 @@ cmake -S port -B /private/core -G Ninja \
   -DDUKEMP_NXDK_DIR=/absolute/nxdk \
   -DDUKEMP_LLVM_DIR=/absolute/llvm/bin \
   -DDUKEMP_NXDK_COFF_OBJCOPY=/usr/bin/objcopy \
+  -DDUKEMP_FFC_DIR=/absolute/ffc \
   -DCMAKE_BUILD_TYPE=Release
 cmake --build /private/core --target xbox_core
 ```
@@ -63,8 +64,45 @@ The shared legacy CRT aliases and correct original i386 fastcall
 trampoline signatures are source-level target compatibility changes;
 missing functionality is never replaced with success placeholders. The
 new Xbox main/optional platform source preserves genuine entry order but
-is not yet linked with all game modules. Granny exceptions and skmod,
-real decimal parsing, actual graphical/audio/input backends, final
-linking and normal game start remain open. Nothing here proves a native
+is not yet linked with all game modules. Actual graphical/audio/input backends, final linking and normal game start remain open. Nothing here proves a native
 game menu or level. Game data, generated objects, binaries and firmware
 must stay out of Git.
+
+
+## Shared numeric owner and experimental Granny archive build
+
+The actual NXDK floating decimal conversion stubs cannot parse game data.
+The Xbox-only prelude redirects decimal and the six real float-scan
+calls through one shared source owner, using the external MIT
+[ffc.h](https://github.com/kolemannix/ffc.h) release v26.12.01,
+commit 7ded1cc961cc725b8cf9dfe0d0762a562716e9d0; CMake checks the exact
+header SHA256 efadfb5acdd4c25132ed371f95e933bd4a951f092adf0db3b7a355055ebc669c.
+No dependency vendoring. Scope is the known C-locale decimal/inf/nan
+and actual scan grammar, not a claim of all libc formats. The seven
+ordinary core archives rebuilt from scratch; actual original textpars
+and game_track objects reference port_xbox_strtod and port_xbox_sscanf.
+The forced prelude dependency is explicit because the incremental
+Generic COFF build otherwise retained stale objects. Native decimal
+owner isolated tests v1 and reproducible v2 passed 7 actual checks each. The complete game parser
+has not been exercised on Xbox.
+
+The explicitly opt-in DUKEMP_XBOX_GRANNY_NOEXCEPT source overlay models
+the sole original explicit C++ throw as actual partial allocation
+failure, returns the original catch's error, preserves reverse member
+destruction and does not publish a failed session. Only the audited
+closed-world Xbox source has the adaptation (86 original catch-all
+pairs, sole explicit allocation failure, known static callbacks). Host
+exception behavior remains unchanged. This is not an implementation of
+general C++ exceptions, and it must not be enabled in normal gameplay
+until the actual success/failure allocation lifetime fixture passes.
+The ordinary SDK C header requirements force Xbox C11 for the 18 C
+units; host remains GNU89. An actual opt-in build created nine archives,
+590 ordered units (previous 502 + original Granny86 + skmod2), with
+generated module table and manager. Granny archive SHA256
+7472fdfe3fe6b98f200035a1570c362c1943ba3aae57a08fa50ae4a0dba63a48,
+skmod archive SHA256
+16f03eab02878ee2887b942d51a532eb1553347ac3eefc9969497c52542abeb7.
+No actual native Granny allocation/cleanup proof, full executable link,
+gameplay or menu is implied. Native GL module inventory selects the
+three original fixed-function source units; the target display/format
+adapter is separately being validated.

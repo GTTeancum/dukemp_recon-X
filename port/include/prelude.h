@@ -24,6 +24,11 @@
 #include "xbox_fd.h"
 #include "xbox_files.h"
 #include "xbox_memory.h"
+#include "xbox_numeric.h"
+#define strtod port_xbox_strtod
+#define strtof port_xbox_strtof
+#define atof port_xbox_atof
+#define sscanf port_xbox_sscanf
 #define _open port_xbox_fd_open
 #define _read port_xbox_fd_read
 #define _write port_xbox_fd_write
