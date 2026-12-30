@@ -286,3 +286,25 @@ by retiring fewer cold items; it is not a fixed physical memory gain
 at the next source allocation. V41 tests the general reserve1024
 with unchanged source ownership/current-frame protection to preserve
 more headroom, not a one-off TV or texture rule.
+
+## Reproducing the source-owned cache candidate
+
+The source-only candidate is available behind the explicit Xbox core
+CMake option DUKEMP_XBOX_SOURCE_TEXTURE_CACHE=ON. Its source patch
+preserves the original src checkout and uses the shared source cache
+header and renderer frame-boundary include. Select
+DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES=512, 768 or 1024 (the current
+candidate), with the same 32-callback per-frame bound. The clean game
+builder detects the opt-in core setting, generates the same exact
+named numeric cache owner from the pinned public PBGL lifetime source,
+and verifies the 23 original texture symbols, two owner queries and
+census have one linked owner. Without the opt-in the existing game
+build path is unchanged.
+
+The project's actual overlay generator and pinned target compiler
+successfully reproduced both affected source compilation units.
+V37/V38/V39/V40 native evidence establishes source-owned callback
+retirement and real rebind prerequisites; the optional generalized
+reserve is still a candidate for native level/campaign qualification,
+not a claim of complete game acceptance. Original game data remains
+user supplied and private.

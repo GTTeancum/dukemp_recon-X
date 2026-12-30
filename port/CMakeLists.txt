@@ -4,6 +4,15 @@ project(dukemp LANGUAGES C CXX)
 get_filename_component(ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 option(DUKEMP_XBOX_CORE_ONLY "Build selected source modules as NXDK COFF archives, not a game executable" OFF)
+option(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE "Enable verified source-owned Xbox texture cache pressure candidate" OFF)
+set(DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES "1024" CACHE STRING "Actual source texture cache free-page target")
+if(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE AND NOT DUKEMP_XBOX_CORE_ONLY)
+    message(FATAL_ERROR "Source texture cache is an Xbox core-only option")
+endif()
+if(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE AND NOT DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES MATCHES "^(512|768|1024)$")
+    message(FATAL_ERROR "Use a qualified reserve candidate: 512, 768 or 1024")
+endif()
+
 option(DUKEMP_XBOX_GRANNY_NOEXCEPT "Select audited closed-world Granny allocation/error adaptation for Xbox" OFF)
 option(DUKEMP_GRANNY_ALLOC_TEST "Test-only Granny allocator instrumentation; do not link into production" OFF)
 if(DUKEMP_XBOX_GRANNY_NOEXCEPT AND NOT DUKEMP_XBOX_CORE_ONLY)
@@ -76,6 +85,10 @@ if(DUKEMP_XBOX_CORE_ONLY)
     list(APPEND EXTRA "${ROOT}/port/xbox_runtime_overlay.json")
     list(APPEND EXTRA "${ROOT}/port/xbox_texture_overlay.json")
     list(APPEND EXTRA --xbox-gl1 "${ROOT}/port/xbox_gl1_ui_overlay.json")
+    if(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE)
+        list(APPEND EXTRA "${ROOT}/port/xbox_source_texture_cache_overlay.json")
+    endif()
+
 endif()
 if(DUKEMP_XBOX_CORE_ONLY AND "gl" IN_LIST DUKEMP_MODULES)
     set(DUKEMP_PBGL_DIR "" CACHE PATH "Pinned external PBGL checkout")
@@ -89,7 +102,7 @@ if(DUKEMP_XBOX_CORE_ONLY AND "gl" IN_LIST DUKEMP_MODULES)
 endif()
 execute_process(COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" ${EXTRA} COMMAND_ERROR_IS_FATAL ANY)
 file(GLOB FUNCTIONS CONFIGURE_DEPENDS functions/*.cpp)  # a new one can change a file that had no copy before
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/xbox_texture_overlay.json" "${ROOT}/port/xbox_gl1_ui_overlay.json" "${ROOT}/port/xbox_runtime_overlay.json" "${ROOT}/port/overlay.json" "${ROOT}/port/drafts.json" ${FUNCTIONS})
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/xbox_source_texture_cache_overlay.json" "${ROOT}/port/include/xbox_source_texture_reclaim.inc" "${ROOT}/port/xbox_texture_overlay.json" "${ROOT}/port/xbox_gl1_ui_overlay.json" "${ROOT}/port/xbox_runtime_overlay.json" "${ROOT}/port/overlay.json" "${ROOT}/port/drafts.json" ${FUNCTIONS})
 add_custom_target(overlay COMMAND ${PY} "${ROOT}/port/tools/overlay.py" "${OVERLAY}" ${EXTRA} BYPRODUCTS "${OVERLAY}/overlay.yaml" "${OVERLAY}/headers.stamp" VERBATIM)
 
 add_library(engine-flags INTERFACE)
@@ -121,6 +134,13 @@ target_include_directories(engine-flags INTERFACE "${ROOT}/port/include" "${ROOT
 
 if(DUKEMP_XBOX_CORE_ONLY)
     target_compile_definitions(engine-flags INTERFACE DUKEMP_XBOX=1)
+    if(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE)
+        target_compile_definitions(engine-flags INTERFACE
+            DUKEMP_XBOX_SOURCE_CACHE_MEASURE=1 DUKEMP_XBOX_SOURCE_CACHE_TOUCH=1
+            DUKEMP_XBOX_SOURCE_CACHE_EVICT=1
+            DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES=${DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES}u)
+    endif()
+
     target_compile_options(engine-flags INTERFACE -fno-addrsig)
     target_include_directories(engine-flags BEFORE INTERFACE "${ROOT}/port/include/xbox")
 endif()

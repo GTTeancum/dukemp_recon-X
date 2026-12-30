@@ -83,9 +83,20 @@ python3 -I "$R/tools/prepare_xbox_allocator.py" --nxdk "$NXDK_DIR" --llvm "$LLVM
 python3 -I "$R/tools/prepare_xbox_pbgl_texture_lifetime.py" "$PBGL_DIR" "$O/src/texture.c"
 nxdk-cc -I"$PBGL_DIR/include" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
     -c -o "$O/src/pbgl_texture_baseline.obj" "$PBGL_DIR/src/texture.c"
-nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
-    -c -o "$O/src/xbox_pbgl_texture_lifetime.obj" "$O/src/texture.c"
-python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$O/src/xbox_pbgl_texture_lifetime.obj"
+pbgl_cache_mode=0
+pbgl_texture_owner="$O/src/xbox_pbgl_texture_lifetime.obj"
+if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
+    pbgl_cache_mode=1
+    pbgl_texture_owner="$O/src/xbox_pbgl_texture_census.obj"
+    python3 -I "$R/tests/prepare_xbox_pbgl_texture_census.py" "$O/src/texture.c" "$O/src/texture_census_base.c"
+    python3 -I "$R/tests/prepare_xbox_pbgl_texture_owners.py" "$O/src/texture_census_base.c" "$O/src/texture_census.c"
+    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
+        -c -o "$pbgl_texture_owner" "$O/src/texture_census.c"
+else
+    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
+        -c -o "$pbgl_texture_owner" "$O/src/texture.c"
+    python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner"
+fi
 cp "$R/platform/xbox_float_body.c" "$O/src/"
 sources+=("$O/src/xbox_pdclib_print.c" "$O/src/xbox_float_body.c")
 # Exact public pinned HAL owner, native standard AV ownership tested.
@@ -100,7 +111,7 @@ CXXFLAGS += $map_flag $hid_flag $audio_trace_flag -std=c++17 -O2 -Wall -Wextra -
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $O/src/xbox_pdclib_malloc.obj $O/src/xbox_pbgl_texture_lifetime.obj $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)
@@ -109,7 +120,11 @@ main.exe: \$(PBGL_LIB) $XIPH_LIB
 MAKE
 make -C "$O" -j4
 python3 -I "$R/tools/prepare_xbox_allocator.py" --map "$O/main.map"
-python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$O/src/xbox_pbgl_texture_lifetime.obj" "$O/main.map"
+if [[ "$pbgl_cache_mode" == 1 ]]; then
+    python3 -I "$R/tools/verify_xbox_pbgl_cache_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
+else
+    python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
+fi
 python3 -I "$R/tools/verify_xbox_sdl_audio_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR/lib/sdl/SDL2/src/audio/SDL_audio.obj" "$O/src/xbox_sdl_audio_trace.obj" "$O/main.map"
 python3 -I "$R/tools/verify_xbox_hal_audio_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR/lib/hal/audio.obj" "$O/src/xbox_hal_audio.obj" "$O/main.map"
 python3 - "$O/bin/default.xbe" <<'PY'

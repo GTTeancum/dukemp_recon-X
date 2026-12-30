@@ -1,0 +1,196 @@
+// Xbox-only source-owned renderer cache policy; included at original frame boundary.
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SOURCE_CACHE_MEASURE) && defined(DUKEMP_XBOX_SOURCE_CACHE_TOUCH)
+#include "prism3d/core.h"
+#include "xbox_source_texture_cache.h"
+#include "xbox_pbgl_display.h"
+#include <stddef.h>
+extern "C" uint32_t duke_pbgl_owner_physical(unsigned id);
+enum {source_cache_used=0x40,source_cache_anon=0x80,source_cache_hwlru=0x100};
+typedef char source_cache_layout_check[(sizeof(void*)==4&&sizeof(unsigned long)==4&&sizeof(c_item_t)==0x98&&offsetof(c_item_t,name)==0x58&&memory_manager::SECLEVEL_AR_SIZE==256&&CI_MLRU==1&&CI_HW==4&&CI_MEM==8&&CI_NOMLRU==2&&CI_DESTROY==0x10)?1:-1];
+struct source_cache_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,reason,frame,samples,free_pages,slabs,slots,used_slots;
+    uint32_t items,unloaded,live,dirty,referenced,locked_or_fixed,dependent,missing_cpu,noneligible_flags;
+    uint32_t eligible,physical,eligible_physical,eligible_cpu,max_eligible_physical;
+    uint32_t referenced_retained,referenced_physical,referenced_cpu,cold,cold_physical,cold_cpu;
+};
+typedef char source_cache_receipt_width[(sizeof(source_cache_receipt_t)==140&&offsetof(port_xbox_cache_totals,seen)==80)?1:-1];
+extern "C" {
+__attribute__((aligned(16))) volatile source_cache_receipt_t duke_xbox_source_cache_receipt={
+    {0x454b5544,0x43494353,0x314c4758,0x54504352},2,sizeof(source_cache_receipt_t)
+};
+}
+static uint32_t source_cache_frame,source_cache_samples,source_cache_sequence;
+static uint32_t sample_source_cache(source_cache_receipt_t &r,port_xbox_cache_totals &t) {
+    if(!core)return 1;
+    memory_manager &m=core->mm;
+    r.slabs=m.num_citas;
+    if(m.num_citas>4096u||(m.num_citas&&!m.citems))return 2;
+    r.slots=m.num_citas*memory_manager::SECLEVEL_AR_SIZE;
+    for(unsigned n=0;n<m.num_citas;++n){
+        c_item_t *base=m.citems[n];if(!base)return 3;
+        bool anon=(base->flags&source_cache_anon)!=0;
+        unsigned stride=anon?offsetof(c_item_t,name):sizeof(c_item_t);
+        for(unsigned k=0;k<memory_manager::SECLEVEL_AR_SIZE;++k){
+            c_item_t *i=(c_item_t*)((char*)base+k*stride);
+            if(i->manager!=&m||i->index!=((n<<8)+k)||((i->flags&source_cache_anon)!=0)!=anon)return 4;
+            if(!(i->flags&source_cache_used))continue;
+            ++r.used_slots;if(!i->ci_ops)return 5;
+            c_item_ops &ops=*i->ci_ops;
+            if(ops.hw_type!=1||ops.hw_load!=rend_hw_load||ops.hw_free!=rend_hw_free)continue;
+            uintptr_t id=(uintptr_t)i->hw_data;
+            if(id>=4096u||(id&&(!(i->flags&source_cache_hwlru)||port_xbox_cache_seen(t,(uint32_t)id))))return 6;
+            port_xbox_cache_item z={i->flags,(uint32_t)id,id?duke_pbgl_owner_physical((unsigned)id):0,
+                i->size,i->refs,i->hw_refs,i->fixed,i->locked,ops.load&&ops.free,i->mem_data!=0,
+                i->parent!=0,i->first_child!=0,i->im_data!=0,i->atime==m.ticker};
+            if(!port_xbox_cache_add(t,z))return 7;
+        }
+    }
+    return 0;
+}
+#if defined(DUKEMP_XBOX_SOURCE_CACHE_EVICT)
+#include "xbox_memory.h"
+#ifndef DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES
+#define DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES 1024u
+#endif
+static const uint32_t source_reclaim_target_pages=DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES;
+extern "C" uint32_t duke_pbgl_owner_absent(unsigned id);
+struct source_reclaim_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,reason,frame,ticker,target,limit,
+      attempts,completed,pages_before,pages_after,selected_bytes,retired_bytes,last_id,last_bytes,last_before,last_after,
+      postchecks,absent_checks,scan_nodes,skipped,source_cold,source_cold_bytes,call_total,retired_total;
+};
+typedef char source_reclaim_width[(sizeof(source_reclaim_receipt_t)==124)?1:-1];
+extern "C" {
+__attribute__((aligned(16))) volatile source_reclaim_receipt_t duke_xbox_source_reclaim_receipt={
+    {0x454b5544,0x43455253,0x314c4758,0x54504352},1,sizeof(source_reclaim_receipt_t)
+};
+}
+static uint32_t reclaim_seq,reclaim_calls,reclaim_retired;
+static void publish_reclaim(const source_reclaim_receipt_t &r) {
+    __atomic_store_n(&duke_xbox_source_reclaim_receipt.sequence,++reclaim_seq,__ATOMIC_SEQ_CST);
+    const unsigned char *src=(const unsigned char*)&r+7u*sizeof(uint32_t);
+    volatile unsigned char *dst=(volatile unsigned char*)&duke_xbox_source_reclaim_receipt+7u*sizeof(uint32_t);
+    for(size_t j=0;j<sizeof(r)-7u*sizeof(uint32_t);++j)dst[j]=src[j];
+    __atomic_store_n(&duke_xbox_source_reclaim_receipt.sequence,++reclaim_seq,__ATOMIC_RELEASE);
+}
+static bool reclaim_pages(uint32_t &pages) {
+    port_xbox_memory_t v;
+    if(!port_xbox_memory_info(&v)||v.page_bytes!=4096u||v.total_pages<source_reclaim_target_pages)return false;
+    pages=v.available_pages;return true;
+}
+// Verify pointer against the exact source-owned slab table BEFORE item dereference.
+static bool source_owns_slot(memory_manager &m,const c_item_t *p) {
+    if(!p||m.num_citas>4096u||(m.num_citas&&!m.citems))return false;
+    uintptr_t a=(uintptr_t)p;
+    for(unsigned n=0;n<m.num_citas;++n){
+        const c_item_t *b=m.citems[n];if(!b)return false;
+        bool anon=(b->flags&source_cache_anon)!=0;
+        unsigned stride=anon?offsetof(c_item_t,name):sizeof(c_item_t);
+        uintptr_t start=(uintptr_t)b;
+        if(a<start||a-start>=stride*memory_manager::SECLEVEL_AR_SIZE)continue;
+        uintptr_t off=a-start;if(off%stride)return false;
+        return p->manager==&m&&p->index==((n<<8)+off/stride)&&((p->flags&source_cache_anon)!=0)==anon;
+    }
+    return false;
+}
+static bool exact_source_image(const c_item_t *i) {
+    return i->ci_ops&&i->ci_ops->hw_type==1&&i->ci_ops->hw_load==rend_hw_load&&i->ci_ops->hw_free==rend_hw_free;
+}
+static bool is_cold_source_image(memory_manager &m,c_item_t *i) {
+    if(!exact_source_image(i))return false;
+    uintptr_t id=(uintptr_t)i->hw_data;if(!id||id>=4096u)return false;
+    port_xbox_cache_item z={i->flags,(uint32_t)id,0,i->size,i->refs,i->hw_refs,i->fixed,i->locked,
+        i->ci_ops->load&&i->ci_ops->free,i->mem_data!=0,i->parent!=0,i->first_child!=0,i->im_data!=0,i->atime==m.ticker};
+    return port_xbox_cache_retained(z)&&i->refs!=0&&i->atime!=m.ticker;
+}
+// Validate every true tail→head link before acting; select the earliest cold
+// candidate according to original source LRU order, not a new sorted cache.
+static bool choose_cold(memory_manager &m,unsigned expected_live,c_item_t *&out,source_reclaim_receipt_t &r) {
+    out=0;if(!m.hw_types||m.num_hwtypes<=1u||m.num_hwtypes>64u||!m.hw_types[1])return false;
+    memory_manager::lru_data &l=m.hw_types[1]->lru;
+    if((l.first==0)!=(l.last==0))return false;
+    c_item_t *next=0;unsigned count=0,images=0;
+    for(c_item_t *p=l.last;p;){
+        if(count>=m.num_citas*memory_manager::SECLEVEL_AR_SIZE||!source_owns_slot(m,p))return false;
+        ++count;++r.scan_nodes;
+        if(p->hw_lru.next!=next||!(p->flags&source_cache_used)||!(p->flags&source_cache_hwlru)||!p->ci_ops||p->ci_ops->hw_type!=1)return false;
+        if(exact_source_image(p)){if(!p->hw_data)return false;++images;}
+        if(!out&&is_cold_source_image(m,p))out=p;else ++r.skipped;
+        next=p;p=p->hw_lru.prev;
+    }
+    return next==l.first&&images==expected_live;
+}
+static void reclaim_source_cache(const source_cache_receipt_t &s,const port_xbox_cache_totals &t) {
+    source_reclaim_receipt_t r={};r.frame=s.frame;r.target=source_reclaim_target_pages;r.limit=32;
+    r.source_cold=t.cold;r.source_cold_bytes=t.cold_physical;r.call_total=reclaim_calls;r.retired_total=reclaim_retired;
+    uint32_t pages=0;
+    if(!reclaim_pages(pages)){r.status=3;r.reason=3;publish_reclaim(r);return;}
+    if(pages>=r.target)return;
+    r.pages_before=r.pages_after=pages;
+    if(s.status!=1||s.reason||s.frame!=source_cache_frame||!core||!renderer||!renderer->current_renderer||!renderer->current_renderer->current_mode||!port_xbox_gl1_live()){r.status=3;r.reason=8;publish_reclaim(r);return;}
+    if(rend_bucket_table.get_count()||rend_proto_list.get_count()){r.status=3;r.reason=9;publish_reclaim(r);return;}
+    memory_manager &m=core->mm;r.ticker=m.ticker;
+    vprocess_t *rp=process_get("__rend_proc");
+    if(!rp||rp->state!=PS_alive||rp->pending_signal!=GSIG_none||rp->refs<=0){r.status=3;r.reason=10;publish_reclaim(r);return;}
+    if(!t.cold){r.status=3;r.reason=1;publish_reclaim(r);return;}
+    while(r.attempts<r.limit) {
+        if(!reclaim_pages(pages)){r.status=3;r.reason=3;break;}
+        r.pages_after=pages;if(pages>=r.target){r.status=2;r.reason=0;break;}
+        if(r.completed>=t.cold){r.status=3;r.reason=1;break;}
+        if(!core||&core->mm!=&m||m.ticker!=r.ticker||!port_xbox_gl1_live()||process_get("__rend_proc")!=rp||rp->refs<=0||rp->pending_signal!=GSIG_none){r.status=3;r.reason=8;break;}
+        c_item_t *i=0;
+        if(!choose_cold(m,t.live-r.completed,i,r)){r.status=3;r.reason=4;break;}
+        if(!i){r.status=3;r.reason=1;break;}
+        if(!source_owns_slot(m,i)||!is_cold_source_image(m,i)){r.status=3;r.reason=5;break;}
+        uint32_t id=(uint32_t)(uintptr_t)i->hw_data;
+        uint32_t bytes=duke_pbgl_owner_physical(id);
+        if(!bytes||(bytes&4095u)||bytes>64u*1024u*1024u||duke_pbgl_owner_absent(id)||r.selected_bytes>64u*1024u*1024u-bytes){r.status=3;r.reason=5;break;}
+        // All identity fields are original source metadata; no names/content are read.
+        unsigned flags=i->flags,refs=i->refs,hwrefs=i->hw_refs,fixed=i->fixed,locked=i->locked,size=i->size,index=i->index,atime=i->atime;
+        short prio=i->prio;unsigned hash=i->name_hash;
+        c_item_ops *ops=i->ci_ops;void *cpu=i->mem_data,*user=i->user_p;
+        c_link_t group=i->group,mlru=i->m_lru;
+        c_item_t *newer=i->hw_lru.prev,*older=i->hw_lru.next;
+        memory_manager::lru_data &l=m.hw_types[1]->lru;
+        c_item_t **slabs=m.citems;unsigned slabcount=m.num_citas;
+        int process_refs=rp->refs;r_device_t *rd=renderer;
+        r.status=1;r.reason=0;r.last_id=id;r.last_bytes=bytes;r.last_before=pages;r.last_after=0;
+        r.selected_bytes+=bytes;++r.attempts;r.call_total=++reclaim_calls;publish_reclaim(r);
+        ops->hw_free(i);
+        bool same=core&&(&core->mm==&m)&&m.citems==slabs&&m.num_citas==slabcount&&m.ticker==r.ticker&&renderer==rd&&port_xbox_gl1_live()&&source_owns_slot(m,i)&&process_get("__rend_proc")==rp&&rp->refs==process_refs-1;
+        bool links=same&&(newer?(source_owns_slot(m,newer)&&newer->hw_lru.next==older):l.first==older)&&(older?(source_owns_slot(m,older)&&older->hw_lru.prev==newer):l.last==newer);
+        bool item=links&&i->flags==(flags&~0x104u)&&!i->hw_data&&i->ci_ops==ops&&i->mem_data==cpu&&i->user_p==user&&i->refs==refs&&i->hw_refs==hwrefs&&i->fixed==fixed&&i->locked==locked&&i->size==size&&i->index==index&&i->atime==atime&&i->prio==prio&&i->name_hash==hash&&!i->parent&&!i->first_child&&!i->im_data&&i->group.prev==group.prev&&i->group.next==group.next&&i->m_lru.prev==mlru.prev&&i->m_lru.next==mlru.next;
+        if(item)++r.postchecks;
+        bool absent=item&&duke_pbgl_owner_absent(id)==1u&&duke_pbgl_owner_physical(id)==0;
+        if(absent)++r.absent_checks;
+        if(!item||!absent){r.status=4;r.reason=6;publish_reclaim(r);error("<rnd> source texture reclaim postcondition");abort();}
+        ++r.completed;r.retired_bytes+=bytes;r.retired_total=++reclaim_retired;
+        if(!reclaim_pages(pages)){r.status=3;r.reason=7;publish_reclaim(r);return;}
+        r.last_after=r.pages_after=pages;publish_reclaim(r);
+    }
+    if(r.status==1||r.status==0){r.status=r.pages_after>=r.target?2:3;r.reason=r.status==2?0:2;}
+    publish_reclaim(r);
+}
+#endif
+static void observe_source_cache() {
+    ++source_cache_frame;if(!port_xbox_gl1_live())return;
+    uint32_t pages=port_xbox_gl1_free_pages();
+    #if defined(DUKEMP_XBOX_SOURCE_CACHE_EVICT)
+    if(pages>source_reclaim_target_pages&&(source_cache_frame&31u))return;
+#else
+    if(pages>512u&&(source_cache_frame&31u))return;
+#endif
+    source_cache_receipt_t r={};port_xbox_cache_totals t={};
+    r.free_pages=pages;r.frame=source_cache_frame;r.samples=++source_cache_samples;
+    r.reason=sample_source_cache(r,t);r.status=r.reason?2:1;
+    if(!r.reason)memcpy(&r.items,&t.items,offsetof(port_xbox_cache_totals,seen));
+    __atomic_store_n(&duke_xbox_source_cache_receipt.sequence,++source_cache_sequence,__ATOMIC_SEQ_CST);
+    const unsigned char *src=(const unsigned char*)&r+7u*sizeof(uint32_t);
+    volatile unsigned char *dst=(volatile unsigned char*)&duke_xbox_source_cache_receipt+7u*sizeof(uint32_t);
+    for(size_t j=0;j<sizeof(r)-7u*sizeof(uint32_t);++j)dst[j]=src[j];
+    __atomic_store_n(&duke_xbox_source_cache_receipt.sequence,++source_cache_sequence,__ATOMIC_RELEASE);
+#if defined(DUKEMP_XBOX_SOURCE_CACHE_EVICT)
+    if(!r.reason)reclaim_source_cache(r,t);
+#endif
+}
+#endif
