@@ -47,3 +47,44 @@ normal module ownership and constructor relocation, and enable only
 `DUKEMP_XBOX_VFS_BUCKET_MEASURE` (and compact option for vfs.cpp).
 Named receipt is 92 bytes, two identical stable reads with equal
 begin/end event totals, no active writer or invalid event.
+
+## Actual native representative A/B (09:49 ET)
+
+Both standalone variants use the same independently qualified 16-byte
+allocator owner and exactly 15,561 synthetic ordinary list buckets,
+39,020 used pointer slots including terminators, 23,459 initial
+entries. Cohort occupancy [157×17, 167×9, 4,374×3, 10,863×2] matches
+the actual aggregate, not actual filenames or assets. Real allocator
+list reallocations are interleaved with ordinary independent entry
+allocation. Source-shaped sorted name order, duplicate mount-order
+tie behavior, prune/reuse, shift and empty release were exercised.
+
+| Actual fixture | q16 | q8 |
+|---|---:|---:|
+| Passed checks | 473,444 | 473,768 |
+| Order and identity verifications | 85,703 | 85,703 |
+| Bucket usable B | 1,192,684 | 700,076 |
+| Requested pointer B | 1,005,952 | 513,344 |
+| Full independent entry usable B | 656,852 | 656,852 |
+| Real full footprint B | 2,031,616 | 1,572,864 |
+| Free pages before / full | 15,829 / 15,349 | 15,830 / 15,462 |
+| Occupied physical page difference | 480 | 368 |
+| Final trim footprint / free | 65,536 / 15,829 | 65,536 / 15,830 |
+
+Both variants allocated and released 39,020 entries and 15,561 list
+owners exactly; actual reallocations 157 vs481, as expected from
+smaller growth. Actual 492,608-byte bucket usable reduction, 112 fewer
+occupied physical pages, same source-order checks and exact final
+release. Source fixture `port/tests/build_xbox_vfs_bucket_growth_smoke.sh
+NXDK LLVM_BIN NEW_OUT` builds the two standalone variants; native run
+separate.
+
+V50 normal source candidate enables explicit Xbox core
+`DUKEMP_XBOX_VFS_SMALL_BUCKETS=ON`. Only existing ordinary list
+growth mask and allocation count change to quantum8 in the private
+source overlay; default original quantum16, directory hash16, actual
+sorted insertion, reference and release unchanged. Incompatible q16
+observer macro rejected; no q8 physical savings inferred from q16
+aggregate. Actual project overlay generator produced exact normalized
+target object identical to the real V50 test object, conditional off
+exact to prior baseline. Normal launch qualification in progress.

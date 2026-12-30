@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional native-qualified eight-pointer ordinary VFS list growth; original sorting, sentinel, refs, release and directory hash count intact. Default unchanged.",
+      "edits": [
+        [
+          "src/prism3d/vfs.cpp",
+          "\tif (!(count & 15)) {\n\t\tlist = (vfs_dirent **)mem_sys_realloc(list, (count + 16) * sizeof(vfs_dirent *));",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_VFS_SMALL_BUCKETS)\n#if defined(DUKEMP_XBOX_VFS_BUCKET_MEASURE)\n#error quantum16-only observation cannot describe quantum8 growth\n#endif\n    enum { bucket_quantum=8 };\n    if (!(count & (bucket_quantum-1))) {\n        list = (vfs_dirent **)mem_sys_realloc(list, (count + bucket_quantum) * sizeof(vfs_dirent *));\n#else\n\tif (!(count & 15)) {\n\t\tlist = (vfs_dirent **)mem_sys_realloc(list, (count + 16) * sizeof(vfs_dirent *));\n#endif"
+        ]
+      ]
+    }
+  ]
+}
