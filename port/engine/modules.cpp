@@ -13,7 +13,7 @@ HINSTANCE__ *port_open_module(const char *name)
 			m->open = true;
 			if (m->needs)
 				port_open_module(m->needs);
-			for (port_constructor_t *c = m->first; c < m->last; c++)
+			for (port_constructor_t const *c = m->first; c < m->last; c++)
 				if (*c && *c != (port_constructor_t)-1)
 					(*c)();
 		}

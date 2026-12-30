@@ -28,16 +28,30 @@ void *GetProcAddress(HMODULE module, const char *name);
 #define MEM_COMMIT 0x1000
 #define MEM_RELEASE 0x8000
 #define PAGE_READWRITE 4
+#if defined(DUKEMP_XBOX)
+#include "xbox_system.h"
+inline void *VirtualAlloc(void *p, unsigned int size, int type, int prot) { return port_xbox_virtual_alloc(p, size, type, prot); }
+inline BOOL VirtualFree(void *p, unsigned int size, int type) { return port_xbox_virtual_free(p, size, type) ? TRUE : FALSE; }
+inline int GetLastError() { return port_xbox_last_error(); }
+#else
 inline void *VirtualAlloc(void *, unsigned int size, int, int) { return calloc(1, size); }
 inline void VirtualFree(void *p, unsigned int, int) { free(p); }
 inline int GetLastError() { return errno; }
+#endif
 
 // vfs_zip.cpp: one lock per archive
 struct CRITICAL_SECTION { void *mutex; };
+#if defined(DUKEMP_XBOX)
+inline void InitializeCriticalSection(CRITICAL_SECTION *s) { port_xbox_mutex_init(&s->mutex); }
+inline void DeleteCriticalSection(CRITICAL_SECTION *s) { port_xbox_mutex_delete(&s->mutex); }
+inline void EnterCriticalSection(CRITICAL_SECTION *s) { port_xbox_mutex_enter(s->mutex); }
+inline void LeaveCriticalSection(CRITICAL_SECTION *s) { port_xbox_mutex_leave(s->mutex); }
+#else
 void InitializeCriticalSection(CRITICAL_SECTION *);
 void DeleteCriticalSection(CRITICAL_SECTION *);
 void EnterCriticalSection(CRITICAL_SECTION *);
 void LeaveCriticalSection(CRITICAL_SECTION *);
+#endif
 
 // The pointer: prism3d/input.cpp
 struct tagPOINT { int x, y; };

@@ -33,6 +33,11 @@ HEAD = """#ifdef _WIN32
 #define CTOR_ENTRY(m) __attribute__((section("ctor_" #m), used, retain)) static port_constructor_t e_##m = 0;  // so that every module has the section
 #define FIRST(m) __start_ctor_##m
 #define LAST(m) __stop_ctor_##m
+#endif
+#ifdef DUKEMP_XBOX
+#define CTOR_VALUE port_constructor_t const
+#else
+#define CTOR_VALUE port_constructor_t
 #endif"""
 
 
@@ -70,6 +75,50 @@ def names(nm, files):
 def apple(path): return open(path, 'rb').read(4) == b'\xcf\xfa\xed\xfe'
 
 
+def nxdk_coff_ctors(path, expected):
+    """Read-only receipt for ordinary compiler-generated i386 COFF ctor entries."""
+    b = Path(path).read_bytes()
+    def need(ok):
+        if not ok: raise SystemExit(f'Unqualified NXDK COFF constructor metadata: {path}')
+    need(len(b) >= 20)
+    machine, count, _, sym, nsym, opt, _ = struct.unpack_from('<HHIIIHH', b)
+    need(machine == 0x14c and count and not opt and 20+40*count <= len(b))
+    end = sym + 18*nsym
+    need(sym >= 20+40*count and end+4 <= len(b))
+    length = struct.unpack_from('<I', b, end)[0]
+    need(length >= 4 and end+length <= len(b))
+    strings = b[end:end+length]
+    def str_at(off):
+        need(4 <= off < len(strings))
+        z = strings.find(b'\0', off); need(z >= off)
+        return strings[off:z].decode('ascii')
+    def section_name(raw):
+        raw = raw.rstrip(b'\0')
+        if raw.startswith(b'/'):
+            need(raw[1:].isdigit()); return str_at(int(raw[1:]))
+        return raw.decode('ascii')
+    symbols = {}; i = 0
+    while i < nsym:
+        off = sym+18*i; raw = b[off:off+8]; aux = b[off+17]
+        need(i+aux < nsym)
+        symbols[i] = str_at(struct.unpack_from('<I',raw,4)[0]) if raw[:4] == b'\0'*4 else raw.rstrip(b'\0').decode('ascii')
+        i += 1+aux
+    receipt = []
+    for i in range(count):
+        at = 20+40*i; name = section_name(b[at:at+8]); size, data, rel = struct.unpack_from('<III', b, at+16); nr = struct.unpack_from('<H', b, at+32)[0]
+        if name != expected:
+            need(not name.startswith(('.CRT$XC','.ctors','.init_array','ctor_')))
+            continue
+        need(size and size%4 == 0 and nr == size//4 and data+size <= len(b) and rel+10*nr <= len(b))
+        records = []
+        for j in range(nr):
+            addr, index, kind = struct.unpack_from('<IIH', b, rel+10*j)
+            need(addr == 4*j and kind == 6 and index in symbols)
+            records.append((addr,kind,symbols[index]))
+        receipt.append((b[data:data+size],records))
+    return receipt
+
+
 def move_constructors(path, m):
     """Mach-O: gives the section __mod_init_func of an object file another name and makes it plain data; llvm-objcopy cannot do that there"""
     b = bytearray(Path(path).read_bytes()); count = struct.unpack_from('<I', b, 16)[0]; at = 32; name = f'ctor_{m}'.encode(); assert len(name) <= 16
@@ -91,12 +140,28 @@ def isolate(m, out, tools, libs):
         have = names(tool(tools, 'nm'), [l])[0]; ren.update({x: f'{x}.{k}' for x in u if f'{x}.{k}' in have})
     r = work / 'names.txt'; t = ''.join(f'{a} {b}\n' for a, b in sorted(ren.items())); same = r.exists() and r.read_text() == t
     if not same: r.write_text(t)
-    mac = apple(objs[0]); cmd = [tool(tools, 'objcopy'), f'--redefine-syms={r}']
-    if not mac: cmd += ['--rename-section', f'.init_array=ctor_{m}', '--rename-section', f'.ctors=ctor_{m}$m', '--remove-section', '.drectve']
+    nxdk_copy = os.environ.get('DUKEMP_NXDK_COFF_OBJCOPY')
+    mode = 'nxdk-coff:' + str(Path(nxdk_copy).resolve()) if nxdk_copy else 'default'
+    backend = work / 'backend.txt'
+    same_backend = backend.exists() and backend.read_text() == mode
+    same = same and same_backend
+    if not same_backend: backend.write_text(mode)
+    if nxdk_copy:
+        if not Path(nxdk_copy).is_file(): raise SystemExit(f'No explicit NXDK COFF objcopy: {nxdk_copy}')
+        same = False  # initial NXDK backend always revalidates ordinary COFF
+        mac = False; ctor = f'ctor_{m}$m'
+        cmd = [nxdk_copy, f'--redefine-syms={r}', '--rename-section', f'.CRT$XCU={ctor}', '--remove-section', '.drectve']
+    else:
+        mac = apple(objs[0]); cmd = [tool(tools, 'objcopy'), f'--redefine-syms={r}']
+        if not mac: cmd += ['--rename-section', f'.init_array=ctor_{m}', '--rename-section', f'.ctors=ctor_{m}$m', '--remove-section', '.drectve']
     def one(x):
         i, o = x; n = work / f'{i:03}_{Path(o).name}'
         if not (same and n.exists() and n.stat().st_mtime > max(os.stat(o).st_mtime, os.stat(__file__).st_mtime)): 
+            if nxdk_copy: before = nxdk_coff_ctors(o, '.CRT$XCU')
             subprocess.run([*cmd, o, str(n)], check=True)
+            if nxdk_copy:
+                want = [(raw, [(a,k,ren.get(symbol,symbol)) for a,k,symbol in records]) for raw,records in before]
+                if nxdk_coff_ctors(n,ctor) != want: raise SystemExit(f'NXDK constructor relocation/order changed: {o}')
             if mac: move_constructors(n, m)
         return str(n)
     with ThreadPoolExecutor(6) as ex: new = list(ex.map(one, enumerate(objs)))
@@ -116,7 +181,7 @@ def table(out, tools, libs):
         s += [f'extern char s_{m}_{n} __asm__("{under}{n}{end}");' for n in l]
         s += [f'static const port_symbol_t t_{m}[] = {{', *(f'\t{{ "{n}", &s_{m}_{n} }},' for n in l), '\t{ 0, 0 }', '};']
         # the ends of the section with the constructors; the linker sorts what follows the $
-        s += [f'CTOR_SECTION("ctor_{m}$a") port_constructor_t a_{m} = 0;', f'CTOR_SECTION("ctor_{m}$z") port_constructor_t z_{m} = 0;', '#ifndef _WIN32', '#ifndef __APPLE__', f'extern "C" port_constructor_t __start_ctor_{m}[], __stop_ctor_{m}[];', '#endif', f'CTOR_ENTRY({m})', '#endif']
+        s += [f'CTOR_SECTION("ctor_{m}$a") CTOR_VALUE a_{m} = 0;', f'CTOR_SECTION("ctor_{m}$z") CTOR_VALUE z_{m} = 0;', '#ifndef _WIN32', '#ifndef __APPLE__', f'extern "C" port_constructor_t __start_ctor_{m}[], __stop_ctor_{m}[];', '#endif', f'CTOR_ENTRY({m})', '#endif']
         e.append(f'\t{{ "{FILE[m]}", t_{m}, FIRST({m}), LAST({m}), {json.dumps(FILE[NEEDS[m]]) if m in NEEDS else 0}, false }},')
     s += ['port_module_t port_modules[] = {', *e, '\t{ 0, 0, 0, 0, 0, false }', '};', '']
     Path(out).write_bytes('\n'.join(s).encode())
