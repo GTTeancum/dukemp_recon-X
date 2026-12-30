@@ -1,7 +1,7 @@
 #!/bin/sh
 # No game inputs. Build actual XBE/XISO using separately supplied pinned SDKs.
 set -eu
-[ "$#" -eq 5 ] || { echo "usage: $0 NXDK PBGL LLVM_BIN NEW_OUT direct|compat|resource|sparse|sparse-fixed" >&2; exit 2; }
+[ "$#" -eq 5 ] || { echo "usage: $0 NXDK PBGL LLVM_BIN NEW_OUT direct|compat|resource|sparse|sparse-fixed|allocsize" >&2; exit 2; }
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 NXDK_DIR=$(CDPATH= cd -- "$1" && pwd)
 PBGL_DIR=$(CDPATH= cd -- "$2" && pwd)
@@ -15,6 +15,7 @@ compat)  sample=xbox_pbgl_compat_smoke.cpp; compat_src='$(CURDIR)/src/xbox_pbgl_
 resource) sample=xbox_pbgl_resource_smoke.cpp; compat_src='$(CURDIR)/src/xbox_pbgl_compat.cpp' ;;
 sparse) sample=xbox_pbgl_sparse_smoke.cpp; compat_src='' ;;
 sparse-fixed) sample=xbox_pbgl_sparse_smoke.cpp; compat_src=''; fixed=1 ;;
+allocsize) sample=xbox_pbgl_allocsize_smoke.cpp; compat_src='' ;;
 *) exit 2 ;;
 esac
 [ ! -e "$4" ] || { echo "output already exists" >&2; exit 2; }
