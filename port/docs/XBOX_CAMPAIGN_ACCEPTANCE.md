@@ -67,3 +67,13 @@ infer game completion or New Game difficulty from a log and Enter key.
 The source-log parser also decoded actual stable native V13 standard
 receipt pairs. Full collector capture must still be integrated into a
 new genuine normal native run; no retrospective manufactured inputs.
+
+Actual V16 ordinary source run used the generic append-only capture:
+two real independently correlated USB key releases (Up, Return),
+exact first original world load/allocation and avatar source log,
+hashed frame/source/pool/display evidence. Actual reducer emitted
+a genuine held checkpoint for e01_intro; separate validator returned
+accepted=false, passed=0/80, without inventing a complete route
+transition. This validates real evidence capture, not campaign
+completion. Further genuine playable, objective and storage
+observations remain necessary.

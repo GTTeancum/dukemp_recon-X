@@ -45,3 +45,19 @@ total physical memory increase. Exact stable native 32-word
 receipt:
 [1162564932,1346454856,827214913,1414546258,1,128,1,0,1,24,24,64,2,114,114,0,32,160,0,126768,127736,84047,84432,66,16,0,0,0,0,0,0,0].
 The actual normal source game rerun remains a separate validation.
+
+V16 normal source native rerun (XBE
+7cac9d6b87f0ea6c66e48125b85d0c488f3be1246a8693b61be254fb92cbd299):
+ordinary USB Up/Return, original first campaign world/server/player
+ACK and avatar/camera script through log serial555 observed. The
+guest did not reach the former HUD/geometry access in this run.
+It held at 560 actual presents,47 texture uploads,559 last
+observed physical pages, with final native ESP 0xd04b670c within
+the actual decoder worker's verified stack 0xd0477000..0xd04b7000.
+Last decoder snapshot was work279 started/278 returned, decode268
+started/268 returned, source cache4,554,324 bytes and phase22
+(lock returned). Exact decoder instruction/fault cause not yet
+established. This is distinct from the former make_level_view
+primary-thread alignment fault; do not claim gameplay or a proven
+world renderer until the original source reaches it. The shared
+allocator remains verified in its actual isolated native fixture.
