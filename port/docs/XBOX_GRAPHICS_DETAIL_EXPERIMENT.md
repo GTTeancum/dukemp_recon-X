@@ -64,3 +64,19 @@ texture uploads count levels across all modes; use actual deltas with
 comparable source milestones and source wire dimensions rather than
 interpreting this as live texture count. Do not claim RAM savings, physical
 sound, or full campaign success until actual appropriate evidence exists.
+
+Actual V19 native UI experiment: real keyboard opened original
+Graphics Options, tab focus reached the Texture Detail slider,
+two genuine left releases moved full→middle→minimum, other
+visible settings remained unchanged. Real Accept caused actual
+source renderer shutdown/reinit at same 640x480x32 and native mode
+reopened; last main-menu physical pages1664→2370 (restart confounds
+comparison). Graphics screen then showed full detail again, and
+the last validated cvar snapshot was 0. No applied detail or
+load result claimed. Original accept has a prior r_device
+normalization branch which restarts and re-reads settings only,
+returning false before detail assignment when selected ref_name
+differs from cvar. This is a plausible source explanation, not
+an observed r_device mismatch yet. Next genuine UI experiment
+first verifies normalization and repeats the original slider
+and Accept if required; no cvar write or forced game state.
