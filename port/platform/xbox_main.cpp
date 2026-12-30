@@ -2,6 +2,7 @@
 // same real module table/constructor order as upstream sdl_main.cpp.
 // No renderer or audio readiness is synthesized here.
 #include <windows.h>
+#include <xboxkrnl/xboxkrnl.h>
 #include <hal/debug.h>
 #include <hal/video.h>
 #include <nxdk/mount.h>
@@ -32,12 +33,13 @@ struct entry_receipt {
     uint32_t magic[4], version, size, sequence, stage, status, native_error;
     uint32_t total_pages, available_pages, page_bytes, result;
     uint32_t video_mode_ok, framebuffer, width, height, bpp, refresh;
+    uint32_t stack_base, stack_limit, stack_local, stack_span;
 };
-static_assert(sizeof(entry_receipt) == 80, "entry receipt layout");
+static_assert(sizeof(entry_receipt) == 96, "entry receipt layout");
 extern "C" {
 alignas(16) volatile entry_receipt duke_xbox_entry_receipt = {
-    {0x454b5544, 0x58424f58, 0x52544e45, 0x54504352}, 1, sizeof(entry_receipt),
-    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+    {0x454b5544, 0x58424f58, 0x52544e45, 0x54504352}, 2, sizeof(entry_receipt),
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 }
 static uint32_t receipt_seq;
@@ -116,6 +118,20 @@ int main(int argc, char **argv)
         duke_xbox_entry_receipt.refresh = (uint32_t)mode.refresh;
         debugPrint("DukeMP Xbox native startup\n");
     }
+    // Verify current real thread's kernel-reported stack extent before the
+    // original engine can reach the largest actual compiled stack frames.
+    const PKTHREAD thread = KeGetCurrentThread();
+    const uintptr_t stack_local = (uintptr_t)&thread;
+    if (thread) {
+        const uintptr_t base = (uintptr_t)thread->StackBase;
+        const uintptr_t limit = (uintptr_t)thread->StackLimit;
+        duke_xbox_entry_receipt.stack_base = base;
+        duke_xbox_entry_receipt.stack_limit = limit;
+        duke_xbox_entry_receipt.stack_local = stack_local;
+        if (base > limit) duke_xbox_entry_receipt.stack_span = base - limit;
+        if (base <= stack_local || stack_local <= limit || base - limit < 2u * 1024u * 1024u)
+            return hold(1, "real main thread stack below required 2 MiB", ERROR_NOT_ENOUGH_MEMORY);
+    } else return hold(1, "thread/stack query failed", ERROR_INVALID_PARAMETER);
     publish(1, 0, 0, 0);
     // Exact NXDK CRT provides argc=0/argv={NULL}. Source cdl_init/cdl_param
     // expects argv[0], so provide the actual loaded XBE pathname only.

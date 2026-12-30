@@ -16,6 +16,9 @@
 #include "p3/if_impulse.h"
 #include "p3/if_cvar.h"
 #include "port.h"
+#if defined(DUKEMP_XBOX)
+#include "xbox_gamepad.h"
+#endif
 
 enum { IE_JOY_BUTTON_DOWN = 8, IE_JOY_BUTTON_UP, IE_JOY_MOVE };
 
@@ -83,6 +86,13 @@ bool gamepad_device_t::init()
 {
 	memset(last, 0, sizeof(last));
 	port_pads_open();
+#if defined(DUKEMP_XBOX)
+	if (!port_xbox_pads_started()) {
+		active = false;
+		count = 0;
+		return false;  // native input owner did not start
+	}
+#endif
 	count = port_pads_count();
 	for (int i = 0; i < count; i++)
 		message("<inp> found JoyStick/GamePad device - %s", port_pad_name(i));

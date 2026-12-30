@@ -12,6 +12,21 @@ static bool live;
 static int init_result;
 
 int port_xbox_gl1_init_result() { return init_result; }
+bool port_xbox_gl1_live() { return live; }
+
+bool port_xbox_gl1_mode_next(port_xbox_gl1_mode_t *out, void **cursor)
+{
+    if (!out || !cursor) return false;
+    VIDEO_MODE mode;
+    while (XVideoListModes(&mode, 32, REFRESH_DEFAULT, cursor)) {
+        if (mode.width >= 512 && mode.height >= 384 && mode.bpp == 32 &&
+            mode.refresh > 0) {
+            *out = {mode.width, mode.height, mode.refresh};
+            return true;
+        }
+    }
+    return false;
+}
 
 bool port_xbox_gl1_backbuffer(port_xbox_gl1_buffer_t *out)
 {

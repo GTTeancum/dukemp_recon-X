@@ -73,6 +73,23 @@ def xbox_granny_noexcept(text, get):
         text[f]=t
 
 
+def granny_alloc_test(text,get):
+    # Strictly test-only: arm one real new call and count actual allocations.
+    def once(f, old, new):
+        t=get(f)
+        if t.count(old)!=1: raise SystemExit(f'Granny test source changed: {f}: {old!r}')
+        text[f]=t.replace(old,new)
+    f='port/granny/win32.cpp'
+    once(f,'void *operator new(size_t size) { return malloc(size ? size : 1); }\nvoid operator delete(void *p) { free(p); }', 'extern "C" void *port_granny_test_alloc(size_t);\nextern "C" void port_granny_test_free(void *);\nvoid *operator new(size_t size) { return port_granny_test_alloc(size ? size : 1); }\nvoid operator delete(void *p) { port_granny_test_free(p); }')
+    f='src/granny/granny.cpp'
+    once(f,'\t\tsession *Session = new session(Call);','\t\tport_granny_test_mark(1);\n\t\tsession *Session = new session(Call);')
+    text[f]='extern "C" void port_granny_test_mark(unsigned);\n'+get(f)
+    f='src/granny/session.cpp'
+    for i,old in enumerate(('Textures.Exchange(new collection<texture>, false);','Meshes.Exchange(new collection<mesh>, false);','Animations.Exchange(new collection<cas::rst_controller>, false);'),2):
+        once(f,'\t'+old,f'\tport_granny_test_mark({i});\n\t'+old)
+    text[f]='extern "C" void port_granny_test_mark(unsigned);\n'+get(f)
+
+
 def main():
     out = Path(sys.argv[1]).resolve(); text, log, whole = {}, [], set()
     get = lambda f: text.get(f) or (near().parent if f.startswith('near/') else ROOT).joinpath(f).read_text(encoding='latin1').replace('\r\n', '\n')  # near/...: a function that waits there for its place in src/
@@ -91,6 +108,7 @@ def main():
             if old not in get(f): raise SystemExit(f'{f} has changed: run port/tools/offsets.py again')
             text[f] = get(f).replace(old, new, 1)
     for p in sorted((ROOT / 'port/functions').glob('*.cpp')):
+        if p.name == "xbox_gl.cpp" and "--xbox-gl1" not in sys.argv[2:]: continue
         for x in re.split(r'^(?=// unit:)', p.read_text(encoding='latin1').replace('\r\n', '\n'), flags=re.M)[1:]:
             u, r = (re.search(rf'^// {k}: (.*\S)', x, re.M)[1] for k in ('unit', 'replaces')); t = get(u); i = t.find('\n' + r + '\n{\n')
             if i < 0: raise SystemExit(f'{p}: no function "{r}" in {u}')
@@ -123,12 +141,13 @@ def main():
         if not i: raise SystemExit(f'port/drafts.json: no line "{d["before"]}" in {u}')
         text[u] = t[:i] + f'// from {f}\n'.replace('//', '/*' if u.endswith('.c') else '//').replace('\n', ' */\n' if u.endswith('.c') else '\n') + x + t[i:]
     for x in sys.argv[2:]:
-        if x == "--xbox-granny-noexcept": continue
+        if x in ("--xbox-granny-noexcept", "--granny-alloc-test", "--xbox-gl1"): continue
         for c in json.loads(Path(x).read_text(encoding='utf8'))['changes']:
             for f, old, new, *k in c['edits']:
                 if get(f).count(old) != (k or [1])[0]: raise SystemExit(f'{x}: {get(f).count(old)} times in {f}: {old}')
                 text[f] = get(f).replace(old, new)
     if "--xbox-granny-noexcept" in sys.argv[2:]: xbox_granny_noexcept(text,get)
+    if "--granny-alloc-test" in sys.argv[2:]: granny_alloc_test(text,get)
     for f in text:  # port/include/prelude.h
         if f.endswith(('.cpp', '.h')): text[f] = text[f].replace('(__int64)', '(port_int64)')
     roots = []; headers = not (out / 'headers.stamp').exists()

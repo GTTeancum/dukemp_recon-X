@@ -93,8 +93,10 @@ destruction and does not publish a failed session. Only the audited
 closed-world Xbox source has the adaptation (86 original catch-all
 pairs, sole explicit allocation failure, known static callbacks). Host
 exception behavior remains unchanged. This is not an implementation of
-general C++ exceptions, and it must not be enabled in normal gameplay
-until the actual success/failure allocation lifetime fixture passes.
+general C++ exceptions, and remains restricted to the audited static Xbox source. The actual
+original-host exception oracle and native Xbox error-lifetime fixture now
+pass identical four failure results, no handle publication, zero live
+allocation delta, and genuine warm open/close. See tests/granny_alloc_smoke.
 The ordinary SDK C header requirements force Xbox C11 for the 18 C
 units; host remains GNU89. An actual opt-in build created nine archives,
 590 ordered units (previous 502 + original Granny86 + skmod2), with
@@ -102,7 +104,27 @@ generated module table and manager. Granny archive SHA256
 7472fdfe3fe6b98f200035a1570c362c1943ba3aae57a08fa50ae4a0dba63a48,
 skmod archive SHA256
 16f03eab02878ee2887b942d51a532eb1553347ac3eefc9969497c52542abeb7.
-No actual native Granny allocation/cleanup proof, full executable link,
-gameplay or menu is implied. Native GL module inventory selects the
+The exact production archive has no test instrumentation. No full
+executable link, gameplay or menu is implied. Native GL module inventory selects the
 three original fixed-function source units; the target display/format
 adapter is separately being validated.
+
+
+The subsequent actual all-12-module production core build (test
+instrumentation OFF) compiled and isolated all 595 ordered units. Independent
+readback checked archive member order, raw constructor data and
+relocation identity for every object; 198 delayed constructor slots
+(duke_base130, Granny32, p3shared14, prism3d21, pmd1, others0).
+Includes three original GL units and real ds8/input modules.
+GL archive SHA256 853df6662842379456819088d97682b1dd12ebc81d37f72af2bcec39bd8d0e0b.
+Final native platform link/normal game entry is still separate.
+
+The source instruction audit found actual static frame reservations
+348,508 bytes (game_base_proc load_game), 195,968 bytes (save state),
+68,548 bytes (shader loader), and several other frames above the SDK
+64 KiB link default. The final link path requires ordinary 2 MiB
+stack sizing using the supported SDK linker flag. The native entry
+receipt v2 records the real current thread stack base, limit, local
+address and span before handing control to the game. A smaller actual
+stack is a real hold, not a presumed allocation. No claim for dynamic
+asset-dependent alloca or actual on-target main stack before launch.
