@@ -361,3 +361,48 @@ minimum is seven additional pages, subject to suitable backing. Source
 log remains at the same TV UI command; this is not playable-level proof.
 Normal run timing and residency differ, so V41's 351 uploads and V42's
 345 uploads are separate observations, not a deterministic regression.
+
+## Actual public PBKit size lifecycle qualification (09:06 ET)
+
+An independent standalone native fixture (no game data) called the
+public `pb_size` setter before actual display open, using consecutive
+512 KiB warm-up, 512 KiB baseline, 256 KiB candidate and 512 KiB reopen.
+All 294 checks passed: 6,144 real draws, 24 presents, 72 exact RGB
+readbacks with identical red/green/blue values. Every cycle reached
+62,128-byte source software-pointer extent; no invalid/overrun samples.
+After the first warm-up, all three cycles started and closed at 15,801
+available physical pages. The baseline and reopen opened at 14,467,
+the candidate at 14,531: exactly 64 more actual physical pages. Direct
+actual owner allocation queries returned 532,480 / 270,336 / 532,480
+bytes. This qualifies the isolated public setting and repeated lifecycle,
+not usage across all game levels. V43 is the ordinary full-game candidate
+with only that source-independent public setting changed from V42.
+
+The normal V43 candidate reached 170 actual presents and 324 completed
+logical source uploads. Genuine push owner: nominal 262,144 B, backing
+270,336 B, 39,424 completed blocks, 171 actual source resets and software
+head returns, peak completed end and reset entry 141,132 B, max block
+484 B, zero invalid samples and overruns. The previous 512x512 storage
+request succeeded with all 256 chunks. A later genuine 256x256 RGB8
+storage request required 64 pages, with 42 available; GL0x505 before any
+chunks (minimum 22-page deficit). The final source cohort had 51 live
+referenced textures, strict retained24 / 6,385,664 physical bytes,
+zero strict cold; 53 actual cold source-owner frees total. Different
+run timing changes its residency and upload counts; no first playable
+level or full campaign is established.
+
+Reproduce the separately qualified sizing fixture with
+`port/tests/build_xbox_pbkit_size_smoke.sh NXDK PBGL LLVM_BIN NEW_OUT`.
+The exact public pinned source is copied, not modified in place.
+The generator emits only the software-pointer extent observer plus
+an optional fixture-only allocation query; the linked-owner verifier
+checks all 32 original PBKit symbols and 36 imports, plus the named
+numeric diagnostic (and the fixture query only in the fixture).
+The fresh fixture build passed the exact owner-map checks.
+
+The game build exposes the explicit `DUKEMP_XBOX_PBKIT_PUSH_KIB=256`
+opt-in. It invokes the documented public setter before actual PBGL
+initialization and links the identical diagnostic owner to qualify
+further campaign command usage. Absent the option the ordinary prior
+default remains. No change to visual fidelity, texture precision,
+source cadence or existing reset/wait policy.

@@ -128,6 +128,10 @@ bool port_xbox_gl1_open(int width, int height)
     }
     // Explicit actual 32-bit linear color surface for known readback.
     pb_set_color_format(NV097_SET_SURFACE_FORMAT_COLOR_LE_A8R8G8B8, false);
+#if defined(DUKEMP_XBOX_PBKIT_PUSH_KIB)
+    static_assert(DUKEMP_XBOX_PBKIT_PUSH_KIB == 256, "only qualified push-buffer candidate");
+    pb_size(DUKEMP_XBOX_PBKIT_PUSH_KIB * 1024u);
+#endif
     init_result = pbgl_init(1);
     if (init_result) {
         after_mode=port_xbox_gl1_free_pages();

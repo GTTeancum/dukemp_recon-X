@@ -97,6 +97,18 @@ else
         -c -o "$pbgl_texture_owner" "$O/src/texture.c"
     python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner"
 fi
+# Explicit opt-in candidate uses the qualified public setting and exact
+# software-extent observer. The unselected build uses the existing SDK path.
+pbkit_flag=""
+pbkit_owner=""
+if [[ -n "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" ]]; then
+    [[ "$DUKEMP_XBOX_PBKIT_PUSH_KIB" == 256 ]] || { echo "invalid PBKit push candidate" >&2; exit 2; }
+    pbkit_flag="-DDUKEMP_XBOX_PBKIT_PUSH_KIB=256"
+    pbkit_owner="$O/src/xbox_pbkit_push_note.obj"
+    python3 -I "$R/tools/prepare_xbox_pbkit_push_note.py" "$NXDK_DIR/lib/pbkit/pbkit.c" "$O/src/pbkit_push_note.c"
+    nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$O/src/pbkit_baseline.obj" "$NXDK_DIR/lib/pbkit/pbkit.c"
+    nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$O/src/pbkit_push_note.c"
+fi
 cp "$R/platform/xbox_float_body.c" "$O/src/"
 sources+=("$O/src/xbox_pdclib_print.c" "$O/src/xbox_float_body.c")
 # Exact public pinned HAL owner, native standard AV ownership tested.
@@ -107,11 +119,11 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $map_flag $hid_flag $audio_trace_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $pbkit_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)
@@ -124,6 +136,9 @@ if [[ "$pbgl_cache_mode" == 1 ]]; then
     python3 -I "$R/tools/verify_xbox_pbgl_cache_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
 else
     python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
+fi
+if [[ -n "$pbkit_owner" ]]; then
+    python3 -I "$R/tools/verify_xbox_pbkit_push_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbkit_baseline.obj" "$pbkit_owner" "$O/main.map"
 fi
 python3 -I "$R/tools/verify_xbox_sdl_audio_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR/lib/sdl/SDL2/src/audio/SDL_audio.obj" "$O/src/xbox_sdl_audio_trace.obj" "$O/main.map"
 python3 -I "$R/tools/verify_xbox_hal_audio_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR/lib/hal/audio.obj" "$O/src/xbox_hal_audio.obj" "$O/main.map"
