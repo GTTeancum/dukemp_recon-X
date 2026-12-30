@@ -66,10 +66,10 @@ static bool run() {
             duke_gl_resource_smoke.base_virtual=r.scratch_virtual;
             duke_gl_resource_smoke.before=r.free_before;duke_gl_resource_smoke.converted=r.free_converted;
             duke_gl_resource_smoke.uploaded=r.free_uploaded;duke_gl_resource_smoke.released=r.free_released;
-            // Large scratch is actually committed and released; the
-            // physical free-page deltas prove it rather than assuming.
-            if (!ck(r.scratch_bytes==65536&&r.scratch_virtual==1&&
-                    r.free_before>=r.free_converted+16&&r.free_released>=r.free_uploaded+16)) return false;
+            // The bounded conversion uses existing static scratch, not a
+            // temporary full-image commit. Persistent texture allocation is separate.
+            if (!ck(r.scratch_bytes==4096&&r.scratch_virtual==0&&
+                    r.free_before==r.free_converted&&r.free_released==r.free_uploaded)) return false;
         }
         if (!ck(r.status==3&&r.id==texture&&r.level==(uint32_t)level&&r.width==(uint32_t)w&&
                 r.expected_mips==1&&r.completed==(uint32_t)(level+1))) return false;
@@ -77,8 +77,9 @@ static bool run() {
     if (!ck(duke_gl_resource_smoke.levels==8)) return false;
     port_xbox_gl1_subimage(GL_TEXTURE_2D,0,0,0,128,128,GL_BGRA,GL_UNSIGNED_BYTE,pixels);
     if (!ck(duke_xbox_resource_receipt.status==3&&duke_xbox_resource_receipt.kind==2&&
-            duke_xbox_resource_receipt.completed==9&&duke_xbox_resource_receipt.scratch_virtual==1&&
-            duke_xbox_resource_receipt.free_released>=duke_xbox_resource_receipt.free_uploaded+16)) return false;
+            duke_xbox_resource_receipt.completed==9&&duke_xbox_resource_receipt.scratch_virtual==0&&
+            duke_xbox_resource_receipt.scratch_bytes==4096&&
+            duke_xbox_resource_receipt.free_released==duke_xbox_resource_receipt.free_uploaded)) return false;
     glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST_MIPMAP_NEAREST);
     glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
     glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_WRAP_S,GL_CLAMP_TO_EDGE);

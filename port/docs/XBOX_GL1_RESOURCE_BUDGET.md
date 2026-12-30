@@ -123,3 +123,48 @@ SHA256 `92770badd4d99cbd5200c6cb0a966aa90f579802ff48124a1e3962579bbbe66b`,
 XISO SHA256 `fcd6fefdef2cb8c69cb57c01b97d46fe8e25f2dbd86595f377efcef289e04c2d`.
 Original game assets, native artifacts and persistent diagnostic file
 remain private.
+
+## Bounded lossless texture conversion (native numeric PASS, 08:16 ET)
+
+The shared GL1 adapter now uses one 4 KiB aligned static conversion buffer
+for eligible large converted images and ordinary source level-zero
+subimages. It allocates the exact existing native texture/mip storage
+through the original PBGL image operation and submits real tightly packed
+row groups or horizontal segments with the source pixel math shared by the
+unchanged whole-image path. Conversion preserves the original native
+RGBA8/RGB8, RGBA4, RGB5 and RGB5_A1 pixel encoding, alpha treatment,
+dimensions, explicit mip chain and partial-update geometry. Direct uploads
+remain direct. Auto-generated mipmaps retain the original whole path;
+an actual mip-state query error is recorded and held, not cleared and
+ignored. Unqualified nonzero-level subimages retain the prior path.
+
+The independently run host fixture used the exact pinned PBGL swizzle
+source and actual shared conversion helper with ASan+UBSan at O0 and O2:
+both passed 920 scenarios, 274,740 bounded spans and 280,271 guard checks.
+These cover RGB/BGR/RGBA/BGRA, five internal format layouts, rectangular
+mips, horizontal segments and partial updates; this is host parity.
+
+Independent native baseline and candidate numeric fixtures both passed:
+25 and 27 checks respectively, all nine explicit non-square mips,
+12 actual texture readbacks / 371,372 exact synthetic bytes each, zero
+mismatches, and all 14 actual GPU pixel samples exactly identical.
+The 256x128 converted base image temporary scratch changed from 131,072
+bytes (32 actual committed temporary pages) to 4,096 bytes of existing
+static scratch (zero additional transient pages). The genuine 43-page
+persistent texture allocation remains. Actual candidate 32/32 base
+chunks, 9/9 final non-power-of-two subimage chunks (whole size30,900,
+max used3,708 bytes), eight horizontal chunks, eight RGBA4 chunks.
+Final chunk receipt had six successful logical chunked uploads, zero GL
+error or missing completion. No texture quality or media changed.
+
+Reproduce the source check and build the native candidate:
+```sh
+sh port/tests/test_xbox_gl1_pixel_swizzle.sh PBGL NEW_HOST_OUT
+sh port/tests/build_xbox_pbgl_smoke.sh NXDK PBGL LLVM_BIN NEW_NATIVE_OUT chunk
+```
+The native smoke test's 200-byte receipt records actual numeric comparisons,
+resource and chunk ownership only. Both owner-linked variants were
+run natively; the baseline adapter is the preceding source revision
+(216e1543bd660960727e7ac374389f00352048fa). This does not yet verify
+the first playable game level or a complete campaign. V33 normal game
+rerun is required before claiming the V32 allocation failure resolved.

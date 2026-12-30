@@ -64,7 +64,7 @@ sdk_audio_trace_rule="$O/src/xbox_sdl_audio_trace.obj: CFLAGS := -I$NXDK_DIR/lib
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
 sources+=("$O/src/xbox_sdl_audio_trace.c")
-cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h} "$O/src/"
+cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h,xbox_gl1_pixel_math.h} "$O/src/"
 if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then
     [[ "$DUKEMP_XBOX_DIAGNOSTIC_MAP" =~ ^[a-z0-9_]{1,64}$ ]] || { echo "invalid explicit diagnostic map name" >&2; exit 2; }
     printf '#define DUKEMP_XBOX_DIAGNOSTIC_MAP "%s"\n' "$DUKEMP_XBOX_DIAGNOSTIC_MAP" > "$O/src/diagnostic_map.h"

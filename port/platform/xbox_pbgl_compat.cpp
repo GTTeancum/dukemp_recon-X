@@ -4,6 +4,7 @@
 #include "xbox_runtime_receipts.h"
 #include "xbox_pbgl_display.h"
 #include "xbox_gl1_resource_receipt.h"
+#include "xbox_gl1_pixel_math.h"
 #include <windows.h>
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glext.h>
@@ -194,41 +195,44 @@ struct pixels_t {
     size_t source_bytes,scratch_bytes;
     bool committed;
 };
-pixels_t convert(GLint internal, GLsizei w, GLsizei h, GLenum fmt, GLenum type, const void *data) {
+struct pixel_plan_t {
+    bool bgr,deep,rgba4,rgb5;
+    unsigned components,bytespp;
+    GLenum native_type;
+    size_t n,source_bytes,scratch_bytes;
+};
+pixel_plan_t plan_pixels(GLint internal,GLsizei w,GLsizei h,GLenum fmt,GLenum type,const void *data) {
     if (type != GL_UNSIGNED_BYTE || !data || w <= 0 || h <= 0 || w > 4096 || h > 4096)
         hold("unsupported source texture extent/type");
-    bool bgr = fmt == GL_BGR || fmt == GL_BGRA;
-    unsigned components = (fmt == GL_RGB || fmt == GL_BGR) ? 3 :
-                          (fmt == GL_RGBA || fmt == GL_BGRA) ? 4 : 0;
-    if (!components) hold("unsupported source pixel format");
-    bool deep = internal == GL_RGB8 || internal == GL_RGBA8;
-    bool rgba4 = internal == GL_RGBA4;
-    bool rgb5 = internal == GL_RGB5;
-    if (!deep && !rgba4 && !rgb5 && internal != GL_RGB5_A1)
-        hold("unsupported source internal texture format");
-    const size_t n = (size_t)w * h;
-    const size_t source_bytes=n*components;
-    if (deep && internal == GL_RGBA8 && fmt == GL_RGBA)
-        return {data,nullptr,GL_UNSIGNED_BYTE,source_bytes,0,false};
-    if (deep && internal == GL_RGB8 && fmt == GL_RGBA) {
-        // GL_RGB requires opaque alpha on this backend. If all supplied
-        // alpha bytes already match, the real source needs no conversion.
-        const unsigned char *src=(const unsigned char *)data;
-        bool opaque=true;
-        for (size_t i=0;i<n;++i) if (src[i*4+3]!=255) { opaque=false; break; }
-        if (opaque) return {data,nullptr,GL_UNSIGNED_BYTE,source_bytes,0,false};
+    bool bgr=fmt==GL_BGR||fmt==GL_BGRA;
+    unsigned components=(fmt==GL_RGB||fmt==GL_BGR)?3:(fmt==GL_RGBA||fmt==GL_BGRA)?4:0;
+    if(!components)hold("unsupported source pixel format");
+    bool deep=internal==GL_RGB8||internal==GL_RGBA8;
+    bool rgba4=internal==GL_RGBA4,rgb5=internal==GL_RGB5;
+    if(!deep&&!rgba4&&!rgb5&&internal!=GL_RGB5_A1)hold("unsupported source internal texture format");
+    size_t n=(size_t)w*h,source_bytes=n*components;
+    unsigned bytespp=deep?4u:2u;
+    GLenum native_type=deep?GL_UNSIGNED_BYTE:rgba4?GL_UNSIGNED_SHORT_4_4_4_4:GL_UNSIGNED_SHORT_5_5_5_1;
+    bool direct=internal==GL_RGBA8&&fmt==GL_RGBA;
+    if(internal==GL_RGB8&&fmt==GL_RGBA) {
+        const unsigned char *p=(const unsigned char *)data;
+        direct=true;
+        for(size_t i=0;i<n;++i)if(p[i*4+3]!=255){direct=false;break;}
     }
-    const size_t scratch_bytes=n*(deep?4:2);
-    // Actual dedicated temporary pages can be returned completely after
-    // PBGL's synchronous CPU upload. The normal heap may retain large
-    // freed arenas, precious on a 64 MiB console.
+    return {bgr,deep,rgba4,rgb5,components,bytespp,native_type,n,source_bytes,direct?0:n*bytespp};
+}
+void convert_into(const pixel_plan_t &p,GLint internal,unsigned char *out,const unsigned char *data,size_t n) {
+    port_xbox_gl1_convert_pixels({p.components,p.bgr,p.deep,p.rgba4,p.rgb5,internal==GL_RGB8},out,data,n);
+}
+pixels_t convert(const pixel_plan_t &p,GLint internal,const void *data) {
+    if(!p.scratch_bytes)return {data,nullptr,p.native_type,p.source_bytes,0,false};
+    const size_t scratch_bytes=p.scratch_bytes,source_bytes=p.source_bytes;
+    // Retain the existing whole-image fallback and its ownership/error path.
     const bool committed=scratch_bytes>=4096;
     unsigned char *out=(unsigned char *)(committed?
         VirtualAlloc(nullptr,scratch_bytes,MEM_RESERVE|MEM_COMMIT,PAGE_READWRITE):
         malloc(scratch_bytes));
-    if (!out) {
-        // Actual allocation failed; record the requested bytes but no
-        // acquired owner or false conversion completion.
+    if(!out) {
         start_receipt();
         duke_xbox_resource_receipt.status=5;
         duke_xbox_resource_receipt.input_bytes=(unsigned)source_bytes;
@@ -238,26 +242,103 @@ pixels_t convert(GLint internal, GLsizei w, GLsizei h, GLenum fmt, GLenum type, 
         end_receipt();
         hold("texture conversion allocation");
     }
-    const unsigned char *src = (const unsigned char *)data;
-    for (size_t i = 0; i < n; ++i, src += components) {
-        unsigned r = src[bgr ? 2 : 0], g = src[1], b = src[bgr ? 0 : 2];
-        unsigned a = components == 4 ? src[3] : 255;
-        if (deep) {
-            out[i*4] = r; out[i*4+1] = g; out[i*4+2] = b;
-            out[i*4+3] = internal == GL_RGB8 ? 255 : a;
-        } else {
-            // PBGL's pinned raw 16-bit path copies native A4R4G4B4 or
-            // A1R5G5B5 words unchanged; convert directly to that layout.
-            unsigned packed = rgba4 ? ((a >> 4) << 12) | ((r >> 4) << 8) |
-                                      ((g >> 4) << 4) | (b >> 4)
-                                    : ((rgb5 ? 1 : a >> 7) << 15) | ((r >> 3) << 10) |
-                                      ((g >> 3) << 5) | (b >> 3);
-            out[i*2] = (unsigned char)packed;
-            out[i*2+1] = (unsigned char)(packed >> 8);
-        }
+    convert_into(p,internal,out,(const unsigned char *)data,p.n);
+    return {out,out,p.native_type,source_bytes,scratch_bytes,committed};
+}
+constexpr unsigned chunk_capacity=4096;
+alignas(16) unsigned char chunk_scratch[chunk_capacity];
+uint32_t chunk_seq,chunk_attempts,chunk_completed;
+struct chunk_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,attempts,completed,kind,id,level,
+      width,height,input_bytes,whole_scratch,capacity,max_used,chunks,done,error,
+      free_before,free_after_storage,free_after_upload;
+};
+static_assert(sizeof(chunk_receipt_t)==100,"chunk receipt");
+extern "C" {
+alignas(16) volatile chunk_receipt_t duke_xbox_gl1_chunk_receipt={
+    {0x454b5544,0x4b4e4843,0x314c4758,0x54504352},1,sizeof(chunk_receipt_t),
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+};
+}
+void publish_chunk(const chunk_receipt_t &r) {
+    __atomic_store_n(&duke_xbox_gl1_chunk_receipt.sequence,++chunk_seq,__ATOMIC_SEQ_CST);
+    const unsigned char *src=(const unsigned char *)&r+7*sizeof(uint32_t);
+    volatile unsigned char *dst=(volatile unsigned char *)&duke_xbox_gl1_chunk_receipt+7*sizeof(uint32_t);
+    for(size_t i=0;i<sizeof(r)-7*sizeof(uint32_t);++i)dst[i]=src[i];
+    __atomic_store_n(&duke_xbox_gl1_chunk_receipt.sequence,++chunk_seq,__ATOMIC_RELEASE);
+}
+bool mip_extent(const texture_t &t,GLint level,GLsizei &w,GLsizei &h) {
+    w=t.base_width;h=t.base_height;
+    if(level<0||level>=12||!power2(w)||!power2(h))return false;
+    while(level--) {
+        if(w==1&&h==1)return false;
+        if(w>1)w>>=1;
+        if(h>1)h>>=1;
     }
-    return {out,out,(GLenum)(deep?GL_UNSIGNED_BYTE:rgba4?GL_UNSIGNED_SHORT_4_4_4_4:GL_UNSIGNED_SHORT_5_5_5_1),
-            source_bytes,scratch_bytes,committed};
+    return true;
+}
+bool chunk_allowed(const pixel_plan_t &p) {
+    if(p.scratch_bytes<=chunk_capacity)return false;
+    // PBGL's subimage path deliberately does not auto-generate mips.
+    // Retain original whole-image behavior for an actual nonzero setting.
+    // Query errors are recorded and held, never silently cleared.
+    GLint generate=1;
+    glGetTexParameteriv(GL_TEXTURE_2D,GL_GENERATE_MIPMAP,&generate);
+    GLenum e=glGetError();
+    if(e!=GL_NO_ERROR) {
+        end_texture(e,port_xbox_gl1_free_pages(),true);
+        hold("native auto mip state");
+    }
+    return generate==0;
+}
+GLenum upload_chunks(const pixel_plan_t &p,GLenum target,GLint level,GLint internal,
+                     GLint x,GLint y,GLsizei w,GLsizei h,const void *data,chunk_receipt_t &r) {
+    const unsigned char *src=(const unsigned char *)data;
+    // Exact original row-major spans, same shared converter as whole path.
+    unsigned row=0,col=0;
+    port_xbox_gl1_chunk_span span{};
+    while(port_xbox_gl1_next_chunk((unsigned)w,(unsigned)h,p.bytespp,chunk_capacity,row,col,span)) {
+        unsigned used=(unsigned)(span.count*p.bytespp);
+        if(used>r.max_used)r.max_used=used;
+        convert_into(p,internal,chunk_scratch,src+span.source_pixel*p.components,span.count);
+        ++r.chunks;
+        glTexSubImage2D(target,level,x+(GLint)span.x,y+(GLint)span.y,(GLsizei)span.w,(GLsizei)span.h,
+                        GL_RGBA,p.native_type,chunk_scratch);
+        GLenum error=glGetError();
+        if(error!=GL_NO_ERROR)return error;
+        ++r.done;
+    }
+    return row==(unsigned)h&&!col?GL_NO_ERROR:GL_INVALID_VALUE;
+}
+GLenum chunk_texture(const pixel_plan_t &p,unsigned kind,GLuint id,GLenum target,GLint level,
+                     GLint internal,GLint x,GLint y,GLsizei w,GLsizei h,GLint border,const void *data) {
+    chunk_receipt_t r={};
+    r.status=1;r.attempts=++chunk_attempts;r.completed=chunk_completed;
+    r.kind=kind;r.id=id;r.level=(uint32_t)level;r.width=(uint32_t)w;r.height=(uint32_t)h;
+    r.input_bytes=(uint32_t)p.source_bytes;r.whole_scratch=(uint32_t)p.scratch_bytes;
+    r.capacity=chunk_capacity;r.free_before=port_xbox_gl1_free_pages();publish_chunk(r);
+    // status 6: bounded shared conversion in flight, not full conversion success.
+    start_receipt();
+    duke_xbox_resource_receipt.status=6;
+    duke_xbox_resource_receipt.input_bytes=(unsigned)p.source_bytes;
+    duke_xbox_resource_receipt.scratch_bytes=chunk_capacity;
+    duke_xbox_resource_receipt.scratch_virtual=0;
+    duke_xbox_resource_receipt.native_type=p.native_type;
+    duke_xbox_resource_receipt.free_converted=r.free_before;
+    end_receipt();
+    GLenum error=GL_NO_ERROR;
+    if(kind==1) {
+        glTexImage2D(target,level,internal,w,h,border,GL_RGBA,p.native_type,nullptr);
+        error=glGetError();
+    }
+    r.free_after_storage=port_xbox_gl1_free_pages();r.status=2;publish_chunk(r);
+    if(error==GL_NO_ERROR)error=upload_chunks(p,target,level,internal,x,y,w,h,data,r);
+    r.error=error;r.free_after_upload=port_xbox_gl1_free_pages();
+    r.status=error==GL_NO_ERROR?3:4;
+    if(error==GL_NO_ERROR)r.completed=++chunk_completed;
+    publish_chunk(r);
+    end_texture(error,r.free_after_upload,true);
+    return error;
 }
 bool release(pixels_t &pixels) {
     if (!pixels.owned) return true;
@@ -365,14 +446,22 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
         (level && (t->base_width>2048 || t->base_height>2048)))
         hold("complete mip chain exceeds pinned backend storage");
     glFinish(); checked("prior texture use");
-    pixels_t pixels=convert(internal,w,h,fmt,type,data);
-    describe_conversion((unsigned)pixels.source_bytes,(unsigned)pixels.scratch_bytes,pixels.committed,pixels.type);
-    glTexImage2D(target,level,internal,w,h,border,GL_RGBA,pixels.type,pixels.ptr);
-    GLenum error=glGetError();
-    uint32_t uploaded=port_xbox_gl1_free_pages();
-    bool released=release(pixels);
-    end_texture(error,uploaded,released);
-    if (error!=GL_NO_ERROR || !released) hold("texture upload/release");
+    pixel_plan_t p=plan_pixels(internal,w,h,fmt,type,data);
+    GLsizei mw=0,mh=0;
+    bool exact=level==0||(mip_extent(*t,level,mw,mh)&&w==mw&&h==mh);
+    if(exact&&chunk_allowed(p)) {
+        if(chunk_texture(p,1,t->name,target,level,internal,0,0,w,h,border,data)!=GL_NO_ERROR)
+            hold("texture upload/release");
+    } else {
+        pixels_t pixels=convert(p,internal,data);
+        describe_conversion((unsigned)pixels.source_bytes,(unsigned)pixels.scratch_bytes,pixels.committed,pixels.type);
+        glTexImage2D(target,level,internal,w,h,border,GL_RGBA,pixels.type,pixels.ptr);
+        GLenum error=glGetError();
+        uint32_t uploaded=port_xbox_gl1_free_pages();
+        bool released=release(pixels);
+        end_texture(error,uploaded,released);
+        if (error!=GL_NO_ERROR || !released) hold("texture upload/release");
+    }
     port_xbox_gl1_note_texture(false);
     t->internal=internal;
     if (!level) { t->base_width=w; t->base_height=h; }
@@ -386,14 +475,22 @@ void port_xbox_gl1_subimage(GLenum target, GLint level, GLint x, GLint y, GLsize
     if (!t || !t->internal) hold("unowned subimage texture");
     begin_texture(2,t->name,level,w,h,fmt,t->internal,t->expected_mips);
     glFinish(); checked("prior subimage use");
-    pixels_t pixels=convert(t->internal,w,h,fmt,type,data);
-    describe_conversion((unsigned)pixels.source_bytes,(unsigned)pixels.scratch_bytes,pixels.committed,pixels.type);
-    glTexSubImage2D(target,level,x,y,w,h,GL_RGBA,pixels.type,pixels.ptr);
-    GLenum error=glGetError();
-    uint32_t uploaded=port_xbox_gl1_free_pages();
-    bool released=release(pixels);
-    end_texture(error,uploaded,released);
-    if (error!=GL_NO_ERROR || !released) hold("subimage upload/release");
+    pixel_plan_t p=plan_pixels(t->internal,w,h,fmt,type,data);
+    GLsizei mw=0,mh=0;
+    bool exact=level==0&&mip_extent(*t,level,mw,mh)&&x<=mw&&y<=mh&&w<=mw-x&&h<=mh-y;
+    if(exact&&chunk_allowed(p)) {
+        if(chunk_texture(p,2,t->name,target,level,t->internal,x,y,w,h,0,data)!=GL_NO_ERROR)
+            hold("subimage upload/release");
+    } else {
+        pixels_t pixels=convert(p,t->internal,data);
+        describe_conversion((unsigned)pixels.source_bytes,(unsigned)pixels.scratch_bytes,pixels.committed,pixels.type);
+        glTexSubImage2D(target,level,x,y,w,h,GL_RGBA,pixels.type,pixels.ptr);
+        GLenum error=glGetError();
+        uint32_t uploaded=port_xbox_gl1_free_pages();
+        bool released=release(pixels);
+        end_texture(error,uploaded,released);
+        if (error!=GL_NO_ERROR || !released) hold("subimage upload/release");
+    }
     port_xbox_gl1_note_texture(true);
 }
 void port_xbox_gl1_read(GLint x, GLint y, GLsizei w, GLsizei h, GLenum fmt, GLenum type, GLvoid *data) {

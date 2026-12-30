@@ -1,7 +1,7 @@
 #!/bin/sh
 # No game inputs. Build actual XBE/XISO using separately supplied pinned SDKs.
 set -eu
-[ "$#" -eq 5 ] || { echo "usage: $0 NXDK PBGL LLVM_BIN NEW_OUT direct|compat|resource|sparse|sparse-fixed|allocsize" >&2; exit 2; }
+[ "$#" -eq 5 ] || { echo "usage: $0 NXDK PBGL LLVM_BIN NEW_OUT direct|compat|resource|sparse|sparse-fixed|allocsize|chunk" >&2; exit 2; }
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 NXDK_DIR=$(CDPATH= cd -- "$1" && pwd)
 PBGL_DIR=$(CDPATH= cd -- "$2" && pwd)
@@ -9,10 +9,12 @@ LLVM_BIN=$(CDPATH= cd -- "$3" && pwd)
 [ "$(git -C "$NXDK_DIR" rev-parse HEAD)" = 112f0f4a52076a6db1f8f67c6ca7b118cc9341e9 ] || exit 3
 [ "$(git -C "$PBGL_DIR" rev-parse HEAD)" = 017ab17c4530bf3e2ad446a50de9b18ea6011548 ] || exit 3
 fixed=
+extra_cxx=
 case "$5" in
 direct)  sample=xbox_pbgl_smoke.cpp; compat_src='' ;;
 compat)  sample=xbox_pbgl_compat_smoke.cpp; compat_src='$(CURDIR)/src/xbox_pbgl_compat.cpp' ;;
 resource) sample=xbox_pbgl_resource_smoke.cpp; compat_src='$(CURDIR)/src/xbox_pbgl_compat.cpp' ;;
+chunk) sample=xbox_gl1_chunk_smoke.cpp; compat_src='$(CURDIR)/src/xbox_pbgl_compat.cpp'; fixed=1; extra_cxx='-DDUKEMP_CHUNK_CANDIDATE=1 -Wno-misleading-indentation' ;;
 sparse) sample=xbox_pbgl_sparse_smoke.cpp; compat_src='' ;;
 sparse-fixed) sample=xbox_pbgl_sparse_smoke.cpp; compat_src=''; fixed=1 ;;
 allocsize) sample=xbox_pbgl_allocsize_smoke.cpp; compat_src='' ;;
@@ -25,7 +27,7 @@ cp "$root/port/tests/$sample" "$out/src/main.cpp"
 for name in xbox_pbgl_display xbox_system xbox_pbgl_compat; do
     cp "$root/port/platform/$name.cpp" "$root/port/platform/$name.h" "$out/src/"
 done
-cp "$root/port/platform/port.h" "$root/port/platform/xbox_runtime_receipts.h" "$root/port/platform/xbox_gl1_resource_receipt.h" "$out/src/"
+cp "$root/port/platform/port.h" "$root/port/platform/xbox_runtime_receipts.h" "$root/port/platform/xbox_gl1_resource_receipt.h" "$root/port/platform/xbox_gl1_pixel_math.h" "$out/src/"
 export NXDK_DIR PBGL_DIR
 export PATH="$LLVM_BIN:$NXDK_DIR/bin:$PATH"
 owner=""
@@ -44,7 +46,7 @@ cat > "$out/Makefile" <<MAKE
 XBE_TITLE = DukeMP\\ PBGL\\ $5
 GEN_XISO = duke-pbgl-$5.iso
 SRCS = \$(CURDIR)/src/main.cpp \$(CURDIR)/src/xbox_pbgl_display.cpp $compat_src \$(CURDIR)/src/xbox_system.cpp
-CXXFLAGS += -std=c++17 -O2 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += -std=c++17 -O2 -Wall -Wextra -Werror -fno-exceptions -fno-rtti -fno-threadsafe-statics $extra_cxx
 LDFLAGS += $owner -map:\$(CURDIR)/main.map
 include \$(NXDK_DIR)/Makefile
 include \$(PBGL_DIR)/config_pbgl.make
@@ -59,4 +61,4 @@ if [ -n "$fixed" ]; then
     python3 -I "$root/port/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$out/src/baseline.obj" "$owner" "$out/main.map"
 fi
 sha256sum "$out/bin/default.xbe" "$out/duke-pbgl-$5.iso"
-grep -iE "duke_pbgl_|duke_gl_resource_smoke|duke_xbox_resource_receipt|duke_gl_sparse_smoke" "$out/main.map"
+grep -iE "duke_pbgl_|duke_gl_resource_smoke|duke_xbox_resource_receipt|duke_gl_sparse_smoke|duke_gl_chunk_smoke|duke_xbox_gl1_chunk_receipt" "$out/main.map"

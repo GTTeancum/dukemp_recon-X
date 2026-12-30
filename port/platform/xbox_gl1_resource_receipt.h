@@ -1,4 +1,6 @@
 // Actual GL1 resource observer; no texture content is retained.
+// Status6 is bounded conversion in flight, not successful upload; status3
+// is one logical source upload completed, not a per-chunk count.
 #ifndef DUKEMP_XBOX_GL1_RESOURCE_RECEIPT_H
 #define DUKEMP_XBOX_GL1_RESOURCE_RECEIPT_H
 #include <stdint.h>
