@@ -75,6 +75,14 @@ if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_NOSOUND:-}" ]]; then
 fi
 python3 -I "$R/tools/prepare_xbox_printf.py" "$NXDK_DIR" "$O/src/xbox_pdclib_print.c"
 python3 -I "$R/tools/prepare_xbox_allocator.py" --nxdk "$NXDK_DIR" --llvm "$LLVM_BIN" --output "$O/src/xbox_pdclib_malloc.obj"
+# Explicit pinned PBGL texture owner, qualified by real sparse-close fixture.
+# Preserve the dependency's original C flags, not the game's global -O2.
+python3 -I "$R/tools/prepare_xbox_pbgl_texture_lifetime.py" "$PBGL_DIR" "$O/src/texture.c"
+nxdk-cc -I"$PBGL_DIR/include" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
+    -c -o "$O/src/pbgl_texture_baseline.obj" "$PBGL_DIR/src/texture.c"
+nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
+    -c -o "$O/src/xbox_pbgl_texture_lifetime.obj" "$O/src/texture.c"
+python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$O/src/xbox_pbgl_texture_lifetime.obj"
 cp "$R/platform/xbox_float_body.c" "$O/src/"
 sources+=("$O/src/xbox_pdclib_print.c" "$O/src/xbox_float_body.c")
 cat >"$O/Makefile" <<MAKE
@@ -86,7 +94,7 @@ CXXFLAGS += $map_flag $hid_flag $audio_trace_flag -std=c++17 -O2 -Wall -Wextra -
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $O/src/xbox_pdclib_malloc.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $O/src/xbox_pdclib_malloc.obj $O/src/xbox_pbgl_texture_lifetime.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)
@@ -95,6 +103,7 @@ main.exe: \$(PBGL_LIB) $XIPH_LIB
 MAKE
 make -C "$O" -j4
 python3 -I "$R/tools/prepare_xbox_allocator.py" --map "$O/main.map"
+python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$O/src/xbox_pbgl_texture_lifetime.obj" "$O/main.map"
 python3 - "$O/bin/default.xbe" <<'PY'
 import struct,sys
 b=open(sys.argv[1],"rb").read(0x134)
