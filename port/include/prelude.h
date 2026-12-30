@@ -32,12 +32,22 @@
 #define _getcwd port_xbox_getcwd
 #define _iobuf _PDCLIB_file_t
 static int _fmode; // Xbox native file adapters are binary
-inline char *port_xbox_strlwr(char *s) { for (char *p = s; *p; ++p) if (*p >= 'A' && *p <= 'Z') *p += 32; return s; }
-inline char *port_xbox_strupr(char *s) { for (char *p = s; *p; ++p) if (*p >= 'a' && *p <= 'z') *p -= 32; return s; }
-#define _strlwr port_xbox_strlwr
-#define strlwr port_xbox_strlwr
-#define _strupr port_xbox_strupr
-#define strupr port_xbox_strupr
+#include "crt_strings.h"
+#define _strlwr port_strlwr
+#define strlwr port_strlwr
+#define _strupr port_strupr
+#define strupr port_strupr
+#define _strrev port_strrev
+#define strrev port_strrev
+#define _itoa port_itoa
+#define itoa port_itoa
+#define stricmp _stricmp
+#define strcmpi _stricmp
+#define strnicmp _strnicmp
+#define strncmpi _strnicmp
+#define _isnan __builtin_isnan
+#define _copysign copysign
+#define _exit _Exit // actual native fatal exit; PDCLib closes streams first
 inline int port_posix_flags(int flags) { return flags; }
 #elif defined(_WIN32)
 #include <direct.h>

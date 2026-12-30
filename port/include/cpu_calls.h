@@ -50,10 +50,10 @@ inline void cpu_translate(matrix_t *m, const vec3_t &v)
 #define translate_matrix(m, v) cpu_translate(m, v)
 
 // port/functions/cpu.cpp
-void cpu_mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b);
-void cpu_mult_points(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
-void cpu_mult_places(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
-void cpu_mult_vectors(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall cpu_mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b);
+void __fastcall cpu_mult_points(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall cpu_mult_places(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
+void __fastcall cpu_mult_vectors(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size);
 #define mult_matrix_matrix_no(r, a, b) cpu_mult_matrix(r, a, b)
 #define mult_matrix_matrix_lo(r, a, b) cpu_mult_matrix(r, a, b)
 #define mult_matrix_matrix_ro(r, a, b) cpu_mult_matrix(r, a, b)

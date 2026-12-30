@@ -1,0 +1,236 @@
+// Native OG Xbox port entry. The reconstructed source main is called by the
+// same real module table/constructor order as upstream sdl_main.cpp.
+// No renderer or audio readiness is synthesized here.
+#include <windows.h>
+#include <hal/debug.h>
+#include <hal/video.h>
+#include <nxdk/mount.h>
+#include <nxdk/path.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include "port.h"
+#include "xbox_files.h"
+#include "xbox_fd.h"
+#include "xbox_paths.h"
+#include "xbox_memory.h"
+#include "xbox_system.h"
+
+#ifndef DUKEMP_XBOX_DATA_ROOT
+#define DUKEMP_XBOX_DATA_ROOT "D:\\"
+#endif
+#ifndef DUKEMP_XBOX_HOME_ROOT
+#define DUKEMP_XBOX_HOME_ROOT "E:\\DukeMP-port"
+#endif
+// Generated port module table, not the NXDK dynamic-loader API.
+void *GetProcAddress(HINSTANCE__ *module, const char *name);
+
+// Stable self-owned progress receipt. Stage means only the named real
+// entry work, never source menu, game or renderer success. Even sequence
+// is committed; odd sequence means a writer is in progress.
+struct entry_receipt {
+    uint32_t magic[4], version, size, sequence, stage, status, native_error;
+    uint32_t total_pages, available_pages, page_bytes, result;
+    uint32_t video_mode_ok, framebuffer, width, height, bpp, refresh;
+};
+static_assert(sizeof(entry_receipt) == 80, "entry receipt layout");
+extern "C" {
+alignas(16) volatile entry_receipt duke_xbox_entry_receipt = {
+    {0x454b5544, 0x58424f58, 0x52544e45, 0x54504352}, 1, sizeof(entry_receipt),
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+};
+}
+static uint32_t receipt_seq;
+static void publish(uint32_t stage, uint32_t status, uint32_t native_error, int result,
+                    const port_xbox_memory_t *mem = NULL)
+{
+    ++receipt_seq;
+    __atomic_store_n(&duke_xbox_entry_receipt.sequence, receipt_seq, __ATOMIC_SEQ_CST);
+    if (mem) {
+        duke_xbox_entry_receipt.total_pages = mem->total_pages;
+        duke_xbox_entry_receipt.available_pages = mem->available_pages;
+        duke_xbox_entry_receipt.page_bytes = mem->page_bytes;
+    }
+    // Once original source is handed control the diagnostic framebuffer
+    // is not a verified current renderer buffer; clear the pointer.
+    if (stage >= 7) duke_xbox_entry_receipt.framebuffer = 0;
+    duke_xbox_entry_receipt.stage = stage;
+    duke_xbox_entry_receipt.status = status;
+    duke_xbox_entry_receipt.native_error = native_error;
+    duke_xbox_entry_receipt.result = (uint32_t)result;
+    ++receipt_seq;
+    __atomic_store_n(&duke_xbox_entry_receipt.sequence, receipt_seq, __ATOMIC_RELEASE);
+}
+static bool diagnostic_video;
+static void note(const char *message)
+{
+    fprintf(stdout, "duke xbox: %s\n", message);
+    if (diagnostic_video) debugPrint("%s\n", message);
+}
+static int hold(uint32_t stage, const char *why, DWORD error, const port_xbox_memory_t *mem = NULL)
+{
+    fprintf(stderr, "duke xbox HOLD %u: %s (err=%u)\n", (unsigned)stage, why, (unsigned)error);
+    if (diagnostic_video) debugPrint("HOLD %u: %s (%u)\n", (unsigned)stage, why, (unsigned)error);
+    publish(stage, 2, error, 1, mem);
+#ifdef DUKEMP_XBOX_HOLD_SCREEN
+    // Explicit first-bring-up diagnostic option, not a source/game result.
+    if (diagnostic_video) XVideoFlushFB();
+    while (true) Sleep(1000);
+#endif
+    return 1;
+}
+
+static bool file(const char *root, const char *relative)
+{
+    char path[duke_xbox::path_cap], name[duke_xbox::path_cap];
+    if (!duke_xbox::relative_path(relative, name) || !duke_xbox::join(root, name, path))
+        return false;
+    DWORD a = GetFileAttributesA(path);
+    return a != INVALID_FILE_ATTRIBUTES && !(a & FILE_ATTRIBUTE_DIRECTORY);
+}
+
+static bool adequate_arguments(int argc, char **argv)
+{
+    if (argc < 1 || argc > 128 || !argv) return false;
+    size_t used = 0;
+    for (int i = 0; i < argc; ++i) {
+        if (!argv[i]) return false;
+        size_t n = strlen(argv[i]);
+        if (n >= 2048 || used + n + 1 > 2048) return false;
+        used += n + 1;
+    }
+    return true;
+}
+
+int main(int argc, char **argv)
+{
+    // Actual SDK diagnostic video mode is not the engine renderer.
+    diagnostic_video = XVideoSetMode(640, 480, 32, REFRESH_DEFAULT) != 0;
+    duke_xbox_entry_receipt.video_mode_ok = diagnostic_video ? 1 : 0;
+    if (diagnostic_video) {
+        VIDEO_MODE mode = XVideoGetMode();
+        duke_xbox_entry_receipt.framebuffer = (uint32_t)(uintptr_t)XVideoGetFB();
+        duke_xbox_entry_receipt.width = (uint32_t)mode.width;
+        duke_xbox_entry_receipt.height = (uint32_t)mode.height;
+        duke_xbox_entry_receipt.bpp = (uint32_t)mode.bpp;
+        duke_xbox_entry_receipt.refresh = (uint32_t)mode.refresh;
+        debugPrint("DukeMP Xbox native startup\n");
+    }
+    publish(1, 0, 0, 0);
+    // Exact NXDK CRT provides argc=0/argv={NULL}. Source cdl_init/cdl_param
+    // expects argv[0], so provide the actual loaded XBE pathname only.
+    // No fabricated game switches, map choice or host scripted input.
+    char program[MAX_PATH], *native_argv[2] = { program, NULL };
+    if (!argc) {
+        nxGetCurrentXbeNtPath(program);
+        if (!*program) return hold(1, "no loaded XBE pathname", GetLastError());
+        argc = 1;
+        argv = native_argv;
+    }
+    if (!adequate_arguments(argc, argv)) return hold(1, "unsupported argument extent", ERROR_INVALID_PARAMETER);
+
+    char data[duke_xbox::path_cap], home[duke_xbox::path_cap];
+    if (!duke_xbox::absolute_path(DUKEMP_XBOX_DATA_ROOT, data) ||
+        !duke_xbox::absolute_path(DUKEMP_XBOX_HOME_ROOT, home) ||
+        !duke_xbox::disjoint(data, home))
+        return hold(2, "invalid explicit data/home roots", ERROR_INVALID_PARAMETER);
+    // Same installed-data markers as upstream sdl_main.cpp, no synthetic
+    // empty startup accepted in this production entry.
+    if (!file(data, "prism3d.ini") || !file(data, "sys/sys.ini") ||
+        !file(data, "duke/base/db_cor.zipfs"))
+        return hold(2, "installed game files missing", GetLastError());
+    bool own_e_mount = false;
+    if (home[0] == 'E' && !nxIsDriveMounted('E')) {
+        if (!nxMountDrive('E', "\\Device\\Harddisk0\\Partition1\\"))
+            return hold(2, "E ordinary volume mount failed", GetLastError());
+        own_e_mount = true;
+    }
+    // Only create the explicitly selected home, not an entire new tree;
+    // preserve existing settings/saves. No format or delete.
+    DWORD before = GetFileAttributesA(home);
+    if (before == INVALID_FILE_ATTRIBUTES) {
+        if (!CreateDirectoryA(home, NULL)) {
+            DWORD error = GetLastError();
+            if (own_e_mount) nxUnmountDrive('E');
+            return hold(2, "create writable home failed", error);
+        }
+    } else if (!(before & FILE_ATTRIBUTE_DIRECTORY)) {
+        if (own_e_mount) nxUnmountDrive('E');
+        return hold(2, "home is not a directory", ERROR_INVALID_PARAMETER);
+    }
+    if (!port_xbox_set_paths(data, home)) {
+        DWORD error = GetLastError();
+        if (own_e_mount) nxUnmountDrive('E');
+        return hold(2, "native root/write probe failed", error);
+    }
+    publish(2, 0, 0, 0);
+    note("data and writable home ready");
+
+    if (!port_xbox_fd_init()) {
+        if (own_e_mount) nxUnmountDrive('E');
+        return hold(3, "native fd initialization failed", GetLastError());
+    }
+    port_xbox_memory_t mem;
+    bool memory_ok = port_xbox_memory_info(&mem);
+    // The source default pool is at least 32 MiB absent its own cvar
+    // override. Do not invent memory or silently choose a different pool.
+    const char *platform_failure = NULL;
+    DWORD platform_error = 0;
+    if (!memory_ok) platform_failure = "native memory query failed";
+    else if ((uint64_t)mem.available_pages * mem.page_bytes < 32ULL * 1024 * 1024) {
+        platform_failure = "available RAM below source default minimum";
+        platform_error = ERROR_NOT_ENOUGH_MEMORY;
+    } else if (!port_xbox_system_start()) {
+        platform_failure = "native timer initialization failed";
+        platform_error = GetLastError();
+    }
+    if (platform_failure) {
+        port_xbox_fd_shutdown();
+        if (own_e_mount) nxUnmountDrive('E');
+        return hold(3, platform_failure, platform_error, memory_ok ? &mem : NULL);
+    }
+    publish(3, 0, 0, 0, &mem);
+    note("native memory, clock and fd owner ready");
+
+    // Upstream optional helpers start with their options absent; Xbox
+    // first runs the existing synchronous engine path.
+    port_trace_start();
+    port_trace_thread("engine");
+    port_speed_thread("engine");
+    port_aside_start();
+
+    HINSTANCE__ *shared = port_open_module("p3shared");
+    if (!shared) {
+        port_xbox_fd_shutdown();
+        if (own_e_mount) nxUnmountDrive('E');
+        return hold(4, "p3shared source module unavailable", 0);
+    }
+    publish(4, 0, 0, 0);
+    note("p3shared source module constructors returned");
+    HINSTANCE__ *engine = port_open_module("");
+    if (!engine) {
+        port_xbox_fd_shutdown();
+        if (own_e_mount) nxUnmountDrive('E');
+        return hold(5, "engine source module unavailable", 0);
+    }
+    publish(5, 0, 0, 0);
+    note("engine source module constructors returned");
+    void *entry = GetProcAddress(engine, "port_main");
+    if (!entry) {
+        port_xbox_fd_shutdown();
+        if (own_e_mount) nxUnmountDrive('E');
+        return hold(6, "source port_main export unavailable", 0);
+    }
+    publish(6, 0, 0, 0);
+    note("source port_main resolved, calling original flow");
+    int (*start)(int, char **) = (int (*)(int, char **))entry;
+    publish(7, 0, 0, 0);
+    int result = start(argc, argv); // real original-style port entry; no skip
+    publish(8, 0, 0, result);
+    port_trace_save();
+    bool ok = port_xbox_fd_shutdown();
+    if (own_e_mount && !nxUnmountDrive('E')) ok = false;
+    if (!ok) return hold(9, "native shutdown failed", GetLastError());
+    publish(9, 1, 0, result); // actual source return, NOT gameplay PASS
+    return result;
+}

@@ -22,7 +22,7 @@ template<bool point> static inline void mult_all(vec3_t *out, const vec3_t *in, 
 	}
 }
 
-void cpu_mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
+void __fastcall cpu_mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
 {
 	rows_t x(a), y(b);
 	for (int i = 0; i < 4; i++)
@@ -30,11 +30,11 @@ void cpu_mult_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)
 	memcpy(r->data, x.row, sizeof(x.row));
 }
 
-void cpu_mult_points(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<true>(out, in, m, count, out_size, in_size); }
+void __fastcall cpu_mult_points(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<true>(out, in, m, count, out_size, in_size); }
 
 // Divided by w. Of w = 1, which is what the game has, mult_point_matrix_sse makes 1 - 2^-24: rcpss gives 1 - 2^-12, and one step of Newton leaves that. So every place that
 // a matrix gives in the original is that much closer to the middle of the world, and a rocket misses the edge that it would meet at the exact place.
-void cpu_mult_places(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
+void __fastcall cpu_mult_places(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size)
 {
 	rows_t r(*m);
 	for (; count; count--) {
@@ -45,7 +45,7 @@ void cpu_mult_places(vec3_t *out, const vec3_t *in, const matrix_t *m, int count
 	}
 }
 
-void cpu_mult_vectors(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<false>(out, in, m, count, out_size, in_size); }
+void __fastcall cpu_mult_vectors(vec3_t *out, const vec3_t *in, const matrix_t *m, int count, int out_size, int in_size) { mult_all<false>(out, in, m, count, out_size, in_size); }
 
 // The last column of both is 0, 0, 0, 1
 static void __fastcall mult_sparse_matrix(matrix_t *r, const matrix_t &a, const matrix_t &b)

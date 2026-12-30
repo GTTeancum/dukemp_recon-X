@@ -3,6 +3,7 @@
 #define PORT_CRT_POSIX_H
 
 #include "long_format.h"
+#include "crt_strings.h"
 
 #define _stat stat
 #define _fstat fstat
@@ -53,9 +54,6 @@ inline int port_posix_flags(int f)
 #define _itoa port_itoa
 #define itoa port_itoa
 
-inline char *port_strlwr(char *s) { for (char *p = s; *p; p++) if (*p >= 'A' && *p <= 'Z') *p += 32; return s; }
-inline char *port_strupr(char *s) { for (char *p = s; *p; p++) if (*p >= 'a' && *p <= 'z') *p -= 32; return s; }
-inline char *port_strrev(char *s) { size_t n = strlen(s); for (size_t i = 0; i < n / 2; i++) { char c = s[i]; s[i] = s[n - 1 - i]; s[n - 1 - i] = c; } return s; }
 // Microsoft's function does not close a text that was cut and gives -1 for it.
 inline int port_vsnprintf(char *d, size_t size, const char *format, va_list args)
 {
@@ -77,17 +75,6 @@ inline int port_vsnprintf(char *d, size_t size, const char *format, va_list args
 }
 inline int filelength(int fd) { struct stat st; return fstat(fd, &st) ? -1 : (int)st.st_size; }
 static int _fmode;  // Windows changes line ends in text files; here every file is binary
-inline char *port_itoa(int value, char *d, int base)
-{
-	char t[40];
-	int n = 0, i = 0;
-	unsigned int v = base == 10 && value < 0 ? 0u - (unsigned int)value : (unsigned int)value;
-	do t[n++] = "0123456789abcdefghijklmnopqrstuvwxyz"[v % base]; while (v /= base);
-	if (base == 10 && value < 0) t[n++] = '-';
-	while (n) d[i++] = t[--n];
-	d[i] = 0;
-	return d;
-}
 inline int port_sscanf(const char *text, const char *format, ...)
 {
 	char buf[256];
