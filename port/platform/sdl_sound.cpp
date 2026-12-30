@@ -127,7 +127,15 @@ static order_t orders[ORDERS];
 static SDL_AtomicInt written, taken;  // how many ever
 
 enum { PIECE = 1024, AHEAD = 16384 };  // frames that are decoded at once; that a voice has before it, a third of a second
+#if defined(DUKEMP_XBOX)
+// Native 64 MiB budget: actual normal game decoder reported 7,192,714
+// shared decoded bytes at the first map's avatar/HUD stage with only
+// 493 physical pages available. Retain the original soft LRU policy:
+// never reject a live voice, and no substitute audio or asset content.
+enum { MOST_KEPT = 2 << 20 };
+#else
 enum { MOST_KEPT = 16 << 20 };         // bytes of decoded sounds; those that nobody plays make room
+#endif
 enum { LONG_STREAM = 4 << 20 };        // bytes; from there on a loop is not kept but decoded again in each round
 
 #if defined(DUKEMP_XBOX)
@@ -158,6 +166,79 @@ static unsigned int started;
 static SDL_Thread *thread;
 static SDL_Semaphore *wake;
 static SDL_AtomicInt stop;
+
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_AUDIO_THREAD_TRACE)
+#include <windows.h>
+#include <xboxkrnl/xboxkrnl.h>
+#include "xbox_audio_threads.h"
+extern "C" {
+alignas(16) volatile port_xbox_audio_thread_receipt_t duke_xbox_mix_thread_receipt={
+    {0x454b5544,0x54445541,0x3158494d,0x54504352},1,sizeof(port_xbox_audio_thread_receipt_t),0,1,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+};
+alignas(16) volatile port_xbox_audio_thread_receipt_t duke_xbox_decoder_thread_receipt={
+    {0x454b5544,0x54445541,0x31434544,0x54504352},1,sizeof(port_xbox_audio_thread_receipt_t),0,2,
+    0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+};
+}
+// Each slot has exactly one application-owned writer: the actual SDL2
+// callback or actual decoder worker. Reopening audio joins/stops the old
+// owner before a new one can enter. No engine/audio lock, I/O, allocations
+// or source media is touched by the diagnostic itself.
+static void audio_thread_trace(volatile port_xbox_audio_thread_receipt_t &r,
+                               port_xbox_audio_phase_t phase,int32_t arg,int32_t cache)
+{
+    const uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);
+    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);
+    uint32_t local;
+    const uintptr_t marker=(uintptr_t)&local;
+    // Only the calling thread's own actual kernel-reported stack bounds
+    // and a real local address. Never read arbitrary stack data.
+    if (phase==MIX_ENTER || phase==WORK_ENTER) {
+        const PKTHREAD thread=KeGetCurrentThread();
+        const uint32_t tid=GetCurrentThreadId();
+        const uintptr_t lower=thread?(uintptr_t)thread->StackLimit:0;
+        const uintptr_t upper=thread?(uintptr_t)thread->StackBase:0;
+        if (!r.identity_epochs || r.thread_id!=tid || r.stack_limit!=lower || r.stack_base!=upper)
+            ++r.identity_epochs;
+        r.thread_id=tid;r.stack_limit=(uint32_t)lower;r.stack_base=(uint32_t)upper;
+        r.stack_size=upper>lower?(uint32_t)(upper-lower):0;
+    }
+    r.stack_local=(uint32_t)marker;
+    r.stack_valid=r.stack_limit!=0 && r.stack_base>r.stack_limit &&
+        marker>=r.stack_limit && marker<r.stack_base;
+    r.phase=(uint32_t)phase;r.phase_arg=arg;
+    // Existing worker-owned cache accounting only, excludes private rings,
+    // encoded copies, decoder workspaces, device and thread allocations.
+    if (cache>=0) {
+        r.cache_bytes=(uint32_t)cache;
+        if (r.cache_bytes>r.cache_peak)r.cache_peak=r.cache_bytes;
+    }
+    switch(phase) {
+    case MIX_ENTER: case WORK_ENTER: ++r.entered;break;
+    case MIX_RETURN: case MIX_EMPTY_RETURN: case WORK_EXIT: ++r.returned;break;
+    case MIX_BLOCK_BEGIN: case WORK_GO_BEGIN: ++r.work_started;break;
+    case MIX_FRAMES_RETURN: if(arg>0)r.frames+=(uint32_t)arg;break;
+    case MIX_BLOCK_RETURN: case WORK_GO_TRUE: ++r.work_returned;break;
+    case WORK_GO_FALSE: ++r.work_returned;++r.auxiliary;break;
+    case MIX_POSITIONS_RETURN: ++r.auxiliary;break;
+    case WORK_WAIT_BEGIN: ++r.wait_started;break;
+    case WORK_WAIT_RETURN: ++r.wait_returned;break; // actual wait call returned, not assumed success
+    case WORK_DRAIN_ONE: ++r.drained;break; // original TryWait returned true
+    case WORK_LOCK_BEGIN: ++r.lock_started;break;
+    case WORK_LOCK_RETURN: ++r.lock_returned;break;
+    case WORK_DECODE_BEGIN: ++r.decode_started;break;
+    case WORK_DECODE_RETURN: ++r.decode_returned;if(arg>0)r.frames+=(uint32_t)arg;break;
+    default: break;
+    }
+    __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);
+}
+#define DUKE_MIX_TRACE(phase,arg) audio_thread_trace(duke_xbox_mix_thread_receipt,phase,arg,-1)
+#define DUKE_WORK_TRACE(phase,arg) audio_thread_trace(duke_xbox_decoder_thread_receipt,phase,arg,kept)
+#else
+#define DUKE_MIX_TRACE(phase,arg) ((void)0)
+#define DUKE_WORK_TRACE(phase,arg) ((void)0)
+#endif
 
 static void rewind(port_voice_t *v, int position)
 {
@@ -293,6 +374,7 @@ static void publish_positions()
 #if defined(DUKEMP_XBOX)
 static void SDLCALL mix(void *, Uint8 *native, int bytes)
 {
+    DUKE_MIX_TRACE(MIX_ENTER,bytes);
     // The SDK's real AC97 backend requests signed 16-bit stereo at 48kHz.
     // The original shared mixer runs at the actual callback rate, retaining
     // its voice/resampler state and gain ramps. No simulated consumption.
@@ -304,7 +386,7 @@ static void SDLCALL mix(void *, Uint8 *native, int bytes)
         port_trace_frame();
     }
     port_trace_t trace("mix",PT_WORK,bytes);
-    if (bytes<=0) return;
+    if (bytes<=0) { DUKE_MIX_TRACE(MIX_EMPTY_RETURN,bytes);return; }
     SDL_memset(native,0,(size_t)bytes);
 #if defined(DUKEMP_XBOX_AUDIO_DIAGNOSTIC)
     int actual_frames=bytes/4,actual_nonzero=0;
@@ -312,7 +394,9 @@ static void SDLCALL mix(void *, Uint8 *native, int bytes)
     float buffer[1024];
     while (bytes>=4) {
         int frames=SDL_min(bytes/4,(int)(sizeof(buffer)/(2*sizeof(float))));
+        DUKE_MIX_TRACE(MIX_BLOCK_BEGIN,frames);
         mix_frames(buffer,frames);
+        DUKE_MIX_TRACE(MIX_FRAMES_RETURN,frames);
         Sint16 *dst=(Sint16 *)native;
         for (int i=0;i<frames*2;i++) {
             float scaled=buffer[i]*32768.f;
@@ -323,13 +407,17 @@ static void SDLCALL mix(void *, Uint8 *native, int bytes)
         }
         native+=frames*4;
         bytes-=frames*4;
+        DUKE_MIX_TRACE(MIX_BLOCK_RETURN,frames);
     }
 #if defined(DUKEMP_XBOX_AUDIO_DIAGNOSTIC)
     SDL_AtomicAdd(&callback_count,1);
     SDL_AtomicAdd(&callback_frames,actual_frames);
     SDL_AtomicAdd(&callback_nonzero,actual_nonzero);
 #endif
+    DUKE_MIX_TRACE(MIX_POSITIONS_BEGIN,0);
     publish_positions();
+    DUKE_MIX_TRACE(MIX_POSITIONS_RETURN,0);
+    DUKE_MIX_TRACE(MIX_RETURN,0);
 }
 #else
 static void SDLCALL mix(void *, SDL_AudioStream *stream, int more, int)
@@ -519,11 +607,15 @@ static port_voice_t *hungry()
 // Orders, then the next piece for one voice; false: there is nothing to do
 static bool go_on()
 {
+	DUKE_WORK_TRACE(WORK_GO_BEGIN,0);
+	DUKE_WORK_TRACE(WORK_LOCK_BEGIN,1);
 	SDL_LockAudioStream(output);
+	DUKE_WORK_TRACE(WORK_LOCK_RETURN,1);
 	take();
 	port_voice_t *v = hungry();
 	if (!v) {
 		SDL_UnlockAudioStream(output);
+		DUKE_WORK_TRACE(WORK_GO_FALSE,0);
 		return false;
 	}
 	port_sound_t *s = v->sound;
@@ -542,10 +634,14 @@ static bool go_on()
 		int at = (int)(next % d->room);
 		if (ov_pcm_tell(&d->ogg->vf) != from)
 			ov_pcm_seek(&d->ogg->vf, from);
+		DUKE_WORK_TRACE(WORK_DECODE_BEGIN,0);
 		done = ogg_decode(d->ogg, d->data + at * s->channels, SDL_min(SDL_min(PIECE, length - from), d->room - at));
+		DUKE_WORK_TRACE(WORK_DECODE_RETURN,done);
 	}
 
+	DUKE_WORK_TRACE(WORK_LOCK_BEGIN,2);
 	SDL_LockAudioStream(output);
+	DUKE_WORK_TRACE(WORK_LOCK_RETURN,2);
 	d->count += done;
 	if (!done)
 		s->length = from;  // a damaged file ends here
@@ -558,24 +654,30 @@ static bool go_on()
 		ogg_close(d->ogg);
 		d->ogg = 0;
 	}
+	DUKE_WORK_TRACE(WORK_GO_TRUE,done);
 	return true;
 }
 
 static int SDLCALL work(void *)
 {
+	DUKE_WORK_TRACE(WORK_ENTER,0);
 	port_trace_thread("sound");
 	port_speed_thread("sound");
 	for (;;) {
 		{
 			port_trace_t trace("nothing to decode", PT_IDLE);
+			DUKE_WORK_TRACE(WORK_WAIT_BEGIN,0);
 			SDL_WaitSemaphore(wake);
+			DUKE_WORK_TRACE(WORK_WAIT_RETURN,0);
 		}
 		while (SDL_TryWaitSemaphore(wake))
-			;
+			DUKE_WORK_TRACE(WORK_DRAIN_ONE,0);
 		port_trace_frame();
 		do
-			if (SDL_GetAtomicInt(&stop))
+			if (SDL_GetAtomicInt(&stop)) {
+				DUKE_WORK_TRACE(WORK_EXIT,0);
 				return 0;
+			}
 		while (go_on());
 	}
 }
