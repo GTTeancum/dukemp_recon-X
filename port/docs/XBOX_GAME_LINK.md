@@ -167,3 +167,19 @@ and links explicitly in the Xbox game executable. Actual V8 link
 map proves __PDCLIB_print owned by that object, ordinary source
 printf argument handling otherwise stays intact. Native execution
 pending. No injected input or asset changes.
+
+Actual V8 XBE SHA256
+e3088f390699239a460f6ef33dcedfca45eb0da74721a36a6a5cc3f0cee97a50
+and private test XISO SHA256
+564ffc0adc5cd9c950c0b06fc337e5004ff9cad59ca172fcad38083d74938d75.
+Native shared formatter fix cleared the earlier actual nullable
+optional UI diagnostic: real requested first playable map proceeds
+into loading source areas, real server/local loop connection,
+original source resource precache, player script, spawn/connection
+ACKs and actual player entity found. Genuine loading/title frames
+captured. No visible in-level/HUD/player camera yet. At that frontier
+14 actual presents, 96 draws, 28 real uploads, 1056 available physical
+pages at display; actual kernel halt observed on a stack not within
+the declared main-thread range, cause undetermined. Don't claim
+controller-driven New Game, gameplay rendering, audio or level
+completion. Real game content not reported missing.
