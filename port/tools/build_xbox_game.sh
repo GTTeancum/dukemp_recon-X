@@ -93,6 +93,10 @@ python3 -I "$R/tools/prepare_xbox_allocator.py" --nxdk "$NXDK_DIR" --llvm "$LLVM
 python3 -I "$R/tools/prepare_xbox_pbgl_texture_lifetime.py" "$PBGL_DIR" "$O/src/texture.c"
 nxdk-cc -I"$PBGL_DIR/include" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
     -c -o "$O/src/pbgl_texture_baseline.obj" "$PBGL_DIR/src/texture.c"
+metadata_step="${DUKEMP_XBOX_PBGL_METADATA_STEP:-}"
+if [[ -n "$metadata_step" && "$metadata_step" != 64 && "$metadata_step" != 256 ]]; then
+    echo "invalid PBGL metadata step candidate" >&2; exit 2
+fi
 pbgl_cache_mode=0
 pbgl_texture_owner="$O/src/xbox_pbgl_texture_lifetime.obj"
 if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
@@ -100,11 +104,21 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
     pbgl_texture_owner="$O/src/xbox_pbgl_texture_census.obj"
     python3 -I "$R/tests/prepare_xbox_pbgl_texture_census.py" "$O/src/texture.c" "$O/src/texture_census_base.c"
     python3 -I "$R/tests/prepare_xbox_pbgl_texture_owners.py" "$O/src/texture_census_base.c" "$O/src/texture_census.c"
+    metadata_source="$O/src/texture_census.c"
+    if [[ -n "$metadata_step" ]]; then
+        python3 -I "$R/tools/prepare_xbox_pbgl_metadata_growth.py" "$metadata_source" census "$metadata_step" "$O/src/texture_metadata.c"
+        metadata_source="$O/src/texture_metadata.c"
+    fi
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
-        -c -o "$pbgl_texture_owner" "$O/src/texture_census.c"
+        -c -o "$pbgl_texture_owner" "$metadata_source"
 else
+    metadata_source="$O/src/texture.c"
+    if [[ -n "$metadata_step" ]]; then
+        python3 -I "$R/tools/prepare_xbox_pbgl_metadata_growth.py" "$metadata_source" lifetime "$metadata_step" "$O/src/texture_metadata.c"
+        metadata_source="$O/src/texture_metadata.c"
+    fi
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
-        -c -o "$pbgl_texture_owner" "$O/src/texture.c"
+        -c -o "$pbgl_texture_owner" "$metadata_source"
     python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner"
 fi
 # Explicit opt-in candidate uses the qualified public setting and exact

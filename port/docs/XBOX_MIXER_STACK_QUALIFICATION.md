@@ -110,3 +110,11 @@ all callback identity, negotiated stream, format, capture and original
 SDK stack guards remain unchanged. Absent the opt-in, prior 256 KiB
 selector remains. V47 is an actual normal-game candidate; no campaign
 acceptance is inferred from these isolated tests.
+
+Normal V47 source independently used the actual 131,072-byte playback
+worker through 3,841 SDK callbacks; the actual decoder remained
+262,144 bytes. It still held at the same source 256x256 RGB8
+64-page storage frontier, free62 after staging retirement. There
+were 334 completed logical uploads and 99 sampled source presents.
+Different active texture residency spent the independent stack
+savings at this boundary; no playable-level claim.
