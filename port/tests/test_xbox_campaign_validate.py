@@ -73,4 +73,13 @@ class CampaignValidatorTest(unittest.TestCase):
             c=self.cp(r,1);a=next(i for i,x in enumerate(r) if x.get('id')==c['new_game_observation']);b=next(i for i,x in enumerate(r) if x.get('id')==c['entered_observation']);r[a],r[b]=r[b],r[a]
         self.rejects(reverse)
 
+    def test_future_observation_early(self):
+        def move(r):
+            c=self.cp(r,2);x=next(x for x in r if x.get('id')==c['entered_observation']);r.remove(x);r.insert(r.index(self.cp(r,1)),x)
+        self.rejects(move)
+    def test_control_before_previous_exit(self):
+        def borrow(r):
+            c=self.cp(r,2);previous=self.cp(r,1);exit_record=next(x for x in r if x.get('id')==previous['exit_observation']);exit_record['input_seq_end']=c['input_seq_range'][0]
+        self.rejects(borrow)
+
 if __name__=='__main__':unittest.main()

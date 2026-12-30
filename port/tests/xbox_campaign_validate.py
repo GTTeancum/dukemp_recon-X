@@ -50,7 +50,7 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
     run = first_run = build = difficulty = pending = None
     observations, obs_order, inputs, saves = {}, {}, {}, {}
     storage_inputs = set()
-    passed = last_input = last_used = resumes = 0
+    passed = last_input = last_used = last_exit_input = resumes = 0
     last_time = -1
     blocked = None
     failed = False
@@ -113,6 +113,10 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
         elif typ == "observation":
             oid, ordinal, phase = r.get("id"), r.get("ordinal"), r.get("phase")
             req(isinstance(oid, str) and oid and oid not in observations and exactint(ordinal) and 1 <= ordinal <= 80 and phase in PHASES, "observation identity")
+            if phase in {"save", "resume"}:
+                req(ordinal in {passed, passed + 1}, "storage observation not current route")
+            else:
+                req(ordinal == passed + 1, "observation not current route")
             req(r.get("map") == rows[ordinal - 1]["map"] or (phase in {"new_game", "menu"} and r.get("map") in {None, "menu"}), "observed map mismatch")
             req(isinstance(r.get("source"), dict) and isinstance(r.get("native"), dict), "actual state fields")
             artifact(root, r.get("source_receipt"))
@@ -190,12 +194,13 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
             rr = r.get("input_seq_range")
             req(isinstance(rr, list) and len(rr) == 2 and all(exactint(x) for x in rr), "control range shape")
             a, b = rr
-            req(last_used < a <= b <= last_input, "reused/unobserved control range")
+            req(max(last_used, last_exit_input) < a <= b <= last_input, "reused/unobserved control range")
             req(any(i not in storage_inputs and observed_input(i) for i in range(a, b + 1)), "no guest-observed non-storage control in range")
             req(b <= e["input_seq_end"], "control after observed exit")
             if ordinal == 1:
                 req(a <= n["input_seq_end"] <= entered["input_seq_end"], "New Game control not observed before world entry")
             last_used = b
+            last_exit_input = e["input_seq_end"]
             passed += 1
             blocked = None
         else:

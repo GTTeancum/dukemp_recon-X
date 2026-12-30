@@ -46,7 +46,7 @@ input transport and hashed receipt artifacts, event/observation order,
 objective counts, every playable map including the final map,
 genuine linked save/reload and credits/menu return. It is a validator
 of recorded evidence integrity, not a source of gameplay evidence.
-15 structural synthetic tests pass; the explicit fixture mode can
+17 structural synthetic tests pass; the explicit fixture mode can
 never register a completed campaign. No actual route checkpoint has
 yet passed. Run:
 
@@ -57,3 +57,13 @@ yet passed. Run:
 Source event metadata alone does not establish an actual playable
 frame, rendered HUD or completed objective. Collect those observations
 independently and keep the original raw receipt artifacts private.
+
+The generic host-only capture/reducer in tests/xbox_campaign_collect.py
+preserves immutable hashed standard source-log, keyboard, pool/display,
+frame and QMP response evidence. It refuses ambiguous key correlation,
+records receipt lifecycle resets as held, and deliberately does not
+infer game completion or New Game difficulty from a log and Enter key.
+13 synthetic collector tests pass; fixture shape is never accepted.
+The source-log parser also decoded actual stable native V13 standard
+receipt pairs. Full collector capture must still be integrated into a
+new genuine normal native run; no retrospective manufactured inputs.

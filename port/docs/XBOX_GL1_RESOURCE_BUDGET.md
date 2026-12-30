@@ -67,3 +67,25 @@ The source build also includes the Xbox-only `xbox_texture_overlay.json`
 in its original GL1 overlay generation and its configure dependency list.
 The final native link copies `xbox_gl1_resource_receipt.h` along with the
 other platform headers. Host renderer selection is unchanged.
+
+## Actual native first map view alignment fault
+
+V13 ordinary New Game reached the original e01_intro avatar and
+HUD script, then held on loading with 697 actual presents. The
+actual stack is within the verified 2 MiB primary stack
+(0xd0075000..0xd0275000), not the decoder thread. The captured
+native CONTEXT shows exception C0000005, EIP 0x001a2744 and saved
+EAX 0x02b16dd8. Exact same-image source/map/disassembly identify
+make_level_view in the existing port/functions/map_e.cpp receiver:
+MOVAPS 0x20(%eax),%xmm1 during four->z lane store. The effective
+address 0x02b16df8 is 8-mod-16, which is invalid for MOVAPS. The
+older CR2 value is not the actual operand for this alignment fault.
+
+Native Clang i386 MS aggregate ABI requires alignof(spheres_t)=16,
+size80, z offset32 despite the source floats_t typedef align4.
+The pinned SDK ordinary dlmalloc family defaults to 8-byte
+alignment for 32-bit pointers; the existing source uses realloc
+for all sphere arrays. Fix the shared allocator contract rather
+than suppressing the geometry, or masking the access violation.
+Actual aligned allocation and a native source rerun remain
+required before claiming the source fault resolved.
