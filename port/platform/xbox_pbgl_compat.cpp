@@ -1,6 +1,7 @@
 // Ordinary CPU vertex/texture memory must not be interpreted as NV2A addresses.
 // PBGL requires contiguous client arrays and doesn't convert BGR or RGB5 pixels.
 #include "xbox_pbgl_compat.h"
+#include "xbox_runtime_receipts.h"
 #define GL_GLEXT_PROTOTYPES
 #include <GL/glext.h>
 #include <pbgl.h>
@@ -189,6 +190,7 @@ void port_xbox_gl1_arrays(GLenum m, GLint first, GLsizei n) {
     if (first < 0 || n < 0) hold("array range");
     stage((unsigned)first, (unsigned)n);
     glDrawArrays(m,0,n); checked("array draw");
+    port_xbox_gl1_note_draw((unsigned)n,false);
 }
 void port_xbox_gl1_elements(GLenum m, GLsizei n, GLenum t, const GLvoid *p) {
     if (!n) return;
@@ -202,6 +204,7 @@ void port_xbox_gl1_elements(GLenum m, GLsizei n, GLenum t, const GLvoid *p) {
     stage(0,last+1);
     // Pinned PBGL synchronously copies these indices into its push buffer.
     glDrawElements(m,n,t,p); checked("indexed draw");
+    port_xbox_gl1_note_draw((unsigned)n,true);
 }
 void port_xbox_gl1_active(GLenum u) {
     if (u < GL_TEXTURE0 || u >= GL_TEXTURE0 + 4) hold("texture unit");
@@ -232,6 +235,7 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
     glTexImage2D(target,level,internal,w,h,border,GL_RGBA,pixels.type,pixels.ptr);
     free(pixels.owned);
     checked("texture upload");
+    port_xbox_gl1_note_texture(false);
     t->internal=internal;
 }
 void port_xbox_gl1_subimage(GLenum target, GLint level, GLint x, GLint y, GLsizei w,
@@ -246,6 +250,7 @@ void port_xbox_gl1_subimage(GLenum target, GLint level, GLint x, GLint y, GLsize
     glTexSubImage2D(target,level,x,y,w,h,GL_RGBA,pixels.type,pixels.ptr);
     free(pixels.owned);
     checked("subimage upload");
+    port_xbox_gl1_note_texture(true);
 }
 void port_xbox_gl1_read(GLint x, GLint y, GLsizei w, GLsizei h, GLenum fmt, GLenum type, GLvoid *data) {
     glFinish(); checked("draw completion before read");

@@ -23,7 +23,7 @@ XBE_TITLE = DukeMP\\ Granny\\ allocation\\ test
 GEN_XISO = duke-granny-alloc.iso
 SRCS = $O/native_main.cpp $O/granny_alloc.cpp $O/xbox_system.cpp $O/xbox_memory.cpp $O/xbox_fd.cpp $O/xbox_files.cpp $O/xbox_optional.cpp $O/store.cpp $O/sort.cpp
 CXXFLAGS += -std=c++17 -O2 -fno-addrsig -DDUKEMP_XBOX=1 -fno-exceptions -fno-rtti -fno-threadsafe-statics
-LDFLAGS += -wholearchive:$B/modules/granny.a $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += -wholearchive:$B/modules/granny.a $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 MAKE
 make -C "$O" -j4

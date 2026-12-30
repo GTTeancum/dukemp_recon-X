@@ -20,7 +20,7 @@ cp "$root/port/tests/$sample" "$out/src/main.cpp"
 for name in xbox_pbgl_display xbox_system xbox_pbgl_compat; do
     cp "$root/port/platform/$name.cpp" "$root/port/platform/$name.h" "$out/src/"
 done
-cp "$root/port/platform/port.h" "$out/src/"
+cp "$root/port/platform/port.h" "$root/port/platform/xbox_runtime_receipts.h" "$out/src/"
 cat > "$out/Makefile" <<MAKE
 XBE_TITLE = DukeMP\\ PBGL\\ $5
 GEN_XISO = duke-pbgl-$5.iso

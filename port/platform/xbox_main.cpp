@@ -42,6 +42,32 @@ alignas(16) volatile entry_receipt duke_xbox_entry_receipt = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 };
 }
+struct source_boot_receipt {
+    uint32_t magic[4],version,size,sequence,count,last_stage,last_detail,dropped,reserved;
+    uint32_t history[64][4]; // actual stage, detail or UINT32_MAX, available pages, valid sample
+};
+static_assert(sizeof(source_boot_receipt)==1072,"source receipt layout");
+extern "C" {
+alignas(16) volatile source_boot_receipt duke_xbox_source_receipt={
+    {0x454b5544,0x45435253,0x544f4f42,0x54504352},2,sizeof(source_boot_receipt),0,0,0,0,0,0,{}
+};
+}
+static uint32_t source_seq;
+extern "C" void port_xbox_startup_mark(unsigned stage,unsigned detail)
+{
+    ++source_seq; __atomic_store_n(&duke_xbox_source_receipt.sequence,source_seq,__ATOMIC_SEQ_CST);
+    uint32_t pages=UINT32_MAX,valid=0;
+    if(stage==4||stage==20||stage==120||stage==121){port_xbox_memory_t mem;if(port_xbox_memory_info(&mem)){pages=mem.available_pages;valid=1;}}
+    uint32_t i=duke_xbox_source_receipt.count;
+    if(i<64){
+        duke_xbox_source_receipt.history[i][0]=stage;duke_xbox_source_receipt.history[i][1]=detail;
+        duke_xbox_source_receipt.history[i][2]=pages;duke_xbox_source_receipt.history[i][3]=valid;
+        duke_xbox_source_receipt.count=i+1;
+    }else ++duke_xbox_source_receipt.dropped;
+    duke_xbox_source_receipt.last_stage=stage;duke_xbox_source_receipt.last_detail=detail;
+    ++source_seq;__atomic_store_n(&duke_xbox_source_receipt.sequence,source_seq,__ATOMIC_RELEASE);
+}
+
 static uint32_t receipt_seq;
 static void publish(uint32_t stage, uint32_t status, uint32_t native_error, int result,
                     const port_xbox_memory_t *mem = NULL)

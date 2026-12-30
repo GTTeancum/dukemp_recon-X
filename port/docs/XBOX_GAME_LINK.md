@@ -49,3 +49,49 @@ Actual complete first source link v2:
   available13813 4KiB pages, actual primary stack span2097152. Installed
   1.01 patch archive is currently missing. No menu or gameplay claim;
   the next source frontier remains under investigation.
+
+First runtime instrumented v3 XBE SHA256
+0c5bdce6024e879187b506ffe672df50d4eeed632216b423cf041a955d14ef10.
+Real source receipt completed 4 early steps, then p3shared_init held;
+pre-GL, no menu. The SDK localtime, ctime and asctime stubs return NULL;
+the actual game calls them. Separate shared Xbox calendar source uses
+the real console time, current-config timezone bias and native
+FileTimeToSystemTime, with explicit unavailable timestamp for actual
+conversion errors; current game call scope, not general historical
+time-zone conversion. The next native trace will establish the exact
+first fault, rather than presuming a timestamp failure is the cause.
+
+Actual v4 native launch XBE SHA256
+7b0e2be554a97549c6149a1408a6f88f551201274c9fac484549bc1fa4eb1dc3
+and private retail-data test XISO SHA256
+0df5b80c55c73db3c4dd76d889ccb8bfab0e5b91e040fb7a545d8873a4dbe38e.
+The shared calendar change and natural trace passed the former early
+frontier: all 14 real interfaces returned; original source emitted
+actual current timestamps and CPU 733 MHz, original p3shared_init
+returned, original init.cfg read 831 bytes and mounted actual retail
+database archives, registered source classes, initialized the 1.0.1
+game process and read UI scripts. Actual hw_open returned 1, original
+source selected real OpenGL 640x480x32 PBGL (not host shaders); source
+ds8 reported native thread creation failure and naturally selected no
+sound device. The original intro:screen handler loaded
+ui/scripts/scr_intro.sc successfully. Native display receipt reported
+5 actual completed presents, 4 source draw calls/16 vertices, 1 real
+texture upload. Submitted actual framebuffer captured, black: not menu
+or level proof. Real available physical pages were 1648 before mode,
+282 after mode, and 52 at fifth submitted frame. This measured native
+memory shortage motivates the next source-faithful pool-budget change.
+No game assets in source commit. Installed 1.01 patch data still missing,
+although the actual retail files sufficed to reach this intro frontier.
+
+The v5 native default budgeting is a source-faithful mitigation for the
+measured v4 52 pages: on a stock-sized Xbox and no explicit existing
+mm_pool_size cvar, choose the original source minimum 32 MiB, rather
+than 2/3 of reported physical RAM. All source raw physical values
+remain accurate; the existing explicit byte-size cvar override and
+real VirtualAlloc/malloc ownership remain unchanged. Before and after
+the actual source pool registration, receipt stages120/121 record real
+requested bytes and measured available physical pages. A second real
+v5 source launch is required before claiming reclaimed memory or a menu.
+The original GL1-specific menu source selection is confined to Xbox,
+with the host modern UI bytes preserved in the independently audited
+overlay; actual native UI execution is not yet proved.

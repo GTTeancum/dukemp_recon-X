@@ -94,6 +94,7 @@ def main():
     out = Path(sys.argv[1]).resolve(); text, log, whole = {}, [], set()
     get = lambda f: text.get(f) or (near().parent if f.startswith('near/') else ROOT).joinpath(f).read_text(encoding='latin1').replace('\r\n', '\n')  # near/...: a function that waits there for its place in src/
     for c in json.loads((ROOT / 'port/overlay.json').read_text(encoding='utf8'))['changes']:
+        if c.get("modern_gl_only") and "--xbox-gl1" in sys.argv[2:]: continue
         for d, old, new in c.get('every', []):  # each time in all units of a folder
             for p in sorted((ROOT / d).rglob('*.cpp')):
                 f = p.relative_to(ROOT).as_posix(); t = get(f)
@@ -109,6 +110,7 @@ def main():
             text[f] = get(f).replace(old, new, 1)
     for p in sorted((ROOT / 'port/functions').glob('*.cpp')):
         if p.name == "xbox_gl.cpp" and "--xbox-gl1" not in sys.argv[2:]: continue
+        if p.name == "ui_hdl_options_graphics.cpp" and "--xbox-gl1" in sys.argv[2:]: continue
         for x in re.split(r'^(?=// unit:)', p.read_text(encoding='latin1').replace('\r\n', '\n'), flags=re.M)[1:]:
             u, r = (re.search(rf'^// {k}: (.*\S)', x, re.M)[1] for k in ('unit', 'replaces')); t = get(u); i = t.find('\n' + r + '\n{\n')
             if i < 0: raise SystemExit(f'{p}: no function "{r}" in {u}')

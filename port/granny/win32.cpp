@@ -47,6 +47,9 @@ BOOL CloseHandle(HANDLE file) { return !fclose((FILE *)file); }
 
 static void convert_time(SYSTEMTIME *to, const struct tm *t)
 {
+#ifdef DUKEMP_XBOX
+	if (!t) { fprintf(stderr, "Xbox native calendar conversion failed\n"); abort(); }
+#endif
 	to->wYear = (unsigned short)(t->tm_year + 1900);
 	to->wMonth = (unsigned short)(t->tm_mon + 1);
 	to->wDayOfWeek = (unsigned short)t->tm_wday;

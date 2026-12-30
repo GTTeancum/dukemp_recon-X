@@ -27,24 +27,24 @@ grep -qx 'DUKEMP_XBOX_GRANNY_NOEXCEPT:BOOL=ON' "$B/CMakeCache.txt"
 modules=(client ds8 duke_base gl input loaders p3shared pmd prism3d psm skmod granny)
 archives=()
 for m in "${modules[@]}"; do test -f "$B/modules/$m.a"; archives+=("-wholearchive:$B/modules/$m.a"); done
-for f in "$B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj" "$B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj" "$B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj"; do test -f "$f"; done
+for f in "$B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj" "$B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj" "$B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj" "$B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj"; do test -f "$f"; done
 # Do not link any test-only Granny instrumentation or unresolved test hooks.
 if "$LLVM_BIN/llvm-nm" -u "$B/modules/granny.a" | grep -q 'port_granny_test_'; then echo "instrumented Granny is forbidden in game build" >&2; exit 3; fi
 test ! -e "$2"
 mkdir -p "$2/src"
 O="$(cd "$2" && pwd)"
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-names=(xbox_main xbox_files xbox_fd xbox_memory xbox_system xbox_optional store sort xbox_pbgl_display xbox_pbgl_compat xbox_window xbox_gamepad sdl_sound)
+names=(xbox_main xbox_files xbox_fd xbox_memory xbox_system xbox_optional store sort xbox_pbgl_display xbox_pbgl_compat xbox_window xbox_gamepad sdl_sound xbox_runtime_receipts)
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
-cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h} "$O/src/"
+cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h} "$O/src/"
 cat >"$O/Makefile" <<MAKE
 XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 CXXFLAGS += -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)

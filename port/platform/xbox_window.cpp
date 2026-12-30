@@ -130,17 +130,8 @@ float port_camera_angle(float fov)
     x=1.f+wide*(x-1.f);
     return x==1.f?fov:atanf(tanf(fov*(3.14159265358979323846f/360.f))*x)*(360.f/3.14159265358979323846f);
 }
-// The currently shared port UI overlay has relabeled these entries.
-// Until its Xbox-original variant is selected, do not mismatch its labels.
-const char *port_menu_label(const char *key,const char *text) {
-    static const char *const labels[][2]={
-        {"i_resolution","RENDER SCALE"}, {"i_gfx_driver","WIDESCREEN VIEW"},
-        {"i_gfx_renderer","VSYNC"}, {"i_tex_quality","FRAME LIMIT"}
-    };
-    if (key) for (const auto &label:labels)
-        if (!strcmp(key,label[0])) return label[1];
-    return text;
-}
+// The target original graphics menu uses its original labels and choices.
+const char *port_menu_label(const char *,const char *text) { return text; }
 int port_next_scale(int) { return 100; }
 int port_next_rate(int rate) {
     static const int rates[]={30,60};

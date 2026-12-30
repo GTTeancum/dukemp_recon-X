@@ -1,0 +1,40 @@
+{
+  "changes": [
+    {
+      "why": "Xbox original GL1 choices: native renderer/mode defaults, actual no-window capability, and gamma control only if supported; original device/mode/quality/presets and shared controller changes intact",
+      "edits": [
+        [
+          "src/prism3d/rend_if.cpp",
+          "static cvar_t r_device = { \"r_device\", \"dx8\", 2, 0, true };",
+          "static cvar_t r_device = { \"r_device\", \"gl\", 2, 0, true };"
+        ],
+        [
+          "src/prism3d/rend_if.cpp",
+          "static cvar_t r_mode = { \"r_mode\", \"640x480x16\", 2, 0, true };",
+          "static cvar_t r_mode = { \"r_mode\", \"640x480x32\", 2, 0, true };"
+        ],
+        [
+          "src/prism3d/rend_if.cpp",
+          "\tbool windowed = v_atoi(r_fullscreen.get_string()) == 0;\n",
+          "\tbool windowed = v_atoi(r_fullscreen.get_string()) == 0;\n\tif (windowed && r && !r->can_render_windowed) {\n\t\tmessage(\"<rnd> selected native renderer supports fullscreen only\");\n\t\tr_fullscreen.set(\"1\");\n\t\twindowed = false;\n\t}\n",
+          2
+        ],
+        [
+          "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+          "\t\tslider->set_active(v_atoi(cvar_get(\"r_fullscreen\")->get_value()) != 0);",
+          "\t\tslider->set_active(v_atoi(cvar_get(\"r_fullscreen\")->get_value()) != 0 &&\n\t\t                   !cvar_get(\"r_gamma\")->is_read_only());"
+        ],
+        [
+          "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+          "\tcvar_t *cvar = cvar_get(\"r_gamma\");\n\tcvar->set(str);\n\treturn true;",
+          "\tcvar_t *cvar = cvar_get(\"r_gamma\");\n\tif (!cvar->is_read_only()) cvar->set(str);\n\treturn true;"
+        ],
+        [
+          "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+          "\t\tif (slider) {\n\t\t\tchar str[64];\n\t\t\tfloat position = slider->get_slider_value() * 0.1f;",
+          "\t\tif (slider && !cvar_get(\"r_gamma\")->is_read_only()) {\n\t\t\tchar str[64];\n\t\t\tfloat position = slider->get_slider_value() * 0.1f;"
+        ]
+      ]
+    }
+  ]
+}

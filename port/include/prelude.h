@@ -25,6 +25,11 @@
 #include "xbox_files.h"
 #include "xbox_memory.h"
 #include "xbox_numeric.h"
+#include "xbox_calendar.h"
+#define gmtime port_xbox_gmtime
+#define localtime port_xbox_localtime
+#define asctime port_xbox_asctime
+#define ctime port_xbox_ctime
 #define strtod port_xbox_strtod
 #define strtof port_xbox_strtof
 #define atof port_xbox_atof

@@ -50,15 +50,21 @@ Build using `port/tests/build_xbox_pbgl_smoke.sh NXDK PBGL LLVM_BIN NEW_OUT dire
 or `compat` with known local pinned source checkouts. The result is a native
 test image, not a release; the project coordinator runs it in actual Xemu.
 
-The actual v2 GPU buffer capture SHA256 is
-bf9f65276e3ca2667af858bc7a44396bb6ebb4494cc27766b3f72e7f30517099.
-Additional real Xemu window/controller lifecycle fixtures v1 and final v2
-both passed all 13 checks: real PBGL display token, two physically
-enumerated modes, live 640x480 buffer, actual focus event, actual SDL2
-Xbox controller subsystem initialization, and real shutdown. Controller
-connected count was zero in this emulator run, so no physical button,
-axis or rumble success is claimed. Reproduce via
-port/tests/build_xbox_window_controller_smoke.sh with the pinned
-SDK/PBGL/LLVM. The game-facing renderer's final source state restoration
-and correct pre-present optional observer were compiled into the actual
-original GL archive 853df6662842379456819088d97682b1dd12ebc81d37f72af2bcec39bd8d0e0b.
+## Original graphics options
+Xbox's original GL1 target does not need the modern desktop renderer's
+replacement render-scale, widescreen-slider and frame-limit cvars.
+The existing `--xbox-gl1` overlay selector excludes only the modern
+graphics-options group and its replacement functions; unrelated shared
+controller and input improvements remain. The original device/renderer,
+real mode enumeration, texture quality/detail/filter, presets and effects
+are used. Native defaults are `gl` and `640x480x32`; a requested desktop
+window is normalized to fullscreen only when the real selected renderer
+reports that it cannot render windowed. The gamma slider and its handlers
+respect the actual read-only native gamma capability.
+
+Independent source check: original graphics options, renderer interface,
+and game module translation units all compile to native Pentium III
+COFF; generated host overlay files were byte-identical (298/298) to the
+previous integrated host overlay. No graphics menu or actual in-game
+setting change has yet been observed. `port/xbox_gl1_ui_overlay.json` is
+target-only and included alongside the runtime receipt overlay.

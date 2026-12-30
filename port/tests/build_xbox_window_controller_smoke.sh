@@ -15,7 +15,7 @@ cp "$root/port/tests/xbox_window_controller_smoke.cpp" "$out/src/main.cpp"
 for name in xbox_pbgl_display xbox_pbgl_compat xbox_system xbox_gamepad; do
     cp "$root/port/platform/$name.cpp" "$root/port/platform/$name.h" "$out/src/"
 done
-cp "$root/port/platform/xbox_window.cpp" "$root/port/platform/port.h" "$out/src/"
+cp "$root/port/platform/xbox_window.cpp" "$root/port/platform/port.h" "$root/port/platform/xbox_runtime_receipts.h" "$out/src/"
 cat > "$out/Makefile" <<'MAKE'
 XBE_TITLE = DukeMP\ native\ window\ controller
 GEN_XISO = duke-window-controller.iso

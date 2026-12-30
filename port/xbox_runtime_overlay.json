@@ -1,0 +1,159 @@
+{
+  "changes": [
+    {
+      "why": "Xbox: bounded native readback of actual formatted engine log lines; original disk and console paths remain",
+      "edits": [
+        [
+          "src/prism3d/log.cpp",
+          "#include <time.h>\n",
+          "#include <time.h>\n#if defined(DUKEMP_XBOX)\n#include \"xbox_runtime_receipts.h\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/log.cpp",
+          "\tv_snprintf0(buf + n, sizeof(buf) - n, \"%s\", s);\n\tstatic unsigned int written;\n",
+          "\tv_snprintf0(buf + n, sizeof(buf) - n, \"%s\", s);\n#if defined(DUKEMP_XBOX)\n\tport_xbox_log_line(buf);\n#endif\n\tstatic unsigned int written;\n"
+        ]
+      ]
+    },
+    {
+      "why": "Xbox: trace actual naturally returned early p3shared interfaces and CPU source calls to locate a genuine startup fault, no skipped work",
+      "edits": [
+        [
+          "src/p3shared/p3shared.cpp",
+          "void p3shared_init(void *host)\n{",
+          "#ifdef DUKEMP_XBOX\nextern \"C\" void port_xbox_startup_mark(unsigned,unsigned);\n#endif\nvoid p3shared_init(void *host)\n{"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tmem_if_init(host);",
+          "\tmem_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(101,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tvfs_if_init(host);",
+          "\tvfs_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(102,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tsys_if_init(host);",
+          "\tsys_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(103,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tr_if_init(host);",
+          "\tr_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(104,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tsnd_if_init(host);",
+          "\tsnd_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(105,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tsnd2_if_init(host);",
+          "\tsnd2_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(106,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tspawn_if_init(host);",
+          "\tspawn_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(107,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tmessages_if_init(host);",
+          "\tmessages_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(108,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tcmd_if_init(host);",
+          "\tcmd_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(109,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tinp_if_init(host);",
+          "\tinp_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(110,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tvprocess_if_init(host);",
+          "\tvprocess_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(111,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tdecal_if_init(host);",
+          "\tdecal_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(112,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tsrv_if_init(host);",
+          "\tsrv_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(113,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\tphys_if_init(host);",
+          "\tphys_if_init(host);\n#ifdef DUKEMP_XBOX\n\tport_xbox_startup_mark(114,0xffffffffu);\n#endif"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\t\tp3d_init_cpu_trampoline_pre();\n\t\tmessage(\"<p3shared_init> detecting cpu...\");",
+          "\t\tp3d_init_cpu_trampoline_pre();\n#ifdef DUKEMP_XBOX\n\t\tport_xbox_startup_mark(115,0xffffffffu);\n#endif\n\t\tmessage(\"<p3shared_init> detecting cpu...\");"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\t\tmessage(\"<p3shared_init> detecting cpu...\");\n\t\tunsigned int flags = p3d_identify_cpu();",
+          "\t\tmessage(\"<p3shared_init> detecting cpu...\");\n#ifdef DUKEMP_XBOX\n\t\tport_xbox_startup_mark(116,0xffffffffu);\n#endif\n\t\tunsigned int flags = p3d_identify_cpu();"
+        ],
+        [
+          "src/p3shared/p3shared.cpp",
+          "\t\tunsigned int speed = p3d_get_cpu_speed();",
+          "\t\tunsigned int speed = p3d_get_cpu_speed();\n#ifdef DUKEMP_XBOX\n\t\tport_xbox_startup_mark(117,speed);\n#endif"
+        ]
+      ]
+    },
+    {
+      "why": "Xbox calendar conversion errors explicitly preserve actual source log text without fabricated times",
+      "edits": [
+        [
+          "src/prism3d/log.cpp",
+          "\t\tfprintf(log_file, \"******** : prism3d.log created on : %s\", ctime(&t));",
+          "#ifdef DUKEMP_XBOX\n        const char *stamp = ctime(&t);\n        fprintf(log_file, \"******** : prism3d.log created on : %s\", stamp ? stamp : \"[native timestamp unavailable]\\n\");\n#else\n        fprintf(log_file, \"******** : prism3d.log created on : %s\", ctime(&t));\n#endif"
+        ],
+        [
+          "src/prism3d/log.cpp",
+          "\tnow = *localtime(&t);\n\tn = strftime(buf, sizeof(buf), \"%X : \", &now);",
+          "#ifdef DUKEMP_XBOX\n    struct tm *local = localtime(&t);\n    if (local) { now = *local; n = strftime(buf, sizeof(buf), \"%X : \", &now); }\n    else { strcpy(buf,\"[native timestamp unavailable] : \"); n=strlen(buf); }\n#else\n    now = *localtime(&t);\n    n = strftime(buf, sizeof(buf), \"%X : \", &now);\n#endif"
+        ],
+        [
+          "src/granny/call_log.cpp",
+          "\ttm *Local = localtime(&Now);",
+          "\ttm *Local = localtime(&Now);\n#ifdef DUKEMP_XBOX\n\tif (!Local) { fprintf(File,\"[native timestamp unavailable]\"); return; }\n#endif"
+        ]
+      ]
+    },
+    {
+      "why": "Actual v4 64MiB physical memory shortage: preserve original cvar precedence and actual allocations, choose existing source lower bound as stock Xbox default; observe real pages",
+      "edits": [
+        [
+          "src/prism3d/core.cpp",
+          "core_t::core_t(void *dll) : dlguard_proc_t(dll)",
+          "#ifdef DUKEMP_XBOX\nextern \"C\" void port_xbox_startup_mark(unsigned,unsigned);\n#endif\ncore_t::core_t(void *dll) : dlguard_proc_t(dll)"
+        ],
+        [
+          "src/prism3d/core.cpp",
+          "\tvar = cvar_get(\"mm_pool_size\");",
+          "\tvar = cvar_get(\"mm_pool_size\");\n#ifdef DUKEMP_XBOX\n    // Real 64 MiB budget: v4 measured as little as 52 available pages.\n    // Use the existing source lower bound only when no explicit cvar exists.\n    if (!var && phys_total <= 64UL * 1024UL * 1024UL) {\n        pool_size = 32 * 1024 * 1024;\n        message(\"using Xbox 32MiB default memory pool (actual total %dK, free %dK)\", phys_total >> 10, phys_free >> 10);\n    }\n#endif"
+        ],
+        [
+          "src/prism3d/core.cpp",
+          "\tpool = VirtualAlloc(0, pool_size, MEM_COMMIT, PAGE_READWRITE);",
+          "#ifdef DUKEMP_XBOX\n    port_xbox_startup_mark(120,pool_size);\n#endif\n\tpool = VirtualAlloc(0, pool_size, MEM_COMMIT, PAGE_READWRITE);"
+        ],
+        [
+          "src/prism3d/core.cpp",
+          "\tpool_index = mm.add_mem_pool(pool, pool_size);",
+          "\tpool_index = mm.add_mem_pool(pool, pool_size);\n#ifdef DUKEMP_XBOX\n    port_xbox_startup_mark(121,pool_size);\n#endif"
+        ]
+      ]
+    }
+  ]
+}
