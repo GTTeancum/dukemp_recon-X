@@ -120,3 +120,39 @@ configured output path and genuine ownership: if an output is not used,
 it must not own submitted buffers; otherwise restore its genuine device
 completion. Do not pretend digital consumed or manufacture a completion
 signal. No physical playback, normal game or campaign acceptance claimed.
+
+## Standard AV analog ownership (actual standalone PASS, 07:29 ET)
+
+The exact standalone source test is
+`port/tests/build_xbox_standard_av_probe.sh NXDK LLVM_BIN NEW_OUT`.
+The fixture reads the actual SDK AV adapter configuration and opens only for
+the official standard AV adapter code 1 (analog stereo). It records the saved
+audio setting separately; that value does not select or prove a digital
+endpoint. The test HAL leaves the ordinary digital reset/pause intact, does
+not give the inactive digital path any descriptor base, start or submitted
+buffer and does **not** fabricate digital consumption or semaphore posts.
+All other adapter modes retain the original dual-output HAL behavior.
+
+Actual default HDTV test correctly rejected at adapter4, no SDL open and no
+HAL start. Actual separate private composite test configuration, supported by
+the official Xemu v0.8.141 config specification, produced SDK adapter1.
+Stable native receipts, actual PASS:
+
+- App 3 genuine callbacks and 12,288 bytes, same deterministic 128-sample
+  scalar impulse, actual close returned in a test with 21 ms progress.
+- Actual 4 analog submissions / 4 IOC observations / 4 consumption decrements,
+  digital starts/submissions/consumptions all zero; no outstanding digital
+  buffer.
+- Actual shared complete4, DPC queue/entry/callback each4, SDK actual
+  semaphore post4 and WaitDevice enter/return3, two source-owned SDK buffers
+  freed and semaphore destroyed.
+- Real HAL open and close performed two init/connect attempts, one successful
+  connection and one failure to reconnect on the close reset. Close returned,
+  but repeated open/close needs independent verification.
+
+This is a real device-lifecycle qualification for standard AV, not an
+audible/physical-console output claim. It fixes the first held ownership
+boundary for that actual route without bypassing real buffer consumption.
+Digital/other AV routes are still unqualified, and the game must be
+tested with its real source mixer, input and level progression. No new
+production HAL owner is enabled by this fixture.
