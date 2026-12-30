@@ -79,3 +79,16 @@ close deltas, and a real subsequent reopen/close. Terminal status1 means
 the observation sequence completed, not leak-free; compare actual receipt.
 The exact pinned dependency has not been modified. Only after actual
 confirmation should a narrow dependency-lifecycle correction be considered.
+
+Actual independent pinned PBGL sparse fixture returned a stable
+19/19 observation receipt. Three 256x256 RGBA8 native texture
+allocations consumed 192 physical pages. Deleting the low name
+returned 64 pages; two textures actually remained (524,288 bytes)
+but PBGL's helper counted only 262,144. Sparse shutdown lost 65
+pages relative to its own pre-open count; warmed empty mode reopen
+and close lost one page. The differential is 64 pages (256 KiB),
+consistent with the omitted sparse high-ID texture. Initial clean
+cycle close also included first-session warm-up (32 pages), so its
+direct delta is not an isolated leak measurement. Actual native
+sparse defect is established; not proof ordinary game transitions
+currently leak. No dependency correction yet in this checkpoint.

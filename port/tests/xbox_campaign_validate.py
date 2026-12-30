@@ -49,10 +49,10 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
     runs = set()
     run = first_run = build = difficulty = pending = None
     observations, obs_order, inputs, saves = {}, {}, {}, {}
-    storage_inputs = set()
-    passed = last_input = last_used = last_exit_input = resumes = 0
+    storage_inputs, quit_ids, resume_periods = set(), set(), set()
+    passed = last_input = last_used = last_exit_input = resumes = resume_control = 0
     last_time = -1
-    blocked = None
+    blocked = closed = current_hdd = current_attachment = None
     failed = False
 
     def obs(ref, ordinal, phase=None):
@@ -68,6 +68,46 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
         return (exactint(seq) and seq in inputs and inputs[seq].get("transport_ack") is True
                 and inputs[seq].get("guest_observed") is True)
 
+    def linked_json(ref, fields):
+        artifact(root, ref)
+        data = json.loads((root / ref['path']).read_text(encoding='utf-8'))
+        req(isinstance(data, dict) and all(type(data.get(k)) is type(v) and data[k] == v
+            for k, v in fields.items()), 'storage receipt binding')
+        return data
+
+    def visible_playable(o):
+        req(o.get('frame') is not None and all(o['source'].get(k) is True for k in
+            ('player_alive', 'hud_visible', 'controls_ready')), 'missing visible playable state')
+        n = o['native']
+        req(n.get('pool_valid') is True and exactint(n.get('available_pages'))
+            and n['available_pages'] > 0 and exactint(n.get('frame_count'))
+            and n['frame_count'] > 0, 'missing playable pool/frame receipt')
+
+    def state_snapshot(o):
+        visible_playable(o)
+        s = o['source'].get('storage_state')
+        req(o['source'].get('storage_state_complete') is True and isinstance(s, dict)
+            and set(s) == {'checkpoint', 'health', 'ammo', 'objectives'}, 'incomplete storage state')
+        req(isinstance(s['checkpoint'], str) and s['checkpoint'].strip()
+            and exactint(s['health']) and s['health'] > 0, 'unobserved checkpoint/health')
+        for k in ('ammo', 'objectives'):
+            req(isinstance(s[k], dict) and all(isinstance(a, str) and a.strip()
+                and exactint(b) and b >= 0 for a, b in s[k].items()), 'invalid observed ' + k)
+        req(bool(s['ammo']), 'ammo counters not observed')
+        artifact(root, o.get('state_receipt'))
+        return o['map'], o['ordinal'], s
+
+    def save_file(r, file_key, meta_key):
+        path, size, a = r.get('save_path'), r.get('save_size'), r.get(file_key)
+        req(isinstance(path, str) and re.fullmatch(r'save/[A-Za-z0-9_-]{1,48}\.sav', path)
+            and exactint(size) and size > 0, 'exact named nonempty test save required')
+        sha = artifact(root, a)
+        req((root / a['path']).stat().st_size == size, 'actual save artifact size')
+        m = linked_json(r.get(meta_key), {'kind': 'save-file', 'run_id': run,
+            'hdd_id': current_hdd, 'save_path': path, 'size': size, 'sha256': sha, 'stable': True})
+        req(isinstance(m.get('last_write'), str) and m['last_write'].strip(), 'save write metadata absent')
+        return path, size, sha, r[meta_key]['path']
+
     for record_index, r in enumerate(records):
         req(isinstance(r, dict), "record must be object")
         typ = r.get("type")
@@ -81,20 +121,38 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
             req(isinstance(b.get("commit"), str) and re.fullmatch(r"[0-9a-f]{40,64}", b["commit"]) is not None
                 and digest(b.get("xbe_sha256")) and digest(b.get("iso_sha256")), "build identity")
             req(r.get("transport") in MODES and exactint(r.get("difficulty")) and 0 <= r["difficulty"] <= 2, "input transport/difficulty")
+            hdd, att = r.get('hdd_id'), r.get('hdd_attachment_receipt')
+            if hdd is not None or att is not None:
+                req(isinstance(hdd, str) and hdd.strip(), 'test HDD identity missing')
+                linked_json(att, {'kind': 'hdd-attachment', 'run_id': rid, 'hdd_id': hdd})
             if run is None:
                 req(r.get("start") == "new_game" and r.get("storage") == "fresh_test", "must start original New Game")
                 build, difficulty, first_run = b, r["difficulty"], rid
             else:
-                req(passed < 80 and pending is None and b == build and r["difficulty"] == difficulty, "same campaign build/difficulty")
-                sid = r.get("previous_save_id")
-                req(r.get("start") == "load_from_previous" and r.get("storage") == "verified_save" and sid in saves, "missing genuine previous save")
-                req(saves[sid]["run"] == run and saves[sid]["ordinal"] in {passed, passed + 1}, "save not at current route")
+                req(passed < 80 and pending is None and b == build and r['difficulty'] == difficulty, 'same campaign build/difficulty')
+                sid, cold = r.get('previous_save_id'), r.get('cold_start')
+                req(r.get('start') == 'load_from_previous' and r.get('storage') == 'verified_save'
+                    and sid in saves and closed is not None and closed['save_id'] == sid, 'missing linked clean quit/save')
+                sv = saves[sid]
+                req(sv['run'] == run and sv['ordinal'] == passed + 1 and hdd == current_hdd == sv['hdd_id']
+                    and att['path'] != current_attachment, 'wrong resume route/HDD attachment')
+                req(isinstance(cold, dict) and cold.get('prior_quit_id') == closed['id']
+                    and cold.get('fresh_lifecycle') is True and cold.get('original_entry') is True
+                    and cold.get('hdd_sha256') == closed['hdd_sha256'], 'cold original restart not proven')
+                linked_json(cold.get('lifecycle_receipt'), {'kind':'cold-entry','run_id':rid,'hdd_id':hdd,'prior_quit_id':closed['id'],'fresh_lifecycle':True,'original_entry':True})
+                req(cold['lifecycle_receipt']['path'] != closed['lifecycle_path'], 'reused prior quit receipt')
+                linked_json(cold.get('disk_receipt'), {'kind': 'hdd-prelaunch',
+                    'run_id': rid, 'hdd_id': hdd, 'sha256': closed['hdd_sha256'], 'quiescent': True})
+                req(cold['disk_receipt']['path'] != closed['disk_path'], 'reused HDD receipt')
                 pending = sid
+                closed = None
+            current_hdd, current_attachment = hdd, None if att is None else att['path']
             run = rid
             runs.add(rid)
             last_time = -1
             continue
         req(run is not None and r.get("run_id") == run, "record outside current run")
+        req(closed is None, 'record after clean quit without cold restart')
         if typ == "input":
             seq, tm = r.get("seq"), r.get("monotonic_ms")
             req(exactint(seq) and seq == last_input + 1 and exactint(tm) and tm >= 0 and tm >= last_time, "input order/time")
@@ -113,10 +171,7 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
         elif typ == "observation":
             oid, ordinal, phase = r.get("id"), r.get("ordinal"), r.get("phase")
             req(isinstance(oid, str) and oid and oid not in observations and exactint(ordinal) and 1 <= ordinal <= 80 and phase in PHASES, "observation identity")
-            if phase in {"save", "resume"}:
-                req(ordinal in {passed, passed + 1}, "storage observation not current route")
-            else:
-                req(ordinal == passed + 1, "observation not current route")
+            req(ordinal == passed + 1, 'observation not current route')
             req(r.get("map") == rows[ordinal - 1]["map"] or (phase in {"new_game", "menu"} and r.get("map") in {None, "menu"}), "observed map mismatch")
             req(isinstance(r.get("source"), dict) and isinstance(r.get("native"), dict), "actual state fields")
             artifact(root, r.get("source_receipt"))
@@ -125,26 +180,71 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
             req(exactint(r.get("input_seq_end")) and 0 <= r["input_seq_end"] <= last_input, "observation input reference")
             observations[oid] = r
             obs_order[oid] = record_index
-        elif typ == "save":
-            sid, ordinal, seq = r.get("id"), r.get("ordinal"), r.get("input_seq")
-            req(pending is None and isinstance(sid, str) and sid and sid not in saves and exactint(ordinal)
-                and ordinal in {passed, passed + 1} and 1 <= ordinal <= 80, "save position")
-            o = obs(r.get("observation"), ordinal, "save")
-            req(o["run_id"] == run and observed_input(seq) and inputs[seq]["run_id"] == run
-                and last_used < seq <= o["input_seq_end"] and seq not in storage_inputs and o["source"].get("save_ok") is True, "genuine save action evidence")
-            saves[sid] = {"ordinal": ordinal, "map": o["map"], "sha": artifact(root, r.get("save_artifact")), "run": run}
+        elif typ == 'save':
+            sid, ordinal, seq = r.get('id'), r.get('ordinal'), r.get('input_seq')
+            req(pending is None and isinstance(sid, str) and sid and sid not in saves
+                and exactint(ordinal) and ordinal == passed + 1 and 2 <= ordinal <= 80
+                and isinstance(current_hdd, str) and current_attachment is not None, 'save requires active playable route and attached test HDD')
+            o0 = obs(r.get('state_before'), ordinal, 'playable')
+            o = obs(r.get('observation'), ordinal, 'save')
+            req(o0['run_id'] == o['run_id'] == run and before(o0, o)
+                and observed_input(seq) and inputs[seq]['run_id'] == run
+                and max(last_used, o0['input_seq_end']) < seq <= o['input_seq_end']
+                and seq not in storage_inputs and o['source'].get('save_ok') is True, 'genuine save action evidence')
+            state = state_snapshot(o)
+            req(state_snapshot(o0) == state and o0['state_receipt']['path'] != o['state_receipt']['path'], 'save pre/post state mismatch or stale receipt')
+            path, size, sha, meta = save_file(r, 'save_artifact', 'save_metadata_receipt')
+            saves[sid] = {'ordinal': ordinal, 'map': o['map'], 'sha': sha, 'run': run,
+                'hdd_id': current_hdd, 'path': path, 'size': size, 'meta': meta,
+                'artifact_path': r['save_artifact']['path'], 'state': state, 'state_path': o['state_receipt']['path'], 'input_seq': seq, 'end_input': o['input_seq_end']}
             storage_inputs.add(seq)
-        elif typ == "load":
-            sid, seq = r.get("save_id"), r.get("input_seq")
-            req(pending is not None and sid == pending, "load not linked to preceding segment")
-            save = saves[sid]
-            o = obs(r.get("observation"), save["ordinal"], "resume")
-            req(o["run_id"] == run and o["map"] == save["map"] and o["source"].get("load_ok") is True
-                and r.get("save_sha256") == save["sha"] and observed_input(seq) and inputs[seq]["run_id"] == run
-                and last_used < seq <= o["input_seq_end"] and seq not in storage_inputs, "genuine linked resume evidence")
+        elif typ == 'clean_quit':
+            sid, qid, seq = r.get('save_id'), r.get('id'), r.get('input_seq')
+            req(pending is None and isinstance(qid, str) and qid and qid not in quit_ids
+                and sid in saves and saves[sid]['run'] == run
+                and saves[sid]['ordinal'] == passed + 1 and saves[sid]['hdd_id'] == current_hdd,
+                'quit not linked to active saved route/HDD')
+            req(observed_input(seq) and inputs[seq]['run_id'] == run
+                and seq > saves[sid]['end_input'] and seq == last_input and seq not in storage_inputs
+                and r.get('original_quit') is True and r.get('clean_stop') is True,
+                'actual original clean quit not proven')
+            artifact(root, r.get('source_receipt'))
+            linked_json(r.get('lifecycle_receipt'), {'kind':'clean-quit','run_id':run,'hdd_id':current_hdd,'quit_id':qid,'clean_stop':True})
+            req(r['source_receipt']['path'] != r['lifecycle_receipt']['path'], 'source quit and lifecycle proof must be separate')
+            hsha = r.get('hdd_sha256')
+            req(digest(hsha), 'quiescent HDD digest missing')
+            linked_json(r.get('disk_receipt'), {'kind': 'hdd-quiescent', 'run_id': run,
+                'hdd_id': current_hdd, 'sha256': hsha, 'quiescent': True})
+            closed = {'id': qid, 'save_id': sid, 'hdd_sha256': hsha,
+                'lifecycle_path': r['lifecycle_receipt']['path'], 'disk_path': r['disk_receipt']['path']}
+            quit_ids.add(qid)
             storage_inputs.add(seq)
+        elif typ == 'load':
+            sid, seq, cseq = r.get('save_id'), r.get('input_seq'), r.get('control_input_seq')
+            req(pending is not None and sid == pending, 'load not linked to preceding cold segment')
+            sv = saves[sid]
+            o = obs(r.get('observation'), sv['ordinal'], 'resume')
+            c = obs(r.get('control_observation'), sv['ordinal'], 'playable')
+            req(o['run_id'] == c['run_id'] == run and o['map'] == sv['map']
+                and o['source'].get('load_ok') is True and r.get('save_sha256') == sv['sha']
+                and observed_input(seq) and inputs[seq]['run_id'] == run
+                and last_used < seq <= o['input_seq_end'] and seq not in storage_inputs,
+                'genuine linked original load input missing')
+            path, size, sha, meta = save_file(r, 'loaded_save_artifact', 'load_metadata_receipt')
+            req((path, size, sha) == (sv['path'], sv['size'], sv['sha'])
+                and meta != sv['meta'] and r['loaded_save_artifact']['path'] != sv['artifact_path'],
+                'independent same named file readback not proven')
+            req(state_snapshot(o) == sv['state'] and o['state_receipt']['path'] != sv['state_path'], 'cold restored state mismatch or stale receipt')
+            req(before(o, c) and observed_input(cseq) and inputs[cseq]['run_id'] == run
+                and o['input_seq_end'] < cseq <= c['input_seq_end'] and cseq not in storage_inputs
+                and c['source'].get('control_response') is True, 'actual post-load control response not proven')
+            visible_playable(c)
+            req(c['frame']['sha256'] != o['frame']['sha256'], 'resumed control reused same frame')
+            storage_inputs.update((seq, cseq))
+            resume_control = cseq
             pending = None
             resumes += 1
+            resume_periods.add('e08' if sv['map'].startswith('e08') else 'before-e08')
         elif typ == "checkpoint":
             req(pending is None and passed < 80, "checkpoint while resume unverified or after route end")
             ordinal, row = r.get("ordinal"), rows[passed]
@@ -166,7 +266,7 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
                 and e["source"].get("next_map") == row["next_map"] and r.get("observed_next_map") == row["next_map"], "actual transition not proven")
             if kind != "intro":
                 p = obs(r.get("playable_observation"), ordinal, "playable")
-                req(before(entered, p) and before(p, e) and all(p["source"].get(k) is True for k in
+                req(p["run_id"] == run and before(entered, p) and before(p, e) and all(p["source"].get(k) is True for k in
                     ("player_alive", "hud_visible", "controls_ready")), "no actual playable state")
                 req(p.get("frame") is not None and p["native"].get("pool_valid") is True, "missing frame/pool proof")
                 req(exactint(p["native"].get("available_pages")) and p["native"]["available_pages"] > 0
@@ -194,8 +294,8 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
             rr = r.get("input_seq_range")
             req(isinstance(rr, list) and len(rr) == 2 and all(exactint(x) for x in rr), "control range shape")
             a, b = rr
-            req(max(last_used, last_exit_input) < a <= b <= last_input, "reused/unobserved control range")
-            req(any(i not in storage_inputs and observed_input(i) for i in range(a, b + 1)), "no guest-observed non-storage control in range")
+            req(max(last_used, last_exit_input, resume_control) < a <= b <= last_input, "reused/unobserved control range")
+            req(any(i not in storage_inputs and observed_input(i) and inputs[i]["run_id"] == run for i in range(a, b + 1)), "no guest-observed non-storage control in range")
             req(b <= e["input_seq_end"], "control after observed exit")
             if ordinal == 1:
                 req(a <= n["input_seq_end"] <= entered["input_seq_end"], "New Game control not observed before world entry")
@@ -205,11 +305,11 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
             blocked = None
         else:
             raise ValueError("unknown record type: " + str(typ))
-    complete = passed == 80 and pending is None and resumes >= 1 and not failed and blocked is None
+    complete = passed == 80 and pending is None and closed is None and resumes >= 2 and resume_periods == {"before-e08","e08"} and not failed and blocked is None
     return {"schema": "dukemp-xbox-campaign-validation-v1", "fixture": fixture,
             "accepted": complete and not fixture, "complete_shape": complete,
             "passed": passed, "required": 80, "runs": len(runs), "verified_resumes": resumes,
-            "blocker": blocked, "failed": failed,
+            "blocker": blocked, "failed": failed, "verified_resume_periods": sorted(resume_periods),
             "scope": "structural route and evidence integrity; authenticity depends on the actual collector"}
 
 

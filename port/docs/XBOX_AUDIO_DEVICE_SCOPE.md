@@ -59,3 +59,17 @@ Xbox or a verified emulator release with the fix, using independently
 licensed/synthetic no-media playback for device qualification before
 claiming full sound-enabled game acceptance. The explicit original
 `-nosound` run remains a separately labeled gameplay diagnostic only.
+
+Actual V18-R2 normal original New Game: true SDK playback receipt
+ID96 phase13 WaitDevice, one real paused buffer, one PlayDevice
+start/return, one WaitDevice start/zero return, zero actual app
+callbacks. Actual decoder ID104 phase22 (lock return, argument1)
+at held source story UI, 280 work starts/279 returns, 268 decode
+starts/268 returns. Valid cache split 4,554,324 bytes, all 18
+referenced encoded sounds, zero eligible/decoded-only; 3,598,445
+encoded-copy bytes, zero private ring bytes. Largest reference
+1,927,164 bytes. Last actual frame1110 and available54 physical
+pages. Native kernel hold was on verified decoder stack; exact
+faulting instruction not captured because fewer than 4096 stack
+bytes remained above ESP, so attribution beyond source phase is
+not established. No actual hardware audio acceptance claimed.

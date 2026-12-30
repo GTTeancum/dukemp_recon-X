@@ -46,7 +46,7 @@ input transport and hashed receipt artifacts, event/observation order,
 objective counts, every playable map including the final map,
 genuine linked save/reload and credits/menu return. It is a validator
 of recorded evidence integrity, not a source of gameplay evidence.
-17 structural synthetic tests pass; the explicit fixture mode can
+31 structural synthetic tests pass; the explicit fixture mode can
 never register a completed campaign. No actual route checkpoint has
 yet passed. Run:
 

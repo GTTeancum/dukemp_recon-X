@@ -13,8 +13,8 @@ class CampaignValidatorTest(unittest.TestCase):
         self.records=[];self.seq=0;self.run='fixture-segment-1';self.oid=0
         self.source=self.file('fixture-source.json',b'{"fixture":true}')
         self.frame=self.file('fixture-frame.bin',b'synthetic placeholder, NOT a guest image')
-        self.saved=self.file('fixture-save.bin',b'synthetic placeholder, NOT a game save')
         self.build={'mode':'normal_campaign','launch_args':[],'commit':'1'*40,'xbe_sha256':'2'*64,'iso_sha256':'3'*64}
+        self.hdd='fixture-private-test-hdd';self.late=False
         self.header('new_game','fresh_test')
         for ordinal,row in enumerate(self.rows,1):
             k=row['exit_kind'];a=self.input()
@@ -22,35 +22,61 @@ class CampaignValidatorTest(unittest.TestCase):
             if ordinal==1:c['new_game_observation']=self.obs(ordinal,'new_game',{'action':'new_game','difficulty':1},menu=True)
             c['entered_observation']=self.obs(ordinal,'entered',{'loaded':True})
             if k!='intro':c['playable_observation']=self.obs(ordinal,'playable',{'player_alive':True,'hud_visible':True,'controls_ready':True})
+            if ordinal==2 or (row['map'].startswith('e08') and not self.late):
+                if row['map'].startswith('e08'):self.late=True
+                c['playable_observation'],a=self.cold_roundtrip(ordinal)
+                c.update(run_id=self.run,input_seq_range=[a,a])
             for kind,count in row['objective_type_counts'].items():c['objective_observations'].append(self.obs(ordinal,'objective',{'objective_kind':kind,'objective_result':'completed','objective_count':count}))
-            s={'transition_kind':k,'next_map':row['next_map']}
+            state={'transition_kind':k,'next_map':row['next_map']}
             if k=='credits':
-                s['credits_finished']=True;c['exit_observation']=self.obs(ordinal,'credits',s);c['menu_observation']=self.obs(ordinal,'menu',{'mode':6,'visible':True},menu=True)
-            else:c['exit_observation']=self.obs(ordinal,'exit',s)
+                state['credits_finished']=True;c['exit_observation']=self.obs(ordinal,'credits',state);c['menu_observation']=self.obs(ordinal,'menu',{'mode':6,'visible':True},menu=True)
+            else:c['exit_observation']=self.obs(ordinal,'exit',state)
             self.records.append(c)
-            if ordinal==1:
-                i=self.input();o=self.obs(1,'save',{'save_ok':True})
-                self.records.append({'type':'save','run_id':self.run,'id':'s1','ordinal':1,'observation':o,'input_seq':i,'save_artifact':self.saved})
-                self.run='fixture-segment-2';self.header('load_from_previous','verified_save','s1')
-                i=self.input();o=self.obs(1,'resume',{'load_ok':True})
-                self.records.append({'type':'load','run_id':self.run,'save_id':'s1','observation':o,'input_seq':i,'save_sha256':self.saved['sha256']})
     def file(self,name,data):
         (self.root/name).write_bytes(data);return {'path':name,'sha256':hashlib.sha256(data).hexdigest()}
-    def header(self,start,storage,previous=None):
-        r={'type':'run','schema':'dukemp-xbox-campaign-run-v1','plan_sha256':PLAN_SHA,'fixture':True,'run_id':self.run,'build':copy.deepcopy(self.build),'transport':'xemu_usb_hid','difficulty':1,'start':start,'storage':storage}
-        if previous:r['previous_save_id']=previous
+    def jfile(self,name,data):return self.file(name,(json.dumps(data,sort_keys=True)+'\n').encode())
+    def header(self,start,storage,previous=None,cold=None):
+        att=self.jfile(self.run+'-attach.json',{'kind':'hdd-attachment','run_id':self.run,'hdd_id':self.hdd})
+        r={'type':'run','schema':'dukemp-xbox-campaign-run-v1','plan_sha256':PLAN_SHA,'fixture':True,'run_id':self.run,'build':copy.deepcopy(self.build),'transport':'xemu_usb_hid','difficulty':1,'start':start,'storage':storage,'hdd_id':self.hdd,'hdd_attachment_receipt':att}
+        if previous:r.update(previous_save_id=previous,cold_start=cold)
         self.records.append(r)
     def input(self):
         self.seq+=1;self.records.append({'type':'input','run_id':self.run,'seq':self.seq,'monotonic_ms':self.seq,'control':'key','action':'down','code':28,'transport_ack':True,'guest_observed':True,'input_receipt':self.source});return self.seq
-    def obs(self,ordinal,phase,source,menu=False):
-        self.oid+=1;i='fixture-obs-'+str(self.oid);self.records.append({'type':'observation','run_id':self.run,'id':i,'ordinal':ordinal,'phase':phase,'map':None if menu else self.rows[ordinal-1]['map'],'source':source,'native':{'pool_valid':True,'available_pages':1,'frame_count':1},'source_receipt':self.source,'frame':self.frame,'input_seq_end':self.seq});return i
+    def obs(self,ordinal,phase,source,menu=False,state=None,frame=None):
+        self.oid+=1;i='fixture-obs-'+str(self.oid)
+        r={'type':'observation','run_id':self.run,'id':i,'ordinal':ordinal,'phase':phase,'map':None if menu else self.rows[ordinal-1]['map'],'source':dict(source),'native':{'pool_valid':True,'available_pages':1,'frame_count':1},'source_receipt':self.source,'frame':self.frame if frame is None else frame,'input_seq_end':self.seq}
+        if state is not None:
+            r['source'].update(storage_state=copy.deepcopy(state),storage_state_complete=True)
+            r['state_receipt']=self.jfile(i+'-state.json',{'fixture':True,'state':state})
+        self.records.append(r);return i
+    def cold_roundtrip(self,n):
+        p={'player_alive':True,'hud_visible':True,'controls_ready':True}
+        state={'checkpoint':'fixture-point-'+str(n),'health':73,'ammo':{'fixture-slot':42},'objectives':{'fixture-objective':1}}
+        sid,qid='s'+str(n),'quit'+str(n);path='save/fixture_'+str(n)+'.sav'
+        data=('synthetic fixture, NOT a game save '+str(n)).encode();save=self.file(sid+'-before.bin',data);sha=save['sha256'];size=len(data)
+        def meta(label):return self.jfile(sid+'-'+label+'.json',{'kind':'save-file','run_id':self.run,'hdd_id':self.hdd,'save_path':path,'size':size,'sha256':sha,'stable':True,'last_write':'fixture opaque metadata'})
+        prior=self.obs(n,'playable',p,state=state);i=self.input();o=self.obs(n,'save',dict(p,save_ok=True),state=state)
+        self.records.append({'type':'save','run_id':self.run,'id':sid,'ordinal':n,'state_before':prior,'observation':o,'input_seq':i,'save_path':path,'save_size':size,'save_artifact':save,'save_metadata_receipt':meta('saved')})
+        q=self.input();hsha=hashlib.sha256(('fixture-disk-'+str(n)).encode()).hexdigest()
+        disk=self.jfile(sid+'-stopped-disk.json',{'kind':'hdd-quiescent','run_id':self.run,'hdd_id':self.hdd,'sha256':hsha,'quiescent':True})
+        lc=self.jfile(sid+'-quit.json',{'fixture':True,'kind':'clean-quit','run_id':self.run,'hdd_id':self.hdd,'quit_id':qid,'clean_stop':True})
+        self.records.append({'type':'clean_quit','run_id':self.run,'id':qid,'save_id':sid,'input_seq':q,'original_quit':True,'clean_stop':True,'source_receipt':self.source,'lifecycle_receipt':lc,'hdd_sha256':hsha,'disk_receipt':disk})
+        self.run='fixture-segment-after-'+str(n)
+        disk2=self.jfile(sid+'-prelaunch-disk.json',{'kind':'hdd-prelaunch','run_id':self.run,'hdd_id':self.hdd,'sha256':hsha,'quiescent':True})
+        lc2=self.jfile(sid+'-entry.json',{'fixture':True,'kind':'cold-entry','run_id':self.run,'hdd_id':self.hdd,'prior_quit_id':qid,'fresh_lifecycle':True,'original_entry':True})
+        self.header('load_from_previous','verified_save',sid,{'prior_quit_id':qid,'fresh_lifecycle':True,'original_entry':True,'hdd_sha256':hsha,'lifecycle_receipt':lc2,'disk_receipt':disk2})
+        i=self.input();o=self.obs(n,'resume',dict(p,load_ok=True),state=state)
+        j=self.input();changed=self.file(sid+'-control-frame.bin',('synthetic changed frame '+str(n)).encode())
+        control=self.obs(n,'playable',dict(p,control_response=True),frame=changed)
+        self.records.append({'type':'load','run_id':self.run,'save_id':sid,'observation':o,'input_seq':i,'control_observation':control,'control_input_seq':j,'save_sha256':sha,'save_path':path,'save_size':size,'loaded_save_artifact':self.file(sid+'-after.bin',data),'load_metadata_receipt':meta('reopened')})
+        return control,self.input()
     def verify(self,r=None,fixture=True):return validate(self.plan,self.records if r is None else r,self.root,fixture=fixture)
     def cp(self,r,n):return next(x for x in r if x['type']=='checkpoint' and x['ordinal']==n)
     def rejects(self,mutate):
         r=copy.deepcopy(self.records);mutate(r)
         with self.assertRaises((ValueError,KeyError,TypeError,OSError)):self.verify(r)
     def test_complete_fixture_is_never_accepted(self):
-        v=self.verify();self.assertEqual((v['passed'],v['required'],v['verified_resumes']),(80,80,1));self.assertTrue(v['complete_shape']);self.assertFalse(v['accepted'])
+        v=self.verify();self.assertEqual((v['passed'],v['required'],v['verified_resumes']),(80,80,2));self.assertTrue(v['complete_shape']);self.assertFalse(v['accepted'])
         with self.assertRaises(ValueError):self.verify(fixture=False)
     def test_incomplete(self):
         v=self.verify(self.records[:self.records.index(self.cp(self.records,80))]);self.assertEqual(v['passed'],79);self.assertFalse(v['complete_shape']);self.assertFalse(v['accepted'])
@@ -82,4 +108,28 @@ class CampaignValidatorTest(unittest.TestCase):
             c=self.cp(r,2);previous=self.cp(r,1);exit_record=next(x for x in r if x.get('id')==previous['exit_observation']);exit_record['input_seq_end']=c['input_seq_range'][0]
         self.rejects(borrow)
 
+    def test_quit_required(self):self.rejects(lambda r:r.remove(next(x for x in r if x['type']=='clean_quit')))
+    def test_original_clean_quit_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='clean_quit').update(original_quit=False))
+    def test_cold_start_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='run' and x.get('previous_save_id')).pop('cold_start'))
+    def test_same_hdd_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='run' and x.get('previous_save_id')).update(hdd_id='other-fixture-disk'))
+    def test_hdd_digest_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='run' and x.get('previous_save_id'))['cold_start'].update(hdd_sha256='f'*64))
+    def test_active_save_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='save').update(ordinal=1))
+    def test_save_metadata_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='save').pop('save_metadata_receipt'))
+    def test_save_nonempty_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='save').update(save_size=0))
+    def test_resume_state_required(self):self.rejects(lambda r:next(x for x in r if x.get('phase')=='resume')['source'].pop('storage_state'))
+    def test_resume_state_mismatch(self):
+        for field,value in [('checkpoint','other'),('health',72),('ammo',{'fixture-slot':41}),('objectives',{'fixture-objective':0})]:
+            with self.subTest(field=field):
+                self.rejects(lambda r:next(x for x in r if x.get('phase')=='resume')['source']['storage_state'].update({field:value}))
+    def test_independent_reopen_required(self):
+        def reuse(r):
+            s=next(x for x in r if x['type']=='save');next(x for x in r if x['type']=='load').update(loaded_save_artifact=s['save_artifact'])
+        self.rejects(reuse)
+    def test_post_resume_control_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='load').pop('control_observation'))
+    def test_quit_input_must_follow_save(self):
+        self.rejects(lambda r:next(x for x in r if x['type']=='clean_quit').update(input_seq=next(x for x in r if x['type']=='save')['input_seq']))
+    def test_no_storage_as_route_input(self):
+        def reuse(r):
+            l=next(x for x in r if x['type']=='load');c=self.cp(r,2);c.update(input_seq_range=[l['control_input_seq']]*2)
+        self.rejects(reuse)
 if __name__=='__main__':unittest.main()

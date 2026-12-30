@@ -86,3 +86,32 @@ parsing or exposing them. A host QCOW size/hash is not proof of a file's
 existence or contents. Current campaign evidence requires the genuine
 private save artifact and linked normal resume; no unverified storage
 claim can satisfy it. The first actual campaign run remains incomplete.
+
+### Cold-resume evidence gate (host-only)
+
+A save is eligible only in the current active playable route, not
+the completed intro. Record separate playable and post-save frames,
+source/native receipts and a state receipt with complete observed
+checkpoint, positive health, named ammo counters and all known
+objective progress. Unknown values hold the checkpoint.
+
+Save and reopen each require independently captured nonempty opaque
+named save artifacts, matching exact size/SHA and a hash-verified
+metadata receipt bound to the run, test HDD, path and last-write
+metadata. The run header binds actual HDD identity and verified
+attachment. After save, record a distinct actual original UI quit
+input and independent clean-quit lifecycle receipt with the
+run/HDD/quit ID; the quiescent private HDD digest receipt must match
+a separately verified prelaunch HDD digest on the next cold normal
+boot, tied to the same quit ID. Reset, force termination or changed
+disk cannot qualify as an original clean quit or cold restore.
+
+The actual resumed state before gameplay input must match prior
+checkpoint, health, ammo and objectives. An additional distinct
+genuine post-load input with observable response, new frame and
+valid source/native state is required; storage or old-segment inputs
+cannot count for a transition. Both an early campaign and Episode 8
+cold resume are required. These are conservative evidence fields;
+no guessed state, unrelated inspection or save-byte modification.
+The expanded 31 synthetic validator and 13 generic collector tests
+passed; no synthetic fixture can satisfy real campaign acceptance.
