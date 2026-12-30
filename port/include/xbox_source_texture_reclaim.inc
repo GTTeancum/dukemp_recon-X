@@ -97,6 +97,20 @@ __attribute__((aligned(16))) volatile source_reclaim_receipt_t duke_xbox_source_
     {0x454b5544,0x43455253,0x314c4758,0x54504352},1,sizeof(source_reclaim_receipt_t)
 };
 }
+#if defined(DUKEMP_XBOX_SOURCE_RECLAIM_DETAIL)
+struct reclaim_failure_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,frame,id,root_mask,link_mask,item_mask,
+      flags_before,flags_after,refs_before,refs_after,hw_before,hw_after,process_before,process_after,
+      ticker_before,ticker_after,slot_safe,absent_before,physical_after;
+};
+typedef char reclaim_failure_width[sizeof(reclaim_failure_receipt_t)==104?1:-1];
+extern "C" {
+__attribute__((aligned(16))) volatile reclaim_failure_receipt_t duke_source_reclaim_failure={
+    {0x454b5544,0x4c494146,0x31435253,0x54504352},1,sizeof(reclaim_failure_receipt_t)
+};
+}
+static uint32_t reclaim_failure_seq;
+#endif
 static uint32_t reclaim_seq,reclaim_calls,reclaim_retired;
 static void publish_reclaim(const source_reclaim_receipt_t &r) {
     __atomic_store_n(&duke_xbox_source_reclaim_receipt.sequence,++reclaim_seq,__ATOMIC_SEQ_CST);
@@ -195,7 +209,66 @@ static void reclaim_source_cache(const source_cache_receipt_t &s,const port_xbox
         if(item)++r.postchecks;
         bool absent=item&&duke_pbgl_owner_absent(id)==1u&&duke_pbgl_owner_physical(id)==0;
         if(absent)++r.absent_checks;
+#if defined(DUKEMP_XBOX_SOURCE_RECLAIM_DETAIL)
+        if(!item||!absent){
+            // Detached postcondition observation only, before the original exact fatal guard.
+            reclaim_failure_receipt_t q={};q.status=1;q.frame=r.frame;q.id=id;
+            q.flags_before=flags;q.refs_before=refs;q.hw_before=hwrefs;q.process_before=(uint32_t)process_refs;
+            q.ticker_before=r.ticker;
+            const bool manager_valid=core&&(&core->mm==&m);
+            if(!manager_valid)q.root_mask|=1u;
+            bool slab_valid=false;
+            if(manager_valid){
+                slab_valid=m.citems==slabs&&m.num_citas==slabcount;
+                if(!slab_valid)q.root_mask|=2u;
+                q.ticker_after=m.ticker;if(m.ticker!=r.ticker)q.root_mask|=4u;
+            }
+            if(renderer!=rd)q.root_mask|=8u;
+            if(!port_xbox_gl1_live())q.root_mask|=16u;
+            const bool slot_valid=manager_valid&&slab_valid&&source_owns_slot(m,i);
+            q.slot_safe=slot_valid?1u:0u;
+            if(!slot_valid)q.root_mask|=32u;
+            vprocess_t *actual=process_get("__rend_proc");
+            if(actual!=rp)q.root_mask|=64u;
+            else {q.process_after=(uint32_t)rp->refs;if(rp->refs!=process_refs-1)q.root_mask|=128u;}
+            if(same){
+                if(!(newer?(source_owns_slot(m,newer)&&newer->hw_lru.next==older):l.first==older))q.link_mask|=1u;
+                if(!(older?(source_owns_slot(m,older)&&older->hw_lru.prev==newer):l.last==newer))q.link_mask|=2u;
+            }
+            if(slot_valid){
+                q.flags_after=i->flags;q.refs_after=i->refs;q.hw_after=i->hw_refs;
+                if(i->flags!=(flags&~0x104u))q.item_mask|=1u;
+                if(i->hw_data)q.item_mask|=2u;
+                if(i->ci_ops!=ops)q.item_mask|=4u;
+                if(i->mem_data!=cpu)q.item_mask|=8u;
+                if(i->user_p!=user)q.item_mask|=16u;
+                if(i->refs!=refs)q.item_mask|=32u;
+                if(i->hw_refs!=hwrefs)q.item_mask|=64u;
+                if(i->fixed!=fixed)q.item_mask|=128u;
+                if(i->locked!=locked)q.item_mask|=256u;
+                if(i->size!=size)q.item_mask|=512u;
+                if(i->index!=index)q.item_mask|=1024u;
+                if(i->atime!=atime)q.item_mask|=2048u;
+                if(i->prio!=prio)q.item_mask|=4096u;
+                if(i->name_hash!=hash)q.item_mask|=8192u;
+                if(i->parent)q.item_mask|=16384u;
+                if(i->first_child)q.item_mask|=32768u;
+                if(i->im_data)q.item_mask|=65536u;
+                if(i->group.prev!=group.prev||i->group.next!=group.next)q.item_mask|=131072u;
+                if(i->m_lru.prev!=mlru.prev||i->m_lru.next!=mlru.next)q.item_mask|=262144u;
+            }
+            q.absent_before=absent?1u:0u;
+            if(slot_valid&&port_xbox_gl1_live())q.physical_after=duke_pbgl_owner_physical(id);
+            __atomic_store_n(&duke_source_reclaim_failure.sequence,++reclaim_failure_seq,__ATOMIC_SEQ_CST);
+            const unsigned char *fq=(const unsigned char*)&q+7u*sizeof(uint32_t);
+            volatile unsigned char *fd=(volatile unsigned char*)&duke_source_reclaim_failure+7u*sizeof(uint32_t);
+            for(size_t j=0;j<sizeof(q)-7u*sizeof(uint32_t);++j)fd[j]=fq[j];
+            __atomic_store_n(&duke_source_reclaim_failure.sequence,++reclaim_failure_seq,__ATOMIC_RELEASE);
+            r.status=4;r.reason=6;publish_reclaim(r);error("<rnd> source texture reclaim postcondition");abort();
+        }
+#else
         if(!item||!absent){r.status=4;r.reason=6;publish_reclaim(r);error("<rnd> source texture reclaim postcondition");abort();}
+#endif
         ++r.completed;r.retired_bytes+=bytes;r.retired_total=++reclaim_retired;
         if(!reclaim_pages(pages)){r.status=3;r.reason=7;publish_reclaim(r);return;}
         r.last_after=r.pages_after=pages;publish_reclaim(r);

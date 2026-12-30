@@ -123,3 +123,28 @@ different blocker from memory allocation failure. Preserve the actual
 owner invariant and diagnose the specific failing postcondition;
 do not mask it, infer a successful release or skip the normal transition.
 No first-level screenshot, save or campaign completion claimed.
+
+## V51 fatal postcondition detail (10:00 ET)
+
+`DUKEMP_XBOX_SOURCE_RECLAIM_DETAIL=ON` is an optional core-only
+observation with the source-owned texture cache enabled. It adds a
+104-byte version-1 `duke_source_reclaim_failure` receipt to the exact
+existing fatal postcondition branch. It does not skip or change the
+actual hardware-free callback, postcondition, error or abort. The
+receipt records the original root, surviving links and item-member
+predicate failure masks, plus before/after numeric counters. No asset
+content or names are included. The absence test remains short-circuited
+when the item predicate fails; its false status alone does not prove
+physical storage remains allocated. Disabled is the default. Both
+conditional source variants compiled with the Xbox COFF toolchain.
+
+The first V51 native diagnostic run again finished the TV naturally and
+began the original first-map load. It reached the actual `pigoid1.sc`
+read log, 225 presents, 462 completed texture uploads, 95/95 completed
+source reclaim callbacks and last sampled 966 free pages. The bounded
+monitor stopped after 35 seconds without new source progress. It did
+not establish map allocation, a terminal postcondition receipt, a cause
+for the stall, or player control. This does not supersede the V50 map
+allocation evidence. A second ordinary launch of the same diagnostic
+binary uses a longer observation window. No source correction is
+activated based on the V51 run alone.
