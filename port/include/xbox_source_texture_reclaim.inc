@@ -12,17 +12,37 @@ struct source_cache_receipt_t {
     uint32_t items,unloaded,live,dirty,referenced,locked_or_fixed,dependent,missing_cpu,noneligible_flags;
     uint32_t eligible,physical,eligible_physical,eligible_cpu,max_eligible_physical;
     uint32_t referenced_retained,referenced_physical,referenced_cpu,cold,cold_physical,cold_cpu;
+#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
+    uint32_t draw_valid,draw_calls,draw_unique,drawn_retained,drawn_physical,drawn_cpu,
+        ticker_only,ticker_only_physical,ticker_only_cpu;
+#endif
 };
+#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
+typedef char source_cache_receipt_width[(sizeof(source_cache_receipt_t)==176&&offsetof(port_xbox_cache_totals,seen)==80)?1:-1];
+extern "C" int duke_xbox_draw_marked(uint32_t id,uint32_t index,const void *owner);
+extern "C" int duke_xbox_draw_counts(const void *owner,uint32_t *out_calls,uint32_t *out_unique);
+extern "C" void duke_xbox_draw_next();
+#else
 typedef char source_cache_receipt_width[(sizeof(source_cache_receipt_t)==140&&offsetof(port_xbox_cache_totals,seen)==80)?1:-1];
+#endif
 extern "C" {
 __attribute__((aligned(16))) volatile source_cache_receipt_t duke_xbox_source_cache_receipt={
-    {0x454b5544,0x43494353,0x314c4758,0x54504352},2,sizeof(source_cache_receipt_t)
+    {0x454b5544,0x43494353,0x314c4758,0x54504352},
+#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
+    3,
+#else
+    2,
+#endif
+    sizeof(source_cache_receipt_t)
 };
 }
 static uint32_t source_cache_frame,source_cache_samples,source_cache_sequence;
 static uint32_t sample_source_cache(source_cache_receipt_t &r,port_xbox_cache_totals &t) {
     if(!core)return 1;
     memory_manager &m=core->mm;
+#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
+    r.draw_valid=duke_xbox_draw_counts(&m,&r.draw_calls,&r.draw_unique);
+#endif
     r.slabs=m.num_citas;
     if(m.num_citas>4096u||(m.num_citas&&!m.citems))return 2;
     r.slots=m.num_citas*memory_manager::SECLEVEL_AR_SIZE;
@@ -43,6 +63,18 @@ static uint32_t sample_source_cache(source_cache_receipt_t &r,port_xbox_cache_to
                 i->size,i->refs,i->hw_refs,i->fixed,i->locked,ops.load&&ops.free,i->mem_data!=0,
                 i->parent!=0,i->first_child!=0,i->im_data!=0,i->atime==m.ticker};
             if(!port_xbox_cache_add(t,z))return 7;
+#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
+            if(r.draw_valid&&z.refs&&port_xbox_cache_retained(z)){
+                int draw=duke_xbox_draw_marked(z.id,(uint32_t)i->index,&m);
+                if(draw<0)r.draw_valid=0;
+                else if(draw){
+                    if(!z.current)return 8;
+                    ++r.drawn_retained;r.drawn_physical+=z.physical;r.drawn_cpu+=z.source_bytes;
+                }else if(z.current){
+                    ++r.ticker_only;r.ticker_only_physical+=z.physical;r.ticker_only_cpu+=z.source_bytes;
+                }
+            }
+#endif
         }
     }
     return 0;
@@ -184,6 +216,9 @@ static void observe_source_cache() {
     r.free_pages=pages;r.frame=source_cache_frame;r.samples=++source_cache_samples;
     r.reason=sample_source_cache(r,t);r.status=r.reason?2:1;
     if(!r.reason)memcpy(&r.items,&t.items,offsetof(port_xbox_cache_totals,seen));
+#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
+    if(r.reason||!r.draw_valid)memset(&r.draw_valid,0,9*sizeof(uint32_t));
+#endif
     __atomic_store_n(&duke_xbox_source_cache_receipt.sequence,++source_cache_sequence,__ATOMIC_SEQ_CST);
     const unsigned char *src=(const unsigned char*)&r+7u*sizeof(uint32_t);
     volatile unsigned char *dst=(volatile unsigned char*)&duke_xbox_source_cache_receipt+7u*sizeof(uint32_t);

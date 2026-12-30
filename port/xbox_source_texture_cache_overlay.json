@@ -5,6 +5,11 @@
       "edits": [
         [
           "src/gl/gl.cpp",
+          "void gl_device_t::update_render_state(r_state_t *state)",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SOURCE_CACHE_TOUCH) && defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)\nextern \"C\" void duke_xbox_draw_mark(uint32_t id,uint32_t index,const void *owner);\n#endif\nvoid gl_device_t::update_render_state(r_state_t *state)"
+        ],
+        [
+          "src/gl/gl.cpp",
           "\t\tif (!t->enabled)\n\t\t\tcontinue;\n\n\t\tif (t->obj.handle != current->obj.handle || !t->obj.handle) {",
           "\t\tif (!t->enabled)\n\t\t\tcontinue;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SOURCE_CACHE_TOUCH)\n        c_item_t *actual_item=t->obj.map[0];\n        if(!actual_item||!actual_item->manager||!actual_item->ci_ops){error(\"<gl> source texture owner missing\");abort();}\n        if((actual_item->flags&CI_HW)&&(!actual_item->hw_data||!(actual_item->flags&0x100u))){error(\"<gl> inconsistent source texture owner\");abort();}\n        t->obj.handle=(actual_item->flags&CI_HW)?actual_item->hw_data:0;\n#endif\n\t\tif (t->obj.handle != current->obj.handle || !t->obj.handle) {"
         ],
@@ -16,12 +21,12 @@
         [
           "src/gl/gl.cpp",
           "\t\t}\n\n\t\tfor (unsigned int k = 0; k < 4; k++) {\n\t\t\tr_state_t::t_state_s::texgen_s *current_gen",
-          "\t\t}\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SOURCE_CACHE_TOUCH)\n        else {\n            void *actual=ci_get_hw(actual_item);\n            if(!actual||actual!=t->obj.handle||actual!=actual_item->hw_data||!(actual_item->flags&CI_HW)){error(\"<gl> source texture owner changed\");abort();}\n        }\n        if(actual_item->atime!=actual_item->manager->ticker) {\n            if(ci_get_hw(actual_item)!=t->obj.handle||actual_item->atime!=actual_item->manager->ticker){error(\"<gl> source texture LRU touch failed\");abort();}\n        }\n#endif\n\t\tfor (unsigned int k = 0; k < 4; k++) {\n\t\t\tr_state_t::t_state_s::texgen_s *current_gen"
+          "\t\t}\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SOURCE_CACHE_TOUCH)\n        else {\n            void *actual=ci_get_hw(actual_item);\n            if(!actual||actual!=t->obj.handle||actual!=actual_item->hw_data||!(actual_item->flags&CI_HW)){error(\"<gl> source texture owner changed\");abort();}\n        }\n        if(actual_item->atime!=actual_item->manager->ticker) {\n            if(ci_get_hw(actual_item)!=t->obj.handle||actual_item->atime!=actual_item->manager->ticker){error(\"<gl> source texture LRU touch failed\");abort();}\n        }\n#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)\n        duke_xbox_draw_mark((uint32_t)(uintptr_t)t->obj.handle,actual_item->index,actual_item->manager);\n#endif\n#endif\n\t\tfor (unsigned int k = 0; k < 4; k++) {\n\t\t\tr_state_t::t_state_s::texgen_s *current_gen"
         ],
         [
           "src/prism3d/rend_if.cpp",
           "void rend_swapbuffers()\n{\n\trend_frame_stats();\n\trenderer->swap_buffers();\n}",
-          "#include \"xbox_source_texture_reclaim.inc\"\nvoid rend_swapbuffers()\n{\n    rend_frame_stats();\n    renderer->swap_buffers();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SOURCE_CACHE_MEASURE) && defined(DUKEMP_XBOX_SOURCE_CACHE_TOUCH)\n    observe_source_cache();\n#endif\n}"
+          "#include \"xbox_source_texture_reclaim.inc\"\nvoid rend_swapbuffers()\n{\n    rend_frame_stats();\n    renderer->swap_buffers();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SOURCE_CACHE_MEASURE) && defined(DUKEMP_XBOX_SOURCE_CACHE_TOUCH)\n    observe_source_cache();\n#if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)\n    duke_xbox_draw_next();\n#endif\n#endif\n}"
         ]
       ]
     }

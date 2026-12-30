@@ -61,6 +61,9 @@ if [[ -n "${DUKEMP_XBOX_SDL_AUDIO_THREAD_TRACE:-}" ]]; then
 fi
 python3 -I "$R/tools/prepare_xbox_sdl_audio_trace.py" "$NXDK_DIR" "$O/src/xbox_sdl_audio_trace.c" "$sdk_audio_mode"
 sdk_audio_trace_rule="$O/src/xbox_sdl_audio_trace.obj: CFLAGS := -I$NXDK_DIR/lib/sdl/SDL2/src/audio"
+if grep -qx 'DUKEMP_XBOX_SOURCE_DRAW_MEASURE:BOOL=ON' "$B/CMakeCache.txt"; then
+    names+=(xbox_source_draw_mark)
+fi
 sources=()
 for f in "${names[@]}"; do cp "$R/platform/$f.cpp" "$O/src/"; sources+=("$O/src/$f.cpp"); done
 sources+=("$O/src/xbox_sdl_audio_trace.c")

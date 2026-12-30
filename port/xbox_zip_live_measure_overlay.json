@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric ZIP inode lifetime and usable-size observer; preserves all original allocation, reference, and release behavior. No file names or content.",
+      "edits": [
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "static void zip_release(vfs_inode *n)\n{",
+          "#include \"xbox_zip_live_measure.inc\"\nstatic void zip_release(vfs_inode *n)\n{"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "\tmem_sys_free(n->priv);\n\tvfs_free_inode(n);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LIVE_MEASURE)\n    zip_live_begin();unsigned a=0,b=0;\n    bool measured=n&&n->refs<=0&&zip_live_sizes(n,(zip_entry_t*)n->priv,a,b);\n#endif\n\tmem_sys_free(n->priv);\n\tvfs_free_inode(n);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LIVE_MEASURE)\n    zip_live_release(a,b,measured);\n#endif"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "\t\te->data = 0;\n\t}\n\treturn n;",
+          "\t\te->data = 0;\n\t}\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LIVE_MEASURE)\n    zip_live_create(n,e);\n#endif\n\treturn n;"
+        ]
+      ]
+    }
+  ]
+}

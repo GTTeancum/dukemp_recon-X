@@ -406,3 +406,41 @@ initialization and links the identical diagnostic owner to qualify
 further campaign command usage. Absent the option the ordinary prior
 default remains. No change to visual fidelity, texture precision,
 source cadence or existing reset/wait policy.
+
+## V44 current draw-use and ZIP ownership measurements (09:17 ET)
+
+V44 kept all original draw/ticker eligibility and used the same
+qualified 256 KiB PBKit push candidate. It reached 171 actual presents,
+344 completed logical source uploads, and then a new genuine 256x256
+RGB8 262,144-byte storage failure: 64 pages needed, 16 available,
+GL0x505 before any chunk. Minimum deficit 48 pages. No first playable
+level. Actual PBKit peak remained 141,132 with zero invalid/overrun.
+
+A read-only shared source draw-use marker sampled actual image-item/
+manager and numeric live texture identity after genuine renderer
+state setup and original ci_get_hw. All 23 captured stable v3 samples
+had valid source metadata and exact drawn/current-only/cold partition
+sums (count, physical and CPU bytes). All 23 had zero current-ticker
+only items. Final sample: 29 strict retained items, all 29 actually
+draw-state marked, 6,828,032 physical / 4,891,784 CPU bytes, zero cold.
+No evidence supports broadening eviction to these currently protected
+owners. Eligibility and reclaim logic remain unchanged.
+
+A separate ordinary ZIP inode create/release aggregate verified 13,571
+actual source-created/live entries, no released entries, begin=end,
+active=bad=0, 597,124 inode bytes (44 actual usable bytes each) and
+379,988 separate private bytes (28 each). This is 977,112 bytes of
+actual usable allocation, not the corresponding physical page cost.
+A future compact lifetime candidate requires independent real native
+allocator tests; no owner change was made in V44.
+
+The optional diagnostics are reproducible with Xbox core options
+`DUKEMP_XBOX_SOURCE_DRAW_MEASURE=ON` (requires the existing source
+cache option) and `DUKEMP_XBOX_ZIP_LIVE_MEASURE=ON`. The project's real
+overlay generator reproduced the exact three target COFF objects for
+gl.cpp, rend_if.cpp and vfs_zip.cpp, byte identical after timestamp
+normalization to the actual V44 test owners. The game builder adds the
+explicit standalone draw-marker owner only when the core option is on.
+The marked receipt is ABI v3, 176 bytes; the ZIP aggregate is 60 bytes,
+two identical reads with begins=ends and active=bad=0. No game asset
+paths, file contents or arbitrary heap traversals are reported.
