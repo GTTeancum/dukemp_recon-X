@@ -324,3 +324,16 @@ and existing avatar/camera/HUD. Actual distinct left/jump/Up traversed
 the starting building; rightward movement later collected ammunition
 and genuine F5 source serials868–872 saved map and sky again. First-map
 exit remains pending.
+
+
+The Easy profile progressed farther through the original second-roof
+combat, ammo pickup and tower climb (HP24/pistol64). Original F5 serials
+879–883 saved the actual stable tower state. After stopping the guest,
+a fresh separate metadata-only probe of the exact My Game 2 file
+returned actual PASS266; 3,416,646 bytes read, 836 read calls including
+EOF, two equal 132-byte terminal receipts, stable same-handle metadata
+and proper handle/owned-volume close. The retained test HDD is preserved.
+A genuine subsequent jump and climb reached the next roof and picked
+up a Nuke, but the original game did not permit saving during combat;
+death restored the earlier tower state. No durable post-Nuke state or
+first-map exit is claimed.

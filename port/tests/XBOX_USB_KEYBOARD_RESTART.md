@@ -27,4 +27,18 @@ Stop at terminal HOLD12 after first verified interval difference.
 Do not continue to interval wrap or force state. Four stable closed
 cycles mean PASS; unsupported or other HOLD means incomplete. This is a
 normal detached lifecycle test, not live game control proof. Native
-runtime pending, no shipping code change.
+runtime baseline now verified HOLD12, no shipping code change.
+
+Actual standalone native Xemu with one standard USB keyboard, UID932,
+VID1575 PID1 endpoint129. Two stable identical 368-byte terminal reads.
+First cycle interval10 before,20 attached,20 after. Second cycle interval
+20 before,40 attached,40 after. Both had start result0, stop result0,
+one active transfer, zero after close, one genuine key down/up (a and b),
+no other/stale event, pads zero, closed1. Independent native 80-byte
+source keyboard record confirms 4 reports,2 downs,2 ups, no drops or
+malformed reports; final attached0. Terminal status2/HOLD12 at cycle2,
+checks10. Test stopped at first confirmed drift as intended.
+This proves retained descriptor change across restart, not an observed
+polling latency or failure of ordinary in-game controls. No wrap probe.
+A candidate to retain the first-start intended schedule separately from
+the descriptor is pending independent qualification.

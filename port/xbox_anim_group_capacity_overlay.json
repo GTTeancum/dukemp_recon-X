@@ -1,0 +1,30 @@
+{
+  "changes": [
+    {
+      "why": "Optional Xbox exact animation-group storage unit for the existing by_id and transition-group arrays; keep descriptor storage, allocation and release order unchanged. Default OFF.",
+      "edits": [
+        [
+          "src/duke_base/anim_set.cpp",
+          "// Reads the objects \"anim\" 0 to \"high_anim\" of a section.\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ANIM_GROUP_CAPACITY)\n#define DUKEMP_ANIM_GROUP_STORAGE_UNIT sizeof(anim_group_t)\n#else\n#define DUKEMP_ANIM_GROUP_STORAGE_UNIT sizeof(anim_desc_t)\n#endif\n\n// Reads the objects \"anim\" 0 to \"high_anim\" of a section.\n"
+        ],
+        [
+          "src/duke_base/anim_set.cpp",
+          "id_count * sizeof(anim_desc_t)",
+          "id_count * DUKEMP_ANIM_GROUP_STORAGE_UNIT",
+          2
+        ],
+        [
+          "src/duke_base/anim_set.cpp",
+          "int old_size = group_capacity * sizeof(anim_desc_t);",
+          "int old_size = group_capacity * DUKEMP_ANIM_GROUP_STORAGE_UNIT;"
+        ],
+        [
+          "src/duke_base/anim_set.cpp",
+          "int size = capacity * sizeof(anim_desc_t);",
+          "int size = capacity * DUKEMP_ANIM_GROUP_STORAGE_UNIT;"
+        ]
+      ]
+    }
+  ]
+}

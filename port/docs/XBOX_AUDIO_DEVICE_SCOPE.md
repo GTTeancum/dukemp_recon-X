@@ -441,3 +441,14 @@ identity at the stated 2 Hz resolution. It exports numerical results,
 never waveform samples or audio, and does not imply exact sample
 parity or physical-console audibility. Do not use it on game or other
 media recordings.
+
+
+A final ordinary private, fixture-only host virtual-output route was
+attempted using the installed PulseAudio local UNIX native protocol and
+clocked null sink. Host socket creation returned Operation not permitted;
+the isolated daemon was stopped. No monitor connection, stream or WAV
+capture was obtained. This is a host capture permission constraint,
+not a game/driver signal or silence measurement. No alternative route
+was attempted around the denial. Actual previously verified analog
+driver callback cadence and device lifecycle remain valid; rendered
+signal and hardware output are separately unverified.
