@@ -1,0 +1,34 @@
+{
+  "changes": [
+    {
+      "why": "Xbox-only pre-scaled original single named menu thumbnail; preserve ordinary full screenshots, callback and source state. Candidate disabled by default.",
+      "edits": [
+        [
+          "src/duke_base/game_callbacks.cpp",
+          "#include \"game/game_process.h\"\n",
+          "#include \"game/game_process.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MENU_THUMBNAIL)\n#include \"game/game_state.h\"\n#endif\n"
+        ],
+        [
+          "src/duke_base/game_callbacks.cpp",
+          "const char *localize(const char *text)",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MENU_THUMBNAIL)\nextern \"C\" bool port_xbox_menu_thumbnail_eligible(void (*callback)(const hbmp_t *))\n{\n\tif (callback != picture_taken || !game_module || !game_module->game || !game_module->state)\n\t\treturn false;\n\tgame_base_proc_t *game = game_module->game;\n\tif (game->mode != 7 || game->next_mode != 7 || !game->world || game->demo_file || game->paused ||\n\t\tgame->maps_asleep || game->map_entry_step != 0xff || game->requests.get_count() != 0 ||\n\t\t!game->menu_after_screenshot || game->checkpoint_after_screenshot ||\n\t\tgame->shot_width != 128 || game->shot_height != 64 || game->credits_start_time > 0.0f)\n\t\treturn false;\n\tconst char *name = game->shot_name.get_text();\n\tconst size_t n = game->shot_name.get_length();\n\treturn name && n && n < sizeof(game_module->state->picture) && !name[n] &&\n\t\t!game_module->state->picture[n] && !memcmp(name, game_module->state->picture, n);\n}\n#endif\n\nconst char *localize(const char *text)"
+        ],
+        [
+          "src/prism3d/rend_capture.cpp",
+          "#include \"p3/p3_render.h\"\n",
+          "#include \"p3/p3_render.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MENU_THUMBNAIL)\n#include \"xbox_pbgl_display.h\"\n#include \"xbox_thumbnail_rgb.h\"\nextern \"C\" bool port_xbox_menu_thumbnail_eligible(void (*callback)(const hbmp_t *));\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_capture.cpp",
+          "static unsigned int capture_count;\n",
+          "static unsigned int capture_count;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MENU_THUMBNAIL)\n// Only the original synchronous menu thumbnail; keep every other capture\n// on the existing full-frame path and keep the original callback intact.\nstatic bool port_xbox_menu_row(void *, unsigned sy, unsigned char *row, size_t bytes)\n{\n\tif (sy >= 480 || bytes != 1920) return false;\n\trect_t r(0, 640, (float)(sy + 1), (float)sy);\n\trend_get_image(row, &r);\n\treturn true; // the actual GL1 read wrapper already checks its real error\n}\nstatic bool port_xbox_menu_frame(port_xbox_gl1_buffer_t &b)\n{\n\treturn port_xbox_gl1_backbuffer(&b) && b.address && b.width == 640 && b.height == 480 && b.pitch == 2560;\n}\nstatic bool port_xbox_menu_thumbnail(int x, int y)\n{\n\tif (x != 640 || y != 480 || capture_count != 1) return false;\n\tvoid (*callback)(const hbmp_t *) = capture_list[0];\n\tif (!port_xbox_menu_thumbnail_eligible(callback)) return false;\n\tport_xbox_gl1_buffer_t before, after;\n\tif (!port_xbox_menu_frame(before)) return false;\n\tunsigned char *buffer = (unsigned char *)mem_sys_alloc(128 * 64 * 3);\n\tif (!buffer) return false;\n\tunsigned char row[640 * 3];\n\tconst bool ok = port_xbox_thumbnail_rgb(640, 480, 128, 64, row, sizeof(row),\n\t\tbuffer, 128 * 64 * 3, port_xbox_menu_row, 0);\n\tif (!port_xbox_menu_frame(after) || before.address != after.address) {\n\t\tmem_sys_free(buffer);\n\t\terror(\"Xbox menu thumbnail backbuffer changed during capture\");\n\t\tabort(); // do not publish a thumbnail of different content\n\t}\n\tif (!ok || capture_count != 1 || capture_list[0] != callback || !port_xbox_menu_thumbnail_eligible(callback)) {\n\t\tmem_sys_free(buffer);\n\t\treturn false; // original queue still intact, same actual framebuffer\n\t}\n\thbmp_t bmp;\n\tbmp.x_size = bmp.x_orig = 128;\n\tbmp.y_size = bmp.y_orig = 64;\n\tbmp.type = RGB;\n\tbmp.surface = buffer;\n\tcapture_list[--capture_count](&bmp);\n\tmem_sys_free(buffer);\n\t// This exact named menu-only source callback writes its BMP and sets next\n\t// mode; no command, draw or enqueue. Do not silently reuse a thumbnail as\n\t// a full frame if another capture ever appears during this callback.\n\tif (capture_count != 0) {\n\t\terror(\"Xbox menu thumbnail unexpectedly queued a further capture\");\n\t\tabort();\n\t}\n\tmessage(\"Xbox menu thumbnail: completed 64 original source row reads and callback\");\n\treturn true;\n}\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_capture.cpp",
+          "\trend_get_params(&x, &y, 0);\n",
+          "\trend_get_params(&x, &y, 0);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MENU_THUMBNAIL)\n\tif (port_xbox_menu_thumbnail(x, y)) return;\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

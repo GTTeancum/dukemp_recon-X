@@ -51,3 +51,31 @@ allocation shape, the whole buffer consumed 227 physical pages and the
 candidate consumed no additional physical pages. This establishes actual
 GPU byte parity and the measured isolated allocation effect, not a
 universal production saving or verified gameplay screenshot path.
+
+## Optional production integration candidate
+
+`-DDUKEMP_XBOX_MENU_THUMBNAIL=ON` is an explicit core-only opt-in; it is
+OFF by default. The new independent overlay changes only original
+`game_callbacks.cpp` and `rend_capture.cpp` under target guards; no
+original source file or other default is changed. It gates on the
+exact single original named menu callback, actual live 640×480 default
+backbuffer, settled mode 7, no pending map request/demo/credits, and
+menu-after-capture true with checkpoint-after-capture false. It retains
+the existing screenshot callback and queue. All generic screenshots,
+multiple callbacks and F5 checkpoint captures retain the original
+whole-frame path. It checks the exact buffer identity before/after the
+64 real row reads and refuses unexpected callback re-entry. A guarded
+completion log is emitted only after the original callback returns.
+Original normal Escape queues the screenshot before the callback sets
+next mode 10, so the mode-7 gate is consistent with source ordering.
+
+Actual CMake opt-in configured successfully and both real generated
+COFF translation units compiled. Independent pinned O0/O2 builds of
+both unmodified and disabled candidate source units are byte-identical
+after normalizing only the COFF timestamp. ON object builds also passed.
+This is a source-compiled candidate, **not yet a linked/normal-game
+qualified replacement**. Native production acceptance requires actual
+ordinary playable map → Escape → original named screenshot callback and
+menu, an observed guarded completion log proving the row branch (not
+legacy fallback), and resumed controls or genuine quit. Do not enable
+by default or claim the detached measured savings for every scene.

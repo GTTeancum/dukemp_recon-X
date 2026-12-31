@@ -174,3 +174,58 @@ window has genuinely appeared, source `ui_hdl_quit_e` recognizes
 ordinary Y to invoke `quit` (N cancels). Observe the source teardown
 and final entry receipt stage 9/status 1 (file-descriptor shutdown
 and owned E: unmount); a reboot or emulator stop alone is not proof.
+
+### R40 actual repeat, traversal, pickup and quicksave file
+
+A second ordinary R40 launch from the same verified copied profile
+restored the existing original player. Repeated normal HID double-jump
+and Up-only ladder/ledge climbing crossed to the next rooftop. Actual
+submitted frames at presents 2280 and 2785 showed the successful pull-up;
+present 3197 showed the next lower rooftop and the original nuke HUD
+counter changed from 0 to 1 after visible pickup. Health 20 and pistol
+ammo 36 were observed, with actual input events throughout. This is
+real first-map progression, not the first-map exit or campaign completion.
+
+Real F5 after settling on the roof logged `quicksave`, original
+128×64 screenshot and saving `e01p01_a01` and `e01_sky` at serials
+958–962, 963–967 and 1180–1184. Following an unsuccessful crossing, the
+original source restored the existing avatar, actual checkpoint/pickup
+state and live HUD (present 3565 health20/ammo36/nuke1; a later segment
+showed actual health0 before restart). Subsequent actual control and
+shooting advanced the gameplay; present 3889 showed health20/ammo35/nuke1
+at the latest stable roof. This is ordinary in-session restoration,
+not a complete route transition.
+
+After the native host-run ended, an independent read-only SDK probe on
+a disposable copy of the exact updated HDD verified the same named
+save now has 3,399,227 bytes, real EOF, guest last-write FILETIME
+134431697360000000 and SHA-256
+`e3dcc5138254dbdeaadae5e5fa322bbfa78a7bc17b4387fe91f06e0f57c1f2f2`.
+266 checks and two identical native terminal receipts passed. This
+verifies actual updated named-file persistence, without interpreting
+private save bytes or asserting slot2 cold restoration from size alone.
+
+The correct original quit screen was reached (source1190–1191) by
+separate genuine Tab presses and Return. Genuine Y was sent afterward,
+but the native stage-9 receipt and a source `quit` were not observed.
+The bounded host runner ended with host-QMP-quit, not proven original
+clean shutdown. This remains a separate held campaign acceptance gate;
+no strict cold-resume validator or full first-map completion is claimed.
+
+A third ordinary cold launch from the byte-equivalent copied updated
+R40 HDD (previous shutdown was host-side, not certified clean) selected
+My Game → Play again. The actual returned existing avatar and submitted
+frame present 2748 showed the later roof, HP20/pistol35/nuke1, consistent
+with the saved r2 frame, rather than the first pipe checkpoint. Actual
+Left moved Duke away in present 2823. Then a real F9 generated source
+747–749 `quickload` and original modal; the actual displayed dialog said
+`LOAD LAST SAVED POINT? (Y/N OR F9 AGAIN)`. A second genuine F9 accepted
+it; 769/842 recorded `restoring from saved file` / `restored from saved
+file`, 867 attached to the existing avatar and 876 original HUD loaded.
+The actual completed frame present 3042 returned to the pre-movement
+saved rooftop with matching HUD HP20/ammo35/nuke1. A fresh distinct USB
+Right 180 ms moved Duke in actual frame 3099, keyboard receipt 9/9,
+set-1 release 205, with no lost/malformed events. This separately verifies
+normal original quickload confirmation, actual persisted saved-world
+restoration and continued control. Do not confuse it with observation
+of a clean original quit or a completed first map.
