@@ -10,7 +10,7 @@ from pathlib import Path
 
 PLAN_SHA = "fa34598216c71e6513c9703789bad3f3f30bdcc1400682ee83ca2b26a130e316"
 MODES = {"xemu_usb_hid", "xemu_xid", "native_hid", "native_xid"}
-PHASES = {"new_game", "entered", "playable", "objective", "exit", "credits", "menu", "save", "resume"}
+PHASES = {"new_game", "entered", "playable", "objective", "exit", "arrival", "credits", "menu", "save", "resume"}
 
 
 def req(ok, msg):
@@ -58,7 +58,7 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
     storage_inputs, quit_ids, resume_periods = set(), set(), set()
     passed = last_input = last_used = last_exit_input = resumes = resume_control = 0
     last_time = -1
-    blocked = closed = current_hdd = current_attachment = None
+    blocked = closed = current_hdd = current_attachment = next_entry = None
     failed = False
 
     def obs(ref, ordinal, phase=None):
@@ -178,7 +178,10 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
             oid, ordinal, phase = r.get("id"), r.get("ordinal"), r.get("phase")
             req(isinstance(oid, str) and oid and oid not in observations and exactint(ordinal) and 1 <= ordinal <= 80 and phase in PHASES, "observation identity")
             req(ordinal == passed + 1, 'observation not current route')
-            req(r.get("map") == rows[ordinal - 1]["map"] or (phase in {"new_game", "menu"} and r.get("map") in {None, "menu"}), "observed map mismatch")
+            if phase == "arrival":
+                req(ordinal < len(rows) and r.get("map") == rows[ordinal - 1]["next_map"], "arrival destination mismatch")
+            else:
+                req(r.get("map") == rows[ordinal - 1]["map"] or (phase in {"new_game", "menu"} and r.get("map") in {None, "menu"}), "observed map mismatch")
             req(isinstance(r.get("source"), dict) and isinstance(r.get("native"), dict), "actual state fields")
             artifact(root, r.get("source_receipt"))
             if r.get("frame") is not None:
@@ -264,7 +267,12 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
                 if status == "fail":
                     failed = True
                 continue
-            entered = obs(r.get("entered_observation"), ordinal, "entered")
+            if ordinal == 1:
+                entered = obs(r.get("entered_observation"), ordinal, "entered")
+            else:
+                req(r.get("entered_observation") == next_entry, "entry not linked to preceding actual arrival")
+                entered = obs(next_entry, ordinal - 1, "arrival")
+                req(entered["map"] == row["map"], "preceding arrival map mismatch")
             req(entered["source"].get("loaded") is True, "source world/route entry not observed")
             kind = row["exit_kind"]
             e = obs(r.get("exit_observation"), ordinal, "credits" if kind == "credits" else "exit")
@@ -292,7 +300,27 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
                     and s.get("objective_result") == "completed" and exactint(c) and c > 0, "unrecognized/incomplete objective")
                 counts[k] += c
             req(all(counts[k] >= c for k, c in row["objective_type_counts"].items()), "missing required actual objective")
-            if kind == "credits":
+            arrival = None
+            if kind != "credits":
+                arrival = obs(r.get("arrival_observation"), ordinal, "arrival")
+                s = arrival["source"]
+                req(before(e, arrival) and arrival["run_id"] == run
+                    and arrival["map"] == row["next_map"]
+                    and s.get("loaded") is True and s.get("connected") is True,
+                    "actual connected destination arrival not proven")
+                visible_playable(arrival)
+                if kind == "change":
+                    name = s.get("arrival_checkpoint_name")
+                    req(s.get("arrival_checkpoint_confirmed") is True
+                        and s.get("arrival_checkpoint_map") == row["next_map"]
+                        and isinstance(name, str) and "\x00" not in name and len(name.encode("utf-8")) <= 63,
+                        "actual destination checkpoint not proven")
+                if kind != "intro":
+                    req(arrival["native"]["frame_count"] > p["native"]["frame_count"]
+                        and arrival["frame"]["sha256"] != p["frame"]["sha256"],
+                        "destination arrival reused earlier playable frame")
+            else:
+                req("arrival_observation" not in r, "final credits cannot have a next-map arrival")
                 m = obs(r.get("menu_observation"), ordinal, "menu")
                 req(e["source"].get("credits_finished") is True and e.get("frame") is not None, "final credits not observed")
                 req(before(e, m) and m["run_id"] == run and m["source"].get("mode") == 6
@@ -306,7 +334,8 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
             if ordinal == 1:
                 req(a <= n["input_seq_end"] <= entered["input_seq_end"], "New Game control not observed before world entry")
             last_used = b
-            last_exit_input = e["input_seq_end"]
+            last_exit_input = (arrival or e)["input_seq_end"]
+            next_entry = None if arrival is None else arrival["id"]
             passed += 1
             blocked = None
         else:

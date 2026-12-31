@@ -16,11 +16,12 @@ class CampaignValidatorTest(unittest.TestCase):
         self.build={'mode':'normal_campaign','launch_args':[],'commit':'1'*40,'xbe_sha256':'2'*64,'iso_sha256':'3'*64}
         self.hdd='fixture-private-test-hdd';self.late=False
         self.header('new_game','fresh_test')
+        prior_arrival=None
         for ordinal,row in enumerate(self.rows,1):
             k=row['exit_kind'];a=self.input()
             c={'type':'checkpoint','run_id':self.run,'ordinal':ordinal,'map':row['map'],'status':'pass','observed_next_map':row['next_map'],'input_seq_range':[a,a],'objective_observations':[]}
             if ordinal==1:c['new_game_observation']=self.obs(ordinal,'new_game',{'action':'new_game','difficulty':1},menu=True)
-            c['entered_observation']=self.obs(ordinal,'entered',{'loaded':True})
+            c['entered_observation']=self.obs(ordinal,'entered',{'loaded':True}) if ordinal==1 else prior_arrival
             if k!='intro':c['playable_observation']=self.obs(ordinal,'playable',{'player_alive':True,'hud_visible':True,'controls_ready':True})
             if ordinal==2 or (row['map'].startswith('e08') and not self.late):
                 if row['map'].startswith('e08'):self.late=True
@@ -30,7 +31,14 @@ class CampaignValidatorTest(unittest.TestCase):
             state={'transition_kind':k,'next_map':row['next_map']}
             if k=='credits':
                 state['credits_finished']=True;c['exit_observation']=self.obs(ordinal,'credits',state);c['menu_observation']=self.obs(ordinal,'menu',{'mode':6,'visible':True},menu=True)
-            else:c['exit_observation']=self.obs(ordinal,'exit',state)
+            else:
+                c['exit_observation']=self.obs(ordinal,'exit',state)
+                self.input() # fixture-only input during arrival; not next row's control
+                astate={'loaded':True,'connected':True,'player_alive':True,'hud_visible':True,'controls_ready':True}
+                if k=='change':astate.update(arrival_checkpoint_confirmed=True,arrival_checkpoint_map=row['next_map'],arrival_checkpoint_name='fixture-destination')
+                aframe=self.file('fixture-arrival-'+str(ordinal)+'.bin',('synthetic destination frame '+str(ordinal)).encode())
+                prior_arrival=self.obs(ordinal,'arrival',astate,frame=aframe,map_override=row['next_map'])
+                c['arrival_observation']=prior_arrival
             self.records.append(c)
     def file(self,name,data):
         (self.root/name).write_bytes(data);return {'path':name,'sha256':hashlib.sha256(data).hexdigest()}
@@ -42,9 +50,9 @@ class CampaignValidatorTest(unittest.TestCase):
         self.records.append(r)
     def input(self):
         self.seq+=1;self.records.append({'type':'input','run_id':self.run,'seq':self.seq,'monotonic_ms':self.seq,'control':'key','action':'down','code':28,'transport_ack':True,'guest_observed':True,'input_receipt':self.source});return self.seq
-    def obs(self,ordinal,phase,source,menu=False,state=None,frame=None):
+    def obs(self,ordinal,phase,source,menu=False,state=None,frame=None,map_override=None):
         self.oid+=1;i='fixture-obs-'+str(self.oid)
-        r={'type':'observation','run_id':self.run,'id':i,'ordinal':ordinal,'phase':phase,'map':None if menu else self.rows[ordinal-1]['map'],'source':dict(source),'native':{'pool_valid':True,'available_pages':1,'frame_count':1},'source_receipt':self.source,'frame':self.frame if frame is None else frame,'input_seq_end':self.seq}
+        r={'type':'observation','run_id':self.run,'id':i,'ordinal':ordinal,'phase':phase,'map':None if menu else (map_override if map_override is not None else self.rows[ordinal-1]['map']),'source':dict(source),'native':{'pool_valid':True,'available_pages':1,'frame_count':self.oid},'source_receipt':self.source,'frame':self.frame if frame is None else frame,'input_seq_end':self.seq}
         if state is not None:
             r['source'].update(storage_state=copy.deepcopy(state),storage_state_complete=True)
             r['state_receipt']=self.jfile(i+'-state.json',{'fixture':True,'state':state})
@@ -118,8 +126,77 @@ class CampaignValidatorTest(unittest.TestCase):
 
     def test_future_observation_early(self):
         def move(r):
-            c=self.cp(r,2);x=next(x for x in r if x.get('id')==c['entered_observation']);r.remove(x);r.insert(r.index(self.cp(r,1)),x)
+            c=self.cp(r,2);x=copy.deepcopy(next(x for x in r if x.get('id')==c['entered_observation']))
+            x.update(id='fixture-future-observation',ordinal=2,phase='entered')
+            r.insert(r.index(self.cp(r,1)),x)
         self.rejects(move)
+    def arrival(self,r,n):
+        return next(x for x in r if x.get('id')==self.cp(r,n)['arrival_observation'])
+    def test_exit_without_arrival_does_not_pass(self):
+        r=copy.deepcopy(self.records)
+        a=self.arrival(r,1)
+        partial=r[:r.index(a)]
+        v=self.verify(partial)
+        self.assertEqual(v['passed'],0);self.assertFalse(v['accepted'])
+        self.rejects(lambda r:self.cp(r,1).pop('arrival_observation'))
+    def test_wrong_arrival_map(self):
+        for target in ('e01_sky','e01_intro'):
+            with self.subTest(target=target):
+                self.rejects(lambda r:self.arrival(r,1).update(map=target))
+    def test_arrival_after_exit_required(self):
+        def reverse(r):
+            a=self.arrival(r,1)
+            e=next(x for x in r if x.get('id')==self.cp(r,1)['exit_observation'])
+            i,j=r.index(a),r.index(e);r[i],r[j]=r[j],r[i]
+            # Keep observation input reference valid at its new event position.
+            a['input_seq_end']=e['input_seq_end']
+        self.rejects(reverse)
+    def test_destination_playable_required(self):
+        for k in ('loaded','connected','player_alive','hud_visible','controls_ready'):
+            with self.subTest(source=k):
+                self.rejects(lambda r:self.arrival(r,1)['source'].update({k:False}))
+        for k,x in [('pool_valid',False),('available_pages',0),('frame_count',0)]:
+            with self.subTest(native=k):
+                self.rejects(lambda r:self.arrival(r,1)['native'].update({k:x}))
+        self.rejects(lambda r:self.arrival(r,1).pop('frame'))
+    def test_change_destination_checkpoint_required(self):
+        for k,x in [('arrival_checkpoint_confirmed',False),('arrival_checkpoint_map','e01_sky'),
+                    ('arrival_checkpoint_name',None),('arrival_checkpoint_name','x'*64),
+                    ('arrival_checkpoint_name','embedded\0nul')]:
+            with self.subTest(key=k):
+                self.rejects(lambda r:self.arrival(r,2)['source'].update({k:x}))
+        # Actual original empty name can be valid only with a confirmed checkpoint map.
+        r=copy.deepcopy(self.records);self.arrival(r,2)['source']['arrival_checkpoint_name']=''
+        self.assertTrue(self.verify(r)['complete_shape'])
+    def test_revisit_requires_exact_previous_arrival(self):
+        # Ordered revisit to the same map; the earlier map receipt is not the new arrival.
+        self.assertEqual(self.cp(self.records,3)['map'],self.cp(self.records,5)['map'])
+        self.rejects(lambda r:self.cp(r,5).update(entered_observation=self.cp(r,3)['entered_observation']))
+    def test_arrival_input_cannot_count_as_next_route_input(self):
+        def reuse(r):
+            seq=self.arrival(r,2)['input_seq_end'];self.cp(r,3).update(input_seq_range=[seq,seq])
+        self.rejects(reuse)
+    def test_destination_arrival_requires_new_frame(self):
+        def reuse(r):
+            p=next(x for x in r if x.get('id')==self.cp(r,3)['playable_observation'])
+            self.arrival(r,3)['frame']=p['frame']
+        self.rejects(reuse)
+        def stale(r):
+            p=next(x for x in r if x.get('id')==self.cp(r,3)['playable_observation'])
+            self.arrival(r,3)['native']['frame_count']=p['native']['frame_count']
+        self.rejects(stale)
+    def test_final_credits_no_arrival(self):
+        self.rejects(lambda r:self.cp(r,80).update(arrival_observation=self.cp(r,79)['arrival_observation']))
+        def extra(r):
+            x=copy.deepcopy(self.arrival(r,79));x.update(id='fixture-final-arrival',ordinal=80,map=None)
+            r.insert(r.index(self.cp(r,80)),x)
+        self.rejects(extra)
+    def test_retained_map_arrival_and_cold_resume(self):
+        r=copy.deepcopy(self.records);a=self.arrival(r,4);a['source']['world_reused']=True
+        self.assertNotIn('fresh_server_load',a['source'])
+        v=self.verify(r);self.assertTrue(v['complete_shape']);self.assertFalse(v['accepted'])
+        self.assertEqual(v['verified_resumes'],2)
+
     def test_control_before_previous_exit(self):
         def borrow(r):
             c=self.cp(r,2);previous=self.cp(r,1);exit_record=next(x for x in r if x.get('id')==previous['exit_observation']);exit_record['input_seq_end']=c['input_seq_range'][0]

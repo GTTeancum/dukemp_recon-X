@@ -46,7 +46,7 @@ input transport and hashed receipt artifacts, event/observation order,
 objective counts, every playable map including the final map,
 genuine linked save/reload and credits/menu return. It is a validator
 of recorded evidence integrity, not a source of gameplay evidence.
-34 structural synthetic tests pass; the explicit fixture mode can
+44 structural synthetic tests pass; the explicit fixture mode can
 never register a completed campaign. The bounded ordinary save name
 predicate accepts internal ASCII spaces, including the original
 My Game slot, but rejects path separators, control characters, leading/
@@ -80,3 +80,15 @@ accepted=false, passed=0/80, without inventing a complete route
 transition. This validates real evidence capture, not campaign
 completion. Further genuine playable, objective and storage
 observations remain necessary.
+
+Each nonfinal checkpoint now requires its own subsequent, genuine
+`arrival_observation` in the exact expected destination with source
+connection, actual playable player/HUD/control state and valid submitted
+frame and pool receipt. A fresh allocation is not itself proof, and
+legitimate retained-world reuse does not require a new loading log.
+For a map change the original destination checkpoint must be confirmed.
+The preceding arrival ID is the exact next row entry; earlier visits to
+the same map cannot substitute. Arrival input cannot be reused to
+complete the next route row. Final credits require the original menu
+return, not another destination. Both synthetic cold-resume segments and
+all 80 route rows retain fixture shape, never campaign acceptance.

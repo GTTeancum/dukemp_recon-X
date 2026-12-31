@@ -317,5 +317,10 @@ to `E:\DukeMP-port\duke\base\save\my game 2.sav`: actual
 metadata, complete read, actual handle close and owned-volume unmount;
 two identical 132-byte terminal receipts. The original Easy test profile
 and normal profile are retained independently. No game assets or hashes
-of the actual game save are included here. Named Easy cold-load and the
-first-map exit remain separately pending.
+of the actual game save are included here. Named Easy cold-load was then observed on a new copy: the original load
+menu displayed both independent profiles; selecting the newest card and
+original Play restored first-map HP17 and pistol18, original connection
+and existing avatar/camera/HUD. Actual distinct left/jump/Up traversed
+the starting building; rightward movement later collected ammunition
+and genuine F5 source serials868–872 saved map and sky again. First-map
+exit remains pending.
