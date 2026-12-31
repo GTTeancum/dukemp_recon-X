@@ -11,7 +11,7 @@ extern "C" int dlmalloc_trim(size_t);
 #ifndef DUKEMP_VFS_BUCKET_QUANTUM
 #error explicit A/B quantum
 #endif
-static_assert(DUKEMP_VFS_BUCKET_QUANTUM==8||DUKEMP_VFS_BUCKET_QUANTUM==16,"A/B only");
+static_assert(DUKEMP_VFS_BUCKET_QUANTUM==4||DUKEMP_VFS_BUCKET_QUANTUM==8||DUKEMP_VFS_BUCKET_QUANTUM==16,"A/B only");
 static_assert(sizeof(void*)==4&&offsetof(vfs_dirent,name)==16,"actual source layout");
 enum { N=15561, Q=DUKEMP_VFS_BUCKET_QUANTUM };
 struct sample_t{uint32_t footprint,pages;};
@@ -83,10 +83,11 @@ int main(){
         requested+=((s+Q-1u)/Q)*Q*4u;used+=s;r.bucket_usable+=(uint32_t)dlmalloc_usable_size(lists[i]);
     }
     r.buckets=N;r.slots=used;r.requested=requested;r.full_entry_usable=r.entry_usable;
-    req(used==39020u&&r.entries_alloc==23459u&&r.lists_alloc==N&&requested==(Q==16?1005952u:513344u));sample(r.full);
+    req(used==39020u&&r.entries_alloc==23459u&&r.lists_alloc==N&&requested==(Q==16?1005952u:Q==8?513344u:264368u));sample(r.full);
     for(unsigned i=0;i<N;++i){prune(i,(i&1u)?1u:0u);verify(i);add(i,16);verify(i);remove_one(i,16);verify(i);}
     sample(r.reuse);
     for(unsigned i=0;i<N;++i){prune(i,0);verify(i);req(!masks[i]&&!lists[i][0]);free(lists[i]);lists[i]=0;++r.lists_free;}
-    req(!r.entry_usable&&r.entries_alloc==r.entries_free&&r.lists_alloc==r.lists_free);sample(r.closed);
+    req(!r.entry_usable&&r.entries_alloc==r.entries_free&&r.lists_alloc==r.lists_free);
+    req(r.entries_alloc==39020u&&r.lists_alloc==N&&r.verifies==85703u&&r.reallocs==(Q==16?157u:Q==8?481u:962u));sample(r.closed);
     r.trim=(uint32_t)dlmalloc_trim(0);sample(r.trimmed);req(r.trim<=1&&r.trimmed.footprint<=r.closed.footprint);finish();return 0;
 }

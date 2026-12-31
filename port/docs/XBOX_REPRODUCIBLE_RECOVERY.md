@@ -63,3 +63,31 @@ or replay of the lost pre-interruption diagnostic.
 
 No game data, firmware, generated binaries, actual memory dumps, saves,
 framebuffer captures or test disc images are distributed through Git.
+
+## Original game module registration and demo startup recovered
+
+The initial incomplete-data run had reached the native renderer, sound
+and input registration, but did not run the game module. Its source
+boot receipt actually showed `hw_open` returned true, and the standard
+USB HID keyboard attached and produced a genuine report. The display
+continued presenting with no draws; the last source message said it was
+linking `sys/input`, but that message alone was not evidence of an input
+fault.
+
+The exact user-supplied disc's original `duke/sys/sys.ini` registers
+`sys/skmod` and `duke/sys/duke_base` in source order, and the original
+`duke/base/config.cfg` is executed by the original initialization script.
+Both data files were missing from the recovered test disc. Put those
+unchanged original files back in their installed relative paths; do not
+invent module entries or skip the original loader. The same diagnostic
+binary then naturally reached native intro source serial489, genuine
+rendering and the original demo001 background (e03p01_a02). It completed
+that demo's original avatar/camera path and source main-menu script
+`ui/scripts/scr_mmenu.sc` at serial594. Genuine USB Up/Return then started
+the ordinary New Game path, allocated `e01_intro`, connected, received
+spawn ACK and found its avatar (650–653), and read the camera source
+script (656). An actual guest reset followed last source659, the intro
+story UI request. First-level control and the cause of this reset are
+not established. The restored data includes the original demos; their
+menu-background world is not a campaign milestone. No manual later
+entry, simulated source state, or change to original game code was used.

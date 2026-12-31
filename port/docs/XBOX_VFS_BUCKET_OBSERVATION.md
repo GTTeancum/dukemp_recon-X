@@ -167,3 +167,48 @@ builds leave both detail/persistence disabled. The same original private
 V51 translation-unit compiler flags reproduced its raw object modulo the
 COFF timestamp; V52 replaced only `042_rend_if.cpp.obj` in the 63-member
 archive and link succeeded. V52 ordinary native testing is pending.
+
+## Actual native q8/q4 A/B and opt-in source candidate
+
+The same detached fixture now accepts an explicit fourth `q4` argument
+in build_xbox_vfs_bucket_growth_smoke.sh, building q8 and q4 with the
+same qualified allocator. The original three-argument invocation still
+builds q16 and q8. Both test images used real native Xbox allocation,
+source-shaped order and identity tests, the same synthetic occupancy
+histogram, and a sole explicit 21-function allocator owner. Two separate
+terminal receipt reads per image were byte-identical, status1, failed0.
+
+| Actual native fixture | q8 | q4 |
+|---|---:|---:|
+| Checks | 473,769 | 474,250 |
+| Verified order/identity operations | 85,703 | 85,703 |
+| Requested bucket bytes | 513,344 | 264,368 |
+| Actual bucket usable bytes | 700,076 | 451,100 |
+| Actual entry usable bytes at full | 656,852 | 656,852 |
+| Before/full allocator footprint | 65,536 / 1,572,864 | 65,536 / 1,310,720 |
+| Before/full physical free pages | 16,188 / 15,820 | 16,188 / 15,884 |
+| Actual occupied physical pages | 368 | 304 |
+| Actual additional list reallocations | 481 | 962 |
+
+The q4 fixture saves 248,976 actual bucket usable bytes and 262,144 bytes
+of physical allocator footprint (64 pages) at this exact representative
+cohort. Each variant allocated and freed 39,020 entries and 15,561 lists;
+all source-shaped identity and order checks passed, and actual trim
+restored both to the exact starting footprint and page count. More list
+reallocations are a real tradeoff; runtime cost is not yet measured.
+
+`DUKEMP_XBOX_VFS_BUCKET_QUANTUM=4` is a new explicit Xbox-only candidate
+under the existing `DUKEMP_XBOX_VFS_SMALL_BUCKETS=ON`. Default quantum8
+and the original default-OFF quantum16 path remain unchanged. The only
+new source definition is applied to the original VFS translation unit;
+original ordering, null terminators, pruning, referencing, and all hash
+masks are unchanged. The q16-only observer remains incompatible with
+smaller growth. The existing overlay checks the selected constant. The
+fresh q8 compiled object matched the prior q8 raw COFF byte-for-byte
+except timestamp. Actual q4 raw and isolated objects changed precisely
+the same two growth immediates (mask7→3, byte increment32→16), plus the
+four-byte section checksum; archive retained all63 ordered members with
+only member004 changed. The original generated module table remained
+byte-identical. Fresh normal link passed exclusive platform owner checks.
+This is an opt-in qualification, not a claim that the full game actually
+recovers 64 pages or that it completes its campaign.

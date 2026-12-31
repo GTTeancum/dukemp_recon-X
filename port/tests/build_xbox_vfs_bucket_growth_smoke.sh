@@ -1,6 +1,11 @@
 #!/bin/sh
 set -eu
-[ "$#" -eq 3 ] || { echo "usage: $0 NXDK LLVM_BIN NEW_OUT" >&2; exit 2; }
+usage() { echo "usage: $0 NXDK LLVM_BIN NEW_OUT [q4]" >&2; exit 2; }
+case "$#" in
+  3) modes="16 8" ;;
+  4) [ "$4" = q4 ] || usage; modes="8 4" ;;
+  *) usage ;;
+esac
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 NXDK_DIR=$(CDPATH= cd -- "$1" && pwd)
 LLVM_BIN=$(CDPATH= cd -- "$2" && pwd)
@@ -9,7 +14,7 @@ LLVM_BIN=$(CDPATH= cd -- "$2" && pwd)
 mkdir -p "$3"
 out=$(CDPATH= cd -- "$3" && pwd)
 export NXDK_DIR PATH="$LLVM_BIN:$NXDK_DIR/bin:$PATH"
-for mode in 16 8; do
+for mode in $modes; do
  d="$out/native-$mode"; mkdir -p "$d"
  cp "$root/port/tests/xbox_vfs_bucket_growth_smoke.cpp" "$d/main.cpp"
  python3 -I "$root/port/tools/prepare_xbox_allocator.py" --nxdk "$NXDK_DIR" --llvm "$LLVM_BIN" --output "$d/xbox_pdclib_malloc.obj"
