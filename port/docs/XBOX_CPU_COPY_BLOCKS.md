@@ -65,3 +65,22 @@ disjoint/overlap patterns),5,348,754 checks, ABBA timing,
 kernel QPC frequency and per-row totals. Input snapshot and
 return identity verified outside the timed copy loop. Native
 execution still pending; no gameplay or production speed claim.
+
+## Actual detached native timing and exact parity PASS
+
+Two byte-identical2356-byte terminal receipts, seq2/status1,
+5,348,754 checks/hold0, all48 rows, genuine QPC3,375,000 Hz.
+Independent reader recomputed each original size, gap, repetitions,
+return-identity call count, full backing verification length and
+timing totals. Three legal profiles: disjoint, overlapping gap1,
+overlapping gap17; each 16 lengths, paired ABBA. Representative
+baseline/candidate ratios across the three profiles:
+n1 0.999–1.375x (not universal benefit); n16 2.76–3.92x;
+n64 6.49–11.95x; n256 13.85–18.35x;
+n4096 6.95–32.06x; n262144 15.67–23.94x.
+These are isolated native-emulator shared memcpy/memmove
+workload measurements, not ordinary gameplay performance,
+physical hardware timing, or measured live size distribution.
+Keep optional default OFF. A future isolated ordinary R47 replay
+can replace only p3shared member014, retaining original RGB
+candidate member071 and all other archive owners exactly.

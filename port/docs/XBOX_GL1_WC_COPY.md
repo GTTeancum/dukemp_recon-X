@@ -124,3 +124,29 @@ numeric pixel expectations. No texture-coordinate tests or held
 render state exercised. This qualifies the narrow ordinary
 packed-stage copy path for an isolated opt-in game build, not
 whole-game parity, actual workload frequency or FPS claims.
+
+### R48 isolated normal-build candidate (qualification only)
+
+A private R47 baseline replay pinned all 68 input files and
+compiled the exact original compatibility source at its original
+path, reproducing the original normalized object. Applied only
+the two approved packed-stage WC guard edits to a private copy.
+An initial private candidate compiled at a different file path
+changed compiler anonymous namespace identities, so the strict
+link guard held and no XBE was emitted. A compiler virtual file
+mapping then kept the original file identity while compiling
+the private copy, without modifying the original source file.
+Exact baseline link map reproduced except timestamp; candidate
+public/private owner and constructor multisets are all exact,
+only one added existing external copy import at object level,
+all other link arguments/input hashes unchanged except map/output
+destinations and compatibility object input56. Static diagnostic
+passed all 12 modules,198 constructors,3111 dynamic identities
+and23 named roots. The actual R48 private XBE
+88095f2b539554f5eb144fc1196606bc824ffd901a52d797d30129984ede4ea7,
+ISO 05021f8142184e6cae24a3e89ffacdc385857b901e42c761dcb354135cc539d2,
+27 private disc files all identical except candidate XBE.
+No private assets, executable or old source published.
+Ordinary cold replay of the same independently verified A02 save
+is underway. The repository's normal default remains unchanged;
+no full-game parity or performance assertion.
