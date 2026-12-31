@@ -148,6 +148,9 @@ python3 -I "$R/tools/prepare_xbox_pbgl_texture_lifetime.py" "$PBGL_DIR" "$O/src/
 nxdk-cc -I"$PBGL_DIR/include" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
     -c -o "$O/src/pbgl_texture_baseline.obj" "$PBGL_DIR/src/texture.c"
 metadata_step="${DUKEMP_XBOX_PBGL_METADATA_STEP:-}"
+mip_mode=${DUKEMP_XBOX_COMPACT_MIP_METADATA:-0}
+mip_vfs=()
+case "$mip_mode" in 0|1) ;; *) echo 'invalid compact mip metadata opt-in' >&2; exit 2;; esac
 if [[ -n "$metadata_step" && "$metadata_step" != 64 && "$metadata_step" != 256 ]]; then
     echo "invalid PBGL metadata step candidate" >&2; exit 2
 fi
@@ -188,8 +191,19 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
         python3 -I "$R/tools/prepare_xbox_pbgl_dxt_owner.py" "$metadata_source" "$O/src/texture_dxt.c"
         metadata_source="$O/src/texture_dxt.c"
         slab_verify+=(--dxt)
+        if [[ "$mip_mode" == 1 ]]; then
+            [[ "$metadata_step" == 64 ]] || { echo 'compact mips require exact metadata64 DXT stage' >&2; exit 2; }
+            python3 -I "$R/tools/prepare_xbox_pbgl_mip_layout.py" "$metadata_source" "$PBGL_DIR/src/texture.h" "$O/src/compact.c" "$O/src/compact.h"
+            python3 -I - "$PBGL_DIR" "$O/src" <<'PYMIP'
+import json,pathlib,sys
+p,o=map(pathlib.Path,sys.argv[1:]); f=o/'mip-vfs.json'
+with f.open('x') as w: json.dump({'version':0,'use-external-names':False,'roots':[{'type':'file','name':str(p/'src/texture.h'),'external-contents':str(o/'compact.h')}]},w,indent=2)
+PYMIP
+            metadata_source="$O/src/compact.c"
+            mip_vfs=(-ivfsoverlay "$O/src/mip-vfs.json")
+        fi
     fi
-    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
+    nxdk-cc "${mip_vfs[@]}" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
         -c -o "$pbgl_texture_owner" "$metadata_source"
 else
     [[ -z "$dxt_flag" ]] || { echo "DXT requires source texture-cache/lifetime owner" >&2; exit 2; }
@@ -202,6 +216,9 @@ else
         -c -o "$pbgl_texture_owner" "$metadata_source"
     python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner"
 fi
+if [[ "$mip_mode" == 1 && ${#mip_vfs[@]} == 0 ]]; then echo 'compact mip metadata requires exact staged DXT' >&2; exit 2; fi
+mip_receiver=()
+if [[ "$mip_mode" == 1 ]]; then mip_receiver=("${mip_vfs[@]}" -include "$PBGL_DIR/src/texture.h"); fi
 # Explicit opt-in candidate uses the qualified public setting and exact
 # software-extent observer. The unselected build uses the existing SDK path.
 allocator_threshold_flag=""
@@ -260,7 +277,7 @@ if [[ -n "${DUKEMP_XBOX_GL1_INDEX_RANGE:-}" ]]; then
     python3 -I "$R/tools/prepare_xbox_pbgl_index_range.py" "$PBGL_DIR/src/array.c" "$O/src/array_range.c"
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$O/src/pbgl_array_baseline.obj" "$PBGL_DIR/src/array.c"
     index_range_owner="$O/src/xbox_pbgl_index_range.obj"
-    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$index_range_owner" "$O/src/array_range.c"
+    nxdk-cc "${mip_receiver[@]}" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$index_range_owner" "$O/src/array_range.c"
 fi
 pbkit_flag=""
 pbkit_owner=""
@@ -299,7 +316,7 @@ if [[ "$dual_color" == 1 ]]; then
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$o/pbkit_baseline.obj" "$NXDK_DIR/lib/pbkit/pbkit.c"
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$pbkit_source"
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$o/pbgl_base.obj" "$PBGL_DIR/src/pbgl.c"
-    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$pbgl_core_owner" "$d/generated/pbgl.c"
+    nxdk-cc "${mip_receiver[@]}" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$pbgl_core_owner" "$d/generated/pbgl.c"
 elif [[ -n "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" ]]; then
     [[ "$DUKEMP_XBOX_PBKIT_PUSH_KIB" == 256 ]] || { echo "invalid PBKit push candidate" >&2; exit 2; }
     pbkit_flag="-DDUKEMP_XBOX_PBKIT_PUSH_KIB=256"
@@ -350,7 +367,16 @@ case "${DUKEMP_XBOX_GL1_WC_COPY:-0}" in
        printf '\n%s/src/xbox_pbgl_compat.obj: CXXFLAGS += -DDUKEMP_XBOX_GL1_WC_COPY=1\n' "$O" >> "$O/Makefile" ;;
     *) echo 'invalid packed WC stage copy opt-in' >&2; exit 2 ;;
 esac
+mip_sig=""
+if [[ "$mip_mode" == 1 ]]; then
+    [[ "$dual_color" == 1 && "$wrap_color" == 1 && -n "$index_range_owner" ]] || { echo 'compact mip owner requires qualified selected recipients' >&2; exit 2; }
+    make -C "$O" -j4 "$PBGL_DIR//libpbgl.lib"
+    mip_sig=$(python3 -I "$R/tools/verify_xbox_pbgl_compact_consumers.py" "$LLVM_BIN" "$PBGL_DIR" "$R" "$O")
+fi
 make -C "$O" -j4
+if [[ "$mip_mode" == 1 ]]; then
+    python3 -I "$R/tools/verify_xbox_pbgl_compact_consumers.py" "$LLVM_BIN" "$PBGL_DIR" "$R" "$O" "$mip_sig"
+fi
 if [[ "${DUKEMP_XBOX_GL1_WC_COPY:-0}" == 1 ]]; then
     python3 -I - "$LLVM_BIN/llvm-nm" "$O/src/xbox_pbgl_compat.obj" "$O/main.map" <<'PYWC'
 import pathlib,subprocess,sys

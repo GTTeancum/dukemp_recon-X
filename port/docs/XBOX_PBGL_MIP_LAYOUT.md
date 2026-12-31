@@ -238,3 +238,28 @@ b846a36a8f7a66a8e861274be891cc63984ed8c8b857bc6c3816ba94aa73c321,
 FILETIME134431923480000000. Normal independent cold round restore
 underway. No claim that compact alone solved prior fault or that
 first part completes yet.
+
+Durable normal builder adds explicit default-off
+`DUKEMP_XBOX_COMPACT_MIP_METADATA=1`, requiring the exact staged DXT
+metadata64 owner and independently qualified normal wrapped dual-color
+and indexed-range replacement recipients. It never enables those
+options automatically. Canonical VFS mapping is local to private C
+owner compilation; no global C++ header/flags. Before actual main
+link and after it, the new verifier checks exact canonical source,
+layout and VFS hashes; all15 nontexture archive members and both
+replacement C objects reproduce normalized original and compact
+headers exactly; stock texture complete23 API set covered by selected
+35 API owner, no unresolved-only stock member. Actual archive and
+three explicit owners hashed pre/post; actual map selects exactly13
+archive members, two explicit replacements and no private PBGL
+header in C++ dependency files. Root tested pre/post verifier against
+actual R53 copied private inputs/map and existing archive, both passed
+signature1a623dfe10de28eae55b06ae879164acbd83d1059185f24b07ada91202d1aead.
+Full fresh durable normal build is not yet run. Existing strict full
+map owner checks remain unchanged.
+
+Actual independent R53 normal cold replay from preserved round roof
+master975a6ffe… reached A02 ACK953, submitted2415 showed upright Duke
+on the same round rooftop with HP47/pistol124/pipe9/Nuke1. Ordinary
+Right150 produced distinct camera/player location2452, two actual
+Pig enemies visible on next roof. No new save or part completion yet.
