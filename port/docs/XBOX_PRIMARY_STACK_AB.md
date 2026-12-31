@@ -49,3 +49,45 @@ varies with other actual allocations. The full ordinary game and
 campaign-wide maximum stack depth are not yet qualified. The latest
 V54 ordinary run is active; no lower-quality rendering or reduced
 original game pool is used.
+
+## Independent 1280 KiB detached trial (21:49 ET)
+
+The same fixed observed source-shaped nested frames were compiled without
+altering their sizes, lifetime or touch pattern. The additional 1280 KiB
+comparison is selected explicitly:
+
+```sh
+port/tests/xbox_stack_smoke/build_ab.sh NEW_OUT 1280
+```
+
+Both real console fixture builds verified exact matching PE and XBE stack
+extent, the actual kernel thread bounds, writable pages, and the complete
+nested frame sentinels. Their duplicate stable 104-byte PASS receipts
+were:
+
+- 1536 KiB SHA-256
+  `f7afe22efc73882ff0284807269d71ac98220f17f5f0b3dbe123755a6ea808de`.
+- 1280 KiB SHA-256
+  `ec76c4935b0cd862a0cd8df1add9a25dd2098ec46d7d4cebe862501896304176`.
+
+| Actual fixture | 1536 KiB | 1280 KiB |
+|---|---:|---:|
+| Exact kernel stack span | 1572864 | 1310720 |
+| Actual RW stack pages | 384 | 320 |
+| Observed nested depth | 545444 | 545444 |
+| Untouched lower margin | 1027420 | 765276 |
+| Thread ID (both samples) | 28 | 28 |
+
+The stack occupies exactly **64 fewer physical RW pages**. The whole-machine
+available page samples were 15549 and 15915, respectively; other startup
+allocations differ between runs, so their entire difference is not attributed
+to stack reduction. Both retained greater than twice the sampled nested depth
+and passed bounds/sentinel checks. This is not an exhaustive campaign stack
+safety proof.
+
+`DUKEMP_XBOX_PRIMARY_STACK_1280_DIAG=1` is an explicit separate test entry
+guard, paired with `-stack:1310720` and actual PE/XBE verification.
+The published normal 2 MiB stack and prior 1536 KiB diagnostic behavior are
+unchanged. The 1280 KiB candidate is a normal-source native diagnostic only,
+not a new production sizing default. No game data or fixture binaries are
+included.

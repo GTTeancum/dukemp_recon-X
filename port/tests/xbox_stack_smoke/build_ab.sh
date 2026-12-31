@@ -2,7 +2,12 @@
 set -euo pipefail
 : "${NXDK_DIR:?set NXDK_DIR}"
 : "${LLVM_BIN:?set LLVM_BIN}"
-(($#==1))
+(($#==1 || $#==2))
+sizes="2097152 1572864"
+if (($#==2)); then
+    [[ "$2" == 1280 ]] || exit 2
+    sizes="1572864 1310720"
+fi
 test ! -e "$1"
 mkdir -p "$1"
 O="$(cd "$1" && pwd)"
@@ -10,7 +15,7 @@ S="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NXDK_DIR="$(cd "$NXDK_DIR" && pwd)"
 export NXDK_DIR PATH="$LLVM_BIN:$NXDK_DIR/bin:$PATH"
 test "$(git -C "$NXDK_DIR" rev-parse HEAD)" = 112f0f4a52076a6db1f8f67c6ca7b118cc9341e9
-for size in 2097152 1572864; do
+for size in $sizes; do
  d="$O/native-$size";mkdir -p "$d";cp "$S/primary_ab.c" "$d/main.c"
  cat > "$d/Makefile" <<MAKE
 XBE_TITLE = DukeMP\\ primary\\ stack\\ $size

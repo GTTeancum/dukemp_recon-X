@@ -184,7 +184,11 @@ int main(int argc, char **argv)
         duke_xbox_entry_receipt.stack_limit = limit;
         duke_xbox_entry_receipt.stack_local = stack_local;
         if (base > limit) duke_xbox_entry_receipt.stack_span = base - limit;
-#if defined(DUKEMP_XBOX_PRIMARY_STACK_1536_DIAG)
+#if defined(DUKEMP_XBOX_PRIMARY_STACK_1280_DIAG)
+        // Detached source-shape qualification only; normal 2 MiB stays the default.
+        if (base <= stack_local || stack_local <= limit || base - limit < 1280u * 1024u)
+            return hold(1, "real main thread stack below required diagnostic 1280 KiB", ERROR_NOT_ENOUGH_MEMORY);
+#elif defined(DUKEMP_XBOX_PRIMARY_STACK_1536_DIAG)
         // Separately qualified 1.5 MiB test variant; require the actual kernel
         // stack extent and local probe, preserving the ordinary 2 MiB default.
         if (base <= stack_local || stack_local <= limit || base - limit < 1536u * 1024u)
