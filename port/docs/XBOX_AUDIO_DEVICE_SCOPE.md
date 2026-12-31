@@ -419,3 +419,25 @@ corruption or evidence requiring the additional fence in production.
 The ordinary HAL remains unchanged; digital output remains a stub.
 Neither callback cadence nor successful device completion alone proves
 physical audible output or exact analog pitch.
+
+## Separate virtual-output observation
+
+The supported installed emulator monitor advertises WAVE capture,
+but its actual `query-audiodevs` list is empty both with the original
+fixture configuration and with a separate explicit null-audio backend
+configuration. Capture requires a real named backend and was not
+started. The unchanged baseline fixture separately repeated both
+genuine cycles (471/470 callbacks, 472/471 posts and 471/470 waits).
+This verifies progression, but not rendered audio. No silent,
+invented or fabricated sample result is reported.
+
+A test-only numerical analyzer is included for a future explicitly
+selected, self-generated fixture capture. Seven synthetic controls
+passed independently, including two known distinct channel signals,
+gain-scaled channels, swapped/silent signals and malformed headers.
+It accepts only finalized bounded 48 kHz stereo PCM16LE WAVE and
+requires at least two seconds of common distinct 750/500 Hz tone
+identity at the stated 2 Hz resolution. It exports numerical results,
+never waveform samples or audio, and does not imply exact sample
+parity or physical-console audibility. Do not use it on game or other
+media recordings.
