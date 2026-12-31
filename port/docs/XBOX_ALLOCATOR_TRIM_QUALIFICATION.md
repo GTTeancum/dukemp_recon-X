@@ -227,3 +227,37 @@ for 4224-byte request, real four RGB reads, 2-page release and clean
 close; ample available pages mean ON must record zero trim attempts.
 Execution remains pending; normal game trial takes priority. No
 positive pressure synthetic run, and no native fixture PASS claimed.
+
+R54 normal actual positive stage trim verified independently: original
+cold round replay A01 ACK745, F9 A02 ACK953, upright1155 HP47/124/9/Nuke1.
+Ordinary Right120 with complete frames reached rim1186; real Down+Z200
+used pipebomb, HUD pipe8 and original geagle return source959. Separate
+Z160 genuine detonation source962–968 original scorch, ammo, actor text
+and gib scripts; subsequent X160 and continued original presentations.
+Stage heap receipt read twice identical at elapsed254.744s: seq2,
+attempt1, first0/count828/request19872B, min5 pages, allocator footprint
+33734656→32030720 (−1703936B/416 pages), fresh physical0→417, result1.
+Later genuine next growth status3 count906/request21760 within retained
+24576 capacity, no GL errors, no persisted abort. This is a successful
+real pressure recovery and progression, not an identical R53 request.
+Completed presents continued to1553; final resource29680/29680,
+GL0,464 free pages. No universal physical capacity or full campaign
+claim. The independent earlier texture-only trim is a separate owner.
+
+Actual1359 showed upright Duke, HP68/pistol124/pipe8/Nuke1, cleared
+visible helipad with blood/debris and dropped ammo. Original F5 on
+settled round roof wrote source969–976. Genuine Ctrl+Right two-frame
+jump and release crossed to helipad1421, two original `10 AMMO` labels
+and pistol144, HP68. No live Pig visible in this cleared area; exact
+kill count not verified. Camera repeatedly swept away and later
+returned to upright Duke on helipad1506 with same inventory; original
+F5 source977–984 completed the screenshot and all four world saves.
+Escape985–990 confirmed original menu transition, then guest stopped.
+New helipad checkpoint disk SHA256
+d495d1c7a4203e92035753f7a88678272c8b26e9acfde3712990b3640952196f;
+independent metadata and cold restore pending. Prior pristine round
+master unchanged. Camera slow-frame spring instability remains a
+source-supported hypothesis: original update clamps dt at .5s; spring
+K5 can overshoot beyond .4s, and actual sampled vblanks/presents are
+slow, but actual per-frame source clock dt not yet measured. No camera
+forcing or source behavior change. First part remains uncleared.
