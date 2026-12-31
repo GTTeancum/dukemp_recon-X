@@ -132,22 +132,34 @@ pbkit_flag=""
 pbkit_owner=""
 pbgl_core_owner=""
 dual_color=0
+wrap_color=0
 if grep -qx 'DUKEMP_XBOX_DUAL_COLOR_DIAG:BOOL=ON' "$B/CMakeCache.txt"; then
     # Dual color is explicit, experimental and linked with checked display ownership.
-    [[ "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" == 256 ]] || { echo "dual-color qualification requires the measured 256 KiB push setting" >&2; exit 2; }
+    case "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" in
+        256) ;;
+        128) wrap_color=1 ;;
+        *) echo "dual-color qualification requires a measured 256 or wrapped 128 KiB push setting" >&2; exit 2 ;;
+    esac
     dual_color=1
 fi
 if [[ "$dual_color" == 1 ]]; then
-    pbkit_flag="-DDUKEMP_XBOX_PBKIT_PUSH_KIB=256"
+    pbkit_flag="-DDUKEMP_XBOX_PBKIT_PUSH_KIB=$DUKEMP_XBOX_PBKIT_PUSH_KIB"
     d="$O/dual-color"
     mkdir -p "$d/owner-objects"
     o="$d/owner-objects"
     python3 -I "$R/tests/xbox_dual_color/generate.py" "$R/.." "$NXDK_DIR" "$PBGL_DIR" "$d/generated" --game-display
-    cp "$d/generated/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display.cpp"
+    pbkit_source="$d/generated/pbkit.c"
+    if [[ "$wrap_color" == 1 ]]; then
+        python3 -I "$R/tests/xbox_push_wrap/generate.py" "$pbkit_source" "$d/generated/pbkit_wrap.c"
+        pbkit_source="$d/generated/pbkit_wrap.c"
+        python3 -I "$R/tests/xbox_push_wrap/generate.py" --display "$d/generated/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display.cpp"
+    else
+        cp "$d/generated/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display.cpp"
+    fi
     pbkit_owner="$o/xbox_pbkit_color_owner.obj"
     pbgl_core_owner="$o/xbox_pbgl_color_owner.obj"
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$o/pbkit_baseline.obj" "$NXDK_DIR/lib/pbkit/pbkit.c"
-    nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$d/generated/pbkit.c"
+    nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$pbkit_source"
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$o/pbgl_base.obj" "$PBGL_DIR/src/pbgl.c"
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$pbgl_core_owner" "$d/generated/pbgl.c"
 elif [[ -n "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" ]]; then
@@ -187,7 +199,9 @@ else
     python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
 fi
 if [[ "$dual_color" == 1 ]]; then
-    python3 -I "$R/tests/xbox_dual_color/verify.py" "$O/dual-color/owner-objects" "$LLVM_BIN/llvm-nm" "$O/main.map"
+    wrap_verify=()
+    if [[ "$wrap_color" == 1 ]]; then wrap_verify=(--wrap); fi
+    python3 -I "$R/tests/xbox_dual_color/verify.py" "$O/dual-color/owner-objects" "$LLVM_BIN/llvm-nm" "$O/main.map" "${wrap_verify[@]}"
 elif [[ -n "$pbkit_owner" ]]; then
     python3 -I "$R/tools/verify_xbox_pbkit_push_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbkit_baseline.obj" "$pbkit_owner" "$O/main.map"
 fi
