@@ -75,3 +75,16 @@ no R46 append epoch enabled. Ordinary cold campaign replay with
 a separate copy of the latest verified combat-cleared saved master
 is the next qualification; no claim of frame-time improvement or
 production parity from linking alone.
+
+Actual R47 normal startup reached real title, Load/Play and
+original F9 confirmation, source ACK882 and settled submitted1199
+from copied latest combat-cleared save. Same HP45/pistol115/Nuke1,
+same lower enemy/barrels removed, pickup retained. Against R45
+cold replay submitted2922, 303,070 of307,200 RGB pixels matched
+exactly despite ordinary different actor animation timing.
+Representative fixed regions were all byte-exact:
+left wall48,450 pixels, overhang7,452, floor13,200 and HUD24,960.
+No artificial frame matching or source timing change. This is a
+specific normal scene visual/control checkpoint, not complete
+campaign parity or controlled FPS improvement. Ordinary input
+and additional transitions still need qualification.

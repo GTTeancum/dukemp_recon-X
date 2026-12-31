@@ -50,3 +50,18 @@ for on in 0 1; do
   /tmp/cpu-copy-smoke
 done
 ```
+
+A detached native timing and exact parity fixture is compiled and
+linked from the exact guarded copy source extracted twice. The
+old named external wrapper imports the actual pinned memmove;
+the candidate wrapper imports nothing. Link map verifies separate
+owners and one named receipt. No game, audio, files or renderer
+are used by this test. Actual XBE SHA256
+e035605d578cb0d99fd509e7f5a6fab15f04e2905b9612be2293a207a2e5dfff.
+Expected actual stable named receipt version1 size2356 seq2/status1,
+48 independent rows (16 lengths through262144, three legal
+disjoint/overlap patterns),5,348,754 checks, ABBA timing,
+6,900,504 calls and162,004,008 bytes across both arms, actual
+kernel QPC frequency and per-row totals. Input snapshot and
+return identity verified outside the timed copy loop. Native
+execution still pending; no gameplay or production speed claim.

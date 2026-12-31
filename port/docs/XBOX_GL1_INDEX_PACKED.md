@@ -53,3 +53,29 @@ owners unconditionally: first measure actual legal workload ranges,
 then qualify the relevant owner independently and retain both
 validations. No overall renderer/game performance, real hardware,
 or production activation claim.
+
+## C owner only: detached legal GPU A/B prepared
+
+The next independent test varies just the generated C owner,
+never the C++ first span calculation or either original validation.
+Both arms use the same exact corrected public client-state owner;
+one vertex and one color pointer/enable, no texture coordinate/UV
+state. Four actual legal rebased triangle lists (243 indices from
+4096, 33 from65527 ending65535, 30 from17, 48 from0) compare
+standard local-index drawing with the checked range API, including
+two range metadata rejections, exact RGB and source immutability,
+actual allocation/release and presentations.
+
+Actual both pinned builds linked, exact common generated array
+source SHA725421be5dae42db479a09ac505ac27fbc0da1973c84c0892907f6e8b07626d8
+and corrected state SHA6b391fdd4a7c11ee7a1feae4e1b0f56b1a586202e330a2fc05afd01a801d4a7a.
+Map verified10 original array exports plus checked range, exact
+imports and single owner, plus corrected32 state owners. Private
+XBE OFF SHA2abcf466b1e4717acb81966b1bd494e3b2e295d23e474590a4ac2e25874cb1af,
+ON SHA29b7cf15d93641a015b8c9a5cbc6616c4d63cabe83ddd88795ec370f67423e00.
+Native OFF must pass independent exact expected colors and all
+guards before ON. Named receipt192B v1 seq2 status1 expected93
+checks, 4 pairs/8 draws/24 exact RGB reads/2 rejects/6 immutable
+checks/4 x87 checks, actual one-page vertex allocation restored,
+4 presents and clean display close. No guest run yet. No new
+ordinary production selector or source workflow change.
