@@ -44,3 +44,24 @@ for opt in O0 O2 Os; do
     done
 done
 ```
+
+## Detached genuine guest timing build
+
+New fixture uses the actual pinned fragment in two separate O0
+translation units and a separate O2 timing driver. Root verified
+seven exclusive linked owners, original/candidate set/check/scan
+and the named receipt; exact prebuilt main object is not rebuilt.
+Pinned Xbox XBE SHA256
+6b572a8427a57634669b22b9b744cca43c86b0e4faf33e588bc2de61f256a8b7,
+ISO SHA256
+aac574c35b59778468cff3527d28ca5253c37f2211ec58191b441f9806faeca3.
+Fixture uses actual guest performance counter, ABBA in five
+deterministic visibility profiles, independent binary32 oracle,
+empty-plane checks, immutable coefficient/position/radii bytes.
+Named receipt `_duke_frustum_native` 536 bytes, seq2/status1,
+15476 expected checks, rows5, empty32, four65536-call arms per
+profile, verified3072 per row. Expected visible/first/other/last
+counts [512,0,0,0], [0,512,0,0], [0,0,0,512], [206,153,0,153],
+[208,75,175,54]. Native execution remains pending. No game
+performance or default activation claim.
+`port/tests/xbox_frustum_native/build.sh NXDK LLVM_BIN NEW_OUT`.

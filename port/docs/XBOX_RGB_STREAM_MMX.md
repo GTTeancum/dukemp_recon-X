@@ -175,3 +175,41 @@ including EOF, clean closure and a distinct saved-file digest from
 the previous master. Earlier immutable saved masters retained.
 Independent cold replay of this latest ledge is pending. No first
 map exit or progression claim beyond the new saved position.
+
+## Natural second-area load and controlled movement
+
+A fresh independent ordinary R47 cold boot from the high-ledge
+checkpoint reached main title613, normal Load615, Play ACK745,
+original F9 prompt and second F9 ACK884. Submitted912 restored
+the safe high ledge, HP40/pistol125/pipebombs10/Nuke1. Distinct
+Right2 reached submitted943 overlooking the stair pig. Actual Z160
+then Z400 produced an original pipebomb detonation at976, the pig
+was removed, +7 HP, HP47/pistol125/pipebombs9/Nuke1. Source888–894
+loaded original weapon/projectile/explosion scripts. Actual F5
+source895–899 and submitted1001 preserved the cleared high ledge.
+Further Right2 collected 10 pistol ammunition at1027, then Right1
+stood on the next box (1088).
+
+Ordinary further movement reached a lower doorway and another
+enemy. Source902–906 recorded world allocation, server loading
+and original world script read for e01p01_a02, with real original
+area definitions and actor scripts 948–967. The next scene was
+visibly distinct at submitted1227, HP47/pistol124/pipebombs9/Nuke1.
+Source1091–1098 also loaded the original e01_stats world. Source
+serials 968–1083 were not captured by this bounded source logger;
+no missing connection or transition ACK is inferred. Actual F5
+at1289 saved both e01p01_a01 and e01p01_a02 plus sky and stats
+(source1100–1106). Distinct normal Right2 inputs moved through the
+new rooftop across submitted1316,1352,1378, ending safely before
+the next gap. Normal F5 at1417 saved all four worlds (1108–1114)
+with HP47/pistol124/pipebombs9/Nuke1. Normal Escape1441 and
+1115–1120 returned to the original menu with thumbnail callback.
+Independent metadata on separate copy: PASS266, two equal132B
+receipts, 3,568,171 bytes read in873 calls including EOF; clean
+closure and distinct digest. Previous masters retained unchanged.
+
+This proves normal load/save of the second area and actual movement
+in the new scene, not a full episode part clear; exact active-map
+connection evidence is still needed in the independent cold replay.
+No synthetic state, map command, manual later function entry,
+or claimed first-part completion.
