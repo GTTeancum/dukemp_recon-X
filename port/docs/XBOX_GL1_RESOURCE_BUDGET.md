@@ -702,3 +702,13 @@ This establishes detached stock-index, ordinary triple, checked
 capacity owner GPU parity for the tested sequence only. Combined
 production shared-slab/indexed/dual configuration and actual
 normal campaign frame cadence are still unqualified. Default OFF.
+
+Corrected-client-state UV OFF actual native result still held at
+first numeric check1576 (1575 passes), duplicate receipt status2.
+Actual first pixel changed from white under the uncorrected owner to
+black `0x000000`, independently expected red `0x0000ff`; the 1,539
+packed attribute comparisons/14,364 bytes, stage request14,384,
+physical16,384, four texture readbacks and independent selectors
+remain valid. This removes neither the numeric test nor the remaining
+texture-matrix/combiner question. The UV ON candidate remains unrun;
+no alias parity, production activation or savings are inferred.
