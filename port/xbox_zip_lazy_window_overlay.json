@@ -1,0 +1,34 @@
+{
+  "changes": [
+    {
+      "why": "Optional original full-size ZIP output window lifetime starts on first partial read; original whole read uses caller buffer and original decoder capacities/boundaries are retained.",
+      "edits": [
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "\tunsigned char buffer[ZIP_WINDOW_SIZE];   // 0x809c\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LAZY_WINDOW)\n    unsigned char *buffer;\n#else\n\tunsigned char buffer[ZIP_WINDOW_SIZE];   // 0x809c\n#endif\n"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "\t\tf->stream = s;\n\t\ts->z.window = s->buffer;\n\t\ts->window_size = ZIP_WINDOW_SIZE;\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LAZY_WINDOW)\n        if(!s){vfs_free_file(f);return (vfs_file*)-ENOMEM;}\n        s->buffer=0;f->stream=s;s->z.window=0;s->window_size=0;\n#else\n\t\tf->stream = s;\n\t\ts->z.window = s->buffer;\n\t\ts->window_size = ZIP_WINDOW_SIZE;\n#endif\n"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "\t\tz_inflate_destroy(&f->stream->z);\n\t\tmem_sys_free(f->stream);",
+          "\t\tz_inflate_destroy(&f->stream->z);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LAZY_WINDOW)\n        if(f->stream->buffer)mem_sys_free(f->stream->buffer);\n#endif\n\t\tmem_sys_free(f->stream);"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "\t\t\ts->z.window = s->buffer;\n\t\t\ts->window_size = ZIP_WINDOW_SIZE;\n",
+          "\t\t\ts->z.window = s->buffer;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LAZY_WINDOW)\n            s->window_size=s->buffer?ZIP_WINDOW_SIZE:0;\n#else\n\t\t\ts->window_size = ZIP_WINDOW_SIZE;\n#endif\n"
+        ],
+        [
+          "src/prism3d/vfs_zip.cpp",
+          "\t\t\tunsigned int left;\n\t\t\tlong at;\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ZIP_LAZY_WINDOW)\n            if(!s->buffer){\n                if(s->z.window||s->z.next_out||s->window_size||s->z.avail_out||s->z.hufts||s->z.avail_in||s->window_pos||s->file_pos!=e->data)return -EIO;\n                unsigned char*storage=(unsigned char*)mem_sys_alloc(ZIP_WINDOW_SIZE);if(!storage)return -ENOMEM;\n                s->buffer=storage;s->z.window=storage;s->window_size=ZIP_WINDOW_SIZE;zip_reset(s,e->data);\n            }\n#endif\n\t\t\tunsigned int left;\n\t\t\tlong at;\n"
+        ]
+      ]
+    }
+  ]
+}
