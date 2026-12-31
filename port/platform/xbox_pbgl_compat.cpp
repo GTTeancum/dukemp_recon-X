@@ -424,13 +424,11 @@ void convert_into(const pixel_plan_t &p,GLint internal,unsigned char *out,const 
     port_xbox_gl1_convert_pixels({p.components,p.bgr,p.deep,p.rgba4,p.rgb5,internal==GL_RGB8},out,data,n);
 }
 #if defined(DUKEMP_XBOX_STAGE_PRESSURE)
-void trim_stage_for_new_image(const texture_t &t,GLint level,const pixel_plan_t &p) {
-    // Act only on fresh source level-zero backing and a physical deficit
-    // for even the unchanged native base storage.
-    if(level||t.internal||!arena||!arena_size||!p.n||!p.bytespp||
-       p.n>UINT32_MAX/p.bytespp)return;
-    uint32_t base=(uint32_t)(p.n*p.bytespp);
-    uint32_t need=base/4096u+(base%4096u!=0),before=0,after=0;
+void trim_stage_for_new_storage(const texture_t &t,GLint level,uint32_t storage_bytes) {
+    // Fresh source-owned storage only. The caller already completed the
+    // original glFinish fence; bytes is the allocation's checked minimum.
+    if(level||t.internal||!arena||!arena_size||!storage_bytes)return;
+    uint32_t need=storage_bytes/4096u+(storage_bytes%4096u!=0),before=0,after=0;
     if(!port_xbox_gl1_query_free_pages(before)||before>=need)return;
     ++stage_trim_attempts;
     uint32_t bytes=(uint32_t)arena_size,physical=stage_owned_bytes();
@@ -443,6 +441,11 @@ void trim_stage_for_new_image(const texture_t &t,GLint level,const pixel_plan_t 
     ++stage_trim_retired;
     bool measured=port_xbox_gl1_query_free_pages(after);
     stage_trim_publish(measured?2u:4u,t.name,need,bytes,physical,before,after);
+}
+void trim_stage_for_new_image(const texture_t &t,GLint level,const pixel_plan_t &p) {
+    // Preserve the original direct-path base storage threshold exactly.
+    if(!p.n||!p.bytespp||p.n>UINT32_MAX/p.bytespp)return;
+    trim_stage_for_new_storage(t,level,(uint32_t)(p.n*p.bytespp));
 }
 #endif
 constexpr unsigned chunk_capacity=4096;
@@ -763,11 +766,18 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
     // Original no-compression / dynamic-image policy is supplied by hw_load.
     // Only large deep RGB/RGBA surfaces are selected, original dimensions and
     // explicit source mip levels are retained. UI/small/nocompress remain direct.
+    size_t dxt_storage_bytes=0;
     if(!level&&!t->internal&&t->dxt_eligible&&p.n>=2048u&&w<=2048&&h<=2048&&(internal==GL_RGB8||internal==GL_RGBA8)){
-        auto mode=internal==GL_RGB8?PORT_XBOX_DXT1:PORT_XBOX_DXT5;size_t direct_bytes=0,compressed_bytes=0;
-        if(port_xbox_dxt_chain_budget((unsigned)w,(unsigned)h,t->dxt_levels,mode,direct_bytes,compressed_bytes))t->dxt_mode=(uint8_t)mode;
+        auto mode=internal==GL_RGB8?PORT_XBOX_DXT1:PORT_XBOX_DXT5;size_t direct_bytes=0;
+        if(port_xbox_dxt_chain_budget((unsigned)w,(unsigned)h,t->dxt_levels,mode,direct_bytes,dxt_storage_bytes))t->dxt_mode=(uint8_t)mode;
     }
     if(t->dxt_mode){
+        if(!level&&!t->internal){
+            if(!dxt_storage_bytes||dxt_storage_bytes>UINT32_MAX)hold("invalid DXT storage budget");
+#if defined(DUKEMP_XBOX_STAGE_PRESSURE)
+            trim_stage_for_new_storage(*t,level,(uint32_t)dxt_storage_bytes);
+#endif
+        }
         unsigned before=port_xbox_gl1_free_pages(),error=GL_NO_ERROR;auto mode=(port_xbox_dxt_mode)t->dxt_mode;
         if(!level&&!t->internal){error=duke_pbgl_dxt_begin(mode==PORT_XBOX_DXT1?DUKE_PBGL_DXT1:DUKE_PBGL_DXT5,(unsigned)w,(unsigned)h,t->dxt_levels);if(!error)++dxt_allocations;}
         describe_conversion((unsigned)p.source_bytes,16u,false,GL_UNSIGNED_BYTE);

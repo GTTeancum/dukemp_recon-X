@@ -111,3 +111,52 @@ Post-reboot fatal-snapshot DXT counters are not the prior resident cohort.
 The earlier pre-reset DXT sample contained 252 allocations and1284 completed
 compressed mip uploads, zero errors in that sample. First-map movement and
 full campaign completion remain separate gates.
+
+## Shared staging retirement for compressed storage
+
+R35 fault above exposed a missing connection to the already-qualified
+ordinary conversion-stage retirement: compressed fresh allocation returns
+before the direct path calls the stage owner. Last valid prior growth
+receipt showed 58336 logical / 61440 actual backing bytes; trim attempts0.
+R36 factors the existing retirement into a shared routine that receives
+the exact checked minimum bytes. Direct fresh level zero still uses the
+original base-byte threshold; a fresh DXT allocation passes the complete
+compressed mip chain byte budget, after the existing GPU finish fence and
+before the one genuine backend allocation. Existing owner/query guards,
+retirement transaction, free-page remeasurement and receipt are unchanged.
+No additional retry, asset cut or fabricated success. The same exact 128²
+BC1 chain costs 3 pages (base alone2); BC3 chain6 pages; direct original
+data/mip storage unchanged. Host O0/O2 ASan/UBSan PASS6470 checks
+(including these three new chain facts); leak checker disabled for this
+fixture only. Exact actual linked R36 changed only platform
+xbox_pbgl_compat.obj, same mapped image 1286 pages, strict 12 modules/198
+ordered constructors and ordinary API/receipt identities. Native result
+separate; no claim of 15 reclaimed pages until the actual receipt.
+
+R36 actual normal Xbox first-level **player control verified**: initial attract
+demo exited by ordinary Escape, main menu Up/Return, original episode intro
+and story Return, then original first campaign map e01p01_a01, spawn ACK783,
+camera, HUD802, secondary sky808, shadow scripts809/810. Actual completed
+submitted 640x480 frame643 showed Duke stationary on the first rooftop,
+health100, original full HUD (no letterbox). Actual ordinary Right held
+1000ms produced one real keyboard down/up, five cumulative paired HID events
+with no errors; actual frame740 shows camera/scenery shifted, Duke moved
+right, original enemy in combat, blood and damage effects, health70.
+Source dynamic scripts811–815 corroborate activity. This is genuine
+original first-level control, not just a camera or menu. Subsequent real
+Alt/Right/Ctrl were delivered; successful fire/jump not yet separately proven.
+Native candidate XBE SHA256
+`bc4f5ecc5f7fded4574def64c03ddd052742a8e44f828fcd640a9d4a942bbf59`;
+proof screenshots retained privately, not distributed in source repository.
+
+Later actual in-map existing-avatar reattach reached original secondary
+sky932 and connection ACK934, then the new shared retirement really
+executed: trim status2, attempt1/retired1, texture300 compressed chain
+requires3 pages, 58336 logical/61440 physical staging released, actual
+free0→15. Later distinct texture303 128×128 logical RGBA8 / DXT5 full
+chain allocation returned GL1285 with 3 free pages, 315 successful
+compressed allocations and 1717 completed mip uploads. Full BC3 chain
+21872B/6p, deficit3. Repeated level recovery/campaign stability is still
+blocked by later physical memory pressure; no successful campaign,
+save/load, audio audibility or sustained combat claim. Native first-level
+control milestone is independent of the later allocation failure.

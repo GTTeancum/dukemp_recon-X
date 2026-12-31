@@ -23,6 +23,9 @@ static unsigned err(unsigned a,unsigned b){return a>b?a-b:b-a;}
 int main(){
     unsigned bx=0,by=0;size_t bytes=0;ck(port_xbox_dxt_extent(512,512,PORT_XBOX_DXT1,bx,by,bytes)&&bx==128&&by==128&&bytes==131072);ck(port_xbox_dxt_extent(512,512,PORT_XBOX_DXT5,bx,by,bytes)&&bytes==262144);ck(port_xbox_dxt_extent(1,2,PORT_XBOX_DXT3,bx,by,bytes)&&bx==1&&by==1&&bytes==16);ck(!port_xbox_dxt_extent(0,1,PORT_XBOX_DXT1,bx,by,bytes));
     size_t db=0,cb=0;ck(port_xbox_dxt_chain_budget(64,32,1,PORT_XBOX_DXT1,db,cb)&&db==8192&&cb==1024);ck(port_xbox_dxt_chain_budget(64,32,7,PORT_XBOX_DXT5,db,cb)&&db==10924&&cb==2768);ck(!port_xbox_dxt_chain_budget(2048,1,12,PORT_XBOX_DXT5,db,cb)&&db==16380&&cb>16384);ck(!port_xbox_dxt_chain_budget(1024,2,11,PORT_XBOX_DXT5,db,cb)&&db==12284&&cb==8208);
+    ck(port_xbox_dxt_chain_budget(128,128,8,PORT_XBOX_DXT1,db,cb)&&db==87380&&cb==10936&&cb/4096u+(cb%4096u!=0)==3u);
+    ck(port_xbox_dxt_chain_budget(128,128,8,PORT_XBOX_DXT5,db,cb)&&db==87380&&cb==21872&&cb/4096u+(cb%4096u!=0)==6u);
+    ck(port_xbox_dxt_chain_budget(128,128,1,PORT_XBOX_DXT1,db,cb)&&db==65536&&cb==8192&&cb/4096u+(cb%4096u!=0)==2u);
     unsigned char src[64],bgra[64],encoded[16],same[16],out[64];uint64_t rgb_sq=0,alpha_sq=0;unsigned rgb_total=0,alpha_total=0,max_a=0,max_rgb=0;
     for(unsigned seed=0;seed<256;++seed){
         for(unsigned i=0;i<16;++i){unsigned x=i%4,y=i/4;unsigned char *p=src+4*i;p[0]=(unsigned char)(16+(seed%8)*20+x*12+y*7);p[1]=(unsigned char)(12+(seed%7)*18+x*11+y*6);p[2]=(unsigned char)(22+(seed%6)*22+x*13+y*8);p[3]=(unsigned char)((x+4*y)*17);bgra[4*i]=p[2];bgra[4*i+1]=p[1];bgra[4*i+2]=p[0];bgra[4*i+3]=p[3];}
