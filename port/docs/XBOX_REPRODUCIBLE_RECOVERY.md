@@ -91,3 +91,31 @@ story UI request. First-level control and the cause of this reset are
 not established. The restored data includes the original demos; their
 menu-background world is not a campaign milestone. No manual later
 entry, simulated source state, or change to original game code was used.
+
+## Native q4 and recovered story reset classified
+
+With the same exact installed input set, the separate native q4 candidate
+actually measured 9,036 / 7,766 available physical pages at the initial
+mode boundary, versus the immediately prior same-data q8 8,971 / 7,701:
+65 more available pages at both corresponding samples, consistent with
+the detached 64-page fixture. This is not a universal memory guarantee.
+The q4 launch reached the real original menu/demo and genuine USB New
+Game selection, then the original e01_intro avatar and camera script.
+It again restarted after the original story UI request. No campaign
+control established.
+
+A separate private q4 diagnosis used the test-only CRT abort owner from
+`port/tests/xbox_abort_diagnostic`. The detached real synthetic fixture
+first proved its original SDK quick-reboot and checksummed file readback.
+The game diagnosis left the original engine and renderer source unchanged
+and armed the own test record after its genuine home initialization. In
+this separate build the original e01_intro avatar, camera and HUD script
+actually reached source 665; then the ordinary CRT aborted. The restarted
+native test recovered a checksummed actual record, same thread 28 and 76
+physical free pages at the abort. The exact linked caller return address
+0x28f8a3 was the actual call at 0x28f89e from `xbox_pbgl_compat.obj`'s
+shared `hold(const char*)` at 0x28f890, not a presumed UI/input or emulator
+fault. The specific renderer hold reason has not yet been determined;
+last sampled successful resource receipts cannot establish the actual
+failed condition. Keep the original fatal guard intact and diagnose its
+literal reason. No first-playable or full campaign claim.
