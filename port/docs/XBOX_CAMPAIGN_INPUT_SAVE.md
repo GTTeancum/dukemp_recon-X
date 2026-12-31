@@ -564,3 +564,11 @@ has a mathematical large-timestep sensitivity and the ordinary
 pause/resume path restarts tracking; existing source receipts do not
 measure the real camera timestep or target. Cause not established.
 Do not change the global clock, camera, or physics on this evidence.
+
+Actual fresh normal R45 startup independently cold-loaded the new
+combat-cleared checkpoint using ordinary Load, Play, original F9
+prompt and second F9 confirmation. Source ACK882 and settled
+submitted2922 match HP45/pistol115/Nuke1, lower enemy and barrels
+absent, health pickup still on the lower ledge, upper enemy retained.
+This proves durability of the cleared encounter; the first map exit
+remains unverified.
