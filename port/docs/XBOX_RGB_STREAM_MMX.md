@@ -153,3 +153,25 @@ Distinct Right2 completed frames and release collected the original
 confirmed 10 in the ammo HUD at1521. An attempted backward approach
 to the second AC fell and the original game restored normally;
 no new save or first-map exit was claimed.
+
+After the ordinary restore (ACK1005), the player recollected the ten
+pipebombs and reached the second AC via a normal double-jump and
+Up mantle (1775 hanging,1802 safely standing). Walking four
+completed frames to the right reached the next pig at the stairs;
+the player took damage at1841 and the original game restored the
+earlier checkpoint (ACK1129). That attempt is not an advancement.
+
+The next genuine Right input recollected ten pipebombs at1899.
+Ctrl held two completed frames, Right held two, Ctrl release one,
+fresh Ctrl held two, then both released and three frames produced
+standing on the top AC/ledge at1991 without nearby attack. Real F5
+submitted2035 with PROGRESS SAVED, HP40/pistol125/pipebombs10/Nuke1;
+original source1134–1138 saved the map and sky. Actual Escape2064
+source1139–1144 completed original menu/thumbnail. The new private
+master was preserved after the guest stopped; its independent
+metadata probe on a separate copy passed266 with two exactly
+equal132-byte terminal records, 3,449,255 bytes read/844 calls
+including EOF, clean closure and a distinct saved-file digest from
+the previous master. Earlier immutable saved masters retained.
+Independent cold replay of this latest ledge is pending. No first
+map exit or progression claim beyond the new saved position.
