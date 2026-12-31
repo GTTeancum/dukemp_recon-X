@@ -447,3 +447,22 @@ a same-counter reboot cannot be ruled out solely by these receipts.
 No guest observer, input emission, acceptance change or automation
 of gameplay is included. Synthetic host tests cover 13 cases; existing
 collector and validator remain unchanged (13 + 52 tests also passed).
+
+### R46 genuine progression through antenna rooftop combat
+
+Actual R46 combined staging candidate booted through the original
+menu and restored the same dark-roof quicksave (ACK882, frame2352,
+HP24/pistol77/Nuke1). Real ordinary Escape pauses and resumes let
+us observe the game without leaving the avatar idle in combat.
+Subsequent genuine crouch/attack and movement killed enemies and
+increased HP to31 (frame3494), then38 (frame4296), with original
+ammo pickup to135 (frame4515). Actual quicksaves source930–934,
+987–991 and1042–1046 wrote ordinary map/sky data. Actual controlled
+antenna climbing frames5577/5642/5730 and right jump, followed by
+landing onto the small shed roof (frame6095 standing, HP38/ammo135,
+Nuke1). Genuine F5 source1218–1222 saved this later roof; then normal
+Escape and actual thumbnail callback. Stopped the guest externally
+at6209 completed presents to preserve the test HDD; no clean-quit
+claim. The old dark-roof master is unchanged. This is materially
+further real first-map progress, but not a map exit. Independent
+metadata and cold reload of the newest shed-roof checkpoint pending.

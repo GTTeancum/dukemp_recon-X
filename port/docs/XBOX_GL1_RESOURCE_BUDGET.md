@@ -712,3 +712,52 @@ physical16,384, four texture readbacks and independent selectors
 remain valid. This removes neither the numeric test nor the remaining
 texture-matrix/combiner question. The UV ON candidate remains unrun;
 no alias parity, production activation or savings are inferred.
+
+### R46 normal isolated combined-owner candidate
+
+Private R46 link changed only actual R45 GL1 compatibility object,
+retaining its pre-existing source and numeric failure breadcrumbs.
+No UV alias option, corrected-client-state owner, heap policy change
+or aggregate census is included. Exact original 66 inputs plus two
+USB inputs pinned; source header6b94e82a..., generated private
+source SHA256 d934cf7fb04358e0d2ee59006a233a3a9a07436d91ab4bf3dd9a8e0cd55d8b11.
+Same-method OFF matches baseline; ON normalized COFF44746 bytes
+SHA93a1159bede8f96ed4bee8d3957c838354d810ae9ce7393ca892c73201754463.
+82 existing external definitions/49 imports retained, exactly four
+new read-only diagnostic strings. Isolated actual link retains all
+26,969 prior public identities, other private symbols and constructor
+spans, existing actual checked dual, shared slab and indexed owners.
+Private XBE c95d4d8baa5500398050ed00b631b0278bfa7ed0d8df76a970b7bdf5310da6a0,
+ISO 3fcb465bb28a22ce5f1bf0afd951c6a0b7b8f5fcc469d48fa1567f0848099495.
+All26 original nonexecutable input files byte-identical, kept private.
+Ordinary actual source boot stage7 14,386 free physical pages and
+unchanged 1,179,648-byte primary stack, original 640x480 normal
+main menu, genuine Play slot1 source ACK745 and rendered first map
+HP17/ammo18. Actual F9 confirmation restores slot2 source ACK882 and
+completed submitted frame2352 on dark rooftop HP24/ammo77/Nuke1.
+This qualifies natural startup/load/rendering of the combined owners
+at these actual checkpoints, not yet forward movement or campaign
+exit. Source and default settings remain unchanged.
+
+Observed ordinary R46 slot1 stationary host sample 2044→2203 actual
+completed presents in19.672488 seconds (8.08/s), draw calls
+85,685→130,572, existing source backing same1,941,504 bytes; available
+1670 pages at both endpoints, keyboard paired5/5 unchanged. This
+was ordinary same-pose observation without actual framebuffer reads
+during sample. Prior ordinary R45 slot1 historical 2227→2324 in
+19.009737s (5.10/s) used screenshot captures and separate host runs;
+not controlled timing A/B and not a speed improvement claim. A matched
+serial normal R45 window with the same sampling cadence is still needed.
+
+Actual same saved slot2 stationary observation: completed2442→2858
+(+416) over58.628950s, 7.0955/s host throughput; 114,190 draws,
+88,379 indexed draws, 3,142,927 vertices, no new texture operations;
+source backing2,076,672→1,863,680 (52 pages retired), available
+1285→1337 (minimum sampled641), unchanged paired keyboard7/7,
+actual same pose at submitted2352 and2924. No strict matched R45
+benchmark yet. Actual further native movement/combat and multiple
+ordinary pause/resume/thumbnail reads succeeded. Final6209 presents,
+1,854/1,854 texture operations GL0, strict reclaim508/508, 924 free
+pages final display, no persisted allocation abort. Normal candidate
+still opt-in; actual dual/small/shared/indexed stage paths exercised
+in genuine gameplay, no complete campaign or real hardware claim.
