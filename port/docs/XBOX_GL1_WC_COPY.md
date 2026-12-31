@@ -83,3 +83,44 @@ detached WC CPU timing first; if it establishes a benefit then
 OFF GPU independently against the expected numeric values before
 ON. Do not activate production without both; no end-to-end FPS
 claim. `port/tests/build_xbox_gl1_wc_gpu_smoke.sh NXDK PBGL LLVM_BIN 0|1 NEW_OUT`.
+
+## Native true WC allocation/parity/timing PASS
+
+Actual detached Xemu execution returned two byte-identical 456-byte
+terminal receipts (seq2/status1/checks1727/hold0). All224 test
+cases, 9 eligible and215 rejected/fallback cases,23,901,271 exact
+byte comparisons, actual266240-byte allocation, 65 physical pages
+allocated (16071→16006) and fully restored (16071). QPC frequency
+3,375,000 Hz. All13 independent ABBA rows passed exact source/dest
+guard validation. Representative totals per equal-byte arm:
+
+| span bytes | scalar ms | existing aligned PBGL ms | ratio |
+|---:|---:|---:|---:|
+|64|28.97|4.60|6.29x|
+|96|30.67|12.01|2.55x|
+|128|33.32|2.24|14.88x|
+|256|29.11|2.43|11.98x|
+|512|26.36|1.58|16.69x|
+
+Observed ratios across all13 rows ranged 2.55x–64.21x in this one
+detached emulated byte-copy experiment. No measured ordinary
+eligible workload fraction, no normal-game FPS or physical Xbox
+timing claim. The separate legal GPU OFF/ON readback remains
+required before any normal-build opt-in.
+
+## Native legal regular GPU parity: OFF and ON PASS
+
+Actual baseline OFF first, then the optional ON arm. Each returned
+two exactly identical terminal584-byte receipts, seq2/status1,
+148 checks/hold0. All ten real draws/presents, 30 exact RGB
+readbacks, 26,256 active staged bytes, 164,480 immutable source
+backing bytes, 11 independently eligible packed attribute spans.
+Both actual stage capacities/ownership matched: first seven rows
+1536 logical/4096 physical, last three 6144 logical/8192 physical,
+two allocations and actual page count14516→14518 on final release.
+Every row is exactly equal between OFF/ON except arm label in the
+header, and both separately match the predeclared independent
+numeric pixel expectations. No texture-coordinate tests or held
+render state exercised. This qualifies the narrow ordinary
+packed-stage copy path for an isolated opt-in game build, not
+whole-game parity, actual workload frequency or FPS claims.
