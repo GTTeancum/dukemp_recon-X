@@ -52,3 +52,33 @@ ISO cc10b55ef0c8162c06f0a9b248d049325d9c37f1d2d4ef0183f4261ea539e5b4;
 27 private disc identities exact except XBE. Same pristine ventilation
 checkpoint normal cold diagnostic launched. No native stabilization,
 frame rate gain, or completion claim yet.
+
+Actual R58 normal trial from exactly same pristine ventilation save:
+A01 ACK745/F9 A02 ACK953, upright1675 HP68/pistol154/pipe8/Nuke1.
+Same genuine fresh Ctrl/Right double-jump edges as R55, prior calls1694
+(44>400ms,27≥500ms) through1721 (53>400ms,29≥500ms), actual movement
+1704 reached first ventilation top beside taller unit; after continued
+neutral input, actual1780 camera stayed centered on upright Duke.
+Between sampled calls1721→1787 there were66 intervals, only1>400ms,
+0 additional≥500ms, and centered scene. This is observed behavior of
+this trial, not a controlled performance comparison or proof that every
+camera path is stable. Original F5 source955–962 saved first fan top,
+frame1821 `PROGRESS SAVED`. Subsequent genuine double jump moved over
+vent and reached adjacent taller building; settled upright1942 on its
+new small rooftop (HP68/pistol154/pipe8/Nuke1). Actual F5 source963–970
+original screenshot and four world states, frame1980 `PROGRESS SAVED`.
+No other source or save shortcut.
+
+Genuine Right and double-jump moved to next metal catwalk2057, actual
+SWAT enemy visible and later combat HP56 then20. Actual original
+automatic death recovery reconstructed saved worlds and completed A02
+ACK1102 following original death, no manual F9 after combat; frame2124
+upright at newly saved higher small rooftop HP68/154/8/Nuke1. This is
+new genuine automatic death recovery success at this checkpoint, not
+universal cure for R53's separate restore failure. Camera remained
+usable through movements/combat in this sampled run. Escape1103–1108
+normal menu; final display2127/2127, resource4743/4743 GL0/free567, no
+persisted abort. New higher rooftop master SHA256
+4f74b8adb06b99248b1f93c23c5f5e76d4d61fe430ca0dd7d378727c8d5a2607;
+separate actual metadata and cold restore to follow. Earlier pristine
+ventilation master remains. First part not yet completed.
