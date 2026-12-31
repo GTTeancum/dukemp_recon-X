@@ -406,3 +406,25 @@ pose, one distinct input, and multiple actual neutral frames before
 the next movement input. Pistol requires real release/repress cycles;
 do not infer automatic fire or invulnerability from crouch. No
 movement or game timing rules were changed.
+
+### Independent cold restoration of the later dark-roof save
+
+A fresh disposable copy of the previously validated R45 test HDD was
+booted through the original title and named profile. Ordinary Play
+restored slot1 (HP17/pistol18); the actual F9 prompt and second F9
+restored the later slot2, source existing-avatar attachment and ACK882.
+At actual completed submitted present3608 the source HUD was HP24,
+pistol77, Nuke1 and the avatar stood on the expected dark rooftop.
+This separately verifies durable cold restoration, not only same-run
+death recovery. Genuine Right+Ctrl then moved to the lower ledge
+(present3693), followed by further normal combat and multiple genuine
+death/restores (including ACK1005). No first-map exit was observed.
+The unchanged saved master remains separate from this disposable run.
+
+The canonical ordinary route for `e01p01_a01` has no required named
+objective and exits to `e01p01_a02` via the source map-change area.
+Map loading alone is not arrival acceptance: require actual source
+connection, avatar/camera, HUD and distinct normal input response;
+exact destination checkpoint identity remains independently required
+for the full campaign validator. Do not substitute a departure area
+name for the destination checkpoint or force its activation.
