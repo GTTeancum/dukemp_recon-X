@@ -29,3 +29,14 @@ Measure the actual kernel counter frequency/totals for ABBA order.
 Native execution and source application callback verification are
 still pending. No speed claim on Xbox; no normal game activation.
 Do not confuse numeric conversion parity with audible analog output.
+
+Actual detached native execution subsequently returned two identical
+144-byte terminal receipts: seq2/status1, 4,854,374 checks, hold0,
+all expected 2,786 cases/1,903,843 values/1,038,173 guards/2,786
+x87 checks, both profiles complete. Genuine kernel frequency 3,375,000
+Hz. The same ABBA counts per arm converted2,097,152 synthetic values.
+Profile0 scalar365651 ticks (108.34ms), packed331413 (98.20ms);
+profile1 scalar313528 (92.90ms), packed200354 (59.36ms).
+These are one emulator CPU experiment, not a full mixer, physical
+Xbox, audible output or frame-time measurement. Normal build remains
+unchanged; actual callback/device qualification is still required.

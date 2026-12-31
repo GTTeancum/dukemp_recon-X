@@ -41,3 +41,26 @@ This source is detached-only. Neither ordinary capture nor production
 game configuration contains an opt-in or new adapter. Keep existing
 production behavior unchanged until actual native RGB/owner parity
 and timing are proven.
+
+Actual detached native execution returned two identical304-byte
+terminal receipts, seq2/status1, 548 checks, hold0, GL error0,
+both close/present cycles complete. The initial predicted host
+check count484 was a bookkeeping error: each of32 transactions
+per cycle has five explicit checks plus one cycle check,
+so the original226 + 2*(32*5+1) = 548 actual assertions.
+Independent source-derived validation of the original terminal
+receipt and all other required fields passed, without changing
+the native fixture or relaxing RGB/owner/evidence requirements.
+
+Each arm actually performed32 captures and2048 rows. Explicit
+completion calls were2048 old versus32 new, with96 new owner
+snapshots. Exact additional RGB bytes1,572,864 compared equal,
+including original full-frame numeric oracle checks. Source
+row path and fixed-point sampling unchanged. Actual kernel QPC
+frequency3,375,000 Hz: cycle0 old564186 ticks (167.17ms),
+new513894 (152.26ms); cycle1 old569612 (168.77ms),
+new518732 (153.70ms). No extra physical allocation observed
+from each row-only path; full backing baseline and close unchanged
+in this tested shape. This is a detached emulator experiment,
+not normal game startup or physical hardware timing. Production
+wiring remains pending source-owned callback qualification.
