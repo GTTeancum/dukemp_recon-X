@@ -46,6 +46,9 @@ uint32_t port_xbox_gl1_free_pages()
     return port_xbox_gl1_query_free_pages(pages)?pages:0;
 }
 static uint32_t before_mode,after_mode,at_present;
+#if defined(DUKEMP_XBOX_MEMORY_CENSUS)
+#include "xbox_memory_census.inc"
+#endif
 static void publish(uint32_t status, GLenum error, const port_xbox_gl1_buffer_t *submitted,
                     const port_xbox_gl1_buffer_t *next,uint32_t before,uint32_t after)
 {
@@ -159,6 +162,9 @@ bool port_xbox_gl1_open(int width, int height)
     ++mode_opens;
     after_mode=port_xbox_gl1_free_pages();
     publish(2,GL_NO_ERROR,nullptr,&frame,0,0);
+#if defined(DUKEMP_XBOX_MEMORY_CENSUS)
+    sample_memory_census(presents,true);
+#endif
     return true;
 }
 
@@ -187,6 +193,9 @@ bool port_xbox_gl1_present(bool sync)
     }
     ++presents;
     publish(3,GL_NO_ERROR,&submitted,&next,before,after);
+#if defined(DUKEMP_XBOX_MEMORY_CENSUS)
+    sample_memory_census(presents,false);
+#endif
     return true;
 }
 
@@ -198,4 +207,7 @@ void port_xbox_gl1_close()
     port_xbox_frame_sync(0.0f, false);
     at_present=port_xbox_gl1_free_pages();
     publish(5,GL_NO_ERROR,nullptr,nullptr,0,0);
+#if defined(DUKEMP_XBOX_MEMORY_CENSUS)
+    sample_memory_census(presents,true);
+#endif
 }

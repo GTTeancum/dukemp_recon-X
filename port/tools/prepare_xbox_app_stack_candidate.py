@@ -10,6 +10,7 @@ if hashlib.sha256(src).hexdigest() not in {
     "044cdc4f58beeb3bc695dce8074c518a498977e88ffb6991907720a45a8cc75d",
     "0a1c7dfca7edb00c5d4b47c43278855f2a92893d298a17abcd356f5425b500d6",
     "c79678af651833b0a44841d598ea29060898fde2f1294379f530e4f57f0f68a0",
+    "0c88d3d9d3882cc0108ad3be94310d02665e8dc2073a58163abb0ab3d1b0bcd0",
 }:
     raise SystemExit("unexpected app mixer source")
 a=b"    return 256u<<10;\n}\n#else"

@@ -9,6 +9,12 @@
 #include "xbox_pbgl_dxt.h"
 #include "xbox_dxt_codec.h"
 #endif
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+#if !defined(DUKEMP_XBOX_DXT_TEXTURES)
+#error "opacity measurement requires actual DXT owner"
+#endif
+#include "xbox_dxt_opacity_math.h"
+#endif
 #if defined(DUKEMP_XBOX_COLOR_CARDINALITY)
 #include "xbox_gl1_color_cardinality.h"
 #endif
@@ -210,6 +216,9 @@ GLuint bound[4];
 struct texture_t { GLuint name; GLint internal; GLsizei base_width,base_height; bool expected_mips;
 #if defined(DUKEMP_XBOX_DXT_TEXTURES)
     bool dxt_eligible; uint8_t dxt_levels,dxt_mode;
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+    port_dxt_opacity_t opacity;
+#endif
 #endif
     texture_t *next; };
 texture_t *textures;
@@ -342,7 +351,11 @@ texture_t *record(GLuint id) {
         t = (texture_t *)malloc(sizeof(*t));
         if (!t) hold("texture metadata allocation");
 #if defined(DUKEMP_XBOX_DXT_TEXTURES)
-        *t = {id,0,0,0,false,false,0,0,textures};
+        *t = {id,0,0,0,false,false,0,0,
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+            {},
+#endif
+            textures};
 #else
         *t = {id, 0, 0, 0, false, textures};
 #endif
@@ -419,6 +432,9 @@ void dxt_publish(const texture_t&t,GLint level,GLint internal,GLsizei w,GLsizei 
     r.status=error?2u:1u;r.id=t.name;r.level=(uint32_t)level;r.width=(uint32_t)w;r.height=(uint32_t)h;r.logical=(uint32_t)internal;r.mode=mode;r.mips=q[4];r.bytes=q[3];r.total=q[5];r.blocks=blocks;r.allocations=dxt_allocations;r.uploads=dxt_uploads;r.updates=dxt_updates;r.free_before=before;r.free_after=port_xbox_gl1_free_pages();r.error=error;
     __atomic_store_n(&r.sequence,++dxt_sequence,__ATOMIC_RELEASE);
 }
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+#include "xbox_dxt_opacity_observer.inc"
+#endif
 #endif
 void convert_into(const pixel_plan_t &p,GLint internal,unsigned char *out,const unsigned char *data,size_t n) {
     port_xbox_gl1_convert_pixels({p.components,p.bgr,p.deep,p.rgba4,p.rgb5,internal==GL_RGB8},out,data,n);
@@ -659,6 +675,9 @@ void port_xbox_gl1_release_clients() {
     glFinish();
     drop_stage_after_finish();
     while (textures) forget(textures->name);
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+    opacity_invalidate();
+#endif
     port_xbox_gl1_reset_clients();
 }
 void port_xbox_gl1_vertex(GLint n, GLenum t, GLsizei s, const GLvoid *p) {
@@ -745,10 +764,19 @@ void port_xbox_gl1_delete(GLsizei n, const GLuint *names) {
     if (!n) return;
     glFinish(); checked("texture completion");
     glDeleteTextures(n,names); checked("texture deletion");
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+    bool changed=false;
+#endif
     for (GLsizei i=0; i<n; ++i) {
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+        const texture_t*t=find(names[i]);if(t&&t->dxt_mode)changed=true;
+#endif
         forget(names[i]);
         for (unsigned u=0;u<4;++u) if (bound[u]==names[i]) bound[u]=0;
     }
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+    if(changed)opacity_event(false);
+#endif
 }
 void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, GLsizei h,
                         GLint border, GLenum fmt, GLenum type, const GLvoid *data) {
@@ -784,8 +812,21 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
         dxt_context ctx={{p.components,p.bgr,internal==GL_RGB8,false},(const unsigned char*)data,(unsigned)w,(unsigned)h,(unsigned)w,(unsigned)h,0,0,mode,0,false};
         if(!error)error=duke_pbgl_dxt_upload((unsigned)level,(unsigned)w,(unsigned)h,dxt_encode,&ctx);
         if(!error)++dxt_uploads;end_texture(error,port_xbox_gl1_free_pages(),true);dxt_publish(*t,level,internal,w,h,(unsigned)mode,ctx.blocks,before,error);
-        if(error)hold("DXT texture upload/release");
-        port_xbox_gl1_note_texture(false);t->internal=internal;if(!level){t->base_width=w;t->base_height=h;}return;
+        if(error){
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+            t->opacity={};opacity_event(true);
+#endif
+            hold("DXT texture upload/release");
+        }
+        port_xbox_gl1_note_texture(false);t->internal=internal;if(!level){t->base_width=w;t->base_height=h;}
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+        if(mode==PORT_XBOX_DXT5){
+            bool had_complete=(t->opacity.known&port_dxt_opacity_complete)!=0;
+            opacity_note(*t,(unsigned)level,p,data,true);
+            if(!level||(!had_complete&&(t->opacity.known&port_dxt_opacity_complete)))opacity_event(false);
+        }else if(!level)opacity_event(false);
+#endif
+        return;
     }
 #endif
 #if defined(DUKEMP_XBOX_COLOR_CARDINALITY)
@@ -834,7 +875,17 @@ void port_xbox_gl1_subimage(GLenum target, GLint level, GLint x, GLint y, GLsize
         dxt_context ctx={{p.components,p.bgr,t->internal==GL_RGB8,false},(const unsigned char*)data,(unsigned)w,(unsigned)h,q[1],q[2],(unsigned)x,(unsigned)y,mode,0,true};
         error=duke_pbgl_dxt_update((unsigned)level,(unsigned)x,(unsigned)y,(unsigned)w,(unsigned)h,dxt_encode,&ctx);
         if(!error)++dxt_updates;end_texture(error,port_xbox_gl1_free_pages(),true);dxt_publish(*t,level,t->internal,w,h,(unsigned)mode,ctx.blocks,before,error);
-        if(error)hold("DXT subimage upload/release");port_xbox_gl1_note_texture(true);return;
+        if(error){
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+            t->opacity={};opacity_event(true);
+#endif
+            hold("DXT subimage upload/release");
+        }
+        port_xbox_gl1_note_texture(true);
+#if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
+        if(mode==PORT_XBOX_DXT5){opacity_note(*t,(unsigned)level,p,data,!x&&!y&&(unsigned)w==q[1]&&(unsigned)h==q[2]);opacity_event(false);}
+#endif
+        return;
     }
 #endif
     GLsizei mw=0,mh=0;

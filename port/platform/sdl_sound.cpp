@@ -15,6 +15,9 @@
 #if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE) && (!defined(DUKEMP_XBOX) || !defined(DUKEMP_XBOX_AUDIO_THREAD_TRACE))
 #error "stream source metadata requires native audio thread trace"
 #endif
+#if defined(DUKEMP_XBOX_AUDIO_DECODE_DEPTH) && (!defined(DUKEMP_XBOX) || !defined(DUKEMP_XBOX_AUDIO_THREAD_TRACE))
+#error "decode-depth metadata requires native audio thread trace"
+#endif
 
 struct ogg_t {
 	OggVorbis_File vf;
@@ -555,10 +558,17 @@ static void observe_audio_cache_split(bool force)
 }
 #if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
 #include "xbox_audio_stream_sources.inc"
-#define DUKE_CACHE_SPLIT(force) do { observe_audio_cache_split(force); observe_audio_stream_sources(force); } while(0)
+#define DUKE_STREAM_MEASURE(force) observe_audio_stream_sources(force)
 #else
-#define DUKE_CACHE_SPLIT(force) observe_audio_cache_split(force)
+#define DUKE_STREAM_MEASURE(force) ((void)0)
 #endif
+#if defined(DUKEMP_XBOX_AUDIO_DECODE_DEPTH)
+#include "xbox_audio_decode_depth.inc"
+#define DUKE_DECODE_DEPTH(force) observe_audio_decode_depth(force)
+#else
+#define DUKE_DECODE_DEPTH(force) ((void)0)
+#endif
+#define DUKE_CACHE_SPLIT(force) do { observe_audio_cache_split(force); DUKE_STREAM_MEASURE(force); DUKE_DECODE_DEPTH(force); } while(0)
 #else
 #define DUKE_CACHE_SPLIT(force) ((void)0)
 #endif

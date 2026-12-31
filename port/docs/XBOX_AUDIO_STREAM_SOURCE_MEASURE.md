@@ -88,3 +88,65 @@ and allocation history, so not attributable entirely to this change.
 Actual worker/mixer progress continued (1606 mix callbacks,
 1491 decode returns, queue655/654 no full waits). Further first-map and
 reattach verification pending; no audio audibility claim.
+
+R38-r1 later reached original first campaign map and sky805, but a distinct
+64×64 RGB8 compressed texture297 allocation failed GL1285 at zero physical
+pages before first-map control. Last actual display574/540 successful uploads,
+48 free physical pages; valid source metadata had nine shared effect voices,
+two original loop streams as private rings with196608 actual ring bytes,
+3264488 logical shared decoded bytes (ordinary effects), zero other shared
+decoded classes. The intro optimization worked but did not make every run
+stable; actual allocation-time pressure remained. The earlier R36/R37
+first-level control and firing proofs stand independently.
+
+## Separate optional decode-depth observation (no allocation change)
+
+Existing shared audio buffers allocate the complete declared capacity before
+incrementally decoding prefixes of up to PIECE frames. The actual count under
+the existing worker/mixer lock is a meaningful measure of how many bytes
+have been published; a future sparse stable virtual reservation could only
+be evaluated if actual unused prefix pages are significant. This observer
+reads metadata only, no samples, allocation, decoder operation or playback
+policy change. It validates shared start0, count within original room/frames,
+source kept accounting and encoded-vs-decoded-only membership. It counts a
+potential arithmetic page difference for eligible encoded buffers at least64KiB,
+rounding capacity and published prefix to pages plus one metadata page; this
+is NOT current physical memory accounting or an implementation of sparse
+audio. Opt-in `DUKEMP_XBOX_AUDIO_DECODE_DEPTH=1` requires original audio
+thread trace. Actual 104-byte independent receipt and existing 21 receipt
+roots, 12 source module/198 constructors and API identities preserved.
+Only actual platform sdl_sound.obj changed, mapped image1286→1288.
+Host numeric no-media smoke fixture O0/O2 with strict warnings and UBSan
+passed full/prefix/zero-prefix/partial/reference accounting, exact candidate
+pages, progressing completion and invalid bounds. R39 candidate XBE SHA256
+`e141cfb059b8731283c0755a67d51b30eca73791b53404196f18f56fbbf741ad`;
+actual ordinary run separately pending.
+
+R38-r2 repeated the intro qualification with actual loop ring131072 and
+same observed TV-stage 2008 free pages. The ordinary first campaign ACK780,
+HUD798, sky804 again advanced, but early actual BC3 texture300 128×128
+allocation failed GL1285 with 3 free pages (full chain6p, short3p),
+605 completed presentations. Latest pre-reset source metadata:
+ordinary effects2961896 shared decoded bytes, original loop rings196608,
+encoded loop owner bytes2556801, 10 real live voices, 5 shared playing
+and 2 ring playing, actual mixer4100 callbacks and decoder10546 returns,
+queue1262/1259 without full waits. Both R38 runs failed at initial
+first-map texture pressure, whereas earlier R36/37 achieved control.
+Differences include actual residency and audio owner class/timing;
+the 1MiB option remains a diagnostic (not a default or universal memory
+improvement). Keep the 4MiB baseline readily reproducible. The next
+depth observation measures potential allocation changes rather than
+assuming decoded capacity equals touched data.
+
+R39 actual metadata observation: intro startup briefly showed up to185
+arithmetically potential pages, but by original TV source669 the encoded
+899636 bytes were entirely decoded; later intro 2063554 full/prefix exactly,
+potential0. Actual first map reached source sky and early submitted
+frame540, then distinct BC3 RGBA8 texture352 128×128 failed at0 pages.
+Last actual valid prefix receipt: encoded shared2451284 logical,
+2422464 published prefix, six referenced sounds, one partial owner,
+potential6 pages (199 full /193 prefix+metadata). This is too small at
+the measured pressure frontier to warrant a new virtual audio allocation
+owner. No such allocation change was made. The 1MiB diagnostic again
+failed before control; R40 restores original 4MiB admission while retaining
+optional observation and adding separate texture opacity observation.
