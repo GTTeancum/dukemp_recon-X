@@ -65,3 +65,24 @@ counts [512,0,0,0], [0,512,0,0], [0,0,0,512], [206,153,0,153],
 [208,75,175,54]. Native execution remains pending. No game
 performance or default activation claim.
 `port/tests/xbox_frustum_native/build.sh NXDK LLVM_BIN NEW_OUT`.
+
+Actual detached native execution passed both identical536-byte
+terminal reads, seq2/status1/checks15476/hold0, all five independently
+expected oracle distributions, 3072 exact verifies per row,
+65536 calls per ABBA arm, exact positive counts and unchanged
+input bytes. QPC frequency3,375,000 Hz; equal-call two-arm totals:
+
+| profile | baseline ms | candidate ms | speedup |
+|---|---:|---:|---:|
+| all visible | 934.89 | 323.46 | 2.89x |
+| first plane rejects | 155.44 | 67.31 | 2.31x |
+| last plane rejects | 885.73 | 306.56 | 2.89x |
+| mixed, visible206 | 658.18 | 302.63 | 2.17x |
+| mixed, visible208 | 500.46 | 178.80 | 2.80x |
+
+These are native emulator timing of the two exact isolated source
+loops, not measured end-to-end FPS, physical Xbox latency or active
+ordinary frustum workload frequency. A separately isolated ordinary
+game link can now be prepared with only the relevant prism3d archive
+member replaced; keep the default OFF and qualify normal replay
+before any production use.
