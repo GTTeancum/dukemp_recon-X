@@ -1,0 +1,52 @@
+# Optional bounded overlap-safe shared copy
+
+The original platform adapter's shared cpu_memcpy calls the pinned
+PDCLib memmove, which copies bytes individually in either direction.
+This owner is used for ordinary engine copies, including shared
+geometry, model and resource buffers. Preserve the overlap-safe
+contract; do not replace with an unchecked memcpy or change other
+allocator/decoder ownership.
+
+The optional `DUKEMP_XBOX_CPU_COPY_BLOCKS=ON` is Xbox-only,
+core-only and default-OFF, scoped to p3shared/cpu_init. It selects
+backward order only for a higher overlapping destination using
+unsigned address difference, without end-address addition in the
+decision. Each complete 16- or 4-byte block snapshots its contents
+before any destination write, using constant-length byte-buffer
+copies. Tails are exact bytes, with no alignment or alias-cast
+assumption, no read outside valid extents, no SIMD or DF flags.
+It returns the original destination and handles identical pointers
+and zero size as before.
+
+Independent root host OFF/ON O0/O2/Os each passed 45,234,540 checks
+across94,852 lawful cases, including all valid small ranges,
+shifted overlap, separate exact independent allocations through
+1 MiB, full destination/source bytes and return identity. O2
+ASan/UBSan both passed the same counts (LeakSanitizer separately
+disabled because the environment cannot run its ptrace check).
+No volatile or MMIO use is asserted.
+
+Fresh root CMake OFF/ON each had100 compile command rows; the new
+definition applied only to cpu_init.cpp. Exact generated source
+SHA256 85c8fff9a5b3c2654adc0792ae4e84e4de047000c26e5a01a14457ba0033419c.
+Actual target -Os OFF9023B/ON9243B, .text2029→2277 (+248),
+same BSS and read-only data. OFF actual game archive code matches
+plus three terminal zero padding bytes, all other sections/flags
+and symbolic relocation offsets/types/targets match. ON preserves
+first2024 bytes of unrelated functions exactly, removes only
+old memmove import and its single relocation. Target assembly
+uses four 32-bit loads before four stores per complete block, with
+bounded scalar remainders, no helper calls/SIMD. No native timing
+or normal gameplay performance claim yet.
+
+Host reproduction from port:
+```sh
+{ printf '#include <stdint.h>\n#include <string.h>\n#include <stdio.h>\n#include <stdlib.h>\n'
+  sed -n '/^#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_CPU_COPY_BLOCKS) && DUKEMP_XBOX_CPU_COPY_BLOCKS$/,/^#endif$/p' functions/cpu.cpp
+  cat tests/xbox_cpu_copy_smoke.inc
+} > /tmp/cpu-copy-smoke.cpp
+for on in 0 1; do
+  clang++ -std=gnu++98 -O2 -fno-builtin -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_CPU_COPY_BLOCKS=$on /tmp/cpu-copy-smoke.cpp -o /tmp/cpu-copy-smoke
+  /tmp/cpu-copy-smoke
+done
+```

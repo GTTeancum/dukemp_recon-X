@@ -85,7 +85,46 @@ static void __fastcall rotate_all(matrix_t *m, const vec3_t &v)
 	mult_sparse_matrix(m, z, t);
 }
 
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_CPU_COPY_BLOCKS) && DUKEMP_XBOX_CPU_COPY_BLOCKS
+// Snapshot each bounded block before writing; the caller's two valid ranges
+// may overlap, and no alignment greater than a byte is required.
+template<unsigned N> static inline void cpu_copy_block(unsigned char *d,const unsigned char *s)
+{
+    unsigned char bytes[N];
+    __builtin_memcpy(bytes,s,N);
+    __builtin_memcpy(d,bytes,N);
+}
+static void *cpu_memcpy(void *d, const void *s, unsigned int size)
+{
+    if(!size||d==s)return d;
+    unsigned char *to=(unsigned char *)d;
+    const unsigned char *from=(const unsigned char *)s;
+    const uintptr_t dst=(uintptr_t)to,src=(uintptr_t)from;
+    // No end-address addition in the decision. Only a higher overlapping
+    // destination needs the backward order; disjoint ranges can go forward.
+    if(dst>src&&dst-src<size) {
+        to+=size;from+=size;
+        while(size>=16) {
+            to-=16;from-=16;cpu_copy_block<16>(to,from);size-=16;
+        }
+        while(size>=4) {
+            to-=4;from-=4;cpu_copy_block<4>(to,from);size-=4;
+        }
+        while(size){*--to=*--from;--size;}
+    } else {
+        while(size>=16) {
+            cpu_copy_block<16>(to,from);to+=16;from+=16;size-=16;
+        }
+        while(size>=4) {
+            cpu_copy_block<4>(to,from);to+=4;from+=4;size-=4;
+        }
+        while(size){*to++=*from++;--size;}
+    }
+    return d;
+}
+#else
 static void *cpu_memcpy(void *d, const void *s, unsigned int size) { return memmove(d, s, size); }
+#endif
 
 void p3d_init_cpu_trampoline(unsigned int flags, bool warn, bool force_default)
 {

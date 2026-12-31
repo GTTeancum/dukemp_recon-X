@@ -594,3 +594,11 @@ read in839 calls including EOF and actual clean file/volume closure.
 Both prior immutable masters were verified unchanged. This is an
 alternate route test, not a new map exit or loss of the later
 combat-cleared checkpoint. Fresh independent cold F9 replay underway.
+
+Actual independent R45 normal cold start and original two-step F9
+restored the separate graffiti-roof checkpoint (source ACK882,
+submitted1456, HP38/pistol135/Nuke1, same safe rooftop).
+Ordinary right movement to its edge and the first alternate high
+jump attempt landed on the lower billboard ledge again; no new
+map exit or save. The separate graffiti-roof and later cleared
+lower-ledge immutable masters are both retained for actual retry.
