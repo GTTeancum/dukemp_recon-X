@@ -150,3 +150,43 @@ the measured pressure frontier to warrant a new virtual audio allocation
 owner. No such allocation change was made. The 1MiB diagnostic again
 failed before control; R40 restores original 4MiB admission while retaining
 optional observation and adding separate texture opacity observation.
+
+## R59 repeated restore and isolated R60 1 MiB comparison
+
+R59-r3 ordinary cold A02 high roof (ACK953, frame988) then real F9
+confirmation and second F9 again from the safe roof reached ACK1164 and
+frame1520, same HP68/pistol154/pipe8/Nuke1. The normal same-map quickload
+worked, independent of combat. In the subsequent neutral window actual
+valid source-cache frame1501→1519 showed available pages1015→319, with
+unchanged source GPU backing2,617,344 and live195. Shared decoded audio
+accounting increased2,517,400→5,244,554 (ordinary effect class
+452,104→3,317,390; unreferenced138,132→0), while encoded copies remained
+3,314,700 and the sole shared explicit loop stayed1,927,164. These
+nearby samples are not atomic or disjoint physical accounting; the
+ordinary effect residency burst is strongly associated with pressure,
+not proven cause or leak. Later actual movement and combat reached the
+far side of the catwalk, then ordinary death triggered another restore.
+Last source1241 pigoid2 script, earlier in restore than R59-r2's
+first old-disconnect message; frame1806, free387, resources5235/5235 GL0,
+cache source frame1805 backing3,334,144, reclaim504/504, no stage/heap
+trim attempt and no persisted abort. Bounded host frame wait ended run.
+
+Same stable sole explicit loop candidate is1,927,164 shared decoded vs
+original65,536 ring, logical difference1,861,628 (not actual physical
+savings). R60 reuses the previously qualified 1MiB opt-in, no new
+policy or live migration. Two earlier R38 failures remain documented;
+this is a separate current-build test, not promotion. Exact current
+R59 argv59 source SHA7ebed2d5421d8deacbf34046baaa740b92659bb462b588e5e9c8419da5893edf;
+root and independent pinned compile OFF43107 bytes normalized
+973808a04b4792b9a2201900eb41fe14fc8629e50ad51872cdf08b4c7fc386d6
+matches actual retained object. ON42947 bytes normalized
+bf5b267819dc90b422276c0ad5483b3198f497f312b69ccb38328260b85e1092;
+only existing threshold option, equal global/import/private identities,
+31 COFF sections; only text changed, same relocation count. All 68
+other original link input rows verified, baseline map exact excluding
+timestamp, equal candidate public/private/constructor map identities,
+all 30 existing named receipts exact owner/range/initial bytes. XBE
+ebb6efaddfb4b7ebfc0e14783cf01187cb47779c20620d01a56c409cb70cd56a;
+ISO39fc1bc4473efab50b8a4fbaf57eb9d210ac5fa05637bf4b685c6909f85259a0;
+all 27 private disc identities except XBE unchanged. Actual ordinary
+trial uses the same pristine higher-roof save, no forced game state.
