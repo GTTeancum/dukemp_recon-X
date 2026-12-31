@@ -54,9 +54,10 @@ input events and actual visible game response constitute control evidence.
    name. Select a fresh short test name and accept through its visible UI.
    Original `save_map_state` logs a saving message *before* writing;
    dialog close or that message is not a successful durable save by itself.
-3. The original save owner writes `save/<name>.sav` under the writable
-   test home `E:\DukeMP-port`; map-state files may also appear under
-   `state/`. Independently verify the exact test save exists, nonzero,
+3. The original save owner writes `save/<name>.sav` through the original writable fallback VFS mount
+   (`$GAME/base/`). For the verified test profile the actual native path
+   is `E:\DukeMP-port\duke\base\save\my game.sav`; map-state files
+   may also appear under `state/`. Independently verify the exact test save exists, nonzero,
    stable size and last-write time, and record its SHA-256 for the private
    evidence. Do not parse, alter or distribute save bytes. If read-only
    file evidence is unavailable, hold rather than invent a save receipt.
@@ -115,3 +116,48 @@ cold resume are required. These are conservative evidence fields;
 no guessed state, unrelated inspection or save-byte modification.
 The expanded 31 synthetic validator and 13 generic collector tests
 passed; no synthetic fixture can satisfy real campaign acceptance.
+
+### R40 actual original named-save restore and resumed control
+
+2026-12-31 at approximately 00:32 ET, the exact same R40 game XBE
+(`cb01a395344388a36a0bd785f537f69b3a90c45e5b5ad150a9f86bcdd88b196f`)
+booted normally with a disposable copy of the original test save HDD.
+The independent earlier native file metadata probe measured 3,397,062
+bytes, exact EOF and SHA-256
+`914032973df0cbe942ad57b0d791a31ecac455eeb8ad92e1746821c67e3b3617`.
+The copied profile had only the original Game Options Demos Off setting
+(`g_demo=-1`) applied by a separate test utility to avoid the old menu
+attract demo's memory pressure. The original stock option defaults and
+game XBE were unchanged. The utility verified the actual config append
+and reopen; the original saved HDD was preserved. This is a configured
+profile restore test, not an unmodified same-disk clean-quit proof.
+
+Actual normal frontend: Main menu → Load Game → named My Game card
+(Episode 1 Part 1, no completed parts) → original episode selector
+→ PLAY (not REPLAY). The original source logs explicitly recorded:
+
+- 625: `load My Game 0 0 1` (Normal, no restart flag).
+- 634–635: allocation of `e01p01_a01`, `restoring from saved file`.
+- 708–709: `restored from saved file`, actual world allocated.
+- 731–733: local socket connected, attaching to existing avatar,
+  spawning camera and attaching client view.
+- 741–742: original HUD loaded; 747–750: actual sky allocated and
+  connection acknowledged.
+
+The actual submitted 640×480 frame at present 6676 (completed buffer
+receipt, not debug illustration) showed Duke at the saved rooftop pipe
+by the same wall, health 20 and pistol ammunition 36, matching the
+prior named save/post-save frame. The subsequent true USB HID Left hold
+450 ms produced a down/up pair (native keyboard counts 9/9→10/10, set-1
+release byte 203), and actual frame present 6741 showed Duke moving
+left on the same pipe with the same HUD counts. No scripted checkpoint,
+teleport, save-byte edit or manual later routine was used.
+
+**Qualified:** actual original named-slot restore, visible matching
+rooftop/HUD state, subsequent actual player control. **Held:** strict
+clean-quit/cold-HDD validator receipt, independent checkpoint/objective
+identity, and full campaign progress. The later attempted menu quit
+selected the New Game difficulty control instead; that later segment
+is not a clean quit or evidence of continuation. The prior saved
+HDD remains preserved. No screenshots, raw save contents or assets
+are part of the repository.
