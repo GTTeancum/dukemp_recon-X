@@ -659,3 +659,28 @@ an observed append-epoch regression. Keep numeric expectations and
 real completion semantics, classify the existing backend or fixture
 path before another separately qualified variant. No native epoch
 performance/production claim.
+
+### Independent corrective qualification (not a default change)
+
+The UV baseline white result identified a client-state handling defect
+in the pinned public backend: per-unit texture-coordinate client flags
+must remain independent of ordinary client flags and server texture
+state, including on repeated legal requests. The exact source-pinned
+`prepare_xbox_pbgl_client_state.py` separates those owners and makes
+unchanged requests no-ops, retaining the normal changed-only dirty
+updates. No original backend failure is rerun. UV GPU fixture now
+requires explicit corrected public client-state owner; original numeric
+pixel oracle is unchanged. Both corrected fixture arms link with all
+32 public API/state names exclusive to the corrected owner, 9 constant
+names and 15 imports identical to the pinned object. Actual corrected
+OFF must pass before the alias candidate is run; no production change.
+
+Append-epoch baseline partial result exposed a separate fixture-only
+coordinate error: the existing pixel readback is top-origin for one
+row, so the synthetic projection now explicitly matches that convention,
+using top-origin projection and row-dependent alternating colors in
+both geometry and independent oracle. This prevents a vertically
+mirrored color grid from passing. All required phase2 colors, exact
+stage and fence counts, and GPU ownership expectations remain unchanged.
+Rebuilt both fixture arms; actual corrected baseline/candidate results
+are separate from the prior partial pass.

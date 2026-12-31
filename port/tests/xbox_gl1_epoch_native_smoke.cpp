@@ -59,7 +59,7 @@ static bool open(){
  const unsigned char colors[8]={255,0,0,255,0,255,0,255};
  port_xbox_gl1_image(GL_TEXTURE_2D,0,GL_RGBA8,2,1,0,GL_RGBA,GL_UNSIGNED_BYTE,colors);
  if(!ck(owner.status==3&&owner.id==tex))return false;
- glViewport(0,0,640,480);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,640,0,480,-1,1);
+ glViewport(0,0,640,480);glMatrixMode(GL_PROJECTION);glLoadIdentity();glOrtho(0,640,480,0,-1,1);
  glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glDisable(GL_BLEND);
  glEnable(GL_TEXTURE_2D);glTexEnvi(GL_TEXTURE_ENV,GL_TEXTURE_ENV_MODE,GL_REPLACE);
  port_xbox_gl1_vertex(3,GL_FLOAT,sizeof(vertex_t),v[0].xyz);
@@ -85,14 +85,14 @@ static bool batch(unsigned count){
  clear();
  for(unsigned i=0;i<count;++i){
   identity();glTranslatef((float)(i%16u*40u+20u),(float)(i/16u*60u+30u),0);
-  triangle(0,0,0,10.0f+(float)(i%5u),(i&1u)?0.75f:0.25f);
+  triangle(0,0,0,10.0f+(float)(i%5u),((i+i/16u)&1u)?0.75f:0.25f);
   if(i&1u){GLushort ind[3]={0,1,2};port_xbox_gl1_elements(GL_TRIANGLES,3,GL_UNSIGNED_SHORT,ind);poison(ind,sizeof(ind));}
   else port_xbox_gl1_arrays(GL_TRIANGLES,0,3);
   poison(v,3*sizeof(vertex_t));
  }
  // Only now finish/read actual numeric values; none between queued draws.
  for(unsigned i=0;i<count;++i)
-  if(!color((int)(i%16u*40u+20u),(int)(i/16u*60u+30u),(i&1u)?green:red))return false;
+  if(!color((int)(i%16u*40u+20u),(int)(i/16u*60u+30u),((i+i/16u)&1u)?green:red))return false;
  return color(0,0,blue);
 }
 static bool close(){
