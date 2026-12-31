@@ -79,3 +79,24 @@ checks, 4 pairs/8 draws/24 exact RGB reads/2 rejects/6 immutable
 checks/4 x87 checks, actual one-page vertex allocation restored,
 4 presents and clean display close. No guest run yet. No new
 ordinary production selector or source workflow change.
+
+Both exact detached GPU arms now completed actual native PASS93 each,
+with independent stable duplicate192-byte terminal receipts (seq2,
+status1, hold0). OFF passed before ON was launched. Each performed
+4 pairs/8 actual draws/24 exact RGB readbacks, 2 ordinary metadata
+rejections, 6 immutable-input checks, 4 x87 checks, 4 presents and clean
+close. Colors were eight exact RGB triples: red/green/black twice,
+blue/green/black twice, repeated identically in the second pair group.
+OFF physical pages14531→14530→14531, ON14530→14529→14530; each one-page
+vertex owner was released. No actual game FPS or allocation gain claim.
+
+The actual R59 normal index C owner is byte-exact to this OFF object
+(normalized SHA0a90c3442646c2400d1c1a75562a3b791ed05c03ea01e904b42cbad13152655a).
+Candidate SHA281c11c7901e2074951555073011f450bc4f6fb4d023dc7554fb9345aef2758f
+adds only the private packed numeric span reducer; both checks, public
+and imported symbols, C++ scalar first scan, draw emission, original
+flushes and synchronization remain. The detached test uses a separate
+corrected client-state owner and ordinary display, whereas R59 has
+stock state plus qualified two-color and wrap owners. This is positive
+legal GPU parity only for the tested configuration, not independent
+qualification of the full normal combination. No production activation.
