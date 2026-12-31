@@ -96,3 +96,32 @@ fixture successfully; menu/attract-demo pressure remains distinct from
 file integrity and load behavior. Next separate allocator-threshold
 candidate is based on actual native A/B results, not a change to texture
 quality or to this optional trim owner.
+
+### R52 isolated ordinary R50 pressure-trim link
+
+Private retained R48 WC owner contained earlier direct-only trim
+branch. Replaced exactly its guarded block and inserted the exact
+already-published fresh DXT pressure call after the original stage
+retirement. All other retained source/diagnostic bytes unchanged;
+result source SHA256 f6ffa0850805e3902f7c907dd44a6dbb9f208fb5af43054dc3c31fcbeaf4af4e.
+Exact virtual-path OFF COFF replay byte-identical after timestamp
+normalization against actual R50 object. ON normalized SHA256
+fd821ed0eb47648cabdc7b7b1f0c546b93dd83185e5b48a19086398690b68689.
+Only new public definition is 60-byte heap trim receipt; existing
+locked dlmalloc_trim and footprint imports retained by established
+allocator owner; exactly three expected local symbols added. Original
+baseline map replay identical except timestamp. All other68-input
+snapshot identities unchanged, only link input56 changes. Generic
+strict equal-receipt-set audit correctly reports HOLD on the new
+receipt; it remains unchanged. Separate explicit additive receipt
+qualification verifies exactly23→24 named roots, all23 previous
+writable owners unchanged, same 12 module identities,198 constructor
+slots and all original dynamic export identities, same PE entry and
+independent constructor manifest; new exact ordinary writable60B
+receipt at VA0x46ca30 with expected initial bytes, owner
+xbox_pbgl_compat.obj. No omitted roots or other allowances.
+Private XBE572d82bd6262bd144c1668d07f48100ac1edecbb52f2df21138f7cc92cf511d0,
+ISO e109df495a5d68db6f6eb2586110f0b6adfab56b3d917f16fc4f46338fa705df;
+27 private source disc file identities, XBE alone differs. Actual
+ordinary run from a new preserved R50 crest save is underway;
+no trim gain claimed. Default OFF, no broad source reclaim change.

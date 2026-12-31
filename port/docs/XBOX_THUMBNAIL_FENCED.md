@@ -219,3 +219,14 @@ three strict cold candidates totaling16,384B physical, actual last
 standalone reclaim8192B increased free327→329. Existing R50 does not
 link the optional pre-existing heap pressure trim owner; its benefit
 in the observed new scene remains unmeasured. No quality reduction.
+
+A fresh R50 retry from intact first slope save reproduced actual A02
+ACK953/pose2340 HP47, real movement through both vents and stable crest
+2727. F5 source955–962 original BMP/four worlds and checkpoint marker,
+submitted2861 PROGRESS SAVED, HP47/pistol124/pipe9/Nuke1; Escape963–968
+original menu capture/transition. Stopped guest and isolated preserved
+crest master SHA256 c2d3c08ca08bc7d9cb326969a3c19f523762cfc6035de9125d85757e84d62374.
+Independent readonly cold metadata fixture on a disposable copy
+PASS266,3568171B/873 actual reads, new SHA256
+0f61494f275c2de94b88f7d98a9eb522910831cbc0debc39d6119c2dd43a810e,
+FILETIME134431912040000000. Actual crest cold replay remains pending.
