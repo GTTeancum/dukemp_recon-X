@@ -28,6 +28,26 @@ typedef unsigned int skmod_control_t;
 #include "decal_file.h"
 #include "port.h"
 #include "controls.h"
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_CHECK_STORAGE)
+#include "xbox_lazy_check_storage.h"
+template<class T> static T &lazy_check_storage(T *&owner)
+{
+    T *p=port_xbox_lazy_check_storage(owner,calloc);
+    if(!p){error("<port> check storage allocation failed");abort();}
+    return *p;
+}
+enum { xbox_check_decal_arrays=72*DECAL_POINT_BYTES,
+       xbox_check_decal_file=sizeof(decal_shard_file_t)+xbox_check_decal_arrays };
+union xbox_check_decal_block {
+    decal_shard_t shard;
+    char bytes[sizeof(decal_shard_t)+xbox_check_decal_arrays];
+    double align;
+};
+struct xbox_check_decal_storage {
+    char arrays[xbox_check_decal_arrays],file[xbox_check_decal_file],again[xbox_check_decal_file];
+    xbox_check_decal_block m,old;
+};
+#endif
 
 void port_touch(const port_event_t &p);  // touch.cpp
 void port_touch_frame();
@@ -105,12 +125,21 @@ static void check_touch()
 static void check_decals()
 {
 	enum { POINTS = 72, ARRAYS = POINTS * DECAL_POINT_BYTES, FILE_SIZE = sizeof(decal_shard_file_t) + ARRAYS, LOST = sizeof(decal_shard_t) - sizeof(decal_shard_file_t) };
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_CHECK_STORAGE)
+    static xbox_check_decal_storage *storage;
+#else
 	static char arrays[ARRAYS], file[FILE_SIZE], again[FILE_SIZE];
 	static union { decal_shard_t shard; char bytes[sizeof(decal_shard_t) + ARRAYS]; double align; } m, old;
+#endif
 	const float radius = 2.5f;
 	FILE *out = fopen("decals.out", "wb");
 	if (!out)
 		return;
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_CHECK_STORAGE)
+    xbox_check_decal_storage &owned=lazy_check_storage(storage);
+    char (&arrays)[ARRAYS]=owned.arrays;char (&file)[FILE_SIZE]=owned.file;char (&again)[FILE_SIZE]=owned.again;
+    xbox_check_decal_block &m=owned.m,&old=owned.old;
+#endif
 	for (int i = 0; i < ARRAYS; i++)
 		arrays[i] = (char)(i * 7 + 1);
 	const unsigned int head[9] = { 0x01b2c3d4, 0x01b2c734, 0x01b2c974, 0x01b2ca94, 6, 12, 0x01a00000, 0x40200000, 0xcccccc01 };  // as Visual C++ leaves it: pointers, 2.5f, a byte and filling
@@ -133,7 +162,11 @@ static void check_decals()
 
 void port_check()
 {
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_CHECK_STORAGE)
+    typedef unsigned char check_buffer_t[65536];static check_buffer_t *storage;check_buffer_t &buf=lazy_check_storage(storage);
+#else
 	static unsigned char buf[65536];
+#endif
 	char name[512];
 	FILE *in = fopen("portcheck.in", "rb"), *out = fopen("portcheck.out", "wb");
 
@@ -291,7 +324,11 @@ static void state_line(const entity_t *e, const char *kind, const float *v, bool
 static void state()
 {
 	static double last;
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_CHECK_STORAGE)
+    typedef unsigned int state_buffers_t[2][8192];static state_buffers_t *storage;
+#else
 	static unsigned int seen[8192], thought[8192];
+#endif
 	int count = 0;
 	double time = sys_get_time();
 	entity_t *e;
@@ -303,6 +340,9 @@ static void state()
 	object_e *view = wm_get_object(0);  // none in the menu and while a level loads
 	if (!view)
 		return;
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_CHECK_STORAGE)
+    state_buffers_t &owned=lazy_check_storage(storage);unsigned int (&seen)[8192]=owned[0];unsigned int (&thought)[8192]=owned[1];
+#endif
 	spawn_search("s=%d", view->server->sid);
 	while ((e = spawn_search_get()) != 0) {
 		if (!(e->type & 1) || !e->get_classname())
