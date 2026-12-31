@@ -616,3 +616,25 @@ and four new read-only diagnostic literals only. Missing required
 owner flags reject at compile time. Actual native queued pixel A/B,
 release/reopen and matched throughput qualification are still required;
 no production activation, native speed gain or campaign claim.
+
+### Detached UV GPU A/B gate: baseline held (Dec 31)
+
+The synthetic `build_xbox_gl1_uv_gpu_smoke.sh` builds distinct
+OFF/ON fixtures against pinned native indexed/texture owners. Both
+linked and verified exact original 23 texture and 10 array exports
+plus scoped fixture owner queries/range export. Neither uses game
+assets. OFF XBE abe50d0a3d565c07746c9f521be45dec9a1554cc24e53dcaafe44d925e302036;
+ON XBE ed4bcd2b1863a8ca7fa74ae72c86b7f285c166828f14ec0677e70fa140588fca.
+
+Actual OFF native terminal receipt duplicated exactly (2828 bytes,
+seq2/status2, checks1575/hold1576). Four actual original synthetic
+texture readbacks passed, 1539 packed attribute comparisons/14,364
+bytes passed, independently calculated stage request14,384 equals
+actual, and physical16,384 bytes with actual four-page decline.
+Original active unit3/client unit2 retained. The FIRST actual numeric
+RGB sample was white `0xffffff` rather than expected red `0x0000ff`.
+No complete row, no present or completed lifecycle is claimed. This
+is the unchanged baseline, not an observed alias candidate failure.
+ON was not run. Investigate the baseline synthetic texture-combine /
+state path without weakening numeric expectations or enabling the
+candidate; no native parity or retail savings claim.
