@@ -46,3 +46,32 @@ for on in 0 1; do
   /tmp/rgb-stream-smoke
 done
 ```
+
+## Isolated normal-campaign candidate R47
+
+A private ordinary R45 link replay reproduced the exact original map
+except the timestamp. Candidate R47 replaces only the single
+071_rgb_stream.cpp.obj member in the existing p3shared archive;
+all96 ordered member names retained, other95 member bytes exact,
+original member6367 bytes to candidate2766. All other66 original
+link inputs plus the two qualified USB owners remain pinned; no
+other compile setting or current production default modified.
+Only the old compiler vector literal was removed and two compiler
+scalar literals added in that same member. All unrelated public
+and private map identities, constructor layout, exact module/
+dynamic-symbol table and named receipt roots were preserved:
+12 modules, 198 constructors, 3111 dynamic identities, 23 receipt
+roots. Static link diagnostic passed. Estimated mapped pages1288→1287
+from the PE layout, not a measurement of actual free Xbox pages.
+
+The actual private XBE SHA256
+497a8e51320cde6635f7bc03ab2207eb05d94c6a176baf50af6af5f0a788351f,
+normal disc ISO SHA256
+de9d91ec37e00f8ee6938acf0c8d8ca0a5e86d9eb590c6fa4c30adc5e4838654.
+All27 original private disc files identical except that XBE, using
+the already supplied original game data privately. No new asset,
+renderer state, audio, input, physics or camera modification and
+no R46 append epoch enabled. Ordinary cold campaign replay with
+a separate copy of the latest verified combat-cleared saved master
+is the next qualification; no claim of frame-time improvement or
+production parity from linking alone.

@@ -79,3 +79,21 @@ confirm exact posts/waits and real HAL/driver open/close ownership.
 This would qualify emulated analog lifecycle, not a physical DAC
 waveform or audible game content. All four XBE/ISO artifacts are private
 builds only; no native execution yet and no production opt-in wiring.
+
+The actual native CPU callback OFF and ON fixtures have now run
+serially. Both original application callback arms independently
+passed two identical192-byte terminal reads (seq2/status1,
+checks5,hold0,selector21/0) and matching two identical128-byte mix
+thread terminal reads. Each has two actual worker stack rows,
+256/128 KiB, checks1345 per row, 40 entered/returned callback
+calls, 40960 frames, 81920 exact S16 comparisons, 40 publish
+posts, genuine 64/32 physical pages restored after join. Terminal
+mix phase7, 80 entered/returned, 160 block starts/returns,
+81920 frames, 80 publish posts. Initial OFF host-reader validity
+was false solely due to an incorrect expected magic word for
+the existing mix receipt; independent source-derived verification
+of both unmodified stable native receipts and all other fields
+passed. ON used the exact original mix magic and passed directly.
+No sound device was opened by either fixture. Actual analog HDTV
+device OFF/ON lifecycle tests are next, still no audible waveform
+or physical hardware claim.
