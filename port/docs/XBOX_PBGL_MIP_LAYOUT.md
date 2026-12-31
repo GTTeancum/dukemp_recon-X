@@ -156,3 +156,16 @@ compact XBE3fad828a2f91a7c4945473ce5783ed52048ab2f9a3ad13addcd1f4844ab1ea5f,
 ISOb65669b9bb58512115076e7fd14a6d5f8db0b8570207446e7e0fa69353f1407f.
 Actual current corrected compressed OFF qualification in progress,
 compact BC test remains pending. No ordinary compact activation yet.
+
+Actual current fenced corrected BC baseline and compact both PASS330.
+Both 92-byte receipts are byte-identical to one another and prior
+approved synthetic fixture; SHA256
+554b32ef0d12d46157e590bb0878f2a212ba907ade2d75d70faf2b6c21128ea9.
+112 actual framebuffer RGB comparisons, maximum difference0;
+16401 encoded/upload blocks, four mips, two updates, eight deletes,
+zero GL errors; actual direct backing1,048,576B vs BC3 262,144B,
+free14554→14298 and14490→14554. Actual texture owner map adds exactly
+two private functions (`_duke_tex_mip`, `_duke_mip_layout`) and removes
+none. With matched direct PASS58146 and measured48-page net headroom,
+this qualifies the detached compact owner for a separate normal
+opt-in trial, not default activation or whole-game completion.
