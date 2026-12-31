@@ -61,6 +61,19 @@ if [[ -n "${DUKEMP_XBOX_USB_KEYBOARD:-}" ]]; then
     hid_flag="-DDUKEMP_XBOX_USB_KEYBOARD=1"
     hid_make="NXDK_USB_ENABLE_HID = y"
 fi
+# Independent qualified USB HID scheduling owner; original SDK is default.
+usb_interval_owners=""
+if [[ -n "${DUKEMP_XBOX_USB_STABLE_POLL:-}" ]]; then
+    [[ "$DUKEMP_XBOX_USB_STABLE_POLL" == 1 && "${DUKEMP_XBOX_USB_KEYBOARD:-}" == 1 ]] || { echo "stable USB poll requires native keyboard opt-in" >&2; exit 2; }
+    python3 -I "$R/tools/prepare_xbox_usb_interval.py" "$NXDK_DIR" "$R/platform/xbox_usb_interval.h" "$O/usb_interval"
+    printf '%s  %s\n' '7d6300cefef7b23b0d6dec44c6156f81fbeb6969e0f2d19d5933241deab50a57' "$O/usb_interval/hid_core.c" | sha256sum -c -
+    printf '%s  %s\n' '69355d1fb0dbdab3c397c73f50436d4aedcc36a304bb807166ebee4f3b2dc8ad' "$O/usb_interval/ohci.c" | sha256sum -c -
+    usb="$NXDK_DIR/lib/usb/libusbohci"
+    usbx="$NXDK_DIR/lib/usb/libusbohci_xbox"
+    nxdk-cc -std=gnu11 -O2 -fno-addrsig -I"$usb/inc" -I"$usbx" '-DUSBH_USE_EXTERNAL_CONFIG="usbh_config_xbox.h"' -c -o "$O/src/xbox_hid_interval.obj" "$O/usb_interval/hid_core.c"
+    nxdk-cc -std=gnu11 -O2 -fno-addrsig -I"$usb/inc" -I"$usbx" '-DUSBH_USE_EXTERNAL_CONFIG="usbh_config_xbox.h"' -c -o "$O/src/xbox_ohci_interval.obj" "$O/usb_interval/ohci.c"
+    usb_interval_owners="$O/src/xbox_hid_interval.obj $O/src/xbox_ohci_interval.obj"
+fi
 audio_trace_flag=""
 if [[ -n "${DUKEMP_XBOX_AUDIO_QUEUE_TRACE:-}" ]]; then
     [[ "$DUKEMP_XBOX_AUDIO_QUEUE_TRACE" == 1 ]] || { echo "invalid audio queue trace" >&2; exit 2; }
@@ -299,7 +312,7 @@ CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $allocator_thresho
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $native_atomic_owner $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $native_atomic_owner $usb_interval_owners $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)
@@ -311,6 +324,9 @@ if [[ -n "$native_atomic_owner" ]]; then
     python3 -I "$R/tools/prepare_xbox_sdl_atomic_owner.py" --map "$O/main.map"
 fi
 python3 -I "$R/tools/prepare_xbox_allocator.py" --map "$O/main.map"
+if [[ -n "$usb_interval_owners" ]]; then
+    python3 -I "$R/tools/verify_xbox_usb_interval_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR" "$O"
+fi
 if [[ "$pbgl_cache_mode" == 1 ]]; then
     python3 -I "$R/tools/verify_xbox_pbgl_cache_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map" "${slab_verify[@]}"
 else

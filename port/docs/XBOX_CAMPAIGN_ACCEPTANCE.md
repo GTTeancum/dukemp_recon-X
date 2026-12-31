@@ -46,7 +46,7 @@ input transport and hashed receipt artifacts, event/observation order,
 objective counts, every playable map including the final map,
 genuine linked save/reload and credits/menu return. It is a validator
 of recorded evidence integrity, not a source of gameplay evidence.
-44 structural synthetic tests pass; the explicit fixture mode can
+52 structural synthetic tests pass; the explicit fixture mode can
 never register a completed campaign. The bounded ordinary save name
 predicate accepts internal ASCII spaces, including the original
 My Game slot, but rejects path separators, control characters, leading/
@@ -92,3 +92,22 @@ the same map cannot substitute. Arrival input cannot be reused to
 complete the next route row. Final credits require the original menu
 return, not another destination. Both synthetic cold-resume segments and
 all 80 route rows retain fixture shape, never campaign acceptance.
+
+Original quicksave can create a new checkpoint in its deferred screenshot
+callback; the exact pre/post settled state must still match health,
+ammunition, objectives and route identity. If only checkpoint identity
+changes, require a separate hashed source-checkpoint-transition receipt
+bound to the same run, HDD, save ID, ordinal/map, actual input sequence,
+exact pre/post observations, and both state and source receipt hashes,
+plus actual source creation confirmation. The unchanged case must not
+claim any such transition. Cold resume must match the exact post-save
+checkpoint, not the earlier checkpoint. These additional eight
+structural tests do not supply an actual source observation.
+
+The original game maintains two separate state slots in the same named
+save: menu Play reads normal progress (slot 1); ordinary quicksave of an
+existing name records slot 2. The card image is shared. After a cold
+normal Play, use the real F9 confirmation to restore the saved slot 2
+checkpoint, and verify actual source route, the expected state, and
+distinct control. A same-file digest, updated screenshot, or successful
+ordinary Play is not proof of restoring the intended quicksave.

@@ -42,3 +42,47 @@ This proves retained descriptor change across restart, not an observed
 polling latency or failure of ordinary in-game controls. No wrap probe.
 A candidate to retain the first-start intended schedule separately from
 the descriptor is pending independent qualification.
+
+## Optional detached interval ownership candidate
+
+The candidate keeps the descriptor immutable. The existing zeroed UTR
+interval carries the intended HID-read schedule, and the OHCI interrupt
+transfer lookup and its copied ED interval use the effective value at
+the original guarded lookup location. Repeated completion/resubmission
+uses the same UTR. Other USB owners retain descriptor scheduling when
+their UTR has no override. The existing stop/retire path is unchanged.
+Saturation at the maximum stored ED interval preserves the ordinary
+capped scheduling tree for large descriptor values rather than wrapping.
+No physical polling interval or untested unusual-device compatibility
+is claimed. No production SDK or game source file is modified.
+
+The bounded pure scheduling policy tests: actual root O0/O2 UBSan
+9,724 checks each for every descriptor byte, repeated read interval,
+first-start parity for ordinary positive descriptors, independent
+rounded/capped tree, and valid/invalid override controls. Exact generated
+public SDK copies were compiled, all 18 mapped public definitions have
+their expected single owners, imports and global constants match the
+current pinned SDK. The corrected guarded lookup version is the only
+one intended for runtime qualification; the earlier isolated compile
+with the lookup calculation too early was never run.
+
+    sh port/tests/build_xbox_usb_keyboard_stable_poll.sh NXDK LLVM_BIN NEW_OUT
+
+Linked corrected fixture XBE:
+ed698cd41dfedb864942c5421e6c9edbfe38439e5e924e95b4b3cac10938e568.
+Actual native Xemu PASS24: two identical 528-byte terminal receipts, status1/hold0, cycle4/phase4. All four rows same UID926, VID1575 PID1, endpoint129, descriptor10 at every step; real UTR20/ED20 both before and after reports, slot and pipe lifecycle0/1/1/0, actual start/stop zero; distinct a/b/c/d down/up exactly1 each. Independent ordinary keyboard receipt reports8, down4/up4, zero drops/malformed, attached0. This proves the detached corrected scheduling-owner lifecycle, not physical cadence or normal game use. The 528-byte stable-poll receipt retains
+the original 20 fields per row and adds ten known active owner
+interval/pipe fields. Four same-keyboard cycles are required, distinct
+real a/b/c/d down/up delivered only in phase2. Original descriptor
+should stay10 before/attached/report/after, UTR/ED intended20 before and
+after report; slot and pipe counts 0/1/1/0, start and stop return0 and
+no duplicate or stale key edges. Native acceptance separate from
+shipping production link.
+
+Optional normal link wiring is now available only when BOTH
+DUKEMP_XBOX_USB_KEYBOARD=1 and DUKEMP_XBOX_USB_STABLE_POLL=1 are explicitly
+selected. Otherwise existing SDK link owners are unchanged; unsupported
+option values fail closed. Shared exact owner verifier independently
+passed the detached native candidate map. Actual normal game link and
+input-context restart qualification remain pending; no shipping default
+changed and no test hooks added to game input source.

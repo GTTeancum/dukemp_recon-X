@@ -334,6 +334,35 @@ returned actual PASS266; 3,416,646 bytes read, 836 read calls including
 EOF, two equal 132-byte terminal receipts, stable same-handle metadata
 and proper handle/owned-volume close. The retained test HDD is preserved.
 A genuine subsequent jump and climb reached the next roof and picked
-up a Nuke, but the original game did not permit saving during combat;
+up a Nuke, but during the observed combat attempt no durable new save was confirmed; original state/input gates can reject save, but no blanket combat ban is established;
 death restored the earlier tower state. No durable post-Nuke state or
 first-map exit is claimed.
+
+
+A later independent cold boot from a byte-equal copy displayed the new
+tower thumbnail and ordinary Play restored the earlier HP17/pistol18.
+Original source explains the two save slots: game_state.h SAVE_SLOT1=2,
+SAVE_SLOT2=4; save_progress(force) selects picture+slot2 for F5, and
+ordinary Play selects picture+slot1, while quick load selects
+picture+slot2. Real F9 prompted Load Last Saved Point; real second F9
+confirmed, then original map/sky restore and actual ACK882. Intermediate source serials749–752 were not captured, so no direct q-command receipt is claimed. Native
+submitted frame3663 showed the original tower and HP24/pistol64,
+matching the independently preserved quicksave state. Distinct Up and
+jump input afterward produced actual animation/movement; no exact
+frame/velocity parity at a transient ladder pose is presumed. Strict
+full-campaign clean-quit and source checkpoint receipt gates remain
+separate.
+
+
+After the cold F9 tower restore, genuine jump and climbing reached the
+upper roof, source F5 serials885–889 saved the safe roof. Actual right
+movement collected the Nuke while still standing on the upper rooftop,
+HP24, pistol64, Nuke1 (present4123). Genuine F5 serials891–895 then
+completed original screenshot and map/sky writes. After host stop a
+separate disposable metadata probe of the exact named slot returned
+actual PASS266, two identical 132-byte terminal records, 3,416,646
+bytes read, 836 read calls including EOF, same handle metadata, actual
+close and owned-volume unmount. File size matches the earlier tower
+save, but bytes and last-write metadata changed. The newest test HDD
+is preserved separately. Actual cold restoration of this new Nuke slot
+and first-map exit remain pending.

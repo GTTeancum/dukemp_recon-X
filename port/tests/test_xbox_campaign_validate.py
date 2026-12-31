@@ -208,6 +208,83 @@ class CampaignValidatorTest(unittest.TestCase):
     def test_same_hdd_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='run' and x.get('previous_save_id')).update(hdd_id='other-fixture-disk'))
     def test_hdd_digest_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='run' and x.get('previous_save_id'))['cold_start'].update(hdd_sha256='f'*64))
     def test_active_save_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='save').update(ordinal=1))
+    def fixture_checkpoint_change(self,r,n):
+        s=next(x for x in r if x['type']=='save' and x['ordinal']==n)
+        l=next(x for x in r if x['type']=='load' and x['save_id']==s['id'])
+        before=next(x for x in r if x.get('id')==s['state_before'])
+        after=next(x for x in r if x.get('id')==s['observation'])
+        resumed=next(x for x in r if x.get('id')==l['observation'])
+        old=before['source']['storage_state']['checkpoint']
+        new='fixture-generated-checkpoint-'+str(n)
+        for o in (after,resumed):
+            o['source']['storage_state']['checkpoint']=new
+            o['state_receipt']=self.jfile(o['id']+'-changed-state.json',{'fixture':True,'state':o['source']['storage_state']})
+        d={'kind':'source-checkpoint-transition','run_id':s['run_id'],'hdd_id':self.hdd,'save_id':s['id'],
+           'ordinal':n,'map':after['map'],'input_seq':s['input_seq'],'before_observation':before['id'],
+           'after_observation':after['id'],'before_checkpoint':old,'after_checkpoint':new,
+           'before_state_sha256':before['state_receipt']['sha256'],'after_state_sha256':after['state_receipt']['sha256'],
+           'before_source_sha256':before['source_receipt']['sha256'],'after_source_sha256':after['source_receipt']['sha256'],
+           'source_checkpoint_created':True}
+        s['checkpoint_transition_receipt']=self.jfile(s['id']+'-checkpoint-transition.json',d)
+        return s,before,after,resumed,d
+    def test_generated_checkpoint_roundtrip(self):
+        r=copy.deepcopy(self.records)
+        self.fixture_checkpoint_change(r,2)
+        v=self.verify(r);self.assertTrue(v['complete_shape']);self.assertFalse(v['accepted'])
+        self.assertEqual(v['verified_resumes'],2)
+    def test_unchanged_checkpoint_without_transition_receipt(self):
+        self.assertTrue(all('checkpoint_transition_receipt' not in x for x in self.records if x['type']=='save'))
+        v=self.verify();self.assertTrue(v['complete_shape']);self.assertFalse(v['accepted'])
+    def test_generated_checkpoint_requires_separate_receipt(self):
+        def missing(r):
+            s,*_=self.fixture_checkpoint_change(r,2);s.pop('checkpoint_transition_receipt')
+        self.rejects(missing)
+        def reused(r):
+            s,before,*_=self.fixture_checkpoint_change(r,2);s['checkpoint_transition_receipt']=before['state_receipt']
+        self.rejects(reused)
+    def test_checkpoint_transition_exact_binding(self):
+        for key,val in [('kind','not-a-transition'),('run_id','stale-run'),('hdd_id','stale-disk'),
+                        ('save_id','other-save'),('ordinal',3),('map','e01_sky'),('input_seq',0),
+                        ('before_observation','stale'),('after_observation','stale'),
+                        ('before_checkpoint','stale'),('after_checkpoint','wrong'),
+                        ('before_state_sha256','f'*64),('after_state_sha256','f'*64),
+                        ('before_source_sha256','f'*64),('after_source_sha256','f'*64),
+                        ('source_checkpoint_created',False)]:
+            with self.subTest(key=key):
+                def wrong(r):
+                    s,_,_,_,d=self.fixture_checkpoint_change(r,2);d[key]=val
+                    s['checkpoint_transition_receipt']=self.jfile(s['id']+'-wrong-transition.json',d)
+                self.rejects(wrong)
+    def test_stale_checkpoint_transition_not_reusable(self):
+        def stale(r):
+            s,*_=self.fixture_checkpoint_change(r,2)
+            n=next(x['ordinal'] for x in r if x['type']=='save' and x['ordinal']!=2)
+            other,*_=self.fixture_checkpoint_change(r,n);other['checkpoint_transition_receipt']=s['checkpoint_transition_receipt']
+        self.rejects(stale)
+    def test_checkpoint_change_keeps_other_save_state_exact(self):
+        for key,val in [('health',72),('ammo',{'fixture-slot':41}),('objectives',{'fixture-objective':0})]:
+            with self.subTest(key=key):
+                def wrong(r):
+                    s,_,after,resumed,d=self.fixture_checkpoint_change(r,2)
+                    for o in (after,resumed):
+                        o['source']['storage_state'][key]=val
+                        o['state_receipt']=self.jfile(o['id']+'-wrong-counters.json',{'fixture':True,'state':o['source']['storage_state']})
+                    d['after_state_sha256']=after['state_receipt']['sha256']
+                    s['checkpoint_transition_receipt']=self.jfile(s['id']+'-changed-counters.json',d)
+                self.rejects(wrong)
+    def test_resume_must_match_new_saved_checkpoint(self):
+        def old(r):
+            _,before,_,resumed,_=self.fixture_checkpoint_change(r,2)
+            resumed['source']['storage_state']['checkpoint']=before['source']['storage_state']['checkpoint']
+            resumed['state_receipt']=self.jfile(resumed['id']+'-old-checkpoint.json',{'fixture':True,'state':resumed['source']['storage_state']})
+        self.rejects(old)
+    def test_unchanged_checkpoint_cannot_claim_change_receipt(self):
+        def unexpected(r):
+            s,*_=self.fixture_checkpoint_change(r,2)
+            other=next(x for x in r if x['type']=='save' and x['ordinal']!=2)
+            other['checkpoint_transition_receipt']=s['checkpoint_transition_receipt']
+        self.rejects(unexpected)
+
     def test_save_metadata_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='save').pop('save_metadata_receipt'))
     def test_save_nonempty_required(self):self.rejects(lambda r:next(x for x in r if x['type']=='save').update(save_size=0))
     def test_resume_state_required(self):self.rejects(lambda r:next(x for x in r if x.get('phase')=='resume')['source'].pop('storage_state'))

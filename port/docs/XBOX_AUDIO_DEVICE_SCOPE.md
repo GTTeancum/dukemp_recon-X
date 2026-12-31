@@ -452,3 +452,29 @@ not a game/driver signal or silence measurement. No alternative route
 was attempted around the denial. Actual previously verified analog
 driver callback cadence and device lifecycle remain valid; rendered
 signal and hardware output are separately unverified.
+
+## Actual empty application lifecycle A/B repeat
+
+The detached unchanged application mixer/worker and actual baseline
+analog SDL/HAL owner were linked with test-local named metadata only.
+No source voices, media, or decode inputs were provided. The independent
+fixture tests two opens/closes, invalid rate, redundant open/close,
+actual empty app mixing, worker wake/join and actual device buffer/
+semaphore ownership. Build via
+`sh port/tests/build_xbox_empty_audio_lifecycle.sh NXDK XIPH_PARENT LLVM_BIN BASELINE_XIPH_LIB NEW_OUT`.
+The unchanged baseline Xiph library is a link dependency only.
+Native XBE SHA256 61e547d0e102afee08e5daf0ebebe36453538ba1d0c5c4223680c62b59be2901.
+Actual linked exclusive allocator, native atomics, HAL6, SDL audio30 and
+named fixture/mixer/worker/device owners.
+
+Actual native Xemu terminal status1, sequence226, two stable 2,676-byte
+named receipt reads and independent duplicate 128-byte device receipt.
+Both cycles passed all eight checks: exactly32 app callbacks and 32,768
+frames per cycle, zero nonzero samples as expected for empty voices,
+34 actual posts and 33 returned successful waits per cycle; actual mixer
+and worker joined, both 256KiB stacks verified, 32/31 worker idle
+iterations, no decoding or cache ownership. Each cycle released both
+real buffers and semaphore, quit the audio subsystem, then redundant
+close left all counters unchanged. Real available pages before/after/
+idle 15,940 for both cycles. This is scoped media-free app resource
+lifecycle proof, not rendered output, decoded content or full-game quit.

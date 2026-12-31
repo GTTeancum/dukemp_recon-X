@@ -201,7 +201,27 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
                 and max(last_used, o0['input_seq_end']) < seq <= o['input_seq_end']
                 and seq not in storage_inputs and o['source'].get('save_ok') is True, 'genuine save action evidence')
             state = state_snapshot(o)
-            req(state_snapshot(o0) == state and o0['state_receipt']['path'] != o['state_receipt']['path'], 'save pre/post state mismatch or stale receipt')
+            prior = state_snapshot(o0)
+            req(prior[:2] == state[:2] and all(prior[2][k] == state[2][k] for k in ('health', 'ammo', 'objectives'))
+                and o0['state_receipt']['path'] != o['state_receipt']['path'],
+                'save pre/post state mismatch or stale receipt')
+            if prior[2]['checkpoint'] != state[2]['checkpoint']:
+                # Original quicksave may create a new checkpoint in the screenshot callback.
+                # Only a separately captured and bound source transition permits that one change.
+                ref = r.get('checkpoint_transition_receipt')
+                linked_json(ref, {'kind': 'source-checkpoint-transition', 'run_id': run,
+                    'hdd_id': current_hdd, 'save_id': sid, 'ordinal': ordinal, 'map': o['map'],
+                    'input_seq': seq, 'before_observation': o0['id'], 'after_observation': o['id'],
+                    'before_checkpoint': prior[2]['checkpoint'], 'after_checkpoint': state[2]['checkpoint'],
+                    'before_state_sha256': o0['state_receipt']['sha256'], 'after_state_sha256': o['state_receipt']['sha256'],
+                    'before_source_sha256': o0['source_receipt']['sha256'], 'after_source_sha256': o['source_receipt']['sha256'],
+                    'source_checkpoint_created': True})
+                req(o0['state_receipt']['sha256'] != o['state_receipt']['sha256']
+                    and ref['path'] not in {o0['state_receipt']['path'], o['state_receipt']['path'],
+                        o0['source_receipt']['path'], o['source_receipt']['path']},
+                    'checkpoint transition requires independent actual receipt/state')
+            else:
+                req('checkpoint_transition_receipt' not in r, 'unexpected checkpoint identity change receipt')
             path, size, sha, meta = save_file(r, 'save_artifact', 'save_metadata_receipt')
             saves[sid] = {'ordinal': ordinal, 'map': o['map'], 'sha': sha, 'run': run,
                 'hdd_id': current_hdd, 'path': path, 'size': size, 'meta': meta,
