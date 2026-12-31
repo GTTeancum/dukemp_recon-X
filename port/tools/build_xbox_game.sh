@@ -144,6 +144,16 @@ if [[ -n "${DUKEMP_XBOX_STAGE_CAPACITY:-}" ]]; then
     [[ "$DUKEMP_XBOX_STAGE_CAPACITY" == 1 && "${DUKEMP_XBOX_STAGE_PRESSURE:-}" == 1 ]] || { echo "stage capacity requires explicit stage pressure owner" >&2; exit 2; }
     stage_pressure_flag="$stage_pressure_flag -DDUKEMP_XBOX_STAGE_CAPACITY=1"
 fi
+index_range_flag=""
+index_range_owner=""
+if [[ -n "${DUKEMP_XBOX_GL1_INDEX_RANGE:-}" ]]; then
+    [[ "$DUKEMP_XBOX_GL1_INDEX_RANGE" == 1 ]] || { echo "invalid indexed range opt-in" >&2; exit 2; }
+    index_range_flag="-DDUKEMP_XBOX_GL1_INDEX_RANGE=1"
+    python3 -I "$R/tools/prepare_xbox_pbgl_index_range.py" "$PBGL_DIR/src/array.c" "$O/src/array_range.c"
+    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$O/src/pbgl_array_baseline.obj" "$PBGL_DIR/src/array.c"
+    index_range_owner="$O/src/xbox_pbgl_index_range.obj"
+    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$index_range_owner" "$O/src/array_range.c"
+fi
 pbkit_flag=""
 pbkit_owner=""
 pbgl_core_owner=""
@@ -200,11 +210,11 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag $index_range_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $pbkit_owner $pbgl_core_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)
@@ -217,6 +227,9 @@ if [[ "$pbgl_cache_mode" == 1 ]]; then
     python3 -I "$R/tools/verify_xbox_pbgl_cache_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map" "${slab_verify[@]}"
 else
     python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
+fi
+if [[ -n "$index_range_owner" ]]; then
+    python3 -I "$R/tools/verify_xbox_pbgl_index_range_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_array_baseline.obj" "$index_range_owner" "$O/main.map"
 fi
 if [[ "$dual_color" == 1 ]]; then
     wrap_verify=()

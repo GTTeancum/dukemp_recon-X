@@ -16,6 +16,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#if defined(DUKEMP_XBOX_GL1_INDEX_RANGE)
+#include "xbox_gl1_index_span.h"
+extern "C" void duke_pbgl_draw_elements16_range(GLenum,GLsizei,const void*,GLuint,GLuint);
+#endif
 
 // Read-only metadata for actual texture/contiguous staging ownership. No
 // game pixel bytes, generated draw, timing or input enter this receipt.
@@ -509,6 +513,14 @@ void port_xbox_gl1_arrays(GLenum m, GLint first, GLsizei n) {
 void port_xbox_gl1_elements(GLenum m, GLsizei n, GLenum t, const GLvoid *p) {
     if (!n) return;
     if (n < 0 || n > 262144 || t != GL_UNSIGNED_SHORT || !p) hold("indexed draw extent/type");
+#if defined(DUKEMP_XBOX_GL1_INDEX_RANGE)
+    duke_gl1_index_span_t range={};
+    if(!duke_gl1_index_span(p,(uint32_t)n,&range))hold("indexed draw source range");
+    stage(range.first,range.count);
+    if(range.first)duke_pbgl_draw_elements16_range(m,n,p,range.first,range.count);
+    else glDrawElements(m,n,t,p);
+    checked("indexed draw");
+#else
     unsigned last = 0;
     const unsigned char *src = (const unsigned char *)p;
     for (GLsizei i=0; i<n; ++i) {
@@ -518,6 +530,7 @@ void port_xbox_gl1_elements(GLenum m, GLsizei n, GLenum t, const GLvoid *p) {
     stage(0,last+1);
     // Pinned PBGL synchronously copies these indices into its push buffer.
     glDrawElements(m,n,t,p); checked("indexed draw");
+#endif
     port_xbox_gl1_note_draw((unsigned)n,true);
 }
 void port_xbox_gl1_active(GLenum u) {
