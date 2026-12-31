@@ -119,3 +119,14 @@ fault. The specific renderer hold reason has not yet been determined;
 last sampled successful resource receipts cannot establish the actual
 failed condition. Keep the original fatal guard intact and diagnose its
 literal reason. No first-playable or full campaign claim.
+
+The next exact terminal detail run identified a real GL_OUT_OF_MEMORY
+from backing storage for original 256×256 RGB8 level0 with expected
+mips, before any upload chunks, while conversion release was true.
+At the actual explicit abort 76 physical pages were available. The
+pinned backend's full mip chain requires at least 86 pages. See
+`port/tests/xbox_abort_diagnostic/README.md` for the independently verified
+fixed diagnostic record and reproducible test-only source. This confirms
+an actual memory budget failure owned by the port, not a UI, input, or
+emulator attribution. Do not reduce original quality, skip the requested
+texture, or fake the store/release result. Campaign control remains open.
