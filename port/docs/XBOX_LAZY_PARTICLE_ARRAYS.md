@@ -48,3 +48,21 @@ initialized bytes/writable ranges/owners retained. XBE
 ISO dc22ae1fe94c612e5bbbf6f717c7b62fca130929feb3bb558cf77a95587f104f;
 27 exact private disc identities except XBE. Normal R59 trial from
 new higher small rooftop checkpoint, no actual real game saving yet.
+
+### R59 ordinary first-part trial
+
+On the unchanged R59 executable, cold boot and the original Load Game,
+My Game 2 and Play controls restored e01p01_a01 (connection ACK745).
+The actual F9 confirmation and second F9 restored e01p01_a02 (ACK953),
+then submitted frame5698 showed the independently saved high roof,
+HP68, pistol154, pipe bombs8 and one Nuke. Real right/jump edges reached
+the next metal catwalk (frame5747); subsequent enemy damage left HP44
+at frame5770. The host's preconfigured 850-second diagnostic deadline
+ended this trial; it was not a guest abort (empty reason/detail, no
+persisted abort). No newer checkpoint or completion was established.
+At sampled active frame5764, 1448/1448 resource operations completed,
+GL errors0, 1030 physical pages available, 14/14 texture retirements.
+Comparisons with earlier runs have different live resources and route
+histories, so no real-game particle-only memory saving is established.
+The next trial uses the same verified initial save and executable; only
+the host diagnostic duration is extended, not any game setting/state.
