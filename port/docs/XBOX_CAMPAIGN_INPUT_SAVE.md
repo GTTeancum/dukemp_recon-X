@@ -428,3 +428,22 @@ connection, avatar/camera, HUD and distinct normal input response;
 exact destination checkpoint identity remains independently required
 for the full campaign validator. Do not substitute a departure area
 name for the destination checkpoint or force its activation.
+
+### Optional host-only pacing advisory
+
+`port/tests/xbox_campaign_pacing.py` consumes only existing paired
+keyboard/display receipts and the existing standard log ring supplied
+by the caller. After a separately matched real key release, it waits
+for two distinct later stable completed-present samples. Repeated
+snapshots, in-flight status6 and host elapsed time do not advance it.
+Observed mode/keyboard lifetime changes, source ring gaps or transition
+messages latch a reanchor requirement; a later quiet frame cannot
+clear that hold. The only positive state is `ready_for_visual_review`.
+This is not proof of alive, neutral, consumed input, physics timing,
+objective/arrival, or campaign acceptance. The operator must actually
+inspect the intended current UI or settled player before deciding on
+any next real input. Silent death/loading may not immediately log;
+a same-counter reboot cannot be ruled out solely by these receipts.
+No guest observer, input emission, acceptance change or automation
+of gameplay is included. Synthetic host tests cover 13 cases; existing
+collector and validator remain unchanged (13 + 52 tests also passed).
