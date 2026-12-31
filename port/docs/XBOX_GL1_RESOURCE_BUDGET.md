@@ -777,3 +777,14 @@ Do not infer correctness merely from clean receipts. Default epoch
 remains OFF; the candidate cannot be promoted as visual parity until
 compared against the ordinary R45 owner from the same later saved
 pose, without deliberately reproducing a failed or invalid path.
+
+Private actual submitted buffer duplicates at3871 (two copies) and
+5717 (three copies) each match byte-for-byte within their respective
+frame; clean3958 three copies also match. This confirms the observed
+transient rendered pixels rather than a single stale capture anomaly.
+No user-facing image proof requested or delivered. Final R46 second
+run5885 completed presents, 1503/1503 resource operations GL0,
+89/89 keyboard down/up and no malformed/drop/error, 1026 available
+pages at final display. Closed externally after latest ordinary save;
+not a clean quit or visual parity assertion. R45 baseline replay from
+that same saved position is in progress, no new output-quality claims.

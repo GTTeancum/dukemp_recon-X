@@ -493,3 +493,12 @@ source1104–1108 with completed submitted5845 before pause preserved
 this later ledge. Stopped guest externally, original prior shed-roof
 master intact. Independent saved-file probe and baseline cold replay
 of the newest checkpoint still pending. First-map exit not proven.
+
+Independent named newest window/billboard-ledge save on a separate
+copy returned actual metadata PASS266, two identical132-byte terminal
+records, 3,441,356 bytes read in842 calls including EOF, stable file
+metadata, actual close and owned-volume unmount. Older shed-roof
+master and prior dark-roof master remain unchanged. A fresh R45
+normal baseline (without epoch opt-in) is being booted from a separate
+copy of the latest verified R46-generated save, to preserve campaign
+progress while evaluating R46 visual parity independently.
