@@ -40,3 +40,42 @@ profile1 scalar313528 (92.90ms), packed200354 (59.36ms).
 These are one emulator CPU experiment, not a full mixer, physical
 Xbox, audible output or frame-time measurement. Normal build remains
 unchanged; actual callback/device qualification is still required.
+
+## Actual source callback qualification prepared
+
+After the detached numeric test passed, four separate pinned target
+application fixtures were built: CPU callback arms OFF and ON and
+analog HDTV device arms OFF and ON. The generator accepts only the
+exact current generated128 KiB application owner and the exact
+previous mature synthetic fixture includes. It does not relax any
+older source pin or change normal production configuration.
+
+Actual CPU generated source e6ba6cd3b17cd3aece1a52369985fd55080cb5359deef40849e958f0e50baec8
+is identical in both arms. Device source
+9e962eebde48fadc6f55fb94a41d71786f9af3db7a20a757e216e23203ac1873
+also identical in both. Link map verified all21 allocator and9 direct
+SDL atomic functions in each fixture and all30 generated SDL audio
+functions, six original clean HAL audio symbols and exact SDL
+device-driver metadata owner in both HDTV builds. Exact existing
+restored decoder archive retained; no decoder/asset behavior changes.
+
+Run CPU OFF first, require complete original callback numerical and
+stack proof, then CPU ON. Named duke_mixer_stack_probe receipt192B:
+v1, seq2/status1, checks5/hold0, selector21/0, two genuine
+256/128 KiB worker lifetimes. Per row1345 checks,40 callbacks,
+40960 frames,81920 exactly compared values,40 publish posts and
+entered/returned,64/32 owned physical pages freed on join. Observe
+matching mix thread terminal receipt. This is actual source callback
+numeric proof with no device opened.
+
+Only if both CPU arms pass, run the serial HDTV OFF and ON fixtures.
+Require the two original actual callback lifetimes in the named
+duke_app_mix_sustain260B receipt (phase4/hold0, actual 48000/S16/stereo,
+1024 frames and4096 bytes per callback, elapsed>=3000ms, >=120 callbacks
+per cycle, entered=returned, frames and posts/drain conserved, actual
+128 KiB stack and at least64 KiB remaining, genuine pause/close/quit).
+The existing SDL device128B and mix thread receipts must independently
+confirm exact posts/waits and real HAL/driver open/close ownership.
+This would qualify emulated analog lifecycle, not a physical DAC
+waveform or audible game content. All four XBE/ISO artifacts are private
+builds only; no native execution yet and no production opt-in wiring.
