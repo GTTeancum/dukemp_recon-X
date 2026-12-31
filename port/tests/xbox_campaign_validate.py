@@ -26,6 +26,12 @@ def digest(s):
     return isinstance(s, str) and re.fullmatch(r"[0-9a-f]{64}", s) is not None
 
 
+def valid_save_path(path):
+    # Bounded ordinary slot name; internal ASCII spaces are valid.
+    return isinstance(path, str) and re.fullmatch(
+        r"save/[A-Za-z0-9_-](?:[A-Za-z0-9_ -]{0,46}[A-Za-z0-9_-])?\.sav", path) is not None
+
+
 def artifact(root, a):
     req(isinstance(a, dict) and isinstance(a.get("path"), str) and digest(a.get("sha256")), "artifact fields")
     rel = Path(a["path"])
@@ -99,7 +105,7 @@ def validate(plan_bytes, records, evidence_root, *, fixture=False):
 
     def save_file(r, file_key, meta_key):
         path, size, a = r.get('save_path'), r.get('save_size'), r.get(file_key)
-        req(isinstance(path, str) and re.fullmatch(r'save/[A-Za-z0-9_-]{1,48}\.sav', path)
+        req(valid_save_path(path)
             and exactint(size) and size > 0, 'exact named nonempty test save required')
         sha = artifact(root, a)
         req((root / a['path']).stat().st_size == size, 'actual save artifact size')

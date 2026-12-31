@@ -34,7 +34,11 @@ Actual host O0/O2, both variants:
 Actual pinned i386 COFF fixture XBE links separately succeeded:
 OFF SHA256 a409c2e742338608833bd72a537ce16658b87277aa1fd3f166ad8e21141fdd5b;
 ON SHA256 074ae933d81cdc651c7bd7e9968d560b7427dd79fb4f12e984f30a51c110caac.
-Native fixture runtime receipt pending.
+Actual native standalone Xemu A/B both PASS: each two identical 48-byte
+terminal records from the named linked receipt, with exact host counts
+393,325 / 403,715 and all 1,093 cases per variant. Native OFF retains
+2,078 nonpositive wrappers; native ON retains zero. No actual game
+allocator or Granny implementation was linked into this detached fixture.
 
 ```sh
 sh port/tests/xbox_skmod_anim_flush/build_native.sh NXDK LLVM_BIN NEW_OUT
@@ -51,5 +55,5 @@ only 001_skmod.cpp.obj changed
 to c50e1b3b98b66e35cbc9e1a6d0c1f69fc8e20b4dbde23ffc53467f506c0cfe13.
 The optional generated source SHA256 is
 069ef5382326048d2f1480f56c268ef2970ad8be7d17c9f9d1ab7b265de52a47.
-Actual normal game map transition, native fixture runtime, and
-measured physical or game-memory benefit are all still pending.
+Actual normal game map transition and measured physical or game-memory
+benefit remain pending. Default OFF is unchanged.

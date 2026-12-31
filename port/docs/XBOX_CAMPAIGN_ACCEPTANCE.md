@@ -46,8 +46,11 @@ input transport and hashed receipt artifacts, event/observation order,
 objective counts, every playable map including the final map,
 genuine linked save/reload and credits/menu return. It is a validator
 of recorded evidence integrity, not a source of gameplay evidence.
-31 structural synthetic tests pass; the explicit fixture mode can
-never register a completed campaign. No actual route checkpoint has
+34 structural synthetic tests pass; the explicit fixture mode can
+never register a completed campaign. The bounded ordinary save name
+predicate accepts internal ASCII spaces, including the original
+My Game slot, but rejects path separators, control characters, leading/
+trailing spaces, invalid suffixes and path mismatches on reload. No actual route checkpoint has
 yet passed. Run:
 
     python3 port/tests/test_xbox_campaign_validate.py

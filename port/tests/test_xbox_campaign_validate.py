@@ -1,7 +1,7 @@
 import copy, hashlib, json, tempfile, unittest
 from pathlib import Path
 from xbox_campaign_plan import build
-from xbox_campaign_validate import validate, PLAN_SHA
+from xbox_campaign_validate import validate, PLAN_SHA, valid_save_path
 
 class CampaignValidatorTest(unittest.TestCase):
     def setUp(self):
@@ -52,7 +52,7 @@ class CampaignValidatorTest(unittest.TestCase):
     def cold_roundtrip(self,n):
         p={'player_alive':True,'hud_visible':True,'controls_ready':True}
         state={'checkpoint':'fixture-point-'+str(n),'health':73,'ammo':{'fixture-slot':42},'objectives':{'fixture-objective':1}}
-        sid,qid='s'+str(n),'quit'+str(n);path='save/fixture_'+str(n)+'.sav'
+        sid,qid='s'+str(n),'quit'+str(n);path='save/my game.sav' if n==2 else 'save/fixture_'+str(n)+'.sav'
         data=('synthetic fixture, NOT a game save '+str(n)).encode();save=self.file(sid+'-before.bin',data);sha=save['sha256'];size=len(data)
         def meta(label):return self.jfile(sid+'-'+label+'.json',{'kind':'save-file','run_id':self.run,'hdd_id':self.hdd,'save_path':path,'size':size,'sha256':sha,'stable':True,'last_write':'fixture opaque metadata'})
         prior=self.obs(n,'playable',p,state=state);i=self.input();o=self.obs(n,'save',dict(p,save_ok=True),state=state)
@@ -86,6 +86,23 @@ class CampaignValidatorTest(unittest.TestCase):
     def test_missing_observation(self):self.rejects(lambda r:self.cp(r,2).update(entered_observation='missing'))
     def test_no_guest_observed_input(self):self.rejects(lambda r:[x.update(guest_observed=False) for x in r if x['type']=='input'])
     def test_missing_menu(self):self.rejects(lambda r:self.cp(r,80).pop('menu_observation'))
+    def test_named_save_internal_spaces(self):
+        s=next(x for x in self.records if x['type']=='save')
+        l=next(x for x in self.records if x['type']=='load')
+        self.assertEqual(s['save_path'],'save/my game.sav')
+        self.assertEqual(l['save_path'],s['save_path'])
+        v=self.verify();self.assertTrue(v['complete_shape']);self.assertFalse(v['accepted'])
+    def test_save_path_bounds(self):
+        for stem in ('x','A-B_9','my game','two  spaces','a'*48,'a'+' '*46+'z'):
+            with self.subTest(stem=stem):self.assertTrue(valid_save_path('save/'+stem+'.sav'))
+        for path in (None,1,[],{},'save/.sav','save/ my game.sav','save/my game .sav',
+                     'save/../my game.sav','save/my/game.sav','save/my\\game.sav',
+                     'save/my\tgame.sav','save/my\ngame.sav','save/my\0game.sav',
+                     'save/my game.sav\n','save/my:game.sav','save/mý game.sav',
+                     'save/'+('a'*49)+'.sav','/save/my game.sav','SAVE/my game.sav','save/my game.SAV'):
+            with self.subTest(path=path):self.assertFalse(valid_save_path(path))
+    def test_spaced_path_reopen_mismatch(self):
+        self.rejects(lambda r:next(x for x in r if x['type']=='load').update(save_path='save/my  game.sav'))
     def test_wrong_saved_digest(self):self.rejects(lambda r:next(x for x in r if x['type']=='load').update(save_sha256='f'*64))
     def test_bad_artifact(self):
         (self.root/'fixture-source.json').write_bytes(b'changed');self.assertRaises(ValueError,self.verify)

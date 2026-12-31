@@ -298,3 +298,24 @@ route checkpoint is preserved. A separate genuine New Game on original
 Easy difficulty can also test the ordinary full campaign, keeping
 difficulty and save identities separate rather than modifying game
 health or injecting progress.
+
+## R44 separate original Easy campaign (native)
+
+The original New Game difficulty selector was actually operated using
+the ordinary keyboard on a separate copied profile. Easy was visibly
+selected before Return, followed by the original intro, story prompt,
+TV sequence and natural first-map startup. Actual normal first-level
+gameplay defeated the first Pig and collected ammunition. Source
+serials 958–962 show original quicksave, screenshot write, map and sky
+save; 963–966 show original named save dialogue and acceptance. The
+separate original My Game 2 slot avoids overwriting the Normal campaign.
+
+After guest host stop the copied Easy test HDD independently passed the
+read-only named save metadata fixture with only its exact literal changed
+to `E:\DukeMP-port\duke\base\save\my game 2.sav`: actual
+3,393,388 bytes, 830 read calls including EOF, 266 hash selfchecks, stable
+metadata, complete read, actual handle close and owned-volume unmount;
+two identical 132-byte terminal receipts. The original Easy test profile
+and normal profile are retained independently. No game assets or hashes
+of the actual game save are included here. Named Easy cold-load and the
+first-map exit remain separately pending.
