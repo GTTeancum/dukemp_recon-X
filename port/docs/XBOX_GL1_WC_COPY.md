@@ -53,3 +53,33 @@ done
 ```
 Native build with pinned NXDK/PBGL/LLVM and new output path:
 `port/tests/build_xbox_gl1_wc_copy_native.sh NXDK PBGL LLVM_BIN NEW_OUT`.
+
+## Detached legal GPU parity fixture, both arms linked
+
+Private generated compat source 2618643068da0612f18f1b86746cc14a5f1415d397ea2aedcc6ba9ef585b5f12
+uses exact pinned original compat input and exact candidate header,
+corresponding single packed-copy branch only. Exposes only synthetic
+owned stage bytes/alignment/actual allocation for this isolated test.
+Ordinary production compat is unchanged. Both arms link actual
+corrected 32 public state owners and exact named fixture owners;
+sole optional import difference is the existing PBGL aligned copy.
+No textures or texture-coordinate client state, no epoch changes.
+
+OFF XBE 9f168b905b5be7db4aa0f53ed3fe9cbecb698f7e84dd078d4dce0df051f596a6,
+ISO b2aac176c2558d7b65d560b1ad30acb69a92c0fab8e6da1fe1a93ca6094c731e.
+ON XBE dd88319d0b804d97f0a403448b30140498f544f9789640813cc76f6e054c97d0,
+ISO 57ccfafc1807367abe4966b33512354a10c1a097510bdf0b9964a08a221cb622.
+
+Native expected named `_duke_wc_gpu` 584 bytes, 146 words, magic
+454b5544 47504357 314c4758 54504352, version1 size584 seq2 status1
+checks148 hold0, arm0/1, 10 rows/draws/presents,30 RGB reads,
+11 eligible aligned spans (eligibility not execution count),
+26256 exact stage bytes/164480 immutable source bytes;
+logical1536/actual4096 first 7 rows, logical6144/actual8192 last3,
+2 total allocations and 2 actual pages restored on release.
+Exact numeric readback: alternating blue/red-left, green-right
+except small row5, center black. No guest execution yet. Run
+detached WC CPU timing first; if it establishes a benefit then
+OFF GPU independently against the expected numeric values before
+ON. Do not activate production without both; no end-to-end FPS
+claim. `port/tests/build_xbox_gl1_wc_gpu_smoke.sh NXDK PBGL LLVM_BIN 0|1 NEW_OUT`.
