@@ -359,6 +359,11 @@ case "${DUKEMP_XBOX_QSORT_FIXED_SWAP:-0}" in
     1) printf '\n%s/src/sort.obj: CXXFLAGS += -DDUKEMP_XBOX_QSORT_FIXED_SWAP=1\n' "$O" >> "$O/Makefile" ;;
     *) echo 'invalid fixed swap opt-in' >&2; exit 2 ;;
 esac
+case "${DUKEMP_XBOX_FRAME_TIMER_MEASURE:-0}" in
+    0) ;;
+    1) printf '\n%s/src/xbox_system.obj: CXXFLAGS += -DDUKEMP_XBOX_FRAME_TIMER_MEASURE=1\n' "$O" >> "$O/Makefile" ;;
+    *) echo 'invalid frame timer measurement opt-in' >&2; exit 2 ;;
+esac
 case "${DUKEMP_XBOX_GL1_WC_COPY:-0}" in
     0) ;;
     1) printf '%s  %s\n' 'b66b556b048a301c1f43b87190b6b2d7e27f92eba84dbe8511177f572ec18e84' "$PBGL_DIR/src/memory.c" | sha256sum -c -

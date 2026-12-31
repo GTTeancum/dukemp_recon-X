@@ -1,0 +1,43 @@
+# Optional normal frame-clock observation
+
+R54 actual combat and roof traversal sometimes produced repeated wide
+camera sweeps. Original pipe-bomb ownership does not redirect tracking
+to the projectile. The original source camera updates once per frame;
+its spring K5 at a process dt clamped to .5s can overshoot beyond .4s.
+This is a source-supported possibility, not proof of the real camera
+delta. Actual submitted frames1186→1195 had 492 native vblanks over
+9 completed presentations, 1195→1277 had 2799/82. These are observations
+of presentation, not simulation time. Existing camera/game behavior
+remains unchanged.
+
+`port/tests/xbox_camera_spring/run.py` extracts the exact original
+519-byte camera spring body (SHA256 369f1a26f6103e4c23f005293ccb6d9f68559d97432255503dc6e4ff94812d0e)
+and independently checks stationary-target scalar recurrence across
+168 cases/1344 steps per O0/O2. Both root and helper actual host runs
+PASS. The source converges at normal 60Hz and alternates/expands at .5s.
+This is a numerical characterization, not native game or camera proof.
+
+`DUKEMP_XBOX_FRAME_TIMER_MEASURE=1` is explicit default-off and local
+to `xbox_system.obj`. It records only the integer value already returned
+by `port_frame_us` to the original frame owner. No clock queries,
+changes to time or camera, source state injection, or pointers. Optional
+100-byte source-owned receipt `duke_xbox_frame_timer_receipt` has magic
+DUKE/FTMR/XGL1/RCPT, v1, size100, even sequence; count, valid interval
+statistics, zero/backwards/over400000µs/atleast500000µs counts, full
+64-bit last/max and current/previous 16-sample block maximum, current
+and longest slow run. State2 indicates backwards timestamp. First
+frame is excluded from interval counts. Only accept duplicate even
+stable complete reads. The helper's independent ordinary synthetic
+clock-input test passed O0/O2 including threshold, block rollover, 64-bit
+and invalid backwards behavior. No actual native timing measured yet.
+
+Exact source SHA256 56334b6650dfda2a7b7fa6884f4fd6235888d1cbf8a2c543b5d8f9c9fdedf00a.
+Independent root and helper pinned NXDK target OFF8004 normalized
+adc92481dd6cde5518f7e99dfc2a5674a5796a5ea590a486d644cf7931ff7afb
+matches existing R54 owner byte for byte after COFF timestamp normalization;
+ON9409 normalized c66f95e041730b5192303d6146e7c9c87251d2bd5409324f81475e5de2c84951.
+Only one public typed receipt and four private accumulator locals are
+added; imports unchanged. Default path unchanged. No new normal link or
+native receipt result claimed yet. Improving ordinary render throughput
+remains the preferred fix; do not force or rewrite the camera based on
+this isolated numerical observation.
