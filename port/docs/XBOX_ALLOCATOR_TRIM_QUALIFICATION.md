@@ -179,3 +179,39 @@ resource10797/10797 GL0 and free195, no persisted abort. This proves a
 normal-game admission trim in this sampled pressure event, not total
 campaign sufficiency or an allocation success inferred from trim alone.
 It does not test or activate the separate stage trim draft.
+
+### R54 isolated ordinary stage pressure trial
+
+Independent R53 compact cold round replay resumed the exact pristine
+save, real A01 ACK750 then F9 A02 ACK958, upright submitted1339 HP47,
+pistol124, pipe9, Nuke1. Real Right120/220 followed by settled1395
+and Down+Z200 used original pipebomb and geagle source paths; at1423
+pipe count8. No hit/kill claim. Actual checksummed persisted abort:
+contiguous vertex allocation, TID28, first0/count759/request18240B,
+old logical3248/capacity4096, free before1/released2/after2, prior
+allocations9. Minimum five pages, observed post-release two: deficit
+three, before contiguous requirement. Affected disposable disk SHA256
+9d807d6525f3d6b95a73c9d994e909bd01b4a83266d87de194382468ceb7771c;
+pristine round master remains unchanged. This establishes the same
+ordinary stage pressure path, now with a larger actual request.
+
+R54 private normal trial replaces only R53 compact argv56 adapter
+with exact already-published stage trim generator candidate. Exact
+R53 owner OFF replay normalized fd821ed0eb47648cabdc7b7b1f0c546b93dd83185e5b48a19086398690b68689;
+ON normalized 2ccc8214a158b73669000acb389f880d1a1737ef69c817dd1273bd1483653bde.
+Both independently compiled. All68 input identity rows unchanged;
+R53 baseline relink map exact apart from timestamp. Sole additional
+public symbol `_duke_xbox_stage_heap_trim_receipt`, ordinary writable
+68B ABI at 0x46ca70; only two private stage receipt counters added,
+no symbols removed, existing imports unchanged, all constructors and
+module identities exact. All28 explicit existing runner receipts
+retain identical initial bytes, owners, writable ranges; shifted
+addresses re-resolved from candidate map. Separate exact-additive ABI
+check 24→25 auto-discovered roots, original equal-set verifier stays
+unchanged. XBE SHA256
+c00788edad3892e950b7565d12ce1725f34a69ba7e589befe2ddd512d0ba9665,
+ISO 08758f76529e7fcdd53d2fdb9cf8c553ee44914f6c5a593fb72e9e250734703c;
+27 private disc file identities exact except XBE. Normal cold trial
+started from unchanged round save. This is strictly an optional
+stage-owner trial, not default activation or proven physical gain.
+No held epoch/UV variant, no new retry or artificial pressure.
