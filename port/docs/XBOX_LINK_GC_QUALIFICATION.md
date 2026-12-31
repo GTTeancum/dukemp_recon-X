@@ -165,3 +165,22 @@ and generated module table stayed byte-identical. Strict linked diagnostic
 PASS12/198 constructors/3111 dynamic API identities/10 receipt roots.
 Actual PE file -204288 bytes, image -204800 (50 mapped pages estimated)
 versus V24. No native behavior or performance claim; not promoted.
+
+## R20 private current-image OPT:REF comparison
+
+Current combined native R19 baseline vs private R20 link used exactly
+identical 28 platform COFF object hashes, same original archive inputs,
+same 1280KiB diagnostic stack and no identical-code folding. Actual
+static auditor PASS with independently extracted exact 198 constructor
+relocation identities in archive member order, 3111 dynamic API
+identities, 12 module records and 13 named receipt roots. PE file
+actual 4616192→4611072 bytes, mapped image
+5689344→5681152, static estimated pages1389→1387. This remains a
+private link diagnostic, not a production flag change.
+
+Native R20 ordinary original New Game reached intro avatar653/camera656,
+then genuinely failed contiguous vertex allocation. Exact persisted
+request was 160 bytes for six vertices, no previous owner and zero
+physical free pages. The two-page static gain does not guarantee
+progress on its own, and R19 had reached HUD665. No first-level
+control or campaign claim is implied.

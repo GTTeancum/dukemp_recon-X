@@ -91,3 +91,24 @@ The published normal 2 MiB stack and prior 1536 KiB diagnostic behavior are
 unchanged. The 1280 KiB candidate is a normal-source native diagnostic only,
 not a new production sizing default. No game data or fixture binaries are
 included.
+
+## Independent 1152 KiB detached trial (22:20 ET)
+
+```sh
+port/tests/xbox_stack_smoke/build_ab.sh NEW_OUT 1152
+```
+
+Real native 1280/1152 KiB comparison retained the identical nested frames
+and independent physical stack page/protection checks. Duplicate 104-byte
+terminal receipts SHA-256 4010ec4ac1988b97cdf9984d4f371aa85fa77a6aa59bfa3bb68cbadd611d24d2
+(1280) and 7c7fff36290cb92e427d55b9843346f82d320819484ee46f07822113134095ca
+(1152).
+
+Both PASS, actual stack spans 1310720 and 1179648, writable pages 320 and
+288, same genuine observed depth545444 and thread28. Actual lower margin
+765276 to634204 bytes, still more than twice observed depth in both.
+Candidate exactly 32 smaller RW stack pages. Whole-machine free pages
+15613 and15947 reflect differing guest startup, not solely stack pages.
+The explicit DUKEMP_XBOX_PRIMARY_STACK_1152_DIAG entry define and
+-stack:1179648 pair are a separate measured-shape diagnostic only,
+not a validated campaign sizing default. Normal 2MiB requirement intact.
