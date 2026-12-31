@@ -218,6 +218,12 @@ if [[ -n "${DUKEMP_XBOX_STAGE_CAPACITY:-}" ]]; then
     [[ "$DUKEMP_XBOX_STAGE_CAPACITY" == 1 && "${DUKEMP_XBOX_STAGE_PRESSURE:-}" == 1 ]] || { echo "stage capacity requires explicit stage pressure owner" >&2; exit 2; }
     stage_pressure_flag="$stage_pressure_flag -DDUKEMP_XBOX_STAGE_CAPACITY=1"
 fi
+case "${DUKEMP_XBOX_STAGE_APPEND_EPOCH:-0}" in
+    0) ;;
+    1) [[ "${DUKEMP_XBOX_STAGE_CAPACITY:-}" == 1 && "${DUKEMP_XBOX_STAGE_PRESSURE:-}" == 1 ]] || { echo "append epoch requires explicit checked capacity and pressure" >&2; exit 2; }
+       stage_pressure_flag="$stage_pressure_flag -DDUKEMP_XBOX_STAGE_APPEND_EPOCH=1" ;;
+    *) echo "invalid append epoch opt-in" >&2; exit 2 ;;
+esac
 if [[ -n "${DUKEMP_XBOX_STAGE_SHARED_SLAB:-}" && -z "$shared_stage_flag" ]]; then echo "shared stage requires slab owner" >&2; exit 2; fi
 stage_uv_flag=""
 case "${DUKEMP_XBOX_STAGE_UV_DEDUP:-0}" in

@@ -585,3 +585,34 @@ multi-unit numeric parity (distinct per-unit matrices, shifted/stride
 controls, indexed ranges and release/reopen) remains required before
 any production activation. Do not treat this as the source of the
 previous measured memory decline.
+
+### Optional append-only staging epochs, zero extra backing
+
+Actual normal R45 linked GL1 staging calls real PBGL `glFinish`
+(flush and wait) before each nonzero staged draw, since the same GPU
+visible arena was overwritten. The checked native dual-buffer swap
+also waits for actual idle. This is a plausible serializing cost,
+not an established timing attribution. The original game timestep
+cap is not a wait and remains unchanged.
+
+`DUKEMP_XBOX_STAGE_APPEND_EPOCH=1` requires the existing explicit
+checked capacity and pressure owners. OFF remains original. It uses
+only the same actual checked capacity, never a guessed whole shared
+page, and monotonic disjoint 64-byte-aligned fresh subspans; ordinary
+16-aligned but non-64-aligned owner falls back to the original fence.
+Real completion and error check still occur before any region reuse,
+original logical growth, stage pressure retirement and close. The
+existing fenced drop resets the cursor; a client-binding reset does
+not. Extra padding never grows backing. No new physical allocation,
+GPU polling, matrix/index/format or game timing change is introduced.
+
+The pure synthetic immutable ledger checks 288 draws across six
+capacities, plus exact tail fit, growth, invalid/overflow cases and
+padding fallback. Host O0/O2 compile/runtime and pinned i386 O0/O2
+COFF static tests pass. Full pinned current target compat baseline
+and OFF 41,757-byte COFF exactly equal; ON 43,296 bytes and combined
+UV+epoch 43,556 bytes, all previous129 external names/types preserved
+and four new read-only diagnostic literals only. Missing required
+owner flags reject at compile time. Actual native queued pixel A/B,
+release/reopen and matched throughput qualification are still required;
+no production activation, native speed gain or campaign claim.

@@ -5,6 +5,12 @@
 #include "xbox_pbgl_display.h"
 #include "xbox_gl1_resource_receipt.h"
 #include "xbox_gl1_pixel_math.h"
+#if defined(DUKEMP_XBOX_STAGE_APPEND_EPOCH) && DUKEMP_XBOX_STAGE_APPEND_EPOCH
+#if !defined(DUKEMP_XBOX_STAGE_CAPACITY) || !defined(DUKEMP_XBOX_STAGE_PRESSURE)
+#error "append epoch requires checked capacity and pressure lifecycle"
+#endif
+#include "xbox_gl1_stage_epoch.h"
+#endif
 #if defined(DUKEMP_XBOX_STAGE_UV_DEDUP)
 #include "xbox_gl1_uv_stage.h"
 #endif
@@ -146,6 +152,9 @@ array_t arrays[7]; // vertex, normal, color, four texture coordinates
 unsigned client_unit, server_unit;
 unsigned char *arena;
 size_t arena_size;
+#if defined(DUKEMP_XBOX_STAGE_APPEND_EPOCH) && DUKEMP_XBOX_STAGE_APPEND_EPOCH
+size_t arena_epoch_cursor;
+#endif
 #if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
 bool arena_borrowed;
 [[noreturn]] void hold(const char *why);
@@ -181,6 +190,9 @@ void drop_stage_after_finish() {
     if (arena) pbgl_free(arena);
     arena = nullptr;
     arena_size=0;
+#if defined(DUKEMP_XBOX_STAGE_APPEND_EPOCH) && DUKEMP_XBOX_STAGE_APPEND_EPOCH
+    arena_epoch_cursor=0;
+#endif
 #if defined(DUKEMP_XBOX_STAGE_CAPACITY)
     arena_capacity=0;
 #endif
@@ -272,8 +284,24 @@ void stage(unsigned first, unsigned count) {
 #endif
     // The engine reuses CPU arrays after each draw; don't overwrite storage
     // while its prior draw is still owned by the GPU.
+#if defined(DUKEMP_XBOX_STAGE_APPEND_EPOCH) && DUKEMP_XBOX_STAGE_APPEND_EPOCH
+    duke_gl1_epoch_plan_t epoch={};
+    if((arena!=nullptr)!=(arena_capacity!=0)||
+       (arena&&(((uintptr_t)arena&15u)||(uintptr_t)arena>UINTPTR_MAX-arena_capacity))||
+       !duke_gl1_plan_epoch(arena_capacity,arena_size,arena_epoch_cursor,bytes,epoch))
+        hold("invalid stage epoch owner");
+    // Only 64-byte absolute-aligned backing qualifies for fresh subspans.
+    // Every other genuine owner uses the original full completion path.
+    if(arena&&((uintptr_t)arena&63u)&&epoch.action==duke_gl1_epoch_action::append)
+        epoch={duke_gl1_epoch_action::fence,0,arena_capacity};
+    if(epoch.action!=duke_gl1_epoch_action::append) {
+        glFinish();
+        checked("prior draw completion");
+    }
+#else
     glFinish();
     checked("prior draw completion");
+#endif
 #if defined(DUKEMP_XBOX_STAGE_CAPACITY)
     if(bytes>arena_size) {
         stage_growth_receipt_t r={};
@@ -326,10 +354,30 @@ void stage(unsigned first, unsigned count) {
         stage_receipt(arena_size,true);
     }
 #endif
+#if defined(DUKEMP_XBOX_STAGE_APPEND_EPOCH) && DUKEMP_XBOX_STAGE_APPEND_EPOCH
+    size_t base=epoch.base,next=epoch.next;
+    if(epoch.action==duke_gl1_epoch_action::grow) {
+        base=0;
+        if(!duke_gl1_epoch_after_fence(arena_capacity,bytes,next))
+            hold("invalid grown stage epoch");
+    }
+    if(!arena||((uintptr_t)arena&15u)||(uintptr_t)arena>UINTPTR_MAX-arena_capacity||
+       base>arena_capacity||bytes>arena_capacity-base||next>arena_capacity||
+       next<base+bytes||(base&63u))hold("invalid stage epoch extent");
+    if((uintptr_t)arena&63u) {
+        if(base)hold("unaligned stage epoch");
+        next=arena_capacity;
+    }
+    arena_epoch_cursor=next;
+#endif
     for (unsigned i = 0; i < 7; ++i) {
         const array_t &a = arrays[i];
         if (!a.enabled) continue;
+#if defined(DUKEMP_XBOX_STAGE_APPEND_EPOCH) && DUKEMP_XBOX_STAGE_APPEND_EPOCH
+        unsigned char *dst = arena + base + offsets[i];
+#else
         unsigned char *dst = arena + offsets[i];
+#endif
 #if defined(DUKEMP_XBOX_STAGE_UV_DEDUP)
         if(uv_plan.owner[i]==i) {
 #endif
