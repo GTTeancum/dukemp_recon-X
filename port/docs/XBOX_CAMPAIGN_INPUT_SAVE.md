@@ -602,3 +602,45 @@ Ordinary right movement to its edge and the first alternate high
 jump attempt landed on the lower billboard ledge again; no new
 map exit or save. The separate graffiti-roof and later cleared
 lower-ledge immutable masters are both retained for actual retry.
+
+## R47 first ordinary map transition and return
+
+The normal campaign reached the second area from the combat-cleared
+A01 saved position, using only real HID gameplay. See the detailed
+ordered checkpoint evidence in [XBOX_RGB_STREAM_MMX.md](XBOX_RGB_STREAM_MMX.md).
+This is the first verified internal map transition:
+`e01p01_a01` to `e01p01_a02`. The actual destination source
+loaded and saved both worlds, then the new scene accepted distinct
+ordinary movement. Independent cold boot/Load/Play+F9 restored
+`e01p01_a02` from saved file (source835), original A02 connection
+source926–927, actual accepted connection and ACK952–953, settled
+submitted1045 with HP47/pistol124/pipebombs9/Nuke1. Separate native
+file metadata verified the original save. Subsequent real normal
+jump input in the second area and original automatic restore
+reconfirmed actual A02 ACK1080/1209/1336. Neither full first
+episode part clear nor an exact canonical destination checkpoint
+identifier for the whole-campaign validator is claimed. That
+validator, rescue/card requirements, remaining areas and final
+completion remain pending. No artificial map entry or bypass.
+
+### A02 jump cadence: source-derived constraint, not a physics fix
+
+Completed same-mode display receipts at 1045/1065/1068 and
+1209/1213/1215/1219 showed actual cumulative vblank counters
+10673/11290/11366 and 16784/16873/16913/16987. Observed intervals
+averaged 18.5–30.85 vblanks per completed present (roughly
+0.31–0.51 seconds at 60Hz). These are guest video intervals,
+not measured game source tick deltas. Original source double-jump
+gate requires elapsed >0.2 seconds, height not more than 50 below
+start, and no blocking touch or prior consumed attempt. With
+ordinary default force/gravity and no collisions, the illustrative
+host-only model passes 29 assertions; two 0.37-second ticks still
+permit the height boundary but two 0.38-second ticks do not.
+Four or five such slow presents before applying the second edge
+may miss the window even if the keys are transmitted properly.
+No proof of a wrong clock unit or modified physics, no exact
+per-source delta or map collision measurement. Preserve the
+original timing and collision code; use genuine shorter observed
+input edges when the next source state permits them. The model
+does not read game objects or automate input. Run
+`python3 -I port/tests/xbox_jump_timing_model.py`.

@@ -97,3 +97,45 @@ passed. ON used the exact original mix magic and passed directly.
 No sound device was opened by either fixture. Actual analog HDTV
 device OFF/ON lifecycle tests are next, still no audible waveform
 or physical hardware claim.
+
+## Native actual analog application device lifecycle PASS, both arms
+
+After the CPU callback PASS, the detached original source application
+opened the real Xbox SDL2 device with actual HDTV AV pack adapter4
+using its pinned analog-only HAL (digital output remains disabled).
+Both OFF and ON ran serially with synthetic nonmusical pulses only.
+Each produced two actual device lifetimes, two identical260-byte
+terminal reads plus independently stable128-byte SDL driver and
+128-byte original mix receipts. Actual application and driver results:
+
+- OFF: sequence588/status1, two cycles3016/3018 guest ms with
+  227/262 callbacks entered=returned=publish posts=sem drains,
+  232448/268288 frames. Total489 callbacks, 978/978 blocks,
+  500736 frames; driver 491 successful HAL callback posts,
+  489 successful waits/gets/plays, no errors.
+- ON: sequence584/status1, two cycles3010/3004 guest ms with
+  285/287 callbacks entered=returned=publish posts=sem drains,
+  291840/293888 frames. Total572 callbacks, 1144/1144 blocks,
+  585728 frames; driver576 successful HAL callback posts,
+  574 successful waits/gets/plays, no errors.
+- Both actual source 48000/S16/stereo/1024 frames and4096 bytes;
+  stack131072 with minimum observed margin125812/125848 bytes
+  respectively, both lifetimes before15640/live15606/after15640
+  physical pages. Both exact two device open/close/quit cycles,
+  four real SDL buffers allocated/released, two prequeued buffers,
+  two semaphores created/destroyed. No post/wait/allocate failures.
+
+Initial private host validators incorrectly equated prequeued
+buffers to all allocated buffers, and all SDL driver cycles to
+unpadded application callbacks. Independent source-derived
+verification on the untouched repeated guest receipts corrected
+these assumptions: SDL allocates two buffers per open, prequeues
+only the second and can queue silence while paused without
+invoking the application callback. Both driver wait/play/get
+counts match each other and HAL completion posts equal completed
+driver waits plus the two prequeues. The actual application
+status was PASS on both original arms; no modified test retry was
+used. This verifies actual guest analog device lifecycle and
+application callback progression, not physical DAC audibility,
+game music or a controlled whole-game speed comparison. The
+normal production opt-in remains OFF.
