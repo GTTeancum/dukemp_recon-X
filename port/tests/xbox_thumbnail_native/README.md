@@ -128,3 +128,25 @@ The unchanged table COFF object and ordered archive relocation
 symbol/owner manifest were independently compared. The candidate PE
 adds 1,024 file bytes and 4,096 mapped image bytes; those are link
 measurements, not a native free-page count.
+
+## Actual opt-in game qualification (R44)
+
+The exact R44 linked XBE above was run on a disposable copy of the
+verified R40 r4 saved profile, normal original entry, original main
+menu, named Load Game card and Play. Actual source connection/camera/
+HUD completed, and original intermediate rooftop HUD HP20/pistol31/
+nuke1 rendered (present 2654). Original USB Escape input produced source
+746 escape, 747 original 128x64 request, 748 original screenshot-write
+success, 749 guarded 64-row completion/callback, and 750–751 original
+menu. Actual submitted menu present 2732. A fresh USB Escape produced
+752 escape / 753–755 original menu teardown/HUD; actual present 2797
+restored gameplay. A separate USB Right100 moved Duke in present 2837
+with the same HUD and released cleanly. Original F5 then logged
+756 quicksave, 757 screenshot, 758 original screenshot-write success,
+759–760 original map/sky state saving, with exactly one guarded
+thumbnail marker in the entire observed run (the earlier Escape).
+USB receipt 9 down/9 up, zero dropped/malformed. This proves actual
+opt-in menu screenshot, original writer, return to gameplay and
+separate original F5 path for the tested first-map state. It does not
+prove all menu/screenshot conditions or quantify in-game physical-page
+saving; the source default is still OFF.

@@ -266,3 +266,14 @@ The ordinary reboot and source menu subsequently occurred; neither
 stage8 nor stage9 was sampled. The strict terminal lifecycle
 criterion therefore remains unverified. No source delay, pause,
 reboot suppression or state mutation was used for this capture.
+
+The independently executed read-only native metadata probe on a new
+disposable copy of the R40 r4 quiescent HDD returned 266 actual checks,
+duplicate byte-identical 132-byte terminal receipts, complete file read
+and EOF (831 reads), 3,399,227 bytes, last-write FILETIME
+134431716600000000, SHA256
+058c2dc08bad045a3da9da51ac0fa5b2932a603c47dffce1054a7de7c103463f.
+The separate R44 opt-in build normal cold named-card Play restored the
+new intermediate rooftop at HP20/pistol31/nuke1 (actual present 2654).
+Actual Escape menu and resume, distinct Right movement, and legacy F5
+save/write verified. No first-map exit yet.
