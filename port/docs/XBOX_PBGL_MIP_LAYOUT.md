@@ -169,3 +169,36 @@ two private functions (`_duke_tex_mip`, `_duke_mip_layout`) and removes
 none. With matched direct PASS58146 and measured48-page net headroom,
 this qualifies the detached compact owner for a separate normal
 opt-in trial, not default activation or whole-game completion.
+
+### R53 isolated normal trial, compact vs current fenced owner
+
+Private exact R52 baseline replay equals the original complete map
+except timestamp. Actual original texture source SHA2514680e…
+recompiled to identical normalized COFF84bb1c8e…; source delta to
+current published fenced full metadata8fe713c8… is exactly two
+`_mm_sfence()` calls before existing encode-failure returns. No error
+paths deliberately executed. Independent object audit found only
+271 bytes in the two specific DXT transfer functions changed, with
+all external symbols and other sections, relocation targets/types
+identical. Fenced→compact uses exact native qualified objects (both
+normal owners renamed identically); original prior inputs preserved,
+only actual texture owner link argv22 changes beyond output paths.
+Both full maps passed independent existing static audit (12 modules,
+198 constructors, exact named roots/entry and original export owners),
+plus exact public/private counters. Old→fenced identical all26975
+public and5278 private identities; fenced→compact adds only two
+private helper names `_duke_tex_mip` and `_duke_mip_layout`. All28
+actual runner named addresses and writable extents identical across
+all three. PE SizeOfImage5,271,552B/1287 mapped pages each. No mixed
+layout consumer: all15 selected nontexture C objects independently
+proved exact same normalized bytes under both headers; public-only
+adapter/display unaffected. Original allocator/game asset data unchanged.
+
+Private fenced alternative XBEa1c7620f8b2090f4ba2e69bc1894ea90598ad8441cc8cc361b45506863c89723,
+ISOeab6cc338d364d4760ef1edbb8cfb4ac917ac996fa1d7a17f79a2a6533bfafcc;
+compact XBE8a363b4ac44128b2d9835bf9cbc5bf8df99b6946f708300fbf3b6a89d97b968e,
+ISO239928858f5ccda926a4338ca573f27952a16ee853be63f22db6f6cd7c078b92.
+27 private disc file hashes identical except XBE in both arms. Current
+compact ordinary cold trial from same verified crest master c2d3c08c…
+underway. No claim of normal memory gain until measured; no default
+activation or whole campaign completion claimed.
