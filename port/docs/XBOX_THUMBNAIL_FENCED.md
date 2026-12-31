@@ -179,3 +179,43 @@ an actual persisted slope save and cold restoration with normal
 control, not end-of-area or campaign completion. R50's earlier
 29-page original readback failure is not exactly reproduced at this
 higher free-page run.
+
+## Actual further rooftop progression and separate texture-memory limit
+
+R50's genuine cold-restored first vent control advanced past both
+vents by ordinary fresh Ctrl/Right press/release edges, reaching the
+flat crest at submitted2453 and settle2505 (HP47/pistol124/pipe9/Nuke1).
+Original F5 source955–962 and963–970 each completed the new row owner
+and four world-state writes; frames2258 and2511 showed PROGRESS SAVED
+at the second vent and crest respectively. From the crest, real
+Right300 moved toward the round roof. Genuine double-jump inputs
+landed at submitted2547 on the round rooftop, with three actual
+Pig actors visible on the next helipad roof. F5 source975–984 again
+completed original BMP and four world-state writes plus row callback;
+frame2560 displayed PROGRESS SAVED but camera showed distant skyline.
+Do not accept this final save as a settled position or completed route.
+
+A subsequent genuine persisted abort was recovered in the original
+run: reason `DXT texture upload/release`, GL1285, resource370,
+base-level128×128 RGBA8 input65,536B/16 pages, one free page before
+operation. This is a different measured failure than original R48's
+pixel-readback abort. Last completed display2563; texture pressure
+later interleaved with source reclaim. No claim of exact failed GPU
+allocation size or fixed memory footprint from just the input size.
+Preserved affected disk SHA256
+e185240ec1bb40d392378484483f4404f11eab1f69eae2c0f0d8732be3b6a7b6.
+Separate readonly metadata fixture on disposable copy passed266;
+actual persisted file3568171B/873 reads, SHA256
+eb86bf0a3d049faccc65fabde5d2a0436a5069bdb8f04955890da86a9d4df7ea,
+FILETIME134431907800000000. Save file bytes changed; location and
+playability of last save are not verified. The earlier pristine slope
+master628fece5… is intact; retry from that qualified normal save.
+
+Pinned backend storage calculation for that expected full mip chain
+is BC3 21,872B (six dedicated pages), not the 65,536-byte source
+input. One free page means at least five pages short in this observed
+shape. Last valid nearby source cache447 live/431 referenced, only
+three strict cold candidates totaling16,384B physical, actual last
+standalone reclaim8192B increased free327→329. Existing R50 does not
+link the optional pre-existing heap pressure trim owner; its benefit
+in the observed new scene remains unmeasured. No quality reduction.
