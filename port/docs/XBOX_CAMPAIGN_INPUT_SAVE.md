@@ -229,3 +229,13 @@ set-1 release 205, with no lost/malformed events. This separately verifies
 normal original quickload confirmation, actual persisted saved-world
 restoration and continued control. Do not confuse it with observation
 of a clean original quit or a completed first map.
+
+R40 r3 subsequently verified the actual original Quit confirmation
+window (present 4095), then genuine Y. The original source logged 892
+`quit`, 895 local disconnect, 896 saving the first map and 897 saving
+the sky. A new normal executable entry/boot followed in the same VM
+(the source receipt epoch reset, entry stage 7 was observed again).
+This proves original UI quit initiation and source disconnect/save
+before native restart. The brief stage-8/9 terminal receipt was not
+captured by the polling runner, so the stricter final fd/unmount
+receipt and fully verified clean-quit validator milestone remain held.
