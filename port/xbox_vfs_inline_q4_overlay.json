@@ -1,0 +1,39 @@
+{
+  "changes": [
+    {
+      "why": "Optional exact four inline q4 lists in the existing compact directory lifetime. Original sorted entries, sentinel, source lookup and directory refs retained. True external owners migrate and release independently.",
+      "edits": [
+        [
+          "src/prism3d/vfs.cpp",
+          "#include \"xbox_vfs_dir_owner.h\"\n",
+          "#include \"xbox_vfs_dir_owner.h\"\n#if defined(DUKEMP_XBOX_VFS_INLINE_Q4)\n#include \"xbox_vfs_inline_bucket.h\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/vfs_dir.cpp",
+          "#include \"xbox_vfs_dir_owner.h\"\n",
+          "#include \"xbox_vfs_dir_owner.h\"\n#if defined(DUKEMP_XBOX_VFS_INLINE_Q4)\n#include \"xbox_vfs_inline_bucket.h\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/vfs.cpp",
+          "    vfs_inode *n=port_xbox_vfs_inode_alloc(port_vfs_dir_tail_bytes);",
+          "#if defined(DUKEMP_XBOX_VFS_INLINE_Q4)\n    vfs_inode *n=port_xbox_vfs_inode_alloc(port_vfs_inline_tail_bytes);\n#else\n    vfs_inode *n=port_xbox_vfs_inode_alloc(port_vfs_dir_tail_bytes);\n#endif"
+        ],
+        [
+          "src/prism3d/vfs.cpp",
+          "\tvfs_dirent **list = dir->hash[e->hash & dir->hash_mask];\n",
+          "\tvfs_dirent **list = dir->hash[e->hash & dir->hash_mask];\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_VFS_INLINE_Q4)\n    unsigned inline_mask=0;if(!port_xbox_vfs_inline_scan(dir,inline_mask)){error(\"<vfs> inline bucket owner invalid\");abort();}const int inline_kind=port_xbox_vfs_inline_kind(dir,list);\n#endif\n"
+        ],
+        [
+          "src/prism3d/vfs.cpp",
+          "        list = (vfs_dirent **)mem_sys_realloc(list, (count + bucket_quantum) * sizeof(vfs_dirent *));",
+          "#if defined(DUKEMP_XBOX_VFS_INLINE_Q4)\n        if(!list){list=port_xbox_vfs_inline_take(dir,inline_mask);if(!list)list=(vfs_dirent**)mem_sys_realloc(0,(count+bucket_quantum)*sizeof(vfs_dirent*));}\n        else if(inline_kind>=0){if(count!=4){error(\"<vfs> inline bucket extent invalid\");abort();}vfs_dirent**next=(vfs_dirent**)mem_sys_alloc((count+bucket_quantum)*sizeof(vfs_dirent*));if(!next){error(\"<vfs> inline bucket growth failed\");abort();}memcpy(next,list,count*sizeof(vfs_dirent*));list=next;}\n        else list=(vfs_dirent**)mem_sys_realloc(list,(count+bucket_quantum)*sizeof(vfs_dirent*));\n        if(!list){error(\"<vfs> bucket allocation failed\");abort();}\n#else\n        list = (vfs_dirent **)mem_sys_realloc(list, (count + bucket_quantum) * sizeof(vfs_dirent *));\n#endif"
+        ],
+        [
+          "src/prism3d/vfs_dir.cpp",
+          "\tfor (int i = 0; i <= n->hash_mask; i++)\n\t\tmem_sys_free(n->hash[i]);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_VFS_INLINE_Q4)\n    unsigned inline_mask=0;if(!port_xbox_vfs_inline_scan(n,inline_mask)){error(\"<vfs> inline bucket release invalid\");abort();}\n    for (int i = 0; i <= n->hash_mask; i++)\n        if(port_xbox_vfs_inline_kind(n,n->hash[i])<0)mem_sys_free(n->hash[i]);\n#else\n\tfor (int i = 0; i <= n->hash_mask; i++)\n\t\tmem_sys_free(n->hash[i]);\n#endif"
+        ]
+      ]
+    }
+  ]
+}

@@ -8,6 +8,9 @@ inline vfs_inode *port_xbox_vfs_inode_alloc(unsigned tail_bytes) {
     if(tail_bytes!=0u&&tail_bytes!=20u
 #if defined(DUKEMP_XBOX_COMPACT_DIR_INODE)
        &&tail_bytes!=64u
+#if defined(DUKEMP_XBOX_VFS_INLINE_Q4)
+       &&tail_bytes!=128u
+#endif
 #endif
        )return 0;
     vfs_inode *n=(vfs_inode*)mem_sys_alloc((unsigned)sizeof(vfs_inode)+tail_bytes);
