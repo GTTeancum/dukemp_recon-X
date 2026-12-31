@@ -10,7 +10,21 @@ uchar_or_bool rend_sphere_visible(const vec3_t &pos, float radius)
 		update_frustum();
 		port_frustum = (const float (*)[4])planes;
 	}
-#ifdef __ARM_NEON
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_FRUSTUM_DP) && DUKEMP_XBOX_FRUSTUM_DP
+    // The original operator[] reads dp()[i]; avoid its repeated out-of-line
+    // calls in this constructor-preserving O0 unit, without changing any
+    // arithmetic order, plane order, or early exit.
+    if(!num_planes)return true;
+    const float *xyz=&pos[0];
+    const float x=xyz[0],y=xyz[1],z=xyz[2];
+    for(unsigned i=0;i<num_planes;++i) {
+        const vec4_t &plane=planes[i];
+        const float *p=&plane[0];
+        if(p[0]*x+p[1]*y+p[2]*z-p[3]+radius<=0.0f)
+            return false;
+    }
+    return true;
+#elif defined(__ARM_NEON)
 	for (unsigned int i = 0; i < num_planes; i += 4) {
 		float32x4x4_t p = vld4q_f32(&planes[i][0]);
 		float32x4_t d = vaddq_f32(vmulq_n_f32(p.val[0], pos[0]), vmulq_n_f32(p.val[1], pos[1]));

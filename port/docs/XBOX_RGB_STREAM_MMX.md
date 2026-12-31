@@ -111,3 +111,36 @@ only after this, preserving a new immutable save master; independent
 cold replay is still required. No injected game state, artificial
 camera placement, or source override was used. This is a progression
 checkpoint with R47 enabled, not whole-game qualification.
+
+## Independent cold return, crate mantle and next building
+
+The previous save's separate disk metadata probe returned two equal
+terminal132-byte records, status1/checks266, exact3,447,758 bytes.
+The untouched private master was independently copied for a normal
+cold boot. Original title613, Load615, actual profile and Play ACK745,
+F9 prompt and second F9 restore ACK882 led to submitted4977 on the
+far side of the AC, HP100/pistol125/Nuke1 with both pickups absent.
+Distinct Right HID input led to the crate at submitted5005. A
+real jump and Up mantle reached the top of the crate (5115) and the
+original double-jump instruction. Two attempts fell and the game
+restored its checkpoint normally (ACK1003 and1091), retaining
+HP100/pistol125/Nuke1 at the previous safe position. No synthetic
+progress was recorded from those attempts.
+
+A further original two-jump crate approach reached submitted5537;
+the separate jump sequence started with Ctrl down, one frame, Right
+down, one frame, Ctrl release, one frame, Ctrl down, two frames,
+Ctrl release, two frames, Right release, three frames. Actual
+submitted5580 showed the first jump; 5583–5585 traversed the gap and
+grabbed the next building's ladder; 5588 displayed PRESS UP ARROW
+TO CLIMB. Four actual Up1500 HID pulses with completed-frame waits
+climbed the ladder, mantle visible5680, then safely standing on the
+new building's balcony submitted5690, HP40/pistol125/Nuke1.
+The upper pig remained behind. Native F5 source1093–1097 and
+PROGRESS SAVED submitted5721 confirmed the new checkpoint; Escape
+1098–1103 returned to the original pause/menu and thumbnail callback.
+The guest was stopped only afterward; independent metadata on a
+separate copied disk passed266, two exactly equal132-byte terminal
+records, 3,449,255 bytes in844 reads including EOF and verified close.
+Both previous and new private masters retained. The next building
+cold load, subsequent route and first-map exit remain unverified.
