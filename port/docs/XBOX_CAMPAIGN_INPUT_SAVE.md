@@ -536,3 +536,31 @@ No later save was made; the independent verified ledge master remains
 unchanged. The first map exit, encounter completion and the full
 campaign remain unverified. At original Escape source1011–1016 the
 normal menu thumbnail completed all64 source row reads and callback.
+
+Independent next R45 ordinary cold replay (source ACK882,
+submitted1893) reached the same master ledge again. From left of the
+overhang, real crouch and discrete pistol inputs cleared the two
+barrels and lower enemy without crossing into its direct fire.
+Submitted2900 had HP38/pistol123, health pickup visible; submitted2983
+had HP45/pistol115, lower enemy cleared and health pickup still present,
+upper enemy still present. Actual original F5 source944–948 saved
+both map and sky state; submitted3068 confirms PROGRESS SAVED, HP45,
+pistol115 and Nuke1. No synthetic outcome or map transition.
+
+Ordinary menu Quit/Yes subsequently caused a fresh boot epoch.
+The entry-only observer did not capture the intermediate terminal
+shutdown state, so this is not proof of the clean-shutdown gate.
+The previous master was left unchanged; the stopped new save was
+tested on a separate copy by the existing read-only named metadata
+probe: PASS266, two equal132-byte receipts, exact3,447,758 bytes
+read in843 calls including EOF, original file metadata and clean
+owned-volume unmount. A fresh native cold F9 replay of this newest
+checkpoint is underway; don't count the earlier slot1 or metadata
+alone as the late checkpoint restored.
+
+Several actual camera pans briefly lost the player from view before
+settling back onto the ledge. Original camera spring integration
+has a mathematical large-timestep sensitivity and the ordinary
+pause/resume path restarts tracking; existing source receipts do not
+measure the real camera timestep or target. Cause not established.
+Do not change the global clock, camera, or physics on this evidence.
