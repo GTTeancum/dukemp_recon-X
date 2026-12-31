@@ -1,0 +1,19 @@
+{
+  "changes": [
+    {
+      "why": "Optional Xbox defensive projectile reverse-reference teardown: capture the next current-list node before unlinking the present node. Same original setter order and object lifetimes. Default OFF.",
+      "edits": [
+        [
+          "src/duke_base/classes/actor_base_e.cpp",
+          "\tfor (projectiles.pos = projectiles.list.get_first(); projectiles.pos; projectiles.pos = projectiles.list.get_next(projectiles.pos))\n\t\t((actor_proj_damage_e *)projectiles.list.get_ptr(projectiles.pos))->set_shooter(0);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_PROJECTILE_UNLINK_TRAVERSAL)\n\tfor (projectiles.pos = projectiles.list.get_first(); projectiles.pos;) {\n\t\tvptrlist_t::node_t *next = projectiles.list.get_next(projectiles.pos);\n\t\t((actor_proj_damage_e *)projectiles.list.get_ptr(projectiles.pos))->set_shooter(0);\n\t\tprojectiles.pos = next;\n\t}\n#else\n\tfor (projectiles.pos = projectiles.list.get_first(); projectiles.pos; projectiles.pos = projectiles.list.get_next(projectiles.pos))\n\t\t((actor_proj_damage_e *)projectiles.list.get_ptr(projectiles.pos))->set_shooter(0);\n#endif"
+        ],
+        [
+          "src/duke_base/classes/actor_weapon_e.cpp",
+          "\tfor (projectiles.pos = projectiles.list.get_first(); projectiles.pos; projectiles.pos = projectiles.list.get_next(projectiles.pos))\n\t\t((actor_proj_damage_e *)projectiles.list.get_ptr(projectiles.pos))->set_launch_weapon(0);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_PROJECTILE_UNLINK_TRAVERSAL)\n\tfor (projectiles.pos = projectiles.list.get_first(); projectiles.pos;) {\n\t\tvptrlist_t::node_t *next = projectiles.list.get_next(projectiles.pos);\n\t\t((actor_proj_damage_e *)projectiles.list.get_ptr(projectiles.pos))->set_launch_weapon(0);\n\t\tprojectiles.pos = next;\n\t}\n#else\n\tfor (projectiles.pos = projectiles.list.get_first(); projectiles.pos; projectiles.pos = projectiles.list.get_next(projectiles.pos))\n\t\t((actor_proj_damage_e *)projectiles.list.get_ptr(projectiles.pos))->set_launch_weapon(0);\n#endif"
+        ]
+      ]
+    }
+  ]
+}

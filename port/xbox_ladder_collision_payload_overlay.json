@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional Xbox ladder-top collision history reads the existing first descriptor payload through the original typed list accessor; preserve all geometry, state and edge ownership. Default OFF.",
+      "edits": [
+        [
+          "src/duke_base/classes/player_state_6.cpp",
+          "\t\t\t\t\tcolldesc_t *desc = (colldesc_t *)phys_collide_history(p->server)->get_first();",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LADDER_COLLISION_PAYLOAD)\n\t\t\t\t\tvdatalist_t::node_t *node = phys_collide_history(p->server)->get_first();\n\t\t\t\t\tcolldesc_t *desc = node ? (colldesc_t *)vdatalist_t::get_data(node) : 0;\n#else\n\t\t\t\t\tcolldesc_t *desc = (colldesc_t *)phys_collide_history(p->server)->get_first();\n#endif"
+        ]
+      ]
+    }
+  ]
+}

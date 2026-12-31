@@ -366,3 +366,12 @@ close and owned-volume unmount. File size matches the earlier tower
 save, but bytes and last-write metadata changed. The newest test HDD
 is preserved separately. Actual cold restoration of this new Nuke slot
 and first-map exit remain pending.
+
+
+Actual independent cold copy of the subsequent upper-roof Nuke save:
+original slot1 Play restored HP17/pistol18 as expected; genuine F9
+prompt and second F9 initiated actual quickload. Source map restore and
+ACK883, the actual submitted upper-roof frame, correct HP24/pistol64/Nuke1. Subsequent natural right
+movement, jumps and ladder attempts produced live gameplay and genuine
+death/restore at the same saved upper-roof state. No additional durable
+checkpoint, first-map exit, or full campaign completion is claimed.

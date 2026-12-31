@@ -514,3 +514,34 @@ normal New Game allocation texture85 RGBA8 256×128 still needed32
 pages with two free; the same later owner as R27 (three pages free).
 The general larger reserve remains an explicit candidate, not a
 standalone solution or production default.
+
+## R44 normal saved-roof and combat/reload audit
+
+Actual later Easy roof run final 4,216 presents, 985 texture uploads
+and 10 subimages, 1,112 free pages, 122 source cache owners/1,994,752
+bytes and 123 PBGL census names including the default, same physical
+backing. All 995 logical resource operations completed, GL errors zero,
+200 DXT allocations and 859 uploads error zero, 29/29 reclaim callbacks.
+During ordinary F9 reload the actual sampled inventory fell to one
+default texture/4,096 bytes, 161 allocation/160 free events, then grew
+with the real restored world. Fresh census snapshots require matching
+sample-event and event counts; all such observed snapshots' net counts
+match actual live names. No monotonic PBGL backing leak was established.
+
+Earlier actual Easy combat/reload reached 4,979 presents, 6,502/6,502
+resource operations, 831/831 source reclaims and actual floor238 free
+pages. At a sampled near-low point 237 live owners held 2,199,552 bytes
+but only three cold releasable owners/102,400 bytes. Existing
+observe-source-cache scans intentionally run every frame under the
+1,024-page pressure threshold. Actual frame3151→3854 had 703 scans
+over 703 frames; 123 observed snapshots held 6,144 item slots.
+103/123 observed snapshots had no cold owner. This is measurable
+resource churn and scan work, not a timing profile or proved CPU
+bottleneck. Current late-roof final1,112 pages is healthier. Adjacent
+valid audio-cache samples also show real kept-byte variation, while
+encoded storage/ring budget stayed fixed; do not attribute whole
+physical-page variation to one owner. A stale/invalid pool receipt
+is not contemporary live ownership evidence. Preserve current quality,
+reserve and reclamation behavior; evaluate existing aggregate census
+and timing only on separate matched normal resume tests if actual
+pressure recurs. No speculative memory optimization was activated.

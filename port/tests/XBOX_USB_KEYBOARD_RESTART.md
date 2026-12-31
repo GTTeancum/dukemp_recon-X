@@ -86,3 +86,23 @@ option values fail closed. Shared exact owner verifier independently
 passed the detached native candidate map. Actual normal game link and
 input-context restart qualification remain pending; no shipping default
 changed and no test hooks added to game input source.
+
+
+### Isolated normal R45 link
+
+The exact R44 link was replayed using the existing frozen 85-argument
+recipe and 66 objects/archives (33 objects,21 libs,12 archives;
+20,031,585 bytes, all individually unchanged). Baseline map reproduced
+exactly except link timestamp. Candidate adds only the two qualified
+USB scheduling owners, and actual verifier passes all 18 public USB
+owner definitions/imports/constants; all 26,969 original public
+symbol/owner pairs match after just the intended two owner aliases,
+all 5,260 unrelated private/static pairs match, all 29 ctor spans
+match. Actual R44 input and frozen binary remain unchanged. Actual
+R45 XBE is
+22a07b5aa87e74b68a1a1b16ced3778510a3b0f8d582d7e141acd00f16023072.
+PE mapped image1288 pages versus R44 1289, same stack reservation.
+No measured physical game saving claim. Private test disc's 26
+non-executable files compared byte-for-byte to the authorized prior
+disc; no media change or distribution. R45 normal native qualification
+pending, production default stays original SDK until qualification.
