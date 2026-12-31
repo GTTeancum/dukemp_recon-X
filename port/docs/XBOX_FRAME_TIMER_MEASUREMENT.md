@@ -54,3 +54,26 @@ ISO 7eb03e4d840938d5bb618217d7b3afece13a7d2c73cecdb9f0eab3fa89d7c1bf;
 27 exact private disc identities except XBE. Native cold trial begins
 from separately verified ordinary ventilation rooftop save. No native
 frame-timer timing result, camera cause, or production policy change claimed.
+
+Actual R55 normal cold diagnostic from exact ventilation checkpoint
+restored A01 ACK745 then F9 A02 ACK953, actual submitted876 same
+upright Duke/HP68/pistol154/pipe8/Nuke1 and visible `PROGRESS SAVED`.
+The new typed receipt is valid (status1/backwards0), duplicate stable
+sampling. Neutral window calls896→912 (16 intervals), >400ms37→48
+(+11), ≥500ms26→34 (+8), while completed presents894→911; previous
+16-interval block max862984µs. Subsequent upright frame927 shows
+camera can remain centered when target stationary despite slow inputs.
+Before real Ctrl/Right double jump, calls965, >400ms53, ≥500ms37,
+completed964 and previous block max221774µs. After actual input
+released, calls987, >400ms65 (+12/22), ≥500ms46 (+9/22), completed985;
+current block max942150µs and run12. Frame978 showed Duke at the
+higher ventilation unit. While the camera then swept away to glass
+wall997, calls1001, >400ms76 (+11/14), ≥500ms54 (+8/14), current block
+max1409137µs, longest consecutive slow13; by calls1007/presents1005,
++15/20 and +12/20 beyond400/500ms from prior movement-end sample.
+All from actual source integer clock, not load cumulative max,
+vblank or overlay FPS. Strong measured association with original
+spring dt instability, not direct camera operand/causation proof.
+No camera forcing or simulation policy change; optimize shared
+render/upload/reclaim work first. Further level completion remains
+unverified.
