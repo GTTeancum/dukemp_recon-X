@@ -239,3 +239,30 @@ This proves original UI quit initiation and source disconnect/save
 before native restart. The brief stage-8/9 terminal receipt was not
 captured by the polling runner, so the stricter final fd/unmount
 receipt and fully verified clean-quit validator milestone remain held.
+
+R40 r4 repeated the normal cold boot and original saved-card Play path
+on a new copy of the independently verified r2 HDD. Original source
+728 spawned the camera, 736 requested HUD, and 744/745 established
+connection. Actual settled framebuffer present 915 matched the r2
+saved state (HP20, pistol35, nuke1). Real short Right movements and
+a distinct jump sequence landed on the intermediate lower rooftop
+(presents 1297/1336). Genuine F5 produced source 1046 quicksave,
+1047 screenshot request, 1048 actual screenshot success, and
+1049/1050 original map/sky state saving. Actual original death recovery
+later resumed the new intermediate rooftop (present 1642).
+A genuine drop and crouched fire against the two original lower-roof
+Pigoids showed actual combat, ammo reduction and two enemy ammo drops
+(present 1444, HP20/pistol27/nuke1); subsequent attempts were defeated
+and recovered normally. No first-map exit or durable post-combat
+checkpoint yet. Do not confuse repeated original player deaths with
+a renderer, source crash or forced transition.
+
+Original Escape opened the main menu again (1381–1385), original
+Quit confirmation visible at present 2625, then genuine Y. An
+entry-only repeat-read watcher captured 533 stable same-epoch pairs
+of the exact 96-byte receipt for 2.438 host seconds, all stage7
+sequence14, and then the receipt reset to new epoch sequence0.
+The ordinary reboot and source menu subsequently occurred; neither
+stage8 nor stage9 was sampled. The strict terminal lifecycle
+criterion therefore remains unverified. No source delay, pause,
+reboot suppression or state mutation was used for this capture.

@@ -137,12 +137,35 @@ def move_constructors(path, m):
     Path(path).write_bytes(b)
 
 
+def xbox_menu_thumbnail_bridge(module, defined, undefined, rename, enabled, nxdk):
+    """A private native capture call, not a logical DLL-open dependency."""
+    if not enabled:
+        return
+    if not nxdk:
+        raise SystemExit('Xbox menu thumbnail bridge requires NXDK COFF')
+    sym = '_port_xbox_menu_thumbnail_eligible'
+    target = sym + '.duke_base'
+    if module == 'duke_base':
+        if sym not in defined or sym in undefined or rename.get(sym) != target:
+            raise SystemExit('Unqualified menu thumbnail definition owner')
+    elif module == 'prism3d':
+        if sym not in undefined or sym in defined or sym in rename:
+            raise SystemExit('Unqualified menu thumbnail import owner')
+        rename[sym] = target
+    elif sym in defined or sym in undefined or sym in rename:
+        raise SystemExit('Unexpected menu thumbnail module owner')
+
+
 def isolate(m, out, tools, libs):
     objs = sys.stdin.read().split(); out = Path(out); d, u = names(tool(tools, 'nm'), objs); work = out.with_suffix('.dir'); work.mkdir(parents=True, exist_ok=True)
     ren = {} if m == 'p3shared' else {x: f'{x}.{m}' for x in d if x not in ('main', '_main')}  # main: port/tests/granny_dump.cpp
     for l in libs:
         k = Path(l).stem
         have = names(tool(tools, 'nm'), [l])[0]; ren.update({x: f'{x}.{k}' for x in u if f'{x}.{k}' in have})
+    thumb = os.environ.get('DUKEMP_XBOX_MENU_THUMBNAIL', '0')
+    if thumb not in ('0', '1'):
+        raise SystemExit('Invalid Xbox menu thumbnail bridge option')
+    xbox_menu_thumbnail_bridge(m, d, u, ren, thumb == '1', bool(os.environ.get('DUKEMP_NXDK_COFF_OBJCOPY')))
     r = work / 'names.txt'; t = ''.join(f'{a} {b}\n' for a, b in sorted(ren.items())); same = r.exists() and r.read_text() == t
     if not same: r.write_text(t)
     nxdk_copy = os.environ.get('DUKEMP_NXDK_COFF_OBJCOPY')

@@ -79,3 +79,52 @@ ordinary playable map → Escape → original named screenshot callback and
 menu, an observed guarded completion log proving the row branch (not
 legacy fallback), and resumed controls or genuine quit. Do not enable
 by default or claim the detached measured savings for every scene.
+
+## Exact optional game-link ownership
+
+The feature remains default OFF. The ordinary original module-open graph
+is unchanged: the guarded native capture callback is a private static
+call from prism3d to duke_base, not a new original DLL dependency.
+The option now passes its exact value to the COFF isolation step and
+requires both modules. The bridge checks the one definition/import,
+rejects foreign owners and non-NXDK use, and only then maps the new
+import to the namespaced original callback owner. The default OFF
+path does not change the prior symbol map. The host bridge fixture has
+32 checks, including invalid ownership and foreign-module cases.
+
+The exact Release -Os/-DNDEBUG R40 compiler commands were independently
+reproduced. Raw OFF objects normalize byte-identically to both existing
+raw objects and isolated OFF objects normalize byte-identically to the
+existing archived members. Actual ON isolated archives retain order and
+all 316 other duke_base members and 62 other prism3d members byte-for-byte.
+Only 237_game_callbacks.cpp.obj and 043_rend_capture.cpp.obj differ.
+Neither object has constructor records. Actual COFF relocations at
+0x8c/0x214 resolve the private eligibility call to .duke_base; the callback
+pointer at 0x205 resolves the existing namespaced picture_taken, and the
+existing prism3d rend_get_image and platform backbuffer owners remain
+unchanged.
+
+A separate actual native XBE linked from these two archive replacements
+with the same R40 platform objects and settings:
+SHA256 851ac85cec51e0ff0987281b45711567dfea81ef9cabfef0ec302a8891292b54.
+The map preserves every prior public symbol/owner pair (32,247 before,
+32,252 after; five intended additions), with the same 29 constructor
+sections and 198 entries. No original source file, game asset, save
+or binary is distributed. This is an opt-in **link qualification**,
+not normal-game execution or a measured retail memory improvement.
+The original callback retains its second 128x64 allocation and remains
+the original writer; the observed 227-page detached fixture saving
+does not imply an identical saving in actual game use. The later native
+test must independently observe original thumbnail write success and
+guarded row completion followed by real menu/resume, and verify F5
+retains its original full-frame path without the optional marker.
+
+Independent actual PE and archive audit also preserved all 12 module
+rows/sentinels, all 3,111 dynamic API symbol/owner identities, 23 existing
+receipt roots, and all 198 ordered constructor slot identities.
+Normalized full proof SHA256
+5ef003e3f9196da82b6502096f9530c1b65cbcfe65e4fe4c152e206643d11a30.
+The unchanged table COFF object and ordered archive relocation
+symbol/owner manifest were independently compared. The candidate PE
+adds 1,024 file bytes and 4,096 mapped image bytes; those are link
+measurements, not a native free-page count.
