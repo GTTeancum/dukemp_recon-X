@@ -16,6 +16,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
+extern "C" void *duke_pbgl_stage_borrow(uint32_t);
+extern "C" int duke_pbgl_stage_borrow_info(const void *,uint32_t[3]);
+extern "C" int duke_pbgl_stage_borrow_release(const void *);
+#endif
 #if defined(DUKEMP_XBOX_GL1_INDEX_RANGE)
 #include "xbox_gl1_index_span.h"
 extern "C" void duke_pbgl_draw_elements16_range(GLenum,GLsizei,const void*,GLuint,GLuint);
@@ -111,6 +116,10 @@ array_t arrays[7]; // vertex, normal, color, four texture coordinates
 unsigned client_unit, server_unit;
 unsigned char *arena;
 size_t arena_size;
+#if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
+bool arena_borrowed;
+[[noreturn]] void hold(const char *why);
+#endif
 #if defined(DUKEMP_XBOX_STAGE_CAPACITY)
 size_t arena_capacity;
 struct stage_growth_receipt_t {
@@ -133,6 +142,12 @@ void publish_stage_growth(stage_growth_receipt_t &r) {
 }
 #endif
 void drop_stage_after_finish() {
+#if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
+    if(arena_borrowed){
+        if(!arena||!duke_pbgl_stage_borrow_release(arena))hold("invalid borrowed vertex release");
+        arena_borrowed=false;
+    }else
+#endif
     if (arena) pbgl_free(arena);
     arena = nullptr;
     arena_size=0;
@@ -143,6 +158,12 @@ void drop_stage_after_finish() {
 }
 #if defined(DUKEMP_XBOX_STAGE_PRESSURE)
 uint32_t stage_owned_bytes() {
+#if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
+    if(arena_borrowed){
+        uint32_t info[3]={};
+        return duke_pbgl_stage_borrow_info(arena,info)&&info[0]>=arena_size?info[2]:0u;
+    }
+#endif
     if(!arena||!arena_size||((uintptr_t)arena&4095u))return 0;
     SIZE_T actual=MmQueryAllocationSize(arena);
     if(actual<arena_size||actual>64u*1024u*1024u||(actual&4095u))return 0;
@@ -225,13 +246,30 @@ void stage(unsigned first, unsigned count) {
         } else {
             drop_stage_after_finish();r.free_released=port_xbox_gl1_free_pages();
             publish_stage_growth(r);
+#if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
+            arena=(unsigned char*)duke_pbgl_stage_borrow((uint32_t)bytes);
+            arena_borrowed=arena!=nullptr;
+            if(!arena)
+#endif
             arena=(unsigned char*)pbgl_alloc(bytes);
             r.free_after=port_xbox_gl1_free_pages();
             if(!arena){r.status=4;publish_stage_growth(r);hold("contiguous vertex allocation");}
             arena_size=bytes;
+#if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
+            if(arena_borrowed){
+                uint32_t info[3]={};
+                if(!duke_pbgl_stage_borrow_info(arena,info)||info[1]!=4096u)hold("invalid borrowed vertex capacity");
+                arena_capacity=info[0];
+            }else
+#endif
             arena_capacity=stage_owned_bytes();
             if(arena_capacity<bytes){r.status=5;publish_stage_growth(r);hold("invalid contiguous vertex capacity");}
-            stage_receipt(arena_size,true);r.status=2;r.current_capacity=(uint32_t)arena_capacity;
+#if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
+            stage_receipt(arena_size,!arena_borrowed);r.status=arena_borrowed?6u:2u;
+#else
+            stage_receipt(arena_size,true);r.status=2;
+#endif
+            r.current_capacity=(uint32_t)arena_capacity;
             r.allocations=staging_allocations;publish_stage_growth(r);
         }
     }

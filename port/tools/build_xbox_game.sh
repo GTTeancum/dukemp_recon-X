@@ -99,6 +99,7 @@ if [[ -n "$metadata_step" && "$metadata_step" != 64 && "$metadata_step" != 256 ]
 fi
 slab_mode=0
 slab_verify=()
+shared_stage_flag=""
 if grep -qx 'DUKEMP_XBOX_SOURCE_SMALL_STORAGE:BOOL=ON' "$B/CMakeCache.txt"; then
     [[ "$metadata_step" == 64 ]] || { echo "small storage requires exact metadata64 owner" >&2; exit 2; }
     slab_mode=1
@@ -120,6 +121,13 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
         python3 -I "$R/tests/xbox_small_texture_storage/generate.py" "$metadata_source" "$O/src/texture_slab.c"
         metadata_source="$O/src/texture_slab.c"
         pbgl_texture_owner="$O/src/xbox_pbgl_texture_slab.obj"
+        if [[ -n "${DUKEMP_XBOX_STAGE_SHARED_SLAB:-}" ]]; then
+            [[ "$DUKEMP_XBOX_STAGE_SHARED_SLAB" == 1 && "${DUKEMP_XBOX_STAGE_CAPACITY:-}" == 1 && "${DUKEMP_XBOX_STAGE_PRESSURE:-}" == 1 ]] || { echo "shared stage requires explicit capacity and pressure owners" >&2; exit 2; }
+            python3 -I "$R/tools/prepare_xbox_pbgl_shared_stage.py" "$metadata_source" "$O/src/texture_slab_stage.c"
+            metadata_source="$O/src/texture_slab_stage.c"
+            slab_verify+=(--shared-stage)
+            shared_stage_flag="-DDUKEMP_XBOX_STAGE_SHARED_SLAB=1"
+        fi
     fi
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
         -c -o "$pbgl_texture_owner" "$metadata_source"
@@ -144,6 +152,7 @@ if [[ -n "${DUKEMP_XBOX_STAGE_CAPACITY:-}" ]]; then
     [[ "$DUKEMP_XBOX_STAGE_CAPACITY" == 1 && "${DUKEMP_XBOX_STAGE_PRESSURE:-}" == 1 ]] || { echo "stage capacity requires explicit stage pressure owner" >&2; exit 2; }
     stage_pressure_flag="$stage_pressure_flag -DDUKEMP_XBOX_STAGE_CAPACITY=1"
 fi
+if [[ -n "${DUKEMP_XBOX_STAGE_SHARED_SLAB:-}" && -z "$shared_stage_flag" ]]; then echo "shared stage requires slab owner" >&2; exit 2; fi
 heap_trim_flag=""
 if [[ -n "${DUKEMP_XBOX_HEAP_PRESSURE_TRIM:-}" ]]; then
     [[ "$DUKEMP_XBOX_HEAP_PRESSURE_TRIM" == 1 ]] || { echo "invalid heap pressure trim opt-in" >&2; exit 2; }
@@ -220,7 +229,7 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag $index_range_flag $small_conversion_flag $heap_trim_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag $index_range_flag $small_conversion_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
