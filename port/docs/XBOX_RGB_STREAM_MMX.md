@@ -88,3 +88,26 @@ No artificial frame matching or source timing change. This is a
 specific normal scene visual/control checkpoint, not complete
 campaign parity or controlled FPS improvement. Ordinary input
 and additional transitions still need qualification.
+
+## R47 ordinary first-map progression beyond the AC obstruction
+
+After the combat-cleared cold restore, normal USB keyboard movement
+returned Duke to the left of the lower overhang. A real Right edge,
+three completed frames, Space edge, three frames, Space release,
+three frames, then Right release and twelve frames produced a
+sliding pose at submitted1634 and standing beyond the air-conditioner
+at1646. Two more actual Right frames followed by release and five
+completed frames collected the original health and ammunition pickups:
+submitted1701 showed +100 and 10 AMMO and HP144/pistol125/Nuke1.
+The ordinary overhealth decay reached HP100 before saving. The upper
+pig remains; no map-exit or complete-route claim.
+
+Normal F5 produced submitted1993 with PROGRESS SAVED,
+HP100/pistol125/Nuke1 and source serial887 quicksave, 888–889 original
+128x64 screenshot, 890 saving e01p01_a01, 891 saving e01_sky. Normal
+Escape reached original pause/menu at submitted2019 and serial892–897,
+including the original thumbnail callback. The private guest was stopped
+only after this, preserving a new immutable save master; independent
+cold replay is still required. No injected game state, artificial
+camera placement, or source override was used. This is a progression
+checkpoint with R47 enabled, not whole-game qualification.
