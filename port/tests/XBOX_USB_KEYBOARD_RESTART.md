@@ -106,3 +106,31 @@ No measured physical game saving claim. Private test disc's 26
 non-executable files compared byte-for-byte to the authorized prior
 disc; no media change or distribution. R45 normal native qualification
 pending, production default stays original SDK until qualification.
+
+### Actual R45 ordinary game qualification
+
+The isolated candidate booted the original title and responded to real
+keyboard navigation, normal named Play, and two genuine F9 inputs to the
+original quickload dialog. Actual original map/sky restore and ACK883,
+submitted frame5824 showed the saved upper roof (HP24/pistol64/Nuke1).
+This used a disposable copy of the exact existing original save.
+
+In the same live game, original Escape and Graphics Options were
+operated with real keyboard input; no visual-quality setting was
+changed. Two actual Accept operations led to source renderer shutdown
+and 640x480x32 reopen (893–897 and 898–902). Actual named display
+mode attempts/opens advanced 1→2→3; fresh texture census during close
+showed live0/physical0 and alloc/free equality, then default texture
+and valid rebuilt resources. Both restarts used 938 mode pages, same
+as initial mode, no new GL failure. During second restart actual
+keyboard seq154/162 phase1 attached0 then seq164 phase2 attached1 for
+same UID1021 VID1575 PID1, thus actual detach/reopen, not assumed.
+Both initiating Return releases were not delivered across the actual
+closure window (down33/up31), so no claim of held-key edge parity.
+After all released, distinct genuine Esc down/up and original menu
+hide/HUD request906–909; subsequent actual Right down/up moved the
+player in normal live gameplay. No error, drops or malformed reports.
+Later genuine gameplay/death recovery continued, and a new genuine
+F5 save was observed. This qualifies ordinary released-key normal
+restart and subsequent game control; not every held-key/hotplug or
+physical controller path, full campaign, or shipping-default change.

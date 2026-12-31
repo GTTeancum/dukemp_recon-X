@@ -545,3 +545,14 @@ is not contemporary live ownership evidence. Preserve current quality,
 reserve and reclamation behavior; evaluate existing aggregate census
 and timing only on separate matched normal resume tests if actual
 pressure recurs. No speculative memory optimization was activated.
+
+R45 ordinary two Graphics Accept restarts independently showed
+mode-page cost exactly938 each (initial9403→8465, reopened2768→1830),
+actual same 640x480x32, and fresh texture census close live0/physical0
+with allocations equal releases (271/271 then337/337). Post-reopen
+ordinary default backing and actual later uploads returned, no GL
+errors. The narrower earlier R44 696-page decline over a stationary
+120-second window had fixed measured graphical inventories and all
+known scratch/backing counters, so a general GPU leak is not established.
+Use aggregate kernel/allocator census on a disposable matched
+saved-pose benchmark if recurrent pressure merits further study.

@@ -375,3 +375,34 @@ ACK883, the actual submitted upper-roof frame, correct HP24/pistol64/Nuke1. Subs
 movement, jumps and ladder attempts produced live gameplay and genuine
 death/restore at the same saved upper-roof state. No additional durable
 checkpoint, first-map exit, or full campaign completion is claimed.
+
+### Actual R45 cold Nuke save and later ordinary input
+
+R45 is the separate two-USB-owner link candidate, preserving all prior
+game source inputs. Real named Play on copied original Easy profile
+restored ordinary slot1; real original F9 dialog and second F9 caused
+normal F9 restore, ACK883 and submitted frame5824 at the genuine upper
+roof HP24/ammo64/Nuke1. Actual Graphics Options Accept twice caused
+two real 640x480 same-settings renderer reopens; then ordinary Escape
+returned to original HUD, distinct Right input moved player, and
+genuine gameplay/death/recovery continued. Scoped USB owner validation
+is recorded separately. Actual later dark roof frame7942 HP24,
+pistol77,Nuke1; genuine F5 source1169–1173 and actual subsequent death
+recovery to that dark roof, same HUD. This is later genuine save
+progress, not a first-map exit. Exact named file durability independently passed after stopping guest: 3,418,561 bytes, 836 read calls including EOF, actual 266 selfchecks, equal 132-byte terminal records, stable metadata, actual close and owned-volume unmount. This new working R45 test HDD is preserved; cold F9 restoration of the newer dark-roof save still pending.
+
+Original source input processing intentionally defers a key release
+when down/up are delivered within the same input frame, guaranteeing
+one source input frame of response. Original simulation allows
+up to 0.5 seconds per tick; ground animation/deceleration and
+particularly low airborne deceleration can extend displacement
+after actual USB release. Host elapsed hold duration therefore
+does not guarantee exact movement distance in slow emulation.
+Actual USB transport delivered paired ordinary short Right inputs,
+with no malformed/drop count and only two historical Return release
+exceptions across graphics reopens. This is not proof of engine
+consumption timing or of a new stuck-key defect. Use a safe settled
+pose, one distinct input, and multiple actual neutral frames before
+the next movement input. Pistol requires real release/repress cycles;
+do not infer automatic fire or invulnerability from crouch. No
+movement or game timing rules were changed.
