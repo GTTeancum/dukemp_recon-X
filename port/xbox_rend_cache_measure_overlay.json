@@ -1,0 +1,44 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric observation of exact original synchronous frame-cache rounded cursor, actual backing, growth and release. No ownership or allocation changes.",
+      "edits": [
+        [
+          "src/prism3d/rend_cache.cpp",
+          "static char *cache_from;  // where this one began\n",
+          "static char *cache_from;  // where this one began\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_REND_CACHE_MEASURE)\n#include \"xbox_rend_cache_observer.inc\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          " cache_buffer=next;\n",
+          " cache_buffer=next;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_REND_CACHE_MEASURE)\n port_rend_cache_observe(RCM_GROW,cache_size,mem_sys_size(cache_buffer));\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          "\tcache_exceeded = false;\n}",
+          "\tcache_exceeded = false;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_REND_CACHE_MEASURE)\n port_rend_cache_observe(RCM_INIT,cache_size,mem_sys_size(cache_buffer));\n#endif\n}"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          " cache_require_sync();\n#endif\n\tif (cache_exceeded)",
+          " cache_require_sync();\n#endif\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_REND_CACHE_MEASURE)\n port_rend_cache_observe(RCM_RESET,cache_size,port_rend_cache_cursor(),cache_exceeded);\n#endif\n\tif (cache_exceeded)"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          " if(used>cache_size || raw>cache_size-used){cache_exceeded=true;return 0;}",
+          " if(used>cache_size || raw>cache_size-used){cache_exceeded=true;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_REND_CACHE_MEASURE)\n port_rend_cache_observe(RCM_REJECT,cache_size,used,raw,used);\n#endif\n return 0;}"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          " char *p=cache_next;cache_next=p+((raw+7u)&~7u);return p;",
+          " char *p=cache_next;cache_next=p+((raw+7u)&~7u);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_REND_CACHE_MEASURE)\n port_rend_cache_observe(RCM_ACCEPT,cache_size,used,raw,port_rend_cache_cursor());\n#endif\n return p;"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          "\tmem_sys_free(cache_buffer);\n",
+          "\tmem_sys_free(cache_buffer);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_REND_CACHE_MEASURE)\n port_rend_cache_observe(RCM_CLOSE);\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}
