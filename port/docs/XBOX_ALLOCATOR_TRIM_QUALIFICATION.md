@@ -168,3 +168,14 @@ positive admission/order mock and legal high-headroom native fixture
 still to be materialized and verified independently. R53 actual
 compact round roof save has succeeded without this draft; no gain
 promised or whole-game performance claim.
+
+R53 exact compact ordinary cold round replay gave positive measured
+**existing texture-only** heap pressure trim at elapsed301.322s:
+sequence2, attempt1, resource353, need43 pages, allocator footprint
+34062336→32358400 bytes (1703936B /416 pages), physical free30→447
+(+417 observed pages), trim result1. Existing source reclaim cumulative
+786/786; last6 releases sampled free195→220. At final stopped replay
+resource10797/10797 GL0 and free195, no persisted abort. This proves a
+normal-game admission trim in this sampled pressure event, not total
+campaign sufficiency or an allocation success inferred from trim alone.
+It does not test or activate the separate stage trim draft.

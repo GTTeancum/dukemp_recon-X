@@ -263,3 +263,19 @@ master975a6ffe… reached A02 ACK953, submitted2415 showed upright Duke
 on the same round rooftop with HP47/pistol124/pipe9/Nuke1. Ordinary
 Right150 produced distinct camera/player location2452, two actual
 Pig enemies visible on next roof. No new save or part completion yet.
+
+Same ordinary cold round replay continued: Down+Alt at submitted2526
+fired once (pistol123), genuine Ctrl+Right edges crossed the parapet
+and actual submitted2649 showed lower helipad, three visible Pigs,
+original red pickup label `50 AMMO`, pistol173 and HP47. Alt600 led to
+submitted2667 HP27/pistol172 and then2685 HP0. Original automatic
+restore began, reconstructing original areas/scripts through source1037
+but no second A02 connection ACK before the 120s source/presentation
+stability guard stopped the guest. Last source1034 and1037 were sound
+loading errors; neither is proven to cause the stalled restore. Final
+resource10797/10797 GL0, display2688/2688, 195 free pages, no persisted
+abort. No enemy kill or part completion claim. Affected disposable
+round replay disk SHA256
+7f00d7bce80691c9c49a22956db6ec5809a7964772af0adb35645e40c0c4ae46;
+pristine round checkpoint unchanged. Ordinary cold replay from that
+pristine checkpoint started separately.
