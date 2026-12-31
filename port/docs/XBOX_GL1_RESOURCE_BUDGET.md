@@ -478,3 +478,26 @@ available pages. Original texture dimensions, actual GL upload,
 errors, active array registrations and next real restaging are
 unchanged. The normal fresh build with both this option and the
 qualified PBKit candidate passed all existing owner-map verifiers.
+
+## Explicit 1280-page reserve comparison (normal-entry R17)
+
+Optional target 1280 retains unchanged source image eligibility, original
+hardware LRU order and release callback, and the same strict frame boundary,
+postcondition checks and 32-callback bound. Default remains 1024.
+
+At the actual corresponding intro frame, R16b target1024 sampled 503
+available pages and five eligible cold source owners. Three original
+callbacks retired 2453504 bytes, leaving 1102 physical pages. Later
+ordinary New Game reached original intro HUD script665, then failed a
+128x128 RGBA8 full mip chain (22 pages required/21 available after actual
+15-page staging retirement). This was not first-level control.
+
+R17 target1280 sampled 504 pages and five eligible cold owners.
+Four original callbacks retired 3502080 bytes, with all four source
+postconditions and absence checks true; actual 504 to 1359 pages.
+The additional callback retired an exact 1048576-byte owner (256 pages).
+This did not guarantee later headroom: the run subsequently held on a
+texture conversion allocation with actual zero free pages, before source
+intro camera/HUD evidence was recovered in that run. Preserve this
+negative normal-entry result; the target is not a campaign solution.
+No change to original game material, texture quality or pool size.

@@ -61,8 +61,8 @@ set(DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES "1024" CACHE STRING "Actual source te
 if(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE AND NOT DUKEMP_XBOX_CORE_ONLY)
     message(FATAL_ERROR "Source texture cache is an Xbox core-only option")
 endif()
-if(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE AND NOT DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES MATCHES "^(512|768|1024)$")
-    message(FATAL_ERROR "Use a qualified reserve candidate: 512, 768 or 1024")
+if(DUKEMP_XBOX_SOURCE_TEXTURE_CACHE AND NOT DUKEMP_XBOX_SOURCE_CACHE_RESERVE_PAGES MATCHES "^(512|768|1024|1280)$")
+    message(FATAL_ERROR "Use reserve candidate: 512, 768, 1024 or explicit 1280")
 endif()
 
 option(DUKEMP_XBOX_GRANNY_NOEXCEPT "Select audited closed-world Granny allocation/error adaptation for Xbox" OFF)
