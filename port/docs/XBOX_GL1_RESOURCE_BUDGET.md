@@ -638,3 +638,24 @@ is the unchanged baseline, not an observed alias candidate failure.
 ON was not run. Investigate the baseline synthetic texture-combine /
 state path without weakening numeric expectations or enabling the
 candidate; no native parity or retail savings claim.
+
+### Detached append-epoch A/B gate: baseline partial pass (Dec 31)
+
+`build_xbox_gl1_epoch_smoke.sh` builds a synthetic fixed texture,
+queued geometry, and fixture-only stage counters using the existing
+pinned triple-color owners and stock index path. Both arms linked;
+exact original texture exports and owner queries verified. OFF XBE
+e83d0e0e22314253aca84f9a5153607e2c95225154361e0b617d59e0cf844cc0;
+ON XBE4f66290284e4d328e836ad7f9775e07f3ac14a2848104212de0fc2f6fa0082ad.
+
+Actual OFF baseline completed the entire first 128 queued stage draws
+with immediate CPU source-array overwrite and all129 independent
+numeric pixel reads, one checked 4096-byte staging owner, 128 stage
+completion fences. In phase2 the second numeric sample failed:
+actual duplicated 124-byte terminal seq2/status2, checks138/hold139,
+131 reads total, one mismatch, no completed phase2 lifecycle. The
+candidate ON was not run. This is a stock-index baseline hold, not
+an observed append-epoch regression. Keep numeric expectations and
+real completion semantics, classify the existing backend or fixture
+path before another separately qualified variant. No native epoch
+performance/production claim.
