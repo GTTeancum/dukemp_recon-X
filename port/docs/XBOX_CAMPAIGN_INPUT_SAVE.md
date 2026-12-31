@@ -572,3 +572,25 @@ submitted2922 match HP45/pistol115/Nuke1, lower enemy and barrels
 absent, health pickup still on the lower ledge, upper enemy retained.
 This proves durability of the cleared encounter; the first map exit
 remains unverified.
+
+An independent alternate route started from a separate copy of the
+earlier verified shed-roof save, leaving the combat-cleared master
+untouched. Slow guest presentation made the first ordinary jump
+fall; the original game restored its own checkpoint (ACK1002).
+On a fresh real keyboard sequence, jumping first, then holding
+Right and releasing/repressing jump, crossed the gap and grabbed
+the next roof's edge (submitted1127 and1135), then ordinary Up
+climbed to the antenna roof (1165). Subsequent original movement
+reached the graffiti-roof wall; real Right+Jump pulses and Up
+climbed onto the roof (2101).
+
+Original F5 source1004–1008 created a separate alternate checkpoint,
+standing safely on the top of the graffiti roof, HP38/pistol135/
+Nuke1, PROGRESS SAVED confirmed submitted2173. Original Escape
+source1009–1014 completed the normal thumbnail; guest stopped
+externally. Existing named metadata probe on a different copy
+passed266, two equal terminal132-byte records, 3,430,140 bytes
+read in839 calls including EOF and actual clean file/volume closure.
+Both prior immutable masters were verified unchanged. This is an
+alternate route test, not a new map exit or loss of the later
+combat-cleared checkpoint. Fresh independent cold F9 replay underway.
