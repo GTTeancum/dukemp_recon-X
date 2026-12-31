@@ -37,3 +37,19 @@ kernel QPC frequency and four owner timings per row.
 Native timing remains unrun. Normal build has no new opt-in
 wiring; current header guard is OFF unless explicitly enabled.
 Retain both independent validations in any future integration.
+
+Actual detached native run completed: two identical1844-byte
+terminal reads, seq2/status1, checks1058/hold0, all32 rows,
+actual QPC3,375,000Hz. Both original language/optimization
+owners preserved, each exact ordered/random synthetic scan checked.
+
+Representative actual C O0 scalar→packed and C++ O2 scalar→packed
+aggregate milliseconds: random n32,64.08→9.56 and4.82→5.36;
+n64,38.05→4.24 and4.83→5.54; n1024,69.92→4.01 and4.19→3.87.
+Ordered n32,61.24→12.25 and6.80→7.06; n1024,48.48→2.14
+and4.19→3.63. Thus C O0 benefits substantially in these workloads,
+but small eligible C++ O2 sizes can regress. Do not enable both
+owners unconditionally: first measure actual legal workload ranges,
+then qualify the relevant owner independently and retain both
+validations. No overall renderer/game performance, real hardware,
+or production activation claim.
