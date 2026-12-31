@@ -190,3 +190,30 @@ ebb6efaddfb4b7ebfc0e14783cf01187cb47779c20620d01a56c409cb70cd56a;
 ISO39fc1bc4473efab50b8a4fbaf57eb9d210ac5fa05637bf4b685c6909f85259a0;
 all 27 private disc identities except XBE unchanged. Actual ordinary
 trial uses the same pristine higher-roof save, no forced game state.
+
+R60 actual native: ordinary cold title/Load Game/My Game2/Play reached
+A01 ACK745 then original F9 confirmation and A02 ACK953, submitted1094
+high roof HP68/pistol154/pipe8/Nuke1. Actual stream receipt threshold
+1,048,576, two original loop rings196,608 bytes, no shared loop class;
+pre-safe-repeat sample shared decoded695,850 (effects452,104,
+unreferenced243,746), encoded2,699,583; display resource1039/1039,
+GL0, physical free1397. Genuine second same-map F9 successfully restored
+ACK1164/frame1162 unchanged pose; observed actual resource1602/1602,
+free1963 during restore. Original room door reached via normal controls
+and actual Up returned THE DOOR IS LOCKED (frame1283); switch objective
+still pending. Two subsequent genuine combat deaths, not forced test
+states, each induced ordinary recovery: ACK1375/frame1634, then
+ACK1522/frame1848, both restored HP68/pistol154/pipe8/Nuke1. This is
+positive actual repeated recovery in one current-build run; previous
+R59 differing combat histories prevent causal or universal claims.
+No Part1 completion/new safe save or audible output proof yet.
+
+R60 matched snapshots also show actual effect-only decoded backing,
+loop shared zero, and partial-prefix arithmetic potential of up to335
+pages in one sample, later 180/153/127, diminishing to zero as source
+publishes more; the underlying S16 storage is already exact shared
+mono/stereo. No smaller sample format is proposed. Existing stable
+virtual reserve with commit-before-decode is a separate possible owner,
+but incremental allocation failure after a partial publication has no
+qualified equivalent to the original all-or-nothing allocation; hold
+implementation rather than truncate samples or change decoder behavior.
