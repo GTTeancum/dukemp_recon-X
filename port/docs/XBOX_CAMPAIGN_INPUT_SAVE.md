@@ -466,3 +466,10 @@ at6209 completed presents to preserve the test HDD; no clean-quit
 claim. The old dark-roof master is unchanged. This is materially
 further real first-map progress, but not a map exit. Independent
 metadata and cold reload of the newest shed-roof checkpoint pending.
+
+Independent exact named latest shed-roof save on a separate copy of
+the stopped R46 test HDD returned actual metadata PASS266, duplicate
+132-byte terminal receipts, 3,430,139 bytes read in839 calls including
+EOF, stable metadata, actual close and owned-volume unmount. This
+establishes the durable newer save file (not simply an in-game
+screenshot); cold reload into the exact newer pose is a separate test.

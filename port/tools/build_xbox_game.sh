@@ -74,6 +74,12 @@ if [[ -n "${DUKEMP_XBOX_USB_STABLE_POLL:-}" ]]; then
     nxdk-cc -std=gnu11 -O2 -fno-addrsig -I"$usb/inc" -I"$usbx" '-DUSBH_USE_EXTERNAL_CONFIG="usbh_config_xbox.h"' -c -o "$O/src/xbox_ohci_interval.obj" "$O/usb_interval/ohci.c"
     usb_interval_owners="$O/src/xbox_hid_interval.obj $O/src/xbox_ohci_interval.obj"
 fi
+sdl_y_owner=""
+case "${DUKEMP_XBOX_SDL_Y_COMPARE:-0}" in
+    0) ;;
+    1) bash "$R/tools/build_xbox_sdl_y_owner.sh" "$NXDK_DIR" "$LLVM_BIN" "$O/sdl_y"; sdl_y_owner="$O/sdl_y/xbox_sdl_y_compare.obj" ;;
+    *) echo "invalid SDL joystick Y opt-in" >&2; exit 2 ;;
+esac
 audio_trace_flag=""
 if [[ -n "${DUKEMP_XBOX_AUDIO_QUEUE_TRACE:-}" ]]; then
     [[ "$DUKEMP_XBOX_AUDIO_QUEUE_TRACE" == 1 ]] || { echo "invalid audio queue trace" >&2; exit 2; }
@@ -324,7 +330,7 @@ CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $allocator_thresho
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $native_atomic_owner $usb_interval_owners $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $native_atomic_owner $usb_interval_owners $sdl_y_owner $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)
@@ -336,6 +342,9 @@ if [[ -n "$native_atomic_owner" ]]; then
     python3 -I "$R/tools/prepare_xbox_sdl_atomic_owner.py" --map "$O/main.map"
 fi
 python3 -I "$R/tools/prepare_xbox_allocator.py" --map "$O/main.map"
+if [[ -n "$sdl_y_owner" ]]; then
+    python3 -I "$R/tools/verify_xbox_sdl_y_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR/lib/sdl/SDL2/src/joystick/xbox/SDL_xboxjoystick.obj" "$sdl_y_owner" "$O/main.map"
+fi
 if [[ -n "$usb_interval_owners" ]]; then
     python3 -I "$R/tools/verify_xbox_usb_interval_owner.py" "$LLVM_BIN/llvm-nm" "$NXDK_DIR" "$O"
 fi
