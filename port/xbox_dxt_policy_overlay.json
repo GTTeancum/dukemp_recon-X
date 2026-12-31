@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Use only original non-NOCOMPRESS, non-lightmap, non-dynamic source-owned large deep textures; preserve original logical formats and source explicit mip levels.",
+      "edits": [
+        [
+          "src/gl/gl.cpp",
+          "\t\tport_xbox_gl1_expect_mips(count > 1);\n",
+          "\t\tport_xbox_gl1_expect_mips(count > 1);\n#if defined(DUKEMP_XBOX_DXT_TEXTURES)\n        port_xbox_gl1_dxt_policy(!automip&&!(t->obj.flags&0x41)&&!item->im_data&&!(bmp->flags&0x1000)&&!item->parent&&!item->first_child,count);\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

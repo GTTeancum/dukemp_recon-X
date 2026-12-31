@@ -5,6 +5,13 @@
 #include "xbox_pbgl_display.h"
 #include "xbox_gl1_resource_receipt.h"
 #include "xbox_gl1_pixel_math.h"
+#if defined(DUKEMP_XBOX_DXT_TEXTURES)
+#include "xbox_pbgl_dxt.h"
+#include "xbox_dxt_codec.h"
+#endif
+#if defined(DUKEMP_XBOX_COLOR_CARDINALITY)
+#include "xbox_gl1_color_cardinality.h"
+#endif
 #include <windows.h>
 #if defined(DUKEMP_XBOX_STAGE_PRESSURE)
 #include <xboxkrnl/xboxkrnl.h>
@@ -47,6 +54,20 @@ static_assert(sizeof(stage_trim_receipt_t)==64,"stage trim receipt ABI");
 extern "C" {
 alignas(16) volatile stage_trim_receipt_t duke_xbox_stage_trim_receipt={
     {0x454b5544,0x4d495254,0x314c4758,0x54504352},1,sizeof(stage_trim_receipt_t),0,0,0,0,0,0,0,0,0,0
+};
+}
+#endif
+#if defined(DUKEMP_XBOX_COLOR_CARDINALITY)
+// Optional numeric observation of fresh, non-mipped full source uploads.
+// No source pixels, palette, addresses, hashes or texture data are emitted.
+struct color_cardinality_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,attempts,id,width,height,
+        source_format,internal_format,unique,scanned,pixels,indexed_min_pages,eligible,overflow;
+};
+static_assert(sizeof(color_cardinality_receipt_t)==80,"color cardinality ABI");
+extern "C" {
+alignas(16) volatile color_cardinality_receipt_t duke_xbox_color_cardinality_receipt={
+    {0x454b5544,0x44524143,0x314c4758,0x54504352},1,sizeof(color_cardinality_receipt_t),0,0,0,0,0,0,0,0,0,0,0,0,0,0
 };
 }
 #endif
@@ -186,7 +207,11 @@ void stage_trim_publish(uint32_t status,GLuint id,uint32_t need,uint32_t bytes,
 }
 #endif
 GLuint bound[4];
-struct texture_t { GLuint name; GLint internal; GLsizei base_width,base_height; bool expected_mips; texture_t *next; };
+struct texture_t { GLuint name; GLint internal; GLsizei base_width,base_height; bool expected_mips;
+#if defined(DUKEMP_XBOX_DXT_TEXTURES)
+    bool dxt_eligible; uint8_t dxt_levels,dxt_mode;
+#endif
+    texture_t *next; };
 texture_t *textures;
 [[noreturn]] void hold(const char *why) {
     printf("DukeMP Xbox GL1 hold: %s\n", why);
@@ -316,7 +341,11 @@ texture_t *record(GLuint id) {
     if (!t) {
         t = (texture_t *)malloc(sizeof(*t));
         if (!t) hold("texture metadata allocation");
+#if defined(DUKEMP_XBOX_DXT_TEXTURES)
+        *t = {id,0,0,0,false,false,0,0,textures};
+#else
         *t = {id, 0, 0, 0, false, textures};
+#endif
         textures = t;
     }
     return t;
@@ -358,6 +387,39 @@ pixel_plan_t plan_pixels(GLint internal,GLsizei w,GLsizei h,GLenum fmt,GLenum ty
     }
     return {bgr,deep,rgba4,rgb5,components,bytespp,native_type,n,source_bytes,direct?0:n*bytespp};
 }
+#if defined(DUKEMP_XBOX_COLOR_CARDINALITY)
+uint32_t color_cardinality_sequence,color_eligible,color_overflow;
+void observe_color_cardinality(const texture_t&t,GLint level,GLint internal,GLsizei w,GLsizei h,GLenum fmt,const pixel_plan_t&p,const void*data){
+    if(level||t.internal||t.expected_mips||!p.deep||w>512||h>512||!p.n)return;
+    port_xbox_gl1_cardinality c={};
+    if(!port_xbox_gl1_count_colors({p.components,p.bgr,p.deep,p.rgba4,p.rgb5,internal==GL_RGB8},(const unsigned char*)data,(unsigned)p.n,c))return;
+    if(c.unique>256u)++color_overflow;else ++color_eligible;
+    auto&r=duke_xbox_color_cardinality_receipt;
+    __atomic_store_n(&r.sequence,++color_cardinality_sequence,__ATOMIC_SEQ_CST);
+    r.status=c.unique>256u?2u:1u;r.attempts=attempts;r.id=t.name;r.width=(uint32_t)w;r.height=(uint32_t)h;
+    r.source_format=fmt;r.internal_format=(uint32_t)internal;r.unique=c.unique;r.scanned=c.scanned;r.pixels=(uint32_t)p.n;
+    r.indexed_min_pages=port_xbox_gl1_indexed_min_pages((unsigned)p.n,c.unique);r.eligible=color_eligible;r.overflow=color_overflow;
+    __atomic_store_n(&r.sequence,++color_cardinality_sequence,__ATOMIC_RELEASE);
+}
+#endif
+#if defined(DUKEMP_XBOX_DXT_TEXTURES)
+struct dxt_receipt_t {uint32_t magic[4],version,size,sequence,status,id,level,width,height,logical,mode,mips,bytes,total,blocks,allocations,uploads,updates,free_before,free_after,error;};
+static_assert(sizeof(dxt_receipt_t)==96,"DXT receipt ABI");
+extern "C" {alignas(16) volatile dxt_receipt_t duke_xbox_dxt_receipt={{0x454b5544,0x54584452,0x314c4758,0x54504352},1,sizeof(dxt_receipt_t)};}
+uint32_t dxt_sequence,dxt_allocations,dxt_uploads,dxt_updates;
+struct dxt_context {port_xbox_dxt_input input;const unsigned char*data;unsigned w,h,tw,th,x,y;port_xbox_dxt_mode mode;unsigned blocks;bool update;};
+int dxt_encode(void*opaque,unsigned bx,unsigned by,const unsigned char*old,unsigned bytes,unsigned char*out){
+    auto&c=*(dxt_context*)opaque;if(bytes!=port_xbox_dxt_block_bytes(c.mode))return 0;
+    bool ok=c.update?port_xbox_dxt_patch_block(c.input,c.data,c.tw,c.th,c.x,c.y,c.w,c.h,bx,by,c.mode,old,out):port_xbox_dxt_encode_block(c.input,c.data,c.w,c.h,bx,by,c.mode,out);
+    if(ok)++c.blocks;return ok?1:0;
+}
+void dxt_publish(const texture_t&t,GLint level,GLint internal,GLsizei w,GLsizei h,unsigned mode,unsigned blocks,unsigned before,unsigned error){
+    unsigned q[6]={};(void)duke_pbgl_dxt_info((unsigned)level,q);auto&r=duke_xbox_dxt_receipt;
+    __atomic_store_n(&r.sequence,++dxt_sequence,__ATOMIC_SEQ_CST);
+    r.status=error?2u:1u;r.id=t.name;r.level=(uint32_t)level;r.width=(uint32_t)w;r.height=(uint32_t)h;r.logical=(uint32_t)internal;r.mode=mode;r.mips=q[4];r.bytes=q[3];r.total=q[5];r.blocks=blocks;r.allocations=dxt_allocations;r.uploads=dxt_uploads;r.updates=dxt_updates;r.free_before=before;r.free_after=port_xbox_gl1_free_pages();r.error=error;
+    __atomic_store_n(&r.sequence,++dxt_sequence,__ATOMIC_RELEASE);
+}
+#endif
 void convert_into(const pixel_plan_t &p,GLint internal,unsigned char *out,const unsigned char *data,size_t n) {
     port_xbox_gl1_convert_pixels({p.components,p.bgr,p.deep,p.rgba4,p.rgb5,internal==GL_RGB8},out,data,n);
 }
@@ -668,6 +730,13 @@ void port_xbox_gl1_expect_mips(bool expected) {
     if (actual!=(expected?1:0)) hold("native mip hint mismatch");
     t->expected_mips=actual!=0;
 }
+#if defined(DUKEMP_XBOX_DXT_TEXTURES)
+void port_xbox_gl1_dxt_policy(bool eligible,unsigned levels){
+    texture_t*t=record(bound[server_unit]);
+    if(t->internal||!levels||levels>12u||(t->expected_mips!=(levels>1u)))hold("invalid original DXT policy");
+    t->dxt_eligible=eligible;t->dxt_levels=(uint8_t)levels;
+}
+#endif
 void port_xbox_gl1_delete(GLsizei n, const GLuint *names) {
     if (n < 0 || (n && !names)) hold("delete texture extent");
     if (!n) return;
@@ -690,6 +759,27 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
         hold("complete mip chain exceeds pinned backend storage");
     glFinish(); checked("prior texture use");
     pixel_plan_t p=plan_pixels(internal,w,h,fmt,type,data);
+#if defined(DUKEMP_XBOX_DXT_TEXTURES)
+    // Original no-compression / dynamic-image policy is supplied by hw_load.
+    // Only large deep RGB/RGBA surfaces are selected, original dimensions and
+    // explicit source mip levels are retained. UI/small/nocompress remain direct.
+    if(!level&&!t->internal&&t->dxt_eligible&&p.n>=4096u&&w<=2048&&h<=2048&&(internal==GL_RGB8||internal==GL_RGBA8)){
+        t->dxt_mode=(uint8_t)(internal==GL_RGB8?PORT_XBOX_DXT1:PORT_XBOX_DXT5);
+    }
+    if(t->dxt_mode){
+        unsigned before=port_xbox_gl1_free_pages(),error=GL_NO_ERROR;auto mode=(port_xbox_dxt_mode)t->dxt_mode;
+        if(!level&&!t->internal){error=duke_pbgl_dxt_begin(mode==PORT_XBOX_DXT1?DUKE_PBGL_DXT1:DUKE_PBGL_DXT5,(unsigned)w,(unsigned)h,t->dxt_levels);if(!error)++dxt_allocations;}
+        describe_conversion((unsigned)p.source_bytes,16u,false,GL_UNSIGNED_BYTE);
+        dxt_context ctx={{p.components,p.bgr,internal==GL_RGB8,false},(const unsigned char*)data,(unsigned)w,(unsigned)h,(unsigned)w,(unsigned)h,0,0,mode,0,false};
+        if(!error)error=duke_pbgl_dxt_upload((unsigned)level,(unsigned)w,(unsigned)h,dxt_encode,&ctx);
+        if(!error)++dxt_uploads;end_texture(error,port_xbox_gl1_free_pages(),true);dxt_publish(*t,level,internal,w,h,(unsigned)mode,ctx.blocks,before,error);
+        if(error)hold("DXT texture upload/release");
+        port_xbox_gl1_note_texture(false);t->internal=internal;if(!level){t->base_width=w;t->base_height=h;}return;
+    }
+#endif
+#if defined(DUKEMP_XBOX_COLOR_CARDINALITY)
+    observe_color_cardinality(*t,level,internal,w,h,fmt,p,data);
+#endif
 #if defined(DUKEMP_XBOX_STAGE_PRESSURE)
     trim_stage_for_new_image(*t,level,p);
 #endif
@@ -725,6 +815,17 @@ void port_xbox_gl1_subimage(GLenum target, GLint level, GLint x, GLint y, GLsize
     begin_texture(2,t->name,level,w,h,fmt,t->internal,t->expected_mips);
     glFinish(); checked("prior subimage use");
     pixel_plan_t p=plan_pixels(t->internal,w,h,fmt,type,data);
+#if defined(DUKEMP_XBOX_DXT_TEXTURES)
+    if(t->dxt_mode){
+        unsigned before=port_xbox_gl1_free_pages(),q[6]={},error=GL_NO_ERROR;auto mode=(port_xbox_dxt_mode)t->dxt_mode;
+        if(!duke_pbgl_dxt_info((unsigned)level,q))hold("unowned DXT update");
+        describe_conversion((unsigned)p.source_bytes,16u,false,GL_UNSIGNED_BYTE);
+        dxt_context ctx={{p.components,p.bgr,t->internal==GL_RGB8,false},(const unsigned char*)data,(unsigned)w,(unsigned)h,q[1],q[2],(unsigned)x,(unsigned)y,mode,0,true};
+        error=duke_pbgl_dxt_update((unsigned)level,(unsigned)x,(unsigned)y,(unsigned)w,(unsigned)h,dxt_encode,&ctx);
+        if(!error)++dxt_updates;end_texture(error,port_xbox_gl1_free_pages(),true);dxt_publish(*t,level,t->internal,w,h,(unsigned)mode,ctx.blocks,before,error);
+        if(error)hold("DXT subimage upload/release");port_xbox_gl1_note_texture(true);return;
+    }
+#endif
     GLsizei mw=0,mh=0;
     bool exact=level==0&&mip_extent(*t,level,mw,mh)&&x<=mw&&y<=mh&&w<=mw-x&&h<=mh-y;
     if(exact&&chunk_allowed(p)) {

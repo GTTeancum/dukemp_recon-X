@@ -35,6 +35,12 @@ mkdir -p "$2/src"
 O="$(cd "$2" && pwd)"
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 names=(xbox_main xbox_files xbox_fd xbox_memory xbox_system xbox_optional store sort xbox_pbgl_display xbox_pbgl_compat xbox_window xbox_gamepad sdl_sound xbox_runtime_receipts)
+dxt_flag=""
+if grep -qx 'DUKEMP_XBOX_DXT_TEXTURES:BOOL=ON' "$B/CMakeCache.txt"; then
+    names+=(xbox_dxt_codec)
+    dxt_flag="-DDUKEMP_XBOX_DXT_TEXTURES=1"
+    cp "$R/platform/xbox_dxt_codec.h" "$R/platform/xbox_pbgl_dxt.h" "$R/third_party/stb_dxt.h" "$O/src/"
+fi
 if grep -qx 'DUKEMP_XBOX_LAZY_IMMEDIATE:BOOL=ON' "$B/CMakeCache.txt"; then
     names+=(xbox_lazy_scratch)
 fi
@@ -135,9 +141,16 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
             shared_stage_flag="-DDUKEMP_XBOX_STAGE_SHARED_SLAB=1"
         fi
     fi
-    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
+    if [[ -n "$dxt_flag" ]]; then
+        [[ "$metadata_source" == "$O/src/texture_slab_stage.c" ]] || { echo "DXT requires the exact qualified staged texture owner" >&2; exit 2; }
+        python3 -I "$R/tools/prepare_xbox_pbgl_dxt_owner.py" "$metadata_source" "$O/src/texture_dxt.c"
+        metadata_source="$O/src/texture_dxt.c"
+        slab_verify+=(--dxt)
+    fi
+    nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -I"$R/platform" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
         -c -o "$pbgl_texture_owner" "$metadata_source"
 else
+    [[ -z "$dxt_flag" ]] || { echo "DXT requires source texture-cache/lifetime owner" >&2; exit 2; }
     metadata_source="$O/src/texture.c"
     if [[ -n "$metadata_step" ]]; then
         python3 -I "$R/tools/prepare_xbox_pbgl_metadata_growth.py" "$metadata_source" lifetime "$metadata_step" "$O/src/texture_metadata.c"
@@ -163,6 +176,11 @@ heap_trim_flag=""
 if [[ -n "${DUKEMP_XBOX_HEAP_PRESSURE_TRIM:-}" ]]; then
     [[ "$DUKEMP_XBOX_HEAP_PRESSURE_TRIM" == 1 ]] || { echo "invalid heap pressure trim opt-in" >&2; exit 2; }
     heap_trim_flag="-DDUKEMP_XBOX_HEAP_PRESSURE_TRIM=1"
+fi
+color_cardinality_flag=""
+if [[ -n "${DUKEMP_XBOX_COLOR_CARDINALITY:-}" ]]; then
+    [[ "$DUKEMP_XBOX_COLOR_CARDINALITY" == 1 ]] || { echo "invalid cardinality observation" >&2; exit 2; }
+    color_cardinality_flag="-DDUKEMP_XBOX_COLOR_CARDINALITY=1"
 fi
 small_conversion_flag=""
 if [[ -n "${DUKEMP_XBOX_SMALL_CONVERSION:-}" ]]; then
@@ -235,7 +253,7 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag $index_range_flag $small_conversion_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag $index_range_flag $small_conversion_flag $color_cardinality_flag $dxt_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include

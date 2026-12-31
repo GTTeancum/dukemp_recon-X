@@ -17,6 +17,8 @@ void port_xbox_gl1_active(GLenum unit);
 void port_xbox_gl1_bind(GLenum target, GLuint texture);
 int port_xbox_gl1_complete_mip_limit();
 void port_xbox_gl1_expect_mips(bool expected);
+// Optional native texture compression policy from the original layer/owner.
+void port_xbox_gl1_dxt_policy(bool eligible,unsigned levels);
 void port_xbox_gl1_delete(GLsizei count, const GLuint *names);
 void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, GLsizei h,
                         GLint border, GLenum fmt, GLenum type, const GLvoid *data);
