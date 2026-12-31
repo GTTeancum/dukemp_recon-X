@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <xboxkrnl/xboxkrnl.h>
 #include <stdint.h>
+#include <string.h>
 #include "xbox_lazy_scratch.h"
 namespace {
 constexpr uint32_t page=4096,tag=0x48544353;
@@ -53,4 +54,43 @@ extern "C" int port_xbox_lazy_scratch_release(char *base){
     unsigned capacity=m->capacity,committed=m->committed+page,reserved=m->reserved;uint32_t before=pages();
     if(!VirtualFree(m,0,MEM_RELEASE)){publish(6,capacity,0,0,0,false,false,false,before,pages());return 0;}
     publish(1,capacity,0,committed,reserved,false,true,false,before,pages());return 1;
+}
+
+// Transfer/query use only the trusted source-owned live base, not a stale
+// address or arbitrary pointer. Existing prepare/release behavior unchanged.
+static Owner *checked_scratch_owner(char *base,unsigned expected){
+    Owner*m=owner(base);
+    if(!m||!expected||m->capacity!=expected||expected>UINT32_MAX-2u*page)return nullptr;
+    unsigned rounded=round_page(expected);
+    if(m->committed>rounded||(m->committed&(page-1u))||
+       m->reserved!=page+rounded)return nullptr;
+    return m;
+}
+static bool scratch_ranges_disjoint(uintptr_t a,unsigned an,uintptr_t b,unsigned bn){
+    if(an>UINTPTR_MAX-a||bn>UINTPTR_MAX-b)return false;
+    return a+an<=b||b+bn<=a;
+}
+extern "C" int port_xbox_lazy_scratch_snapshot(char *base,unsigned expected_capacity,
+        port_xbox_lazy_scratch_info_t *out){
+    Owner*m=checked_scratch_owner(base,expected_capacity);
+    if(!m||!out||!scratch_ranges_disjoint((uintptr_t)m,m->reserved,
+            (uintptr_t)out,sizeof(*out)))return 0;
+    *out={m->capacity,m->committed,m->reserved};return 1;
+}
+extern "C" int port_xbox_lazy_scratch_retire_to(char *base,unsigned expected_capacity,
+        void *dst,unsigned dst_capacity,unsigned *copied){
+    Owner*m=checked_scratch_owner(base,expected_capacity);
+    if(!m||!dst||!copied||dst_capacity<expected_capacity)return 0;
+    // Never copy metadata, never overlap the old reservation or copied-out
+    // word with a caller's new heap owner.
+    uintptr_t old=(uintptr_t)m,other=(uintptr_t)dst,out=(uintptr_t)copied;
+    if(!scratch_ranges_disjoint(old,m->reserved,other,dst_capacity)||
+       !scratch_ranges_disjoint(old,m->reserved,out,sizeof(*copied))||
+       !scratch_ranges_disjoint(other,dst_capacity,out,sizeof(*copied)))return 0;
+    unsigned n=m->committed<expected_capacity?m->committed:expected_capacity;
+    if(n)memcpy(dst,base,n);
+    // Even on an actual release failure, destination is unpublished. The
+    // caller can free it and stop while the old source pointer is unchanged.
+    if(!port_xbox_lazy_scratch_release(base))return 0;
+    *copied=n;return 1;
 }

@@ -780,8 +780,49 @@ static int SDLCALL work(void *)
 	}
 }
 
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_AUDIO_QUEUE_TRACE)
+// Numeric producer-side phase only. No sound data, voice/pointer, filename,
+// arbitrary guest memory, new queue operations, or decoder behavior.
+#include <windows.h>
+struct port_xbox_queue_receipt_t {
+ uint32_t magic[4],version,size,sequence,phase,kind,thread_id,written,taken,pending,waits,wait_iterations,enqueued,max_pending,valid;
+};
+static_assert(sizeof(port_xbox_queue_receipt_t)==72,"audio queue receipt ABI");
+extern "C" {alignas(16) volatile port_xbox_queue_receipt_t duke_xbox_audio_queue_receipt={{0x454b5544,0x55455141,0x31534656,0x54504352},1,sizeof(port_xbox_queue_receipt_t)};}
+static uint32_t queue_seq,queue_waits,queue_loops,queue_enqueued,queue_peak;
+static void queue_trace(unsigned phase,order_kind_t k,int n,int t,unsigned valid){
+ auto&r=duke_xbox_audio_queue_receipt;
+ __atomic_store_n(&r.sequence,++queue_seq,__ATOMIC_SEQ_CST);
+ unsigned pending=valid==3u?((uint32_t)n-(uint32_t)t):0u;if(valid==3u&&pending<=ORDERS&&pending>queue_peak)queue_peak=pending;
+ r.phase=phase;r.kind=(uint32_t)k;r.thread_id=GetCurrentThreadId();r.written=(uint32_t)n;r.taken=(uint32_t)t;r.pending=pending;r.waits=queue_waits;r.wait_iterations=queue_loops;r.enqueued=queue_enqueued;r.max_pending=queue_peak;r.valid=valid;
+ __atomic_store_n(&r.sequence,++queue_seq,__ATOMIC_RELEASE);
+}
+#endif
 static void order(order_kind_t kind, port_sound_t *s, port_voice_t *v, int number = 0, int value = 0, float left = 0.0f, float right = 0.0f)
 {
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_AUDIO_QUEUE_TRACE)
+    // Exactly the same SDL gets/sets, wait and signal calls as the original
+    // below. The phase record brackets those actual operations; it does not
+    // call any extra SDL atomic function (including the suspected fallback).
+    queue_trace(1,kind,0,0,0);int n=SDL_GetAtomicInt(&written);
+    queue_trace(2,kind,n,0,1);int last_taken=SDL_GetAtomicInt(&taken);
+    queue_trace(3,kind,n,last_taken,3);
+    if(n-last_taken==ORDERS){
+        ++queue_waits;port_trace_t trace("orders for the sound",PT_WAIT);
+        do {
+            ++queue_loops;queue_trace(4,kind,n,last_taken,3);
+            SDL_SignalSemaphore(wake);queue_trace(5,kind,n,last_taken,3);
+            SDL_Delay(1);queue_trace(6,kind,n,last_taken,3);
+            last_taken=SDL_GetAtomicInt(&taken);queue_trace(7,kind,n,last_taken,3);
+        }while(n-last_taken==ORDERS);
+    }
+    order_t &o=orders[(unsigned)n%ORDERS];
+    o.kind=kind;o.sound=s;o.voice=v;o.number=number;o.value=value;o.gain[0]=left;o.gain[1]=right;
+    queue_trace(8,kind,n,last_taken,3);SDL_SetAtomicInt(&written,n+1);++queue_enqueued;
+    queue_trace(9,kind,n+1,last_taken,1);
+    if(kind==ORDER_PLAY)SDL_SignalSemaphore(wake);
+    queue_trace(10,kind,n+1,last_taken,1);
+#else
 	int n = SDL_GetAtomicInt(&written);
 	if (n - SDL_GetAtomicInt(&taken) == ORDERS) {
 		port_trace_t trace("orders for the sound", PT_WAIT);
@@ -801,6 +842,7 @@ static void order(order_kind_t kind, port_sound_t *s, port_voice_t *v, int numbe
 	SDL_SetAtomicInt(&written, n + 1);
 	if (kind == ORDER_PLAY)  // the others have time until mix() wakes the thread
 		SDL_SignalSemaphore(wake);
+#endif
 }
 
 // What port_sound_open has begun, also if that was not all

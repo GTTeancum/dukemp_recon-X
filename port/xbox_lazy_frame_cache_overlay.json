@@ -1,0 +1,44 @@
+{
+  "changes": [
+    {
+      "why": "Keep original source frame-cache capacity, rejection, sync and 8-byte cursor. Commit only accepted prefix; first actual growth migrates preserved committed data to ordinary heap; later growth and close use real original owner.",
+      "edits": [
+        [
+          "src/prism3d/rend_cache.cpp",
+          "static char *cache_from;  // where this one began\n",
+          "static char *cache_from;  // where this one began\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_FRAME_CACHE)\n#include \"xbox_lazy_frame_cache.inc\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          " char *next=(char*)mem_sys_realloc(cache_buffer,cache_backing_size());\n if(!next)cache_sync_hold(\"actual grow failed\");\n cache_buffer=next;",
+          "#if defined(DUKEMP_XBOX_LAZY_FRAME_CACHE)\n unsigned backing=cache_backing_size();\n char *next;\n if(cache_lazy_backing){\n    next=(char*)mem_sys_alloc(backing);\n    if(!next){cache_lazy_publish(5,1);cache_sync_hold(\"actual lazy promotion allocation failed\");}\n    unsigned copied=0;\n    if(!port_xbox_lazy_scratch_retire_to(cache_buffer,cache_lazy_backing,next,backing,&copied)){\n        mem_sys_free(next);cache_lazy_publish(6,1);cache_sync_hold(\"actual lazy promotion transfer failed\");\n    }\n    cache_lazy_backing=0;frame_cache_copied=copied;++frame_cache_promotions;\n }else{\n    next=(char*)mem_sys_realloc(cache_buffer,backing);\n    if(!next){cache_lazy_publish(5,2);cache_sync_hold(\"actual grow failed\");}\n }\n cache_buffer=next;frame_cache_logical=cache_size;frame_cache_backing=backing;++frame_cache_growths;\n#else\n char *next=(char*)mem_sys_realloc(cache_buffer,cache_backing_size());\n if(!next)cache_sync_hold(\"actual grow failed\");\n cache_buffer=next;\n#endif"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          "\tcache_next = cache_from = cache_buffer;\n}\nvoid rend_cache_init()",
+          "\tcache_next = cache_from = cache_buffer;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_FRAME_CACHE)\n cache_lazy_publish(1,2);\n#endif\n}\nvoid rend_cache_init()"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          " cache_buffer=(char*)mem_sys_alloc(cache_backing_size());\n if(!cache_buffer)cache_sync_hold(\"actual allocation failed\");",
+          "#if defined(DUKEMP_XBOX_LAZY_FRAME_CACHE)\n unsigned backing=cache_backing_size();\n if(cache_lazy_backing || frame_cache_creates!=frame_cache_closes)cache_sync_hold(\"unexpected live frame cache owner\");\n char *next=port_xbox_lazy_scratch_reserve(backing);\n if(!next){cache_lazy_publish(3,0);cache_sync_hold(\"actual allocation failed\");}\n cache_buffer=next;cache_lazy_backing=backing;\n frame_cache_logical=cache_size;frame_cache_backing=backing;\n frame_cache_peak=frame_cache_copied=0;++frame_cache_creates;\n#else\n cache_buffer=(char*)mem_sys_alloc(cache_backing_size());\n if(!cache_buffer)cache_sync_hold(\"actual allocation failed\");\n#endif"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          "\tcache_exceeded = false;\n}\n\nvoid rend_cache_shutdown()",
+          "\tcache_exceeded = false;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_FRAME_CACHE)\n cache_lazy_publish(1,1);\n#endif\n}\n\nvoid rend_cache_shutdown()"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          "void rend_cache_shutdown()\n{\n\tmem_sys_free(cache_buffer);\n}",
+          "void rend_cache_shutdown()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_FRAME_CACHE)\n if(frame_cache_creates!=frame_cache_closes+1u||!cache_buffer)cache_sync_hold(\"unexpected frame cache close\");\n if(cache_lazy_backing){\n    if(!port_xbox_lazy_scratch_release(cache_buffer)){\n        cache_lazy_publish(6,1);cache_sync_hold(\"actual lazy frame cache release failed\");\n    }\n    cache_lazy_backing=0;\n }else mem_sys_free(cache_buffer);\n cache_buffer=cache_next=cache_from=0;\n ++frame_cache_closes;cache_lazy_publish(2,0);\n#else\n\tmem_sys_free(cache_buffer);\n#endif\n}"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          " char *p=cache_next;cache_next=p+((raw+7u)&~7u);return p;",
+          "#if defined(DUKEMP_XBOX_LAZY_FRAME_CACHE)\n unsigned rounded=(raw+7u)&~7u;\n if(cache_lazy_backing&&!port_xbox_lazy_scratch_prepare(cache_buffer,used,rounded,1u)){\n    cache_lazy_publish(4,1);cache_sync_hold(\"actual lazy frame cache commitment failed\");\n }\n char *p=cache_next;cache_next=p+rounded;cache_lazy_peak(used+rounded);return p;\n#else\n char *p=cache_next;cache_next=p+((raw+7u)&~7u);return p;\n#endif"
+        ]
+      ]
+    }
+  ]
+}

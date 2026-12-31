@@ -763,8 +763,9 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
     // Original no-compression / dynamic-image policy is supplied by hw_load.
     // Only large deep RGB/RGBA surfaces are selected, original dimensions and
     // explicit source mip levels are retained. UI/small/nocompress remain direct.
-    if(!level&&!t->internal&&t->dxt_eligible&&p.n>=4096u&&w<=2048&&h<=2048&&(internal==GL_RGB8||internal==GL_RGBA8)){
-        t->dxt_mode=(uint8_t)(internal==GL_RGB8?PORT_XBOX_DXT1:PORT_XBOX_DXT5);
+    if(!level&&!t->internal&&t->dxt_eligible&&p.n>=2048u&&w<=2048&&h<=2048&&(internal==GL_RGB8||internal==GL_RGBA8)){
+        auto mode=internal==GL_RGB8?PORT_XBOX_DXT1:PORT_XBOX_DXT5;size_t direct_bytes=0,compressed_bytes=0;
+        if(port_xbox_dxt_chain_budget((unsigned)w,(unsigned)h,t->dxt_levels,mode,direct_bytes,compressed_bytes))t->dxt_mode=(uint8_t)mode;
     }
     if(t->dxt_mode){
         unsigned before=port_xbox_gl1_free_pages(),error=GL_NO_ERROR;auto mode=(port_xbox_dxt_mode)t->dxt_mode;

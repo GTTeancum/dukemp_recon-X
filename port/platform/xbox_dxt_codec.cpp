@@ -12,6 +12,13 @@ bool port_xbox_dxt_extent(unsigned w,unsigned h,port_xbox_dxt_mode mode,unsigned
     unsigned x=(w+3u)/4u,y=(h+3u)/4u;size_t n=(size_t)x*y*block;
     bx=x;by=y;bytes=n;return true;
 }
+bool port_xbox_dxt_chain_budget(unsigned w,unsigned h,unsigned levels,port_xbox_dxt_mode mode,size_t&direct,size_t&compressed){
+    if(!levels||levels>12u||!w||!h||w>2048u||h>2048u||(w&(w-1u))||(h&(h-1u)))return false;
+    unsigned possible=1,largest=w>h?w:h;while(largest>1u){largest>>=1;++possible;}
+    if(levels!=1u&&levels!=possible)return false;
+    size_t d=0,c=0;for(unsigned i=0;i<levels;++i){unsigned bx,by;size_t cb;if(!port_xbox_dxt_extent(w,h,mode,bx,by,cb))return false;d+=(size_t)w*h*4u;c+=cb;w=w>1u?w/2u:1u;h=h>1u?h/2u:1u;}
+    direct=d;compressed=c;return (c+4095u)/4096u<(d+4095u)/4096u;
+}
 static void encode_rgba(unsigned char block[64],port_xbox_dxt_mode mode,unsigned char*out){
     if(mode==PORT_XBOX_DXT3){
         // The DXT3 explicit-alpha half precedes the ordinary opaque BC1

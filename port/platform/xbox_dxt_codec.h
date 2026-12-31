@@ -8,6 +8,9 @@ enum port_xbox_dxt_mode { PORT_XBOX_DXT1=1,PORT_XBOX_DXT3=3,PORT_XBOX_DXT5=5 };
 struct port_xbox_dxt_input {unsigned components;bool bgr,opaque,binary_alpha;};
 unsigned port_xbox_dxt_block_bytes(port_xbox_dxt_mode mode);
 bool port_xbox_dxt_extent(unsigned w,unsigned h,port_xbox_dxt_mode mode,unsigned &blocks_x,unsigned &blocks_y,size_t &bytes);
+// Exact whole original source chain and dedicated 4 KiB backing estimate.
+// Only admit compression when it actually reduces physical page demand.
+bool port_xbox_dxt_chain_budget(unsigned w,unsigned h,unsigned levels,port_xbox_dxt_mode mode,size_t &direct_bytes,size_t &compressed_bytes);
 // Caller supplies a single block destination; no whole-image scratch or heap
 // allocations. Nonmultiple-of-four edges repeat the last original texel.
 bool port_xbox_dxt_encode_block(const port_xbox_dxt_input &layout,const unsigned char *pixels,

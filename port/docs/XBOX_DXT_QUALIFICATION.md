@@ -84,3 +84,30 @@ source669 and all these resource/display counts stable for the bounded
 120-second observation; no fatal record and1062 free at last completed
 present. This is a new source-flow/synchronization hold rather than the
 previous measured texture OOM. No first-map-control or campaign claim.
+
+## Smaller source-eligible textures follow-up
+
+R33/34 actual normal first-map rendering and source reattach advanced
+beyond initial TV. Later direct RGB8 64×32/8×4 allocations encountered
+zero available physical pages. Separately tested selection at 2048
+texels instead of4096, with exact original complete mip-chain direct
+and compressed byte counts and strict fewer dedicated 4 KiB pages.
+Thin shapes that would not reduce pages or would increase them (e.g.
+2048×1 complete BC3 versus original direct, and 1024×2 complete BC3)
+remain direct; all earlier source no-compress and dynamic exclusions
+remain. Native storage still dedicated, no quality/resolution or mip
+cuts. Host O0/O2 ASan/UBSan PASS6467 including budget tests. Actual
+retail cohort/saving is separately measured in candidate R35.
+
+R35 actual normal candidate used the smaller threshold and the independently
+qualified lazy frame owner and native SDL atomic owner. Original first campaign
+map allocated at749, avatar acknowledged at781, HUD800, original second sky
+allocated806, shadow scripts807/808 and later actual existing-avatar reattach.
+Last valid pre-reset display receipt: 906 completed presents, 1679 complete
+logical texture uploads, 141 free physical pages. Eventual duplicate persisted
+abort: DXT texture162, 128x128 logical RGB8, GL1285, 1 free physical page.
+The full BC1 chain requires 10936 bytes / 3 pages; minimum deficit 2 pages.
+Post-reboot fatal-snapshot DXT counters are not the prior resident cohort.
+The earlier pre-reset DXT sample contained 252 allocations and1284 completed
+compressed mip uploads, zero errors in that sample. First-map movement and
+full campaign completion remain separate gates.
