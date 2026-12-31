@@ -510,3 +510,29 @@ ACK882, actual submitted2390 HP38/pistol131/Nuke1 at the same
 billboard/window-washer ledge. This proves cross-build durability
 of the progress while R46 visual parity remains held. Subsequent
 ordinary R45 input and pause/HUD transitions continue; no map exit.
+
+A second independent R45 cold replay restored the latest ledge at
+source ACK882 and completed submitted4880 (HP38/pistol131/Nuke1).
+For ordinary USB input, separate genuine keyboard down/up events
+allowed a directional key to remain held while a separate kick or
+jump key was pressed and released. The first short Right trial had
+one additional physical keyboard down/up pair (7/7 to 8/8, no
+loss/error) and visibly moved Duke relative to the same overhang in
+completed frames4880 and4891. A bounded wait for completed frames
+was used only as input pacing, not as a guest-time or game-state
+assertion; no game memory was changed or later entry invoked.
+
+Actual native R45 movement crossed under the window-washer overhang
+using the original running slide: after backing to the left edge
+(frame5750), keep Right held, then issue a fresh Space kick without
+releasing Right. Submitted5808 and5811 show the original sliding
+animation beyond the overhang, with two barrels and a second enemy
+on the lower ledge. This resolves the navigation technique at this
+obstacle, but is not a new durable checkpoint. Ordinary pistol play
+created the original health pickup (source891); frame5870 showed
+HP28/pistol129 while engaging the enemy. The source subsequently
+restored the earlier map/sky state and connected again at ACK1008.
+No later save was made; the independent verified ledge master remains
+unchanged. The first map exit, encounter completion and the full
+campaign remain unverified. At original Escape source1011–1016 the
+normal menu thumbnail completed all64 source row reads and callback.
