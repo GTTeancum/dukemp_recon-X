@@ -33,6 +33,9 @@ CFLAGS += $(PBGL_CFLAGS)
 CXXFLAGS += $(PBGL_CFLAGS)
 main.exe: $(PBGL_LIB)
 MAKE
+if [ "${DUKEMP_XBOX_STAGE_CAPACITY:-}" = 1 ]; then
+    printf '\nCXXFLAGS += -DDUKEMP_XBOX_STAGE_CAPACITY=1\n' >> "$out/Makefile"
+fi
 make -C "$out" -j4
 python3 - "$LLVM_BIN/llvm-nm" "$out/baseline.obj" "$out/src/xbox_pbgl_texture_census.obj" "$out/main.map" <<'PY'
 import pathlib,subprocess,sys

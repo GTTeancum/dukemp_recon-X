@@ -140,6 +140,10 @@ if [[ -n "${DUKEMP_XBOX_STAGE_PRESSURE:-}" ]]; then
     [[ "$DUKEMP_XBOX_STAGE_PRESSURE" == 1 ]] || { echo "invalid stage pressure opt-in" >&2; exit 2; }
     stage_pressure_flag="-DDUKEMP_XBOX_STAGE_PRESSURE=1"
 fi
+if [[ -n "${DUKEMP_XBOX_STAGE_CAPACITY:-}" ]]; then
+    [[ "$DUKEMP_XBOX_STAGE_CAPACITY" == 1 && "${DUKEMP_XBOX_STAGE_PRESSURE:-}" == 1 ]] || { echo "stage capacity requires explicit stage pressure owner" >&2; exit 2; }
+    stage_pressure_flag="$stage_pressure_flag -DDUKEMP_XBOX_STAGE_CAPACITY=1"
+fi
 pbkit_flag=""
 pbkit_owner=""
 pbgl_core_owner=""

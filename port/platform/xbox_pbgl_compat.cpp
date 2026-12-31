@@ -107,10 +107,34 @@ array_t arrays[7]; // vertex, normal, color, four texture coordinates
 unsigned client_unit, server_unit;
 unsigned char *arena;
 size_t arena_size;
+#if defined(DUKEMP_XBOX_STAGE_CAPACITY)
+size_t arena_capacity;
+struct stage_growth_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,first,count,bytes,old_logical,
+             old_capacity,free_before,free_released,free_after,current_capacity,allocations;
+};
+static_assert(sizeof(stage_growth_receipt_t)==72,"stage growth receipt ABI");
+extern "C" {
+alignas(16) volatile stage_growth_receipt_t duke_xbox_stage_growth_receipt={
+    {0x454b5544,0x574f5247,0x314c4758,0x54504352},1,sizeof(stage_growth_receipt_t)
+};
+}
+uint32_t stage_growth_sequence;
+void publish_stage_growth(stage_growth_receipt_t &r) {
+    __atomic_store_n(&duke_xbox_stage_growth_receipt.sequence,++stage_growth_sequence,__ATOMIC_SEQ_CST);
+    const unsigned char *src=(const unsigned char*)&r+7u*sizeof(uint32_t);
+    volatile unsigned char *dst=(volatile unsigned char*)&duke_xbox_stage_growth_receipt+7u*sizeof(uint32_t);
+    for(size_t i=0;i<sizeof(r)-7u*sizeof(uint32_t);++i)dst[i]=src[i];
+    __atomic_store_n(&duke_xbox_stage_growth_receipt.sequence,++stage_growth_sequence,__ATOMIC_RELEASE);
+}
+#endif
 void drop_stage_after_finish() {
     if (arena) pbgl_free(arena);
     arena = nullptr;
     arena_size=0;
+#if defined(DUKEMP_XBOX_STAGE_CAPACITY)
+    arena_capacity=0;
+#endif
     stage_receipt(0,false);
 }
 #if defined(DUKEMP_XBOX_STAGE_PRESSURE)
@@ -181,6 +205,33 @@ void stage(unsigned first, unsigned count) {
     // while its prior draw is still owned by the GPU.
     glFinish();
     checked("prior draw completion");
+#if defined(DUKEMP_XBOX_STAGE_CAPACITY)
+    if(bytes>arena_size) {
+        stage_growth_receipt_t r={};
+        r.status=1;r.first=first;r.count=count;r.bytes=(uint32_t)bytes;
+        r.old_logical=(uint32_t)arena_size;r.old_capacity=(uint32_t)arena_capacity;
+        r.free_before=r.free_released=r.free_after=port_xbox_gl1_free_pages();
+        r.allocations=staging_allocations;
+        if(arena && bytes<=arena_capacity) {
+            // The complete previous GPU use was fenced above. The actual
+            // kernel-owned contiguous extent already covers this request.
+            arena_size=bytes;stage_receipt(arena_size,false);
+            r.status=3;r.current_capacity=(uint32_t)arena_capacity;
+            publish_stage_growth(r);
+        } else {
+            drop_stage_after_finish();r.free_released=port_xbox_gl1_free_pages();
+            publish_stage_growth(r);
+            arena=(unsigned char*)pbgl_alloc(bytes);
+            r.free_after=port_xbox_gl1_free_pages();
+            if(!arena){r.status=4;publish_stage_growth(r);hold("contiguous vertex allocation");}
+            arena_size=bytes;
+            arena_capacity=stage_owned_bytes();
+            if(arena_capacity<bytes){r.status=5;publish_stage_growth(r);hold("invalid contiguous vertex capacity");}
+            stage_receipt(arena_size,true);r.status=2;r.current_capacity=(uint32_t)arena_capacity;
+            r.allocations=staging_allocations;publish_stage_growth(r);
+        }
+    }
+#else
     if (bytes > arena_size) {
         drop_stage_after_finish();
         arena = (unsigned char *)pbgl_alloc(bytes);
@@ -188,6 +239,7 @@ void stage(unsigned first, unsigned count) {
         arena_size = bytes;
         stage_receipt(arena_size,true);
     }
+#endif
     for (unsigned i = 0; i < 7; ++i) {
         const array_t &a = arrays[i];
         if (!a.enabled) continue;

@@ -97,7 +97,13 @@ static bool run(){
  r.read_index=read_color(460,180);r.read_gap=read_color(320,180);
  r.index_bytes=n.staging_live;r.index_physical=duke_gl1_stage_fixture_bytes();r.after_index=port_xbox_gl1_free_pages();
  if(!check((r.read_index&0xffffffu)==0xffu&&(r.read_gap&0xffffffu)==0xff0000u&&r.index_bytes==128&&
- r.index_physical==4096&&r.after_index==r.after_small&&n.staging_allocations==3&&n.staging_peak==r.large_peak))return false;
+ r.index_physical==4096&&r.after_index==r.after_small&&
+#if defined(DUKEMP_XBOX_STAGE_CAPACITY)
+ n.staging_allocations==2&&
+#else
+ n.staging_allocations==3&&
+#endif
+ n.staging_peak==r.large_peak))return false;
  if(!check(port_xbox_gl1_present(true)))return false;
  port_xbox_gl1_delete(2,ids);r.after_delete=port_xbox_gl1_free_pages();
  if(!check(!glIsTexture(ids[0])&&!glIsTexture(ids[1])&&r.after_delete-r.after_index==65))return false;
