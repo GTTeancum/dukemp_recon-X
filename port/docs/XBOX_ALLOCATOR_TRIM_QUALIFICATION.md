@@ -261,3 +261,26 @@ source-supported hypothesis: original update clamps dt at .5s; spring
 K5 can overshoot beyond .4s, and actual sampled vblanks/presents are
 slow, but actual per-frame source clock dt not yet measured. No camera
 forcing or source behavior change. First part remains uncleared.
+
+Independent helipad save metadata PASS266 (duplicate132B receipt),
+3813797B/933 reads, SHA256
+fd2ea5cbd586277ca1534846cdb101d0b4d385c9ada5b49d2a2062557b2a59b1,
+FILETIME134431936160000000. Independent ordinary R54 cold restore
+from that exact pristine disk: actual A01 ACK745, original F9 twice,
+A02 ACK953 and upright cleared helipad2372 HP68/pistol144/pipe8/Nuke1.
+Genuine Right one-frame edge gave original `10 AMMO` at2403, pistol154.
+Real right and fresh Ctrl/Right jump edges crossed from helipad to
+adjacent lower ventilation rooftop2494, settled upright2548. Original
+F5 source956–963 wrote actual four world states and thumbnail callback;
+submitted2581 `PROGRESS SAVED`, HP68/pistol154/pipe8/Nuke1. Explored
+ladder beneath prior helipad roof and returned toward ventilation row;
+camera repeated wide sweeps after another actual double jump, no
+further position claim. Original Escape966–971 entered menu, stopped
+with actual display3373/3373, resource23717/23717, GL0, no persisted
+abort, no stage trim attempt in this separate replay. First part not
+cleared. New ventilation checkpoint disk SHA256
+150febfd4916fbf5fd469eb7804f9b2dfe1de6e6373c24d86fd2388a740444ec.
+Independent actual save metadata PASS266 duplicate132B,3813797B/933
+reads, changed SHA256
+81ecbdac130c9c0f19f5a3606eb902e33202ecb033c5deb9656fd0687e7e2c7e,
+FILETIME134431949240000000. Prior helipad master remains intact.

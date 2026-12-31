@@ -41,3 +41,16 @@ added; imports unchanged. Default path unchanged. No new normal link or
 native receipt result claimed yet. Improving ordinary render throughput
 remains the preferred fix; do not force or rewrite the camera based on
 this isolated numerical observation.
+
+R55 isolated normal link from exact R54 replaces only private argv51
+`xbox_system.obj`; all68 absolute original input rows unchanged,
+baseline relink map exact apart from timestamp. All previous definitions,
+constructor/module identities and 29 explicit mapped receipt owner/ranges
+and initialized bytes preserved, one public 100B receipt at0x46d760 and
+four exact private accumulator locals. Existing strong equal-set audit
+unchanged; separate exact additive check 25→26 automatic roots. XBE
+5d241798aa550e006cc0f60a9e3c10b5294698b1d7e07c6061ac958099ea24c7,
+ISO 7eb03e4d840938d5bb618217d7b3afece13a7d2c73cecdb9f0eab3fa89d7c1bf;
+27 exact private disc identities except XBE. Native cold trial begins
+from separately verified ordinary ventilation rooftop save. No native
+frame-timer timing result, camera cause, or production policy change claimed.
