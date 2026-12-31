@@ -502,3 +502,11 @@ master and prior dark-roof master remain unchanged. A fresh R45
 normal baseline (without epoch opt-in) is being booted from a separate
 copy of the latest verified R46-generated save, to preserve campaign
 progress while evaluating R46 visual parity independently.
+
+The exact earlier R45 normal executable (without the epoch candidate)
+independently cold-loaded the latest R46-created save on a separate
+copy: ordinary slot1 Play then original F9 prompt and F9 confirmation,
+ACK882, actual submitted2390 HP38/pistol131/Nuke1 at the same
+billboard/window-washer ledge. This proves cross-build durability
+of the progress while R46 visual parity remains held. Subsequent
+ordinary R45 input and pause/HUD transitions continue; no map exit.
