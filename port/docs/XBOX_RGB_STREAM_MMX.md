@@ -213,3 +213,18 @@ in the new scene, not a full episode part clear; exact active-map
 connection evidence is still needed in the independent cold replay.
 No synthetic state, map command, manual later function entry,
 or claimed first-part completion.
+
+Independent normal cold replay now proves the active second-area
+identity. Original title613, Load615, Play ACK745 at the earlier
+first-area checkpoint, then normal two-step F9 source746–748.
+Source768 restored e01p01_a02,835 confirmed restored from saved file,
+926–927 actual A02 connection,952–953 actual A02 accepting and ACK.
+Submitted1045 restored the new roof before the sloped-roof gap,
+HP47/pistol124/pipebombs9/Nuke1. Distinct actual Ctrl/Right and
+second Ctrl produced submitted1065 and1068 beyond the near edge;
+the attempt fell and the original game began restoring the saved
+state normally. No successful slope crossing claimed. This
+establishes actual A01-to-A02 normal progression, correct second
+area identity and cold resume with genuine control. The overall
+Rooftop Rebellion Part 1 remains incomplete (profile still reports
+no completed parts), and the remaining campaign is unverified.
