@@ -196,3 +196,21 @@ new distinct digest versus the old master. A normal independent
 cold replay is underway to establish the actual saved position.
 Original immutable A02 master retained unchanged. No whole-game
 parity or FPS claim.
+
+### Persisted abort evidence after slope-vent F5 attempt
+
+The separate metadata probe read two identical132-byte terminal
+records, PASS266, same3568171-byte readable file /873 reads with
+distinct saved-file digest versus the earlier verified master.
+That proves file integrity only, not the intended slope save.
+A fresh cold copy of the affected disk reported the game's stored
+prior-abort receipt before normal startup: reason **pixel readback**,
+actual free29 pages, original compatibility hold caller, no
+additional detail. Earlier in-flight monitor had ended at the
+invalid address; this is the later exact independently recovered
+persisted abort, not speculation or a new cold boot failure.
+The affected disk and prior intact A02 master both remain unchanged.
+The F5 screenshot route needs independent source ownership analysis;
+do not infer a texture fault, WC-copy defect or completed F5 save
+from timing alone. The next ordinary test uses a fresh separate
+copy of the prior intact A02 master, not the abort-bearing disk.
