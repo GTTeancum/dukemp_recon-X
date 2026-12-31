@@ -137,13 +137,12 @@ def move_constructors(path, m):
     Path(path).write_bytes(b)
 
 
-def xbox_menu_thumbnail_bridge(module, defined, undefined, rename, enabled, nxdk):
+def xbox_menu_thumbnail_bridge(module, defined, undefined, rename, enabled, nxdk, sym='_port_xbox_menu_thumbnail_eligible'):
     """A private native capture call, not a logical DLL-open dependency."""
     if not enabled:
         return
     if not nxdk:
         raise SystemExit('Xbox menu thumbnail bridge requires NXDK COFF')
-    sym = '_port_xbox_menu_thumbnail_eligible'
     target = sym + '.duke_base'
     if module == 'duke_base':
         if sym not in defined or sym in undefined or rename.get(sym) != target:
@@ -165,7 +164,12 @@ def isolate(m, out, tools, libs):
     thumb = os.environ.get('DUKEMP_XBOX_MENU_THUMBNAIL', '0')
     if thumb not in ('0', '1'):
         raise SystemExit('Invalid Xbox menu thumbnail bridge option')
-    xbox_menu_thumbnail_bridge(m, d, u, ren, thumb == '1', bool(os.environ.get('DUKEMP_NXDK_COFF_OBJCOPY')))
+    checkpoint = os.environ.get('DUKEMP_XBOX_CHECKPOINT_THUMBNAIL', '0')
+    if checkpoint not in ('0', '1') or (checkpoint == '1' and thumb != '1'):
+        raise SystemExit('Invalid Xbox checkpoint thumbnail bridge option')
+    nxdk = bool(os.environ.get('DUKEMP_NXDK_COFF_OBJCOPY'))
+    xbox_menu_thumbnail_bridge(m, d, u, ren, thumb == '1', nxdk)
+    xbox_menu_thumbnail_bridge(m, d, u, ren, checkpoint == '1', nxdk, '_port_xbox_checkpoint_thumbnail_eligible')
     r = work / 'names.txt'; t = ''.join(f'{a} {b}\n' for a, b in sorted(ren.items())); same = r.exists() and r.read_text() == t
     if not same: r.write_text(t)
     nxdk_copy = os.environ.get('DUKEMP_NXDK_COFF_OBJCOPY')

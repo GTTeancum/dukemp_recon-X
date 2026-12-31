@@ -64,3 +64,71 @@ from each row-only path; full backing baseline and close unchanged
 in this tested shape. This is a detached emulator experiment,
 not normal game startup or physical hardware timing. Production
 wiring remains pending source-owned callback qualification.
+
+## Optional genuine checkpoint-thumbnail eligibility (separate, default OFF)
+
+R48's actual slope traversal reached the vent at HP7. A genuine
+F5 was sent at low memory (resource free29 pages); guest display
+address became unavailable. Independent cold copy of the affected
+disk recovered the prior-abort receipt with reason `pixel readback`,
+caller 0x29af1f inside the port's existing compatibility hold
+function. That proves actual readback error, not the failed
+argument or definite null allocation; all earlier texture resource
+attempts completed with GL0. Source inspection establishes a
+specific avoidable allocation: original quicksave requests the same
+128x64 named picture but sets checkpoint_after_screenshot, and
+menu-only eligibility explicitly rejects it. The original full
+render capture allocates640×480×3 =921600 bytes (225 pages)
+before the callback performs its 128x64 resample. At 29 free
+physical pages this is a substantial avoidable risk. No claim that
+the attempted F5 had saved the slope position.
+
+New `DUKEMP_XBOX_CHECKPOINT_THUMBNAIL` defaults OFF and requires
+the existing independently qualified native menu thumbnail owner
+and core-only mode. Its separate exact eligibility checks the same
+named original callback and all original extent/queue/backbuffer
+preconditions, with checkpoint flag true and menu flag false.
+The same kind-specific guard is checked again before invoking the
+actual original callback. It reuses the existing 64-row RGB
+capture and invokes the real original picture_taken callback,
+which still performs the original second resample, writes the
+original BMP, calls original save_checkpoint(0), saves actual live
+maps and progress, and clears the checkpoint flag. Existing menu
+behavior, full screenshot fallback, source save command and
+original state/callback flow remain intact. No synthetic campaign
+state, source override or new game-state observer. Unexpected
+capture requeue still holds rather than substituting a result.
+
+The exact original menu
+test still PASS32; separate checkpoint bridge PASS44 including
+both named owner coexistence (76 total). Independent detached
+host image equivalence PASS36 each O0/O2 using the actual original
+resample/flip reference plus original callback's second same-size
+resample; no game/save state. Root linked detached native image
+identity receipt XBE
+13b377e13568cab29987fd67563888056a1da006908c280932f87a2555ad37ee,
+ISO bdfc36c2cb6e26a64f041db11cf7a05f93064ee210f3c27c1e52be7ca5ec2c88,
+three exact linked owners. Native expected64B receipt seq2/status1,
+36 checks, four patterns,256 rows,98,304 exact original full/row
+bytes and98,304 exact second-resample bytes,7,373,056 source bytes,
+512 guards. Actual detached native receipt validated all these
+fields exactly: seq2/status1, 36 checks, hold0. Native image identity
+PASS; normal checkpoint save and cold restore still unverified.
+
+R50 private A/B qualification against exact R48 only:
+baseline original generated callback and capture raw compile
+replayed and namespaced OFF objects equal the original archives
+after timestamp normalization. Candidate VFS preserves virtual
+source path and only changes duke_base member237_game_callbacks
+(4394→4584B) and prism3d member043_rend_capture (2921→3791B);
+all other archive member bytes/order retained. Baseline map exact
+except timestamp, candidate only adds one exact cross-module
+eligibility export, three readonly message literals and one
+shared static eligibility helper. All prior symbol owners,
+constructors, original dynamic module identities and23 roots
+pass static audit. Normal private XBE
+5dcc0325123cbeac26f68582d0f28cec1f687b7d1bfafe265b2c5f85896b1fdd,
+ISO 5479216cc1009f710af809284b1acce81f9e121274218162e5e41a28cb1fc76c,
+all27 private disc files identical except XBE. Actual source F5,
+save metadata, independent cold restore and low-memory campaign
+qualification remain necessary. No default activation.

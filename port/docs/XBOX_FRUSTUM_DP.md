@@ -86,3 +86,14 @@ ordinary frustum workload frequency. A separately isolated ordinary
 game link can now be prepared with only the relevant prism3d archive
 member replaced; keep the default OFF and qualify normal replay
 before any production use.
+
+R49 independent normal candidate prepared against R47, not combined
+with WC. Exact old OFF member normalized replay passed; only
+prism3d member044 changed (14244→14140B), all62 other member
+bytes/order identical. Baseline map exact except timestamp,
+all candidate public/private identity and constructor multisets
+exact, full static audit passed. XBE
+46342c59b8656c4ba7fdac30788f7823018c1121b9428eb433c39f273d48d269,
+ISO a6e7a220cf6d508a2f2c14f56d1cc633fb635fb08e1f4e8b7d64d3c67f42c169;
+all27 private disc files identical except XBE. Native ordinary
+game qualification pending; original default remains OFF.
