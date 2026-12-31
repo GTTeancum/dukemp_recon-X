@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional Xbox slow-frame numerical stabilization of original camera spring only, preserve original normal-dt and nondefault behavior, target and game physics unchanged. Default OFF.",
+      "edits": [
+        [
+          "src/duke_base/game_module.cpp",
+          "void game_module_t::apply_camera_spring(vec3_t *result, const vec3_t &pos, const vec3_t &target, const vec3_t &old_target, float spring, float damp, float min_distance, float dt)\n{\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_CAMERA_SPRING_SLOW)\n#include \"xbox_camera_spring.h\"\n#endif\nvoid game_module_t::apply_camera_spring(vec3_t *result, const vec3_t &pos, const vec3_t &target, const vec3_t &old_target, float spring, float damp, float min_distance, float dt)\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_CAMERA_SPRING_SLOW)\n\tif (dt > 0.2f && port_xbox_camera_spring_slow(result, pos, target, old_target, spring, damp, min_distance, dt))\n\t\treturn;\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

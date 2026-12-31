@@ -66,3 +66,24 @@ original baseline fixture stopped with exact ordinal860 before either
 arm completed, Z-coordinate comparison in first normal respawn update.
 No allocation, RNG or ownership failure shown; expected/actual float
 bits not captured, no oracle tolerances changed, no activation.
+
+R57 actual normal A01 ACK745/F9 A02 ACK953 restored same ventilation
+checkpoint upright537 HP68/pistol154/pipe8/Nuke1. Coarse native receipt
+actual valid: final prior census event5230/sample5135, allocations2875/
+frees2355, observations82 exactly expected cadence64 (same class totals
+cadence8 counterfactual655); observed stale sample distinguished from
+current count. Actual opacity sampled event2304/samples37 at earlier
+valid sample (1+2304/64) with full classifications still running.
+Neutral clock +9/12 >400ms (+7/12 ≥500), no matched speed gain claim.
+Ordinary movement attempts progressed to taller ventilation unit side
+1174/1188 but camera swept again; no new save. Actual prior live stage
+receipt seq2/attempt1 first0,count315,request7584,min2p, footprint
+34062336→32423936 (−1638400B), physical1→402 (+401), result1; actual
+continued rendering. Later checksummed persisted same-shaped contiguous
+vertex allocation request7584B (2p), old448/cap512, free1/1/1, prior6,
+TID28, caller2734671, checksum2540156293. Cross-receipt timing/reboot
+cannot establish that earlier measured trim was this exact terminal
+call. No fragmentation or trim-failure inference. Affected disposable
+disk96cda6f90347bae1126cd56569ef5ecce3f501da830d9176ec99de4362b14017;
+pristine vent master unchanged. R58 separate optional slow-step camera
+spring math trial preserves cadence and all memory behavior.
