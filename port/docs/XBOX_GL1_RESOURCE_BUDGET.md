@@ -761,3 +761,19 @@ ordinary pause/resume/thumbnail reads succeeded. Final6209 presents,
 pages final display, no persisted allocation abort. Normal candidate
 still opt-in; actual dual/small/shared/indexed stage paths exercised
 in genuine gameplay, no complete campaign or real hardware claim.
+
+### Combined R46 visual parity hold
+
+Further normal R46 cold shed-roof restoration, gap crossing, ladder
+and next-building mantle succeeded with actual original controls and
+later genuine save. However two accepted actual submitted frames
+(3871 and5717) during ordinary menu/HUD transitions showed transient
+visible polygon corruption; settled3958 and subsequent ordinary
+frames clean. At3871→3958, +87 completed presents, 22,961 draws,
+20,532 indexed, 571,531 vertices, no new upload/subimage/stage growth
+or further source reclamation, GL0, 1035 free pages unchanged. This
+establishes actual observation and temporal association, not cause.
+Do not infer correctness merely from clean receipts. Default epoch
+remains OFF; the candidate cannot be promoted as visual parity until
+compared against the ordinary R45 owner from the same later saved
+pose, without deliberately reproducing a failed or invalid path.

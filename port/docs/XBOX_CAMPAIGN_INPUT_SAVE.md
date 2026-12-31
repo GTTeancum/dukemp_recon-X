@@ -473,3 +473,23 @@ the stopped R46 test HDD returned actual metadata PASS266, duplicate
 EOF, stable metadata, actual close and owned-volume unmount. This
 establishes the durable newer save file (not simply an in-game
 screenshot); cold reload into the exact newer pose is a separate test.
+
+### R46 cold shed-roof restore and crossing to the next building
+
+A separate byte-identical copy of the verified shed-roof HDD booted
+normally, Play restored ordinary slot1, and real F9 prompt/confirmation
+restored slot2 ACK882, actual submitted3525 HP38/ammo135/Nuke1
+at the shed-roof edge. Actual Right+Ctrl, pause/resume and fresh
+Right+Ctrl crossed to the next building's narrow ledge (frame3714,
+original climb prompt), followed by actual Up ladder/ledge mantle
+frame3820 to the next roof. Settled frame3958 and subsequent actual
+F5 frame4072, source935–939 saved further original map/sky state.
+Later ordinary movement triggered original automatic state write
+source960; green-arrow room reached frame4501 (no optional room
+entry forced), then actual double jump across another gap to the
+billboard/window-washer ledge (frames5070/5146). Current HP38,
+pistol131,Nuke1 after ordinary firing and movement; genuine F5
+source1104–1108 with completed submitted5845 before pause preserved
+this later ledge. Stopped guest externally, original prior shed-roof
+master intact. Independent saved-file probe and baseline cold replay
+of the newest checkpoint still pending. First-map exit not proven.
