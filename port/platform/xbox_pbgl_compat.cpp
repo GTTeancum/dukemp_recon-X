@@ -5,6 +5,9 @@
 #include "xbox_pbgl_display.h"
 #include "xbox_gl1_resource_receipt.h"
 #include "xbox_gl1_pixel_math.h"
+#if defined(DUKEMP_XBOX_STAGE_UV_DEDUP)
+#include "xbox_gl1_uv_stage.h"
+#endif
 #if defined(DUKEMP_XBOX_DXT_TEXTURES)
 #include "xbox_pbgl_dxt.h"
 #include "xbox_dxt_codec.h"
@@ -249,6 +252,12 @@ void set(unsigned i, unsigned bytes, GLsizei stride, const void *p) {
 void stage(unsigned first, unsigned count) {
     if (!count || count > 65536 || first > 65536 - count || !arrays[0].enabled)
         hold("source draw vertex extent");
+#if defined(DUKEMP_XBOX_STAGE_UV_DEDUP)
+    duke_gl1_uv_plan_t uv_plan;
+    if(!duke_gl1_uv_stage_plan(arrays,first,count,uv_plan))hold("invalid source client extent");
+    const size_t *offsets=uv_plan.offsets;
+    const size_t bytes=uv_plan.bytes;
+#else
     size_t offsets[7], bytes = 0;
     for (unsigned i = 0; i < 7; ++i) {
         offsets[i] = bytes;
@@ -260,6 +269,7 @@ void stage(unsigned first, unsigned count) {
             hold("invalid source client extent");
         bytes += ((size_t)count * a.bytes + 15) & ~(size_t)15;
     }
+#endif
     // The engine reuses CPU arrays after each draw; don't overwrite storage
     // while its prior draw is still owned by the GPU.
     glFinish();
@@ -320,10 +330,16 @@ void stage(unsigned first, unsigned count) {
         const array_t &a = arrays[i];
         if (!a.enabled) continue;
         unsigned char *dst = arena + offsets[i];
+#if defined(DUKEMP_XBOX_STAGE_UV_DEDUP)
+        if(uv_plan.owner[i]==i) {
+#endif
         const unsigned char *src = a.p + (size_t)first * a.stride;
         if (a.stride == a.bytes) memcpy(dst, src, (size_t)count * a.bytes);
         else for (unsigned j = 0; j < count; ++j)
             memcpy(dst + (size_t)j * a.bytes, src + (size_t)j * a.stride, a.bytes);
+#if defined(DUKEMP_XBOX_STAGE_UV_DEDUP)
+        }
+#endif
         // Pinned PBGL forwards stride literally to NV2A; GL's zero
         // stride convention must become the real packed byte stride.
         switch (i) {

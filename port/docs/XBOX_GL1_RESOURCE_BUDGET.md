@@ -556,3 +556,32 @@ errors. The narrower earlier R44 696-page decline over a stationary
 known scratch/backing counters, so a general GPU leak is not established.
 Use aggregate kernel/allocator census on a disposable matched
 saved-pose benchmark if recurrent pressure merits further study.
+
+### Optional same-draw exact UV-view staging sharing
+
+The original renderer can select the same source coordinate view for
+multiple independently transformed texture units. The default staging
+path packs it separately for each enabled unit. The experimental
+`DUKEMP_XBOX_STAGE_UV_DEDUP=1` option shares only the exact same enabled
+8-byte UV pointer and stride **within one staged draw**, with common
+first/count. Each original extent check still runs before sharing;
+all distinct, shifted, strided-differently or non-UV attributes retain
+independent storage. Every texture unit still binds its own actual
+pointer and retains its original texture matrix. The original prior
+GPU-completion fence, ownership and release paths are unchanged.
+Unset or 0 keeps the original code path. No original source or texture
+format is changed. No production activation is implied.
+
+Independent synthetic host O0/O2 UBSan passes each cover 381,082
+checks, 3,888 layouts, 1,560,384 compared logical bytes and 9 rejected
+extents, with no actual game/media data. The pinned target compile
+of current published compat source compared same-path baseline/OFF
+41,757-byte COFF objects byte-identical; ON 42,001 bytes, all 129
+external definitions/import names and types identical. This verifies
+compilation and packed layout, not actual GPU parity. Prior R45
+observed maximum stage request was 27,232 bytes; no sample proves
+retail same-view frequency or a physical-page reduction. Native
+multi-unit numeric parity (distinct per-unit matrices, shifted/stride
+controls, indexed ranges and release/reopen) remains required before
+any production activation. Do not treat this as the source of the
+previous measured memory decline.
