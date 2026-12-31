@@ -345,8 +345,44 @@ void trim_stage_for_new_image(const texture_t &t,GLint level,const pixel_plan_t 
     stage_trim_publish(measured?2u:4u,t.name,need,bytes,physical,before,after);
 }
 #endif
+constexpr unsigned chunk_capacity=4096;
+alignas(16) unsigned char chunk_scratch[chunk_capacity];
+#if defined(DUKEMP_XBOX_SMALL_CONVERSION)
+struct small_convert_receipt_t {
+    uint32_t magic[4],version,size,sequence,uses,last_bytes,max_bytes,source_bytes,free_before,free_after;
+};
+static_assert(sizeof(small_convert_receipt_t)==52,"small conversion receipt ABI");
+extern "C" {
+alignas(16) volatile small_convert_receipt_t duke_xbox_small_convert_receipt={
+    {0x454b5544,0x564e4f43,0x314c4758,0x54504352},1,sizeof(small_convert_receipt_t),0,0,0,0,0,0,0
+};
+}
+uint32_t small_convert_sequence,small_convert_count,small_convert_peak;
+void note_small_convert(const pixel_plan_t &p,uint32_t before) {
+    __atomic_store_n(&duke_xbox_small_convert_receipt.sequence,++small_convert_sequence,__ATOMIC_SEQ_CST);
+    duke_xbox_small_convert_receipt.uses=++small_convert_count;
+    duke_xbox_small_convert_receipt.last_bytes=(uint32_t)p.scratch_bytes;
+    if(p.scratch_bytes>small_convert_peak)small_convert_peak=(uint32_t)p.scratch_bytes;
+    duke_xbox_small_convert_receipt.max_bytes=small_convert_peak;
+    duke_xbox_small_convert_receipt.source_bytes=(uint32_t)p.source_bytes;
+    duke_xbox_small_convert_receipt.free_before=before;
+    duke_xbox_small_convert_receipt.free_after=port_xbox_gl1_free_pages();
+    __atomic_store_n(&duke_xbox_small_convert_receipt.sequence,++small_convert_sequence,__ATOMIC_RELEASE);
+}
+#endif
 pixels_t convert(const pixel_plan_t &p,GLint internal,const void *data) {
     if(!p.scratch_bytes)return {data,nullptr,p.native_type,p.source_bytes,0,false};
+#if defined(DUKEMP_XBOX_SMALL_CONVERSION)
+    // PBGL consumes the exact converted bytes synchronously during the
+    // following glTexImage/SubImage call. This is the same bounded scratch
+    // already owned by the serial chunk converter, never a heap owner.
+    if(p.scratch_bytes<=chunk_capacity) {
+        uint32_t before=port_xbox_gl1_free_pages();
+        convert_into(p,internal,chunk_scratch,(const unsigned char*)data,p.n);
+        note_small_convert(p,before);
+        return {chunk_scratch,nullptr,p.native_type,p.source_bytes,p.scratch_bytes,false};
+    }
+#endif
     const size_t scratch_bytes=p.scratch_bytes,source_bytes=p.source_bytes;
     // Retain the existing whole-image fallback and its ownership/error path.
     const bool committed=scratch_bytes>=4096;
@@ -366,8 +402,6 @@ pixels_t convert(const pixel_plan_t &p,GLint internal,const void *data) {
     convert_into(p,internal,out,(const unsigned char *)data,p.n);
     return {out,out,p.native_type,source_bytes,scratch_bytes,committed};
 }
-constexpr unsigned chunk_capacity=4096;
-alignas(16) unsigned char chunk_scratch[chunk_capacity];
 uint32_t chunk_seq,chunk_attempts,chunk_completed;
 struct chunk_receipt_t {
     uint32_t magic[4],version,size,sequence,status,attempts,completed,kind,id,level,
