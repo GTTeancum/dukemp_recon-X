@@ -47,6 +47,9 @@ extern "C" __declspec(dllexport) bool gl_read(gl_device_t *device, const char *)
 bool gl_free()
 {
     if (port_xbox_gl1_live()) {
+#if defined(DUKEMP_XBOX_DUAL_COLOR_DIAG)
+        if (!port_xbox_gl1_dual_can_close()) return false;
+#endif
         port_xbox_gl1_release_clients();
         port_xbox_gl1_close();
     }
@@ -100,6 +103,12 @@ void gl_device_t::mode_shutdown()
 {
     // The source's resource release must precede destruction of the actual GL
     // context on Xbox; textures are still owned by the renderer until then.
+#if defined(DUKEMP_XBOX_DUAL_COLOR_DIAG)
+    if (port_xbox_gl1_live() && !port_xbox_gl1_dual_can_close()) {
+        error("<gl> actual dual-color close admission refused");
+        abort();
+    }
+#endif
     r_device_t::mode_shutdown();
     if (port_xbox_gl1_live()) {
         gl.glBindTexture(GL_TEXTURE_2D, 0);
@@ -107,6 +116,12 @@ void gl_device_t::mode_shutdown()
         port_xbox_gl1_release_clients();
         port_xbox_gl1_close();
     }
+#if defined(DUKEMP_XBOX_DUAL_COLOR_DIAG)
+    if (port_xbox_gl1_live()) {
+        error("<gl> actual dual-color close retained owner");
+        abort();
+    }
+#endif
     if (state != HS_shutdown) {
         hw_context_t new_context = *hw_get_context();
         new_context.window = 0;
@@ -139,8 +154,20 @@ bool gl_device_t::mode_init(bool windowed, bool keep_window)
     hw_context_t new_context = *hw_get_context();
     if (!keep_window) new_context.window = core_create_context_gwindow();
     if (!new_context.window) {
+#if defined(DUKEMP_XBOX_DUAL_COLOR_DIAG)
+        if (!port_xbox_gl1_dual_can_close()) {
+            error("<gl> actual dual-color close admission refused");
+            abort();
+        }
+#endif
         port_xbox_gl1_release_clients();
         port_xbox_gl1_close();
+#if defined(DUKEMP_XBOX_DUAL_COLOR_DIAG)
+        if (port_xbox_gl1_live()) {
+            error("<gl> actual dual-color close retained owner");
+            abort();
+        }
+#endif
         return false;
     }
     hw_set_new_context(&new_context);

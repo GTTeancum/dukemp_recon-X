@@ -15,4 +15,7 @@ int port_xbox_gl1_init_result();
 bool port_xbox_gl1_backbuffer(port_xbox_gl1_buffer_t *out);
 bool port_xbox_gl1_present(bool sync);
 void port_xbox_gl1_close();
+#if defined(DUKEMP_XBOX_DUAL_COLOR_DIAG)
+extern "C" bool port_xbox_gl1_dual_can_close(void);
+#endif
 #endif
