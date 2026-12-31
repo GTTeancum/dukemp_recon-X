@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "why": "Optional stable original light-map surface virtual reserve, commit only source-required prefix; preserve existing bitmap and render source semantics.",
+      "edits": [
+        [
+          "src/p3shared/r_device.cpp",
+          "#include \"citem.h\"\n",
+          "#include \"citem.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_LIGHTMAP)\n#include \"xbox_lightmap.h\"\n#include <stdlib.h>\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\tunsigned char surface[0x40058];  // 256 x 256 x 4 and 88 bytes more: the block takes 0x40080 bytes up to the next variable\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_LIGHTMAP)\n    unsigned char *surface;\n#else\n\tunsigned char surface[0x40058];  // 256 x 256 x 4 and 88 bytes more: the block takes 0x40080 bytes up to the next variable\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\t\treg.proto->lmap_item->im_data = &light_map.bitmap;\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_LIGHTMAP)\n        bool bounded=bitmap->change.l<=bitmap->x_size&&bitmap->change.r<=bitmap->x_size&&\n                     bitmap->change.t<=bitmap->y_size&&bitmap->change.b<=bitmap->y_size;\n        for(hbmp_t *p=bitmap->next;p&&bounded;p=p->next)\n            bounded=(unsigned)p->x_offset+(unsigned)p->x_size<=bitmap->x_size&&\n                    (unsigned)p->y_offset+(unsigned)p->y_size<=bitmap->y_size;\n        light_map.surface=port_xbox_lightmap_surface(bitmap->x_orig,bitmap->y_orig,bitmap->x_size,bitmap->y_size,bounded?bitmap->mip_count:0u);\n        if(!light_map.surface){error(\"<rend> light map backing allocation failed\");abort();}\n#endif\n\t\treg.proto->lmap_item->im_data = &light_map.bitmap;\n"
+        ]
+      ]
+    }
+  ]
+}
