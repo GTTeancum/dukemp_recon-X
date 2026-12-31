@@ -77,3 +77,11 @@ spring dt instability, not direct camera operand/causation proof.
 No camera forcing or simulation policy change; optimize shared
 render/upload/reclaim work first. Further level completion remains
 unverified.
+
+R55 baseline continued repeated camera rotations while neutral and
+HP68/pistol154/pipe8; no new clear checkpoint. Original Escape957–962
+returned to menu. Last sampled completed1371/1371, resource42832/42832
+GL0, physical141, no persisted abort. Exact disposable disk
+SHA aae02d34176a42f1ba8e91bee42d6fa6c994412371dd379bc5c67cce56c42559;
+pristine ventilation master unchanged. Optional independent R56 normal
+slab lookup trial from same saved master retains identical timer owner.

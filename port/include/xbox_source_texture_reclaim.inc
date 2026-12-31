@@ -163,6 +163,37 @@ static bool source_owns_slot(memory_manager &m,const c_item_t *p) {
     }
     return false;
 }
+#if defined(DUKEMP_XBOX_SOURCE_SLAB_LOOKUP) && DUKEMP_XBOX_SOURCE_SLAB_LOOKUP
+#include "xbox_source_slab_lookup.h"
+struct source_slab_index_t {
+    port_xbox_slab_lookup lookup;
+    c_item_t **table;
+    unsigned count;
+};
+static bool build_source_slab_index(memory_manager &m,source_slab_index_t &out) {
+    out.lookup.clear();out.table=m.citems;out.count=m.num_citas;
+    if(out.count>port_xbox_slab_lookup::limit||(out.count&&!out.table))return false;
+    for(unsigned n=0;n<out.count;++n) {
+        const c_item_t *base=out.table[n];if(!base)return false;
+        const unsigned stride=(base->flags&source_cache_anon)?offsetof(c_item_t,name):sizeof(c_item_t);
+        if(!out.lookup.add((uintptr_t)base,stride,n))return false;
+    }
+    return true;
+}
+static bool source_owns_slot_indexed(memory_manager &m,const c_item_t *p,const source_slab_index_t &index) {
+    if(!p)return false;
+    if(m.citems!=index.table||m.num_citas!=index.count)return source_owns_slot(m,p);
+    port_xbox_slab_hit hit;
+    if(!index.lookup.find<false>((uintptr_t)p,hit,0))return false;
+    const c_item_t *base=m.citems[hit.slab];
+    if(!base||(uintptr_t)base!=hit.first)return source_owns_slot(m,p);
+    const bool anon=(base->flags&source_cache_anon)!=0;
+    const unsigned stride=anon?offsetof(c_item_t,name):sizeof(c_item_t);
+    if(stride!=hit.stride)return source_owns_slot(m,p);
+    // Exactly the original ownership/slot/anonymous checks, only after range proof.
+    return p->manager==&m&&p->index==((hit.slab<<8)+hit.slot)&&((p->flags&source_cache_anon)!=0)==anon;
+}
+#endif
 static bool exact_source_image(const c_item_t *i) {
     return i->ci_ops&&i->ci_ops->hw_type==1&&i->ci_ops->hw_load==rend_hw_load&&i->ci_ops->hw_free==rend_hw_free;
 }
@@ -185,8 +216,20 @@ static bool choose_cold(memory_manager &m,unsigned expected_live,c_item_t *&out,
     memory_manager::lru_data &l=m.hw_types[1]->lru;
     if((l.first==0)!=(l.last==0))return false;
     c_item_t *next=0;unsigned count=0,images=0;
+#if defined(DUKEMP_XBOX_SOURCE_SLAB_LOOKUP) && DUKEMP_XBOX_SOURCE_SLAB_LOOKUP
+    // Single render-thread scan. Rebuild on every actual choose call; never
+    // retain across the hw_free callback or change the original full traversal.
+    source_slab_index_t index;
+    const bool indexed=build_source_slab_index(m,index);
+#endif
     for(c_item_t *p=l.last;p;){
-        if(count>=m.num_citas*memory_manager::SECLEVEL_AR_SIZE||!source_owns_slot(m,p))return false;
+        if(count>=m.num_citas*memory_manager::SECLEVEL_AR_SIZE||
+#if defined(DUKEMP_XBOX_SOURCE_SLAB_LOOKUP) && DUKEMP_XBOX_SOURCE_SLAB_LOOKUP
+           !(indexed?source_owns_slot_indexed(m,p,index):source_owns_slot(m,p))
+#else
+           !source_owns_slot(m,p)
+#endif
+        )return false;
         ++count;++r.scan_nodes;
         if(p->hw_lru.next!=next||!(p->flags&source_cache_used)||!(p->flags&source_cache_hwlru)||!p->ci_ops||p->ci_ops->hw_type!=1)return false;
         if(exact_source_image(p)){if(!p->hw_data)return false;++images;}
