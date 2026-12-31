@@ -111,3 +111,48 @@ compact XBEf413a05e9cab27c332159256e8dbe676fbd28cc7690777dd777d2fb8277b6654,
 ISOc0bf83a6546c4b1894d9b9e209e3d9f5baa16c34a88ea8682d8ddf894ca96ad5.
 Original corrected baseline running first; do not run compact until
 actual corrected baseline PASS.
+
+Actual corrected baseline PASS58146, terminal seq2/status1/hold0,
+two complete cycles, all expected per-row direct checks and no errors.
+Original 512-entry metadata198656 in both cycles. Sampled texture
+payload1709 and1701 due normal sampling cadence after reopen, physical
+24576 each. Actual before/open/full/delete/close free pages:
+cycle0 16192/14558/14473/14478/15812;
+cycle1 15812/14478/14473/14478/15812. Do not equate sample payload
+across different cycles or startup allocator footprints. Compact
+native arm now running; same-cycle comparison required. Exact
+current-fenced DXT detached builder reuses only the matched existing
+corrected fixture owner objects with normalized hash pins, original
+synthetic DXT test main and current codec. Both arms must qualify
+ordinary direct first; no compressed candidate run until its own
+current corrected OFF passes.
+
+### Actual matched direct native PASS
+
+Both corrected native arms returned two byte-identical terminal212B
+receipts with 58,146 checks, hold0, two complete cycles. All126 direct
+readbacks/9668 exact bytes,40 explicit mips,1022 names,8 storage checks,
+two each replacement/migration/automatic mip and errors0; actual
+per-cycle census payload1709/1701 and physical24576 identical across
+matched arms. Original requested metadata198656→75776, exact30 logical
+pages. Observed actual net free physical pages at full capacity:
+baseline14473→compact14521 (+48), after-delete14478→14526 (+48),
+close15812→15860 (+48). First equal before/open16192/14558. Warm second
+cycle same full/delete/close results, both open cost1334 pages; actual
+allocator retention/growth history explains why absolute observed net
+change is not identical to requested metadata size. No universal
+campaign or physical-console claim. Both test arms passed actual
+original direct paths including slab→dedicated palette migration.
+
+Current fenced BC1/BC3 detached fixture build reused the exact already
+qualified texture/allocator/corrected-state objects. Actual exclusive
+35 texture API/owners,21 allocator,32 corrected state code/data and9
+readonly definitions plus15 imports verified; old preliminary builder
+check incorrectly used readonly count as import count, corrected to
+actual independent state-owner contract before native. Baseline XBE
+68ce85aa0963883886c9a96446d1312abd3c0483eeaa40c43bcf14394906e8b6,
+ISO1c084445a0c9853387ee7aae650ac245c466297e63ef47ae66c8fee24874bb6c;
+compact XBE3fad828a2f91a7c4945473ce5783ed52048ab2f9a3ad13addcd1f4844ab1ea5f,
+ISOb65669b9bb58512115076e7fd14a6d5f8db0b8570207446e7e0fa69353f1407f.
+Actual current corrected compressed OFF qualification in progress,
+compact BC test remains pending. No ordinary compact activation yet.
