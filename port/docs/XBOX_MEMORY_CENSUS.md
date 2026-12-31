@@ -28,3 +28,15 @@ identities preserved, one explicitly new writable memory receipt,
 12 modules,198 original ordered constructors and ordinary API identity
 checks passed. Mapped image1288→1289 pages. Actual native observation yet
 to run. Original 4MiB loop-stream admission remains default.
+
+R41 actual valid sample at present410, prior to original demo texture
+pressure: 90 physical pages free; VM committed55,754,752 bytes;
+CRT footprint33,636,352, allocated30,439,464, free3,196,888 across78 chunks,
+top338,608. Earlier present240 had actual2318 free physical, CRT free
+6,389,992 and top1,641,296. The public locked allocator stats reconciled
+exactly. The free-chunk total is not physically releasable memory:
+interior holes and partial reserved VM segments cannot be released as
+whole owners. Kernel categories overlap, do not sum them as disjoint.
+Real later BC3 texture661 256x128 requested full chain and failed with
+8 free pages. Normal original Game Options was visible with Demos On
+but actual demo pressure prevented changing it through UI in this run.

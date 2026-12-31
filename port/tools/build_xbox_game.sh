@@ -185,6 +185,11 @@ else
 fi
 # Explicit opt-in candidate uses the qualified public setting and exact
 # software-extent observer. The unselected build uses the existing SDK path.
+allocator_threshold_flag=""
+if [[ -n "${DUKEMP_XBOX_ALLOC_MMAP_128K:-}" ]]; then
+    [[ "$DUKEMP_XBOX_ALLOC_MMAP_128K" == 1 ]] || { echo "invalid allocator threshold opt-in" >&2; exit 2; }
+    allocator_threshold_flag="-DDUKEMP_XBOX_ALLOC_MMAP_128K=1"
+fi
 memory_census_flag=""
 if [[ -n "${DUKEMP_XBOX_MEMORY_CENSUS:-}" ]]; then
     [[ "$DUKEMP_XBOX_MEMORY_CENSUS" == 1 ]] || { echo "invalid memory census opt-in" >&2; exit 2; }
@@ -290,7 +295,7 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $memory_census_flag $stage_pressure_flag $index_range_flag $small_conversion_flag $color_cardinality_flag $dxt_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $allocator_threshold_flag $memory_census_flag $stage_pressure_flag $index_range_flag $small_conversion_flag $color_cardinality_flag $dxt_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include

@@ -159,8 +159,42 @@ static bool adequate_arguments(int argc, char **argv)
     return true;
 }
 
+#if defined(DUKEMP_XBOX_ALLOC_MMAP_128K)
+extern "C" int dlmallopt(int,int);
+extern "C" size_t dlmalloc_footprint(void);
+struct allocator_threshold_receipt_t {
+    uint32_t magic[4],version,size,sequence,status,threshold,result,
+        footprint_before,footprint_after,pages_before,pages_after;
+};
+static_assert(sizeof(allocator_threshold_receipt_t)==56,"allocator threshold receipt ABI");
+extern "C" {alignas(16) volatile allocator_threshold_receipt_t duke_xbox_allocator_threshold_receipt={
+    {0x454b5544,0x50414d41,0x31545243,0x54504352},1,sizeof(allocator_threshold_receipt_t)
+};}
+static bool configure_allocator_threshold() {
+    // The original source's public global allocator is exclusively linked.
+    // This opt-in is applied once at native main entry, before any engine or
+    // SDL worker. Does not relocate existing objects or change granularity.
+    MM_STATISTICS first={},after={};first.Length=sizeof(first);after.Length=sizeof(after);
+    const bool have_before=NT_SUCCESS(MmQueryStatistics(&first));
+    const auto before=dlmalloc_footprint();
+    const int result=dlmallopt(-3,131072);
+    const auto footprint_after=dlmalloc_footprint();
+    const bool have_after=NT_SUCCESS(MmQueryStatistics(&after));
+    auto&r=duke_xbox_allocator_threshold_receipt;
+    __atomic_store_n(&r.sequence,1,__ATOMIC_SEQ_CST);
+    r.threshold=131072;r.result=(uint32_t)result;r.footprint_before=(uint32_t)before;
+    r.footprint_after=(uint32_t)footprint_after;
+    r.pages_before=have_before?first.AvailablePages:UINT32_MAX;r.pages_after=have_after?after.AvailablePages:UINT32_MAX;
+    r.status=result==1?1u:2u;
+    __atomic_store_n(&r.sequence,2,__ATOMIC_RELEASE);return result==1;
+}
+#endif
+
 int main(int argc, char **argv)
 {
+#if defined(DUKEMP_XBOX_ALLOC_MMAP_128K)
+    if(!configure_allocator_threshold())return hold(1,"native allocator threshold rejected",ERROR_INVALID_PARAMETER);
+#endif
     // Actual SDK diagnostic video mode is not the engine renderer.
     diagnostic_video = XVideoSetMode(640, 480, 32, REFRESH_DEFAULT) != 0;
     duke_xbox_entry_receipt.video_mode_ok = diagnostic_video ? 1 : 0;

@@ -56,3 +56,43 @@ allocation returned **0**, actual footprint reduction **0** and free
 pages remained21. Real GL_OUT_OF_MEMORY remained; no first-level control
 is established. Preserve this negative result rather than treating heap
 trim as a production memory gain.
+
+## Fresh compressed-storage pressure (R42)
+
+R41 actual heap summary showed 3,196,888 free CRT bytes, top338,608
+and only90 physical free pages at present410; later genuine compressed
+256x128 texture661 failed with8 free pages. Exact whole-VM owner release
+means a free-byte or top-size figure alone does not prove that trim can
+reclaim any pages. The existing default-off heap-pressure candidate
+is factored into one fresh-storage helper. Ordinary direct textures
+retain the original minimum2-page threshold and full logical mip size.
+For the existing dedicated compressed owner, pass the checked complete
+chain bytes after the actual stage retirement and original glFinish;
+even a dedicated one-page deficit is real. Only live physical shortage
+triggers the existing public locked dlmalloc_trim(0), once per attempted
+fresh level zero, no extra retry, no changes to allocator, heap or source
+texture. Measure actual footprint before/after and available pages;
+independent observations are not an atomic attribution. Zero stays zero.
+
+Numeric exact-source admission fixture O0/O2 UBSan PASS13, synthetic
+owner only: one-page dedicated vs direct, no deficit, existing owner,
+nonzero level, invalid extent, query failure, direct full chain22p
+and compressed full chain6p. Native R42 XBE SHA256
+3c54d23056a45183dbf66becfad9623533b2747192a32f3f18bbde11421a5836,
+sole platform xbox_pbgl_compat.obj changed, mapped1289 unchanged and
+24 prior receipt roots+1 unique ordinary writable heap trim receipt,
+12 original modules/198 ctor and ordinary API identities. Actual native
+pressure trial still required; default off.
+
+R42 save-HDD copy booted the real original demo002 and briefly showed
+actual Load Game focus, but before menu selection completed another
+original dedicated BC3 256x128 texture103 failed GL1285 at7 free physical
+pages. Last stable heap-trim receipt sampled before the fault was
+untouched; the post-reboot fatal copy also zeroed. The real short
+pre-abort sampling interval did not establish whether trim ran or
+physically released memory; no success or negative trim-return claim.
+The preserved independent test save was read by separate native metadata
+fixture successfully; menu/attract-demo pressure remains distinct from
+file integrity and load behavior. Next separate allocator-threshold
+candidate is based on actual native A/B results, not a change to texture
+quality or to this optional trim owner.
