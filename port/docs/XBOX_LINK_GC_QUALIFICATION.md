@@ -184,3 +184,37 @@ request was 160 bytes for six vertices, no previous owner and zero
 physical free pages. The two-page static gain does not guarantee
 progress on its own, and R19 had reached HUD665. No first-level
 control or campaign claim is implied.
+
+## R26 private read-only constructor-section merge
+
+Same exact core archives and all 29 platform COFF object hashes as R25;
+only the twelve `-merge:ctor_MODULE=.rdata` linker switches were added
+for client, ds8, duke_base, gl, granny, input, loaders, p3shared, pmd,
+prism3d, psm and skmod. Retains `-opt:noref -opt:noicf`. The strict
+PE/map auditor and independent archive-member-order relocation manifest
+passed all 198 original constructors, 3111 API identities, twelve modules
+and the existing named receipt roots. PE file size decreased 6144 bytes,
+SizeOfImage decreased 49152 bytes (12 mapped 4 KiB pages); section virtual
+bytes increased three. No production linker default changed.
+
+Actual normal New Game R26 entry published 14399 available pages vs
+R25's 14387; display initialization 9284→8346 vs R25's 9273→8335.
+The original intro avatar, camera and HUD script reached serials 653,
+656 and 665. A later texture upload, ID84, 256×128 RGBA8, no mip chain,
+requested 131072 bytes (32 pages); actual free pages were two, GL1285.
+Duplicate 200-byte failure records matched SHA256
+`8e32ef0c8f356d6d6685bcbe9440beb5d0e390ca2338fa2d93156c0ea85bfd8c`.
+This is a measured startup gain, not a proof of playable first level.
+
+Independent strict selective optimization audit compiled all 198 existing
+constructor-bearing source units in O0, Os and O2 (594 compiles, zero
+errors). Every current O0 normalized COFF matched the exact archived
+object before isolation; all ordered constructor relocation and full
+external definitions matched the isolated archive after original renaming.
+Os preserved constructor identity in 46 units and O2 in 44, but only
+`src/prism3d/material.cpp` preserved both ordered constructor identity
+and *all* emitted external definitions (including COMDAT) in either
+optimized mode. Direct LLVM symbol enumeration independently verified
+all thirteen definitions. Os saved 512 code bytes and O2 368, with no
+BSS/data reduction. No optimization settings or original source changed;
+this is insufficient to justify a separate native candidate.
