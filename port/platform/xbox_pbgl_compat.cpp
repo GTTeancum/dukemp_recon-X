@@ -5,6 +5,9 @@
 #include "xbox_pbgl_display.h"
 #include "xbox_gl1_resource_receipt.h"
 #include "xbox_gl1_pixel_math.h"
+#if defined(DUKEMP_XBOX_GL1_WC_COPY) && DUKEMP_XBOX_GL1_WC_COPY
+#include "xbox_gl1_wc_copy.h"
+#endif
 #if defined(DUKEMP_XBOX_STAGE_APPEND_EPOCH) && DUKEMP_XBOX_STAGE_APPEND_EPOCH
 #if !defined(DUKEMP_XBOX_STAGE_CAPACITY) || !defined(DUKEMP_XBOX_STAGE_PRESSURE)
 #error "append epoch requires checked capacity and pressure lifecycle"
@@ -382,7 +385,12 @@ void stage(unsigned first, unsigned count) {
         if(uv_plan.owner[i]==i) {
 #endif
         const unsigned char *src = a.p + (size_t)first * a.stride;
-        if (a.stride == a.bytes) memcpy(dst, src, (size_t)count * a.bytes);
+        if (a.stride == a.bytes) {
+#if defined(DUKEMP_XBOX_GL1_WC_COPY) && DUKEMP_XBOX_GL1_WC_COPY
+            if(!port_xbox_wc_copy_packed(dst,src,(size_t)count*a.bytes))
+#endif
+                memcpy(dst, src, (size_t)count * a.bytes);
+        }
         else for (unsigned j = 0; j < count; ++j)
             memcpy(dst + (size_t)j * a.bytes, src + (size_t)j * a.stride, a.bytes);
 #if defined(DUKEMP_XBOX_STAGE_UV_DEDUP)

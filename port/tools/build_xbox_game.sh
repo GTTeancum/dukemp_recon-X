@@ -342,7 +342,27 @@ case "${DUKEMP_XBOX_QSORT_FIXED_SWAP:-0}" in
     1) printf '\n%s/src/sort.obj: CXXFLAGS += -DDUKEMP_XBOX_QSORT_FIXED_SWAP=1\n' "$O" >> "$O/Makefile" ;;
     *) echo 'invalid fixed swap opt-in' >&2; exit 2 ;;
 esac
+case "${DUKEMP_XBOX_GL1_WC_COPY:-0}" in
+    0) ;;
+    1) printf '%s  %s\n' 'b66b556b048a301c1f43b87190b6b2d7e27f92eba84dbe8511177f572ec18e84' "$PBGL_DIR/src/memory.c" | sha256sum -c -
+       printf '%s  %s\n' '186cddee664d3a39e5c28a9203257598bbb920e69d02518e02f2ff4d997770e5' "$R/platform/xbox_gl1_wc_copy.h" | sha256sum -c -
+       cp "$R/platform/xbox_gl1_wc_copy.h" "$O/src/"
+       printf '\n%s/src/xbox_pbgl_compat.obj: CXXFLAGS += -DDUKEMP_XBOX_GL1_WC_COPY=1\n' "$O" >> "$O/Makefile" ;;
+    *) echo 'invalid packed WC stage copy opt-in' >&2; exit 2 ;;
+esac
 make -C "$O" -j4
+if [[ "${DUKEMP_XBOX_GL1_WC_COPY:-0}" == 1 ]]; then
+    python3 -I - "$LLVM_BIN/llvm-nm" "$O/src/xbox_pbgl_compat.obj" "$O/main.map" <<'PYWC'
+import pathlib,subprocess,sys
+nm,obj,mapfile=sys.argv[1:]
+imports={r[1] for l in subprocess.check_output([nm,"-u",obj],text=True).splitlines() if len(r:=l.split())==2 and r[0]=="U"}
+assert {"_pbgl_aligned_copy","_memcpy"}<=imports
+rows=[r.split() for r in pathlib.Path(mapfile).read_text().splitlines()]
+for n,owner in {"_pbgl_aligned_copy":"libpbgl:memory.obj","_memcpy":"pdclib:memcpy.obj"}.items():
+    assert [r[-1] for r in rows if len(r)>=4 and r[1]==n]==[owner],n
+print("PASS selected guarded WC stage copy and exact existing pinned PBGL/CRT owners")
+PYWC
+fi
 if [[ -n "$native_atomic_owner" ]]; then
     python3 -I "$R/tools/prepare_xbox_sdl_atomic_owner.py" --map "$O/main.map"
 fi

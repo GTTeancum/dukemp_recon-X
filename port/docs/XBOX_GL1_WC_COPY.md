@@ -150,3 +150,49 @@ No private assets, executable or old source published.
 Ordinary cold replay of the same independently verified A02 save
 is underway. The repository's normal default remains unchanged;
 no full-game parity or performance assertion.
+
+### Durable ordinary opt-in, default unchanged
+
+The repository now contains the exact guarded packed-stage copy
+branch and a target-specific build rule
+`DUKEMP_XBOX_GL1_WC_COPY=1`; unset/0 selects the original branch,
+with no additional input or verification rules. The selected
+rule checks the exact pinned PBGL memory owner and exact guarded
+header, then checks existing PBGL copy and CRT memcpy map owners.
+The previously qualified isolated GPU generator accepts only the
+exact pre-patch or exact post-patch source hashes. Root generated
+both forms and independently verified the output byte-identical
+to the qualified 47,844-byte fixture SHA256
+2618643068da0612f18f1b86746cc14a5f1415d397ea2aedcc6ba9ef585b5f12.
+Fresh pinned target compile (ordinary DXT/opacity/checked capacity/
+pressure/shared stage/index/small conversion scope) produced
+exact normalized original/unset/explicit0 objects, each41775B
+SHA2dec7eacd47a83cee710b5a81e31acfca07b04e5d4aeb485597a66102a0ce337;
+ON41902B SHA4f1ed249c5bcafe990142553b7fd914646b84ec4b4e4516cec231c2001b7f539,
+same defined symbols and exactly one additional existing external
+copy import. Syntax and source fixture equivalence passed.
+No held UV/epoch experiment was enabled or changed.
+
+### R48 actual normal A02 cold and sloped-roof progress
+
+Same immutable A02 save copy, actual original title613, Load615,
+Play ACK745, F9 prompt1043 then actual A02 ACK953. Settled
+submitted1122 with HP47/pistol124/pipebombs9/Nuke1; previous R47
+same pose1045 had 296,192 of307,200 exactly matching RGB pixels
+(remaining changes confined to actor/animation area). Selected
+static HUD24,960, window44,075, wall65,520, and roof16,568 pixels
+all exact. Resource1083/1083 complete, GL0, free691 physical pages,
+staging27232 bytes/three allocations, no persisted abort.
+Distinct ordinary short Ctrl+Right/release/repress and actual
+movement traversed to the sloped roof f1338, then to its vent
+f1371 with HP7. This proves genuine movement beyond the old gap,
+not an independently restored checkpoint. F5 was sent, but the
+runner subsequently received an invalid guest display address and
+terminated. Last actual resource receipt4093/4093 completed, GL0,
+free29 pages; no persisted abort or source F5-completion message.
+No specific fault or saved position inferred. Native independent
+file metadata on a separate copy returned PASS266, size3568171,
+new distinct digest versus the old master. A normal independent
+cold replay is underway to establish the actual saved position.
+Original immutable A02 master retained unchanged. No whole-game
+parity or FPS claim.
