@@ -144,3 +144,12 @@ separate copied disk passed266, two exactly equal132-byte terminal
 records, 3,449,255 bytes in844 reads including EOF and verified close.
 Both previous and new private masters retained. The next building
 cold load, subsequent route and first-map exit remain unverified.
+
+A second independent normal cold boot from the new next-building
+save (title613, Load615, normal Play ACK745, two-step F9 ACK882)
+restored the new balcony at submitted1464, HP40/pistol125/Nuke1.
+Distinct Right2 completed frames and release collected the original
+10 pipebombs and displayed the game's control explanation at1500,
+confirmed 10 in the ammo HUD at1521. An attempted backward approach
+to the second AC fell and the original game restored normally;
+no new save or first-map exit was claimed.
