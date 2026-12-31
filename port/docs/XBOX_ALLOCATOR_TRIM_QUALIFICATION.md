@@ -125,3 +125,23 @@ ISO e109df495a5d68db6f6eb2586110f0b6adfab56b3d917f16fc4f46338fa705df;
 27 private source disc file identities, XBE alone differs. Actual
 ordinary run from a new preserved R50 crest save is underway;
 no trim gain claimed. Default OFF, no broad source reclaim change.
+
+Actual R52 cold normal run from preserved crest master reached
+original A02 ACK953 and actual restored crest frame1650 with HP47,
+pistol124/pipe9/Nuke1. Ordinary Right300 moved to edge, fresh genuine
+Ctrl/Right press/release jump sequence reached physical round roof;
+submitted1774 showed upright player and two visible Pig actors on
+separate helipad. No settled new save was made. Subsequent actual
+persisted abort was **contiguous vertex allocation**, not DXT:
+TID28, stage detail first0/count174/request4192B, old logical288B,
+old capacity512B, free_before/released/after0/0/0, prior allocations3;
+request requires at least two 4KiB pages. Last valid sampled DXT
+heap-trim receipt remained seq0/attempts0 across187 collected samples;
+post-reset zero cannot establish no unobserved call, nor any trim gain.
+Last valid source reclaim frame1789 had eight actual releases with
+98,304B and free21→45; cumulative310/310. Census cap448 and metadata
+requested173824, at which proposed compact metadata would save
+107,520 requested bytes. Candidate not activated in R52. Affected
+R52 disk SHA256 13b735397c0abf0884a272cdee07ed5d6ad1a3072404ad82fe8a17e0cca368d5
+preserved, safe R50 crest master unchanged. This is another actual
+port memory limit; no whole-game or pressure cure claim.

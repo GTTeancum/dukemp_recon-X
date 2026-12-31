@@ -60,3 +60,54 @@ nontexture C objects consume the removed array or moved trailing
 pointer. It does not replace native owner-lifecycle tests; private
 archive membership and remaining display/compatibility owner source
 check still underway.
+
+All remaining selected-recipient checks completed independently:
+13 actually linked libpbgl archive members are raw-byte identical to
+their on-disk objects; exact original/compact forced header compile
+matches all15 selected C recipient objects normalized. Display and
+compatibility C++ source dependency lists use public GL/gl.h,
+GL/glext.h and pbgl.h only, not private texture.h/state.h; exact old
+replay matches their actual normalized objects. Do not force private
+header into C++ adapter, whose unrelated local texture_t is distinct.
+Independent exact generated value-view helper host O0/O2 trap-UBSan
+passed32 checked value/negative cases and8192 immutable bytes each,
+including rebased palette migration and prior mipmax1 view.
+
+New detached native direct fixture builds both arms against current
+published corrected owners, exact allocator alignment16 and exclusive
+35 texture API/12 new query owners and corrected client-state owner.
+Actual built baseline XBE6d604129ee026cffb70a098a50f51b88f75a9df55fc7770016a644dfb61b4972,
+ISO f7c04b6597206488b8366160851aca935e70a79aa7c277038b870dc13794004e;
+compact XBE019d2b44be74f10bda585edefac3312912607f7c9be2f4a4fc3afde796372fd5,
+ISO0977199113a6533994b591ff09997de4582f481f33526f3a7e4569e8e7cec84d.
+Expected58,146 checks, two cycles, per row20 source mips/63 exact
+real readbacks/4834 compared bytes,511 names, four storage checks,
+one migration/replacement/automatic-mip and zero errors, actual
+census and physical pages to be checked. Original corrected baseline
+runs first; if it fails, do not run compact or weaken oracle. Separate
+current fenced BC1/BC3 native fixture remains required. No production
+link or memory benefit asserted.
+
+Actual initial corrected-owner baseline ran all20 explicit levels,
+63 readbacks with4834 compared bytes,511 name checks, four storage
+checks and actual migration/replacement/automatic mip each1 with
+zero read errors. It held at check28560 in the final census oracle,
+not a pixel mismatch. Compact not launched. An exact unchanged
+baseline diagnostic rerun captured two equal168B existing census
+records: seq42/status1/invalid0/capacity512/current_names511/
+default_allocs1/default_payload64/default_physical4096; actual
+metadata198656, sampled payload1709, physical24576. Original source
+explicitly excludes default from `used` user-generated names; its
+separate `pbgl_tex_get_num()` counts default. The originally predicted
+512 for census named-user count was therefore wrong. Corrected only
+that predicate to511 AND one actual default allocation with64B payload;
+the original positive count512 from `pbgl_tex_get_num()` and all
+other exact output/guard/ownership assertions remain. No baseline
+check is skipped. New exact fixture SHA256
+badf0b97703331fe0be9e846a532033cc7b4000c97442199c1a534d4bb8fbebc.
+Rebuilt matched baseline XBE1bd64a25dc8996aa8cba2be0f90eb5b61b986b3fd8e79a297fed4d4f07071a61,
+ISO364a8a84be4b50426399d9ea2dc9af95ec86fdb3276a2bd6342aed9f8f85e589;
+compact XBEf413a05e9cab27c332159256e8dbe676fbd28cc7690777dd777d2fb8277b6654,
+ISOc0bf83a6546c4b1894d9b9e209e3d9f5baa16c34a88ea8682d8ddf894ca96ad5.
+Original corrected baseline running first; do not run compact until
+actual corrected baseline PASS.
