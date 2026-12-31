@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "why": "Optional aggregate live dirent allocation length-class evidence only; no filename bytes, allocator change, owner replacement or source path changes.",
+      "edits": [
+        [
+          "src/prism3d/vfs.cpp",
+          "vfs_dirent *vfs_new_dirent(const char *name, int length)\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_VFS_DIRENT_MEASURE)\n#include \"xbox_vfs_dirent_observer.inc\"\n#endif\nvfs_dirent *vfs_new_dirent(const char *name, int length)\n"
+        ],
+        [
+          "src/prism3d/vfs.cpp",
+          "\te->order = 0;\n\treturn e;",
+          "\te->order = 0;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_VFS_DIRENT_MEASURE)\n    port_vfs_dirent_measure_event(e,true);\n#endif\n\treturn e;"
+        ],
+        [
+          "src/prism3d/vfs.cpp",
+          "void vfs_free_dirent(vfs_dirent *e)\n{\n\tmem_sys_free(e);",
+          "void vfs_free_dirent(vfs_dirent *e)\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_VFS_DIRENT_MEASURE)\n    port_vfs_dirent_measure_event(e,false);\n#endif\n\tmem_sys_free(e);"
+        ]
+      ]
+    }
+  ]
+}

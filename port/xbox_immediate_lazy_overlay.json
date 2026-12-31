@@ -1,0 +1,35 @@
+{
+  "changes": [
+    {
+      "why": "Keep the original per-device immediate scratch address, cursor, full logical capacity and previous bytes; commit new pages before each original generator allocation, release on the original device destructor.",
+      "edits": [
+        [
+          "src/p3shared/r_device.cpp",
+          "#include \"r_ops.h\"\n",
+          "#include \"r_ops.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_IMMEDIATE)\n#include \"xbox_lazy_scratch.h\"\n#include <stdlib.h>\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\treg.imm_ptr = (char *)mem_sys_alloc(256000);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_IMMEDIATE)\n    reg.imm_ptr=port_xbox_lazy_scratch_reserve(256000u);\n    if(!reg.imm_ptr){error(\"<rend> immediate scratch reserve failed\");abort();}\n#else\n\treg.imm_ptr = (char *)mem_sys_alloc(256000);\n#endif"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\tmem_sys_free(reg.imm_ptr);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_IMMEDIATE)\n    if(!port_xbox_lazy_scratch_release(reg.imm_ptr)){error(\"<rend> immediate scratch release failed\");abort();}\n#else\n\tmem_sys_free(reg.imm_ptr);\n#endif"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "stream->dst = reg.imm_alloc(stream->mcount * stream->dsize);",
+          "\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_IMMEDIATE)\n                        if(!port_xbox_lazy_scratch_prepare(reg.imm_ptr,reg.imm_used,stream->mcount,stream->dsize)){error(\"<rend> immediate scratch commitment failed\");abort();}\n#endif\n                        stream->dst = reg.imm_alloc(stream->mcount * stream->dsize);",
+          4
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\t\tcolors->src = colors->dst = reg.imm_alloc(colors->mcount * colors->dsize);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_IMMEDIATE)\n        if(!port_xbox_lazy_scratch_prepare(reg.imm_ptr,reg.imm_used,colors->mcount,colors->dsize)){error(\"<rend> immediate scratch commitment failed\");abort();}\n#endif\n\t\tcolors->src = colors->dst = reg.imm_alloc(colors->mcount * colors->dsize);"
+        ]
+      ]
+    }
+  ]
+}

@@ -501,3 +501,16 @@ texture conversion allocation with actual zero free pages, before source
 intro camera/HUD evidence was recovered in that run. Preserve this
 negative normal-entry result; the target is not a campaign solution.
 No change to original game material, texture quality or pool size.
+
+## R28 actual repeat of the existing 1280-page reserve candidate
+
+With R27's exact platform objects and every original archive member
+unchanged except the source `042_rend_if.cpp.obj` reserve constant,
+strict linked 12-module/198-constructor/3111-API and 13 receipt-root
+audit passed with mapped image unchanged. Actual R28 source cold
+callbacks 3/3 at the final sampled pressure frame, free1019→1532
+(2101248 bytes of original source-retired backing), total7/7. Later
+normal New Game allocation texture85 RGBA8 256×128 still needed32
+pages with two free; the same later owner as R27 (three pages free).
+The general larger reserve remains an explicit candidate, not a
+standalone solution or production default.

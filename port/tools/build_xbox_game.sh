@@ -35,6 +35,9 @@ mkdir -p "$2/src"
 O="$(cd "$2" && pwd)"
 R="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 names=(xbox_main xbox_files xbox_fd xbox_memory xbox_system xbox_optional store sort xbox_pbgl_display xbox_pbgl_compat xbox_window xbox_gamepad sdl_sound xbox_runtime_receipts)
+if grep -qx 'DUKEMP_XBOX_LAZY_IMMEDIATE:BOOL=ON' "$B/CMakeCache.txt"; then
+    names+=(xbox_lazy_scratch)
+fi
 if grep -qx 'DUKEMP_XBOX_LAZY_LIGHTMAP:BOOL=ON' "$B/CMakeCache.txt"; then
     names+=(xbox_lightmap)
 fi
