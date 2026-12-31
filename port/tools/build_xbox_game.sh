@@ -66,6 +66,15 @@ if [[ -n "${DUKEMP_XBOX_AUDIO_THREAD_TRACE:-}" ]]; then
     cp "$R/platform/xbox_audio_threads.h" "$R/platform/xbox_audio_cache_split.h" "$O/src/"
     audio_trace_flag="$audio_trace_flag -DDUKEMP_XBOX_AUDIO_THREAD_TRACE=1"
 fi
+if [[ -n "${DUKEMP_XBOX_AUDIO_STREAM_MEASURE:-}" ]]; then
+    [[ "$DUKEMP_XBOX_AUDIO_STREAM_MEASURE" == 1 && "${DUKEMP_XBOX_AUDIO_THREAD_TRACE:-}" == 1 ]] || { echo "stream source measurement requires audio thread trace" >&2; exit 2; }
+    cp "$R/platform/xbox_audio_stream_sources.inc" "$O/src/"
+    audio_trace_flag="$audio_trace_flag -DDUKEMP_XBOX_AUDIO_STREAM_MEASURE=1"
+fi
+if [[ -n "${DUKEMP_XBOX_AUDIO_LOOP_STREAM_1M:-}" ]]; then
+    [[ "$DUKEMP_XBOX_AUDIO_LOOP_STREAM_1M" == 1 ]] || { echo "invalid native loop stream budget" >&2; exit 2; }
+    audio_trace_flag="$audio_trace_flag -DDUKEMP_XBOX_AUDIO_LOOP_STREAM_1M=1"
+fi
 # Use the qualified app-only playback stack owner in every normal target build.
 # Optional SDK metadata tracing remains independent and keeps its prior opt-in.
 sdk_audio_mode=stack

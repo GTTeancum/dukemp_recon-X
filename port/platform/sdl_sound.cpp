@@ -12,6 +12,9 @@
 #include <stdio.h>
 #include <vorbis/vorbisfile.h>
 #include "port.h"
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE) && (!defined(DUKEMP_XBOX) || !defined(DUKEMP_XBOX_AUDIO_THREAD_TRACE))
+#error "stream source metadata requires native audio thread trace"
+#endif
 
 struct ogg_t {
 	OggVorbis_File vf;
@@ -112,6 +115,9 @@ struct port_voice_t {
 	bool on;
 	int asked_turn, asked_seek, asked_position;
 	float asked_gain[2], asked_step;
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
+    unsigned char source_request_kind; // 1 effect, 2 nonloop stream, 3 loop stream
+#endif
 };
 
 enum order_kind_t { ORDER_SOUND, ORDER_FORGET, ORDER_ADD, ORDER_DELETE, ORDER_PLAY, ORDER_STOP, ORDER_GAIN, ORDER_STEP, ORDER_SEEK };
@@ -136,7 +142,17 @@ enum { MOST_KEPT = 2 << 20 };
 #else
 enum { MOST_KEPT = 16 << 20 };         // bytes of decoded sounds; those that nobody plays make room
 #endif
+#if defined(DUKEMP_XBOX_AUDIO_LOOP_STREAM_1M)
+#if !defined(DUKEMP_XBOX)
+#error "native loop stream budget only"
+#endif
+// Two genuine sole encoded original loop-stream requests measured 3665918
+// decoded bytes; the existing bounded ring path needs only 131072 aggregate.
+// This opt-in changes only admission, not effect owners or decoding behavior.
+enum { LONG_STREAM = 1 << 20 };
+#else
 enum { LONG_STREAM = 4 << 20 };        // bytes; from there on a loop is not kept but decoded again in each round
+#endif
 
 #if defined(DUKEMP_XBOX)
 static SDL_AudioDeviceID output;
@@ -537,7 +553,12 @@ static void observe_audio_cache_split(bool force)
     r.valid=kept>=0 && !invalid && !overflow && r.accounted==r.kept;
     __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);
 }
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
+#include "xbox_audio_stream_sources.inc"
+#define DUKE_CACHE_SPLIT(force) do { observe_audio_cache_split(force); observe_audio_stream_sources(force); } while(0)
+#else
 #define DUKE_CACHE_SPLIT(force) observe_audio_cache_split(force)
+#endif
 #else
 #define DUKE_CACHE_SPLIT(force) ((void)0)
 #endif
@@ -566,6 +587,9 @@ static void drop(port_sound_t *s)
 
 static void drop(port_voice_t *v)
 {
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
+    stream_source_retire();
+#endif
 	for (port_voice_t **p = &voices; *p; p = &(*p)->next)
 		if (*p == v) {
 			*p = v->next;
@@ -613,6 +637,9 @@ static void take()
 			voices = v;
 			v->sound->voices++;
 			v->sound->used = ++started;
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
+            stream_source_accept(v);
+#endif
 			break;
 		case ORDER_DELETE:
 			drop(v);
@@ -1088,12 +1115,19 @@ void port_sound_delete(port_sound_t *s)
 		order(ORDER_FORGET, s, 0);  // else port_sound_close has done it
 }
 
-static port_voice_t *add(port_sound_t *s, bool ring)
+static port_voice_t *add(port_sound_t *s, bool ring
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
+    , unsigned char source_request_kind
+#endif
+)
 {
 	port_voice_t *v = output ? (port_voice_t *)SDL_calloc(1, sizeof(port_voice_t)) : 0;
 	if (!v)
 		return 0;
 	v->sound = s;
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
+    v->source_request_kind=source_request_kind;
+#endif
 	v->from = ring && s->file ? &v->own : &s->all;
 	v->step = v->asked_step = (float)s->rate / output_rate;
 	rewind(v, 0);
@@ -1101,9 +1135,14 @@ static port_voice_t *add(port_sound_t *s, bool ring)
 	return v;
 }
 
+#if defined(DUKEMP_XBOX_AUDIO_STREAM_MEASURE)
+port_voice_t *port_voice_new(port_sound_t *s) { return add(s, false, 1); }
+port_voice_t *port_voice_stream(port_sound_t *s, bool loop) { return add(s, !loop || bytes_of(s) > LONG_STREAM, loop?3:2); }
+#else
 port_voice_t *port_voice_new(port_sound_t *s) { return add(s, false); }
 
 port_voice_t *port_voice_stream(port_sound_t *s, bool loop) { return add(s, !loop || bytes_of(s) > LONG_STREAM); }
+#endif
 
 void port_voice_delete(port_voice_t *v)
 {
