@@ -684,3 +684,21 @@ mirrored color grid from passing. All required phase2 colors, exact
 stage and fence counts, and GPU ownership expectations remain unchanged.
 Rebuilt both fixture arms; actual corrected baseline/candidate results
 are separate from the prior partial pass.
+
+Actual corrected top-origin append-epoch native OFF **PASS205** and
+ON **PASS205**; two identical124-byte terminal records per arm, seq2,
+status1, hold0. Both have172 genuine stage draws,176 exact numeric
+GPU pixel readbacks after queued batches, zero mismatch, four logical
+growths and zero remaining cursor/capacity at terminal. Actual stage
+completion fences: OFF172, ON8, with164 fresh disjoint staged draws
+ON (95.35% fewer stage fences for this synthetic workload, not total
+GPU waits or game FPS). Actual small/same owner one page, big/retired
+two pages, release returns two pages, exact three allocations and
+6000-byte stage peak in both. Actual physical before/open/close
+16189/14522/15857 pages and second close15857 match both arms.
+OFF XBE899ea5cb1ecc5d2fe475aaf0fb8463ed2585fee11362efae376e1a3792ed1908;
+ON XBE7fbe6d6499e5b975ea55de2380e46c160fe327056a0052d942fe4ef62afc8b0a.
+This establishes detached stock-index, ordinary triple, checked
+capacity owner GPU parity for the tested sequence only. Combined
+production shared-slab/indexed/dual configuration and actual
+normal campaign frame cadence are still unqualified. Default OFF.
