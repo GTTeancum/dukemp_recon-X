@@ -129,7 +129,10 @@ The copied profile had only the original Game Options Demos Off setting
 (`g_demo=-1`) applied by a separate test utility to avoid the old menu
 attract demo's memory pressure. The original stock option defaults and
 game XBE were unchanged. The utility verified the actual config append
-and reopen; the original saved HDD was preserved. This is a configured
+and reopen; the original saved HDD was preserved. A second independent
+native read-only metadata run on a separate copy of the configured
+profile confirmed the same exact 3,397,062-byte save, file timestamp,
+SHA-256 and EOF (266 checks, two identical terminal receipts). This is a configured
 profile restore test, not an unmodified same-disk clean-quit proof.
 
 Actual normal frontend: Main menu → Load Game → named My Game card
@@ -161,3 +164,13 @@ selected the New Game difficulty control instead; that later segment
 is not a clean quit or evidence of continuation. The prior saved
 HDD remains preserved. No screenshots, raw save contents or assets
 are part of the repository.
+
+Clean quit route (source audit, not yet a successful native quit):
+`ui_hdl_mainmenu_e` ID5 opens `scr_quit.sc`. The New Game and Help
+button groups can redirect actual keyboard focus to a nested child
+after the display highlight has updated, so wait for a settled frame
+following each released key. Once the original quit confirmation
+window has genuinely appeared, source `ui_hdl_quit_e` recognizes
+ordinary Y to invoke `quit` (N cancels). Observe the source teardown
+and final entry receipt stage 9/status 1 (file-descriptor shutdown
+and owned E: unmount); a reboot or emulator stop alone is not proof.
