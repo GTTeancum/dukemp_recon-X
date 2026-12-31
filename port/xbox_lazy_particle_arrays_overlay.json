@@ -1,0 +1,44 @@
+{
+  "changes": [
+    {
+      "why": "Optional defer untouched original particle/debris storage until first addition; preserve original caps, contiguous positions, initialization, empty update, sorted scratch and release. Default OFF.",
+      "edits": [
+        [
+          "src/duke_base/particle_system.cpp",
+          "#include \"p3/if_decal.h\"\n",
+          "#include \"p3/if_decal.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS) && DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS\n#include \"p3/if_message.h\"\n#include <stdlib.h>\n#endif\n"
+        ],
+        [
+          "src/duke_base/particle_system.cpp",
+          "\t\t\tparticles = (psys_particle_t *)mem_sys_alloc(max_particles * sizeof(psys_particle_t));\n\t\t\tmemset((void *)particles, 0, max_particles * sizeof(psys_particle_t));\n\t\t\tfor (int i = 0; i < max_particles; i++) {\n\t\t\t\tparticles[i].uv0.set(0.0f, 0.0f);\n\t\t\t\tparticles[i].uv1.set(1.0f, 1.0f);\n\t\t\t\tparticles[i].next_sprite = 0;\n\t\t\t\tparticles[i].next = 0;\n\t\t\t}\n",
+          "#if !(defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS) && DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS)\n\t\t\tparticles = (psys_particle_t *)mem_sys_alloc(max_particles * sizeof(psys_particle_t));\n\t\t\tmemset((void *)particles, 0, max_particles * sizeof(psys_particle_t));\n\t\t\tfor (int i = 0; i < max_particles; i++) {\n\t\t\t\tparticles[i].uv0.set(0.0f, 0.0f);\n\t\t\t\tparticles[i].uv1.set(1.0f, 1.0f);\n\t\t\t\tparticles[i].next_sprite = 0;\n\t\t\t\tparticles[i].next = 0;\n\t\t\t}\n#endif\n"
+        ],
+        [
+          "src/duke_base/particle_system.cpp",
+          "\t\tif (max_debris > 0)\n\t\t\tdebris = (psys_debris_t *)memset(mem_sys_alloc(max_debris * sizeof(psys_debris_t)), 0, max_debris * sizeof(psys_debris_t));\n",
+          "#if !(defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS) && DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS)\n\t\tif (max_debris > 0)\n\t\t\tdebris = (psys_debris_t *)memset(mem_sys_alloc(max_debris * sizeof(psys_debris_t)), 0, max_debris * sizeof(psys_debris_t));\n#endif\n"
+        ],
+        [
+          "src/duke_base/particle_system.cpp",
+          "\t\tp = &particles[used++];\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS) && DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS\n        // Backing remains contiguous and never moves after the first addition.\n        if (!particles) {\n            typedef char particle_layout[sizeof(void*)==4 && sizeof(psys_particle_t)==148 ? 1 : -1];\n            if (used || first || count || unused ||\n                (unsigned)max_particles > 0xffffffffu/sizeof(psys_particle_t)) {\n                ::error(\"particles: invalid deferred backing state\");\n                abort();\n            }\n            const size_t bytes=(size_t)max_particles*sizeof(psys_particle_t);\n            psys_particle_t *next=(psys_particle_t *)mem_sys_alloc(bytes);\n            if (!next) {\n                ::error(\"particles: deferred backing unavailable\");\n                abort();\n            }\n            memset((void *)next,0,bytes);\n            for (int i=0;i<max_particles;++i) {\n                next[i].uv0.set(0.0f,0.0f);\n                next[i].uv1.set(1.0f,1.0f);\n                next[i].next_sprite=0;\n                next[i].next=0;\n            }\n            particles=next;\n        }\n#endif\n\t\tp = &particles[used++];\n"
+        ],
+        [
+          "src/duke_base/particle_system.cpp",
+          "\t\td = &debris[used_debris++];\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS) && DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS\n        if (!debris) {\n            typedef char debris_layout[sizeof(void*)==4 && sizeof(psys_debris_t)==120 ? 1 : -1];\n            if (used_debris || first_debris || debris_count || unused_debris ||\n                (unsigned)max_debris > 0xffffffffu/sizeof(psys_debris_t)) {\n                ::error(\"debris: invalid deferred backing state\");\n                abort();\n            }\n            const size_t bytes=(size_t)max_debris*sizeof(psys_debris_t);\n            psys_debris_t *next=(psys_debris_t *)mem_sys_alloc(bytes);\n            if (!next) {\n                ::error(\"debris: deferred backing unavailable\");\n                abort();\n            }\n            memset((void *)next,0,bytes);\n            debris=next;\n        }\n#endif\n\t\td = &debris[used_debris++];\n"
+        ],
+        [
+          "src/duke_base/particle_system.cpp",
+          "\tif (particles) {\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS) && DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS\n\tif (particles || max_particles > 0) {\n#else\n\tif (particles) {\n#endif\n"
+        ],
+        [
+          "src/duke_base/particle_system.cpp",
+          "\tif (debris) {\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS) && DUKEMP_XBOX_LAZY_PARTICLE_ARRAYS\n\tif (debris || max_debris > 0) {\n#else\n\tif (debris) {\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

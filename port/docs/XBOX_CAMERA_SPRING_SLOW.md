@@ -82,3 +82,10 @@ persisted abort. New higher rooftop master SHA256
 4f74b8adb06b99248b1f93c23c5f5e76d4d61fe430ca0dd7d378727c8d5a2607;
 separate actual metadata and cold restore to follow. Earlier pristine
 ventilation master remains. First part not yet completed.
+
+Higher rooftop save independent actual readonly metadata PASS266,
+duplicate132B,3813797B/933 reads, changed SHA256
+dcc7ad506d96ac654f123d713241e59bb7c953d937e34726d12f46397e8755ed,
+FILETIME134431971340000000. R59 normal independent cold test from exact
+pristine 4f74b8… master adds only independently native-positive optional
+particle owner; all camera/timer/diagnostic owners retained exact.
