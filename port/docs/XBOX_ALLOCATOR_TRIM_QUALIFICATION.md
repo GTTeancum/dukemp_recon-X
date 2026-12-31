@@ -145,3 +145,26 @@ requested173824, at which proposed compact metadata would save
 R52 disk SHA256 13b735397c0abf0884a272cdee07ed5d6ad1a3072404ad82fe8a17e0cca368d5
 preserved, safe R50 crest master unchanged. This is another actual
 port memory limit; no whole-game or pressure cure claim.
+
+### Independent optional ordinary stage heap trim draft
+
+R52 actually failed new contiguous stage request4192B with old
+borrowed512B and zero pages before/released/after. Existing texture
+pressure trim does not cover that branch. Source-only generator
+`prepare_xbox_stage_heap_trim.py` accepts only exact approved public
+adapter or exact R52 source and creates a fresh private copy; produces
+public4f75dfa4431f2273da741b82ade64ce45b028a3497cb6e597c456af636fed7dc,
+R52 retained53aaeeacbcfecaf25ed1fc66fc9a33b990ca4ce042957ebe702e56e083222ef7.
+Requires existing checked capacity, stage pressure, shared slab and
+heap trim. No held epoch/UV mode; no additional eviction or retry.
+After original completed fence and actual ordinary old-owner release,
+only a genuine failed slab borrow before the one existing dedicated
+allocation is eligible for the same checked public locked dlmalloc_trim
+rule if actual page deficit; new distinct 68B ordinary stage receipt
+records attempt and measurements, not allocation success. OFF exact
+normalized original replay and pinned O0/O2 compiled by independent
+helper. New source not wired or activated; exact-source synthetic
+positive admission/order mock and legal high-headroom native fixture
+still to be materialized and verified independently. R53 actual
+compact round roof save has succeeded without this draft; no gain
+promised or whole-game performance claim.

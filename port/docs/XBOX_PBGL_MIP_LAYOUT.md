@@ -202,3 +202,39 @@ ISO239928858f5ccda926a4338ca573f27952a16ee853be63f22db6f6cd7c078b92.
 compact ordinary cold trial from same verified crest master c2d3c08c…
 underway. No claim of normal memory gain until measured; no default
 activation or whole campaign completion claimed.
+
+### Actual R53 ordinary progression on compact metadata
+
+Cold clone of preserved crest master c2d3c08c… normal title, Load
+Game, Play, A01 ACK745, real F9 confirmation/second F9, A02 ACK953.
+Actual crest submitted2133 HP47/pistol124/pipe9/Nuke1. Independent
+comparison against R52 same crest submitted1650: 282421/307200 exact
+RGB pixels; HUD21200/21200 and fixed right building36000/36000,
+roof12325/12325 exact; animated smoke/actor/left scene changed.
+At matched cap128 with source payload2070964 and GPU physical2170880,
+actual R52 metadata49664/sampled free762, R53 metadata18944/free747
+or746. This is real smaller metadata but *not* a matched normal-game
+physical improvement at that sample: surrounding allocator history
+and behavior differs. Do not extrapolate detached +48 universally.
+
+Initial Right300 overshot crest edge and original game restored
+ACK1081; genuine neutral settled2263, Right100 then ordinary fresh
+Ctrl/Right edges crossed actual gap to round roof submitted2342,
+settled upright2365 (HP47 and same inventory). Genuine F5 original
+source1086–1093: screenshot128×64, original BMP, four actual live-world
+state writes, exact checkpoint row callback marker. Submitted2390
+showed settled same rooftop pose and PROGRESS SAVED; original Escape
+1094–1099 separate menu thumbnail and menu transition. Last actual
+resource6537/6537 GL0, 522 free pages after pause, completed2418, no
+persisted abort; during scene final census capacity192, compact
+metadata28416 and source payload2436300/physical2547712, sampled
+free214 (no same-pose baseline comparison). The prior R50/R52 round
+roof attempts did not retain a settled verified save; this is new.
+Immutable round master SHA256
+975a6ffe5180fe749a1ecbae53cf9de21a955a5bd4c3fd5acb239c59993af4e9.
+Separate actual readonly metadata on disposable copy PASS266,
+3574248B/874 reads, SHA256
+b846a36a8f7a66a8e861274be891cc63984ed8c8b857bc6c3816ba94aa73c321,
+FILETIME134431923480000000. Normal independent cold round restore
+underway. No claim that compact alone solved prior fault or that
+first part completes yet.
