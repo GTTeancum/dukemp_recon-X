@@ -367,3 +367,55 @@ Actual V40 normal game used the same 256 KiB app-owned SDK worker and
 actual source mixer callbacks, with its separate 256 KiB decoder unchanged.
 This verifies the smaller selector in a real game startup, not a campaign
 or physical sound claim.
+
+## Actual composite analog cadence A/B (R44 follow-up)
+
+The normal R44 game mixer independently sustained 20,956,160 processed
+frames over 437.341 measured host seconds (47,917 frames/host s), same
+TID100/epoch1, returned callbacks matching entries. Its actual normal
+link uses the generated analog-only HAL and uninstrumented original
+SDL Xbox owner. This is application processing cadence, not separately
+measured device completion or audible output.
+
+The detached synthetic analog cadence fixture uses two independent
+48 kHz S16 stereo, 1024-frame open/play/pause/close/quit cycles, with
+genuine SDL driver post, wait, getbuf, play and ownership counts.
+The synthetic 750/500 Hz biphasic test signal uses no game media.
+Separate named fixture and SDK trace receipts are independently read;
+the 1668-byte terminal pairs and 128-byte SDK terminal pairs match
+byte-for-byte with final driver counters. The builder defaults to the
+unchanged pinned HAL; an optional explicit fence variant changes only
+a new private generated HAL copy before normal submit. Both exact
+six HAL symbols and the one actual SDL owner are verified by the link.
+
+Rebuild:
+```sh
+sh port/tests/build_xbox_analog_cadence.sh NXDK LLVM_BIN composite NEW_OUT
+sh port/tests/build_xbox_analog_cadence.sh NXDK LLVM_BIN composite OTHER_NEW_OUT fence
+```
+
+Actual composite adapter1 baseline linked XBE SHA256
+89ef23f84b2c0383176e770f4599c1667db8ea00e40b249e13af2a8252f500d5.
+Both actual cycles completed 469 app callbacks each, 470 successful
+HAL-originated SDL posts and 469 successful returned waits each, two
+real buffers allocated/released per cycle and independent open/close/
+quit. First/last stable live host observation windows were 9.673 and
+9.656 seconds, 48,166 and 47,829 frames/host second. Nominal QPC windows
+9.688/9.621 s, raw tick deltas 7602/7804; clocks are not calibrated.
+Live trace counters are sampled individually; exact conservation is
+checked only before open and after close. A host cleanup reader error
+occurred only after validated duplicate terminal/driver receipts and
+result file were preserved; the standalone guest was terminated.
+
+Actual composite adapter1 explicit fence variant linked XBE SHA256
+a4e17d43eac5aa74d6963f0ba16a1d41bcdfd0a062628b0351b59b904bdc92ad.
+Both actual cycles completed 470/471 app callbacks, 471/472 posts,
+470/471 waits, same ownership conditions and independent device close.
+Host windows 9.664/9.766 seconds, 48,002/48,126 frames/host second.
+Nominal QPC 9.648/9.794 s and tick deltas 7454/8262.
+Separate trace identity and duplicate terminal checks passed.
+Both variants have near-nominal cadence, so no established output
+corruption or evidence requiring the additional fence in production.
+The ordinary HAL remains unchanged; digital output remains a stub.
+Neither callback cadence nor successful device completion alone proves
+physical audible output or exact analog pitch.

@@ -277,3 +277,24 @@ The separate R44 opt-in build normal cold named-card Play restored the
 new intermediate rooftop at HP20/pistol31/nuke1 (actual present 2654).
 Actual Escape menu and resume, distinct Right movement, and legacy F5
 save/write verified. No first-map exit yet.
+
+R44 subsequently completed genuine lower-rooftop combat after the
+earlier checkpoint: short real movement and crouched fire, actual
+present 3310 HP20/pistol30, then the defeated enemy's ammo drop in
+present 3357 with HP15/pistol28. Real F5 source 888–892 wrote the
+original screenshot and saved map/sky. USB 33 down/33 up, no dropped
+or malformed event. A later ordinary death recovered the new
+lower-roof checkpoint (actual present 3947, HP15/pistol25/nuke1).
+Another real 10 AMMO pickup was observed (present 3493, pistol34);
+that later attempt ended in ordinary defeat before a new save.
+
+After host stop, a separate disposable copy of the latest R44 HDD
+passed the same native read-only metadata probe: 266 checks, duplicate
+132-byte receipts, actual EOF833, size 3,405,141 bytes, guest FILETIME
+134431721060000000, SHA256
+4481f98ff86f08dcb31561f824057cbd1725fff4cfaa5a2df49264bf8031dc2e.
+The first map exit remains unverified. The original normal difficulty
+route checkpoint is preserved. A separate genuine New Game on original
+Easy difficulty can also test the ordinary full campaign, keeping
+difficulty and save identities separate rather than modifying game
+health or injecting progress.
