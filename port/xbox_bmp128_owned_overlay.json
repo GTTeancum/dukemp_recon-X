@@ -1,0 +1,39 @@
+{
+  "changes": [
+    {
+      "why": "Xbox optional fixed 128x64 caller-owned RGB bitmap payload; same two headers and one original-length synchronous write, exact restoration, other paths unchanged.",
+      "edits": [
+        [
+          "src/duke_base/bitmap_file.cpp",
+          "#include \"p3/p3_render.h\"\n",
+          "#include \"p3/p3_render.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_BMP128_OWNED)\n#include \"xbox_bmp128_owned.h\"\n#endif\n"
+        ],
+        [
+          "src/duke_base/bitmap_file.cpp",
+          "bool write_bmp(void *file, const hbmp_t *bmp)\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_BMP128_OWNED)\nstatic bool write_bmp_impl(void *file, const hbmp_t *bmp, unsigned char *owned)\n#else\nbool write_bmp(void *file, const hbmp_t *bmp)\n#endif\n"
+        ],
+        [
+          "src/duke_base/bitmap_file.cpp",
+          "\t\tvfs_write(file, &info, sizeof(BITMAPINFOHEADER));\n",
+          "\t\tvfs_write(file, &info, sizeof(BITMAPINFOHEADER));\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_BMP128_OWNED)\n\t\tif (owned && owned == bmp->surface && bmp->x_size == 128 && bmp->y_size == 64 &&\n\t\t\tpitch == 384 && size == 24576 &&\n\t\t\tport_xbox_bmp128_write_owned(file, owned, (unsigned)size, vfs_write))\n\t\t\treturn true;\n#endif\n"
+        ],
+        [
+          "src/duke_base/bitmap_file.cpp",
+          "\treturn false;\n}\n",
+          "\treturn false;\n}\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_BMP128_OWNED)\nbool write_bmp(void *file, const hbmp_t *bmp)\n{\n\treturn write_bmp_impl(file, bmp, 0);\n}\n// Only the original picture callback may pass its own temporary mutable RGB surface.\nbool write_bmp_owned_rgb128(void *file, hbmp_t *bmp)\n{\n\treturn write_bmp_impl(file, bmp, (unsigned char *)bmp->surface);\n}\n#endif\n"
+        ],
+        [
+          "src/duke_base/game_callbacks.cpp",
+          "bool write_bmp(void *file, const hbmp_t *bitmap);\t// bitmap_file.cpp\n",
+          "bool write_bmp(void *file, const hbmp_t *bitmap);\t// bitmap_file.cpp\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_BMP128_OWNED)\nbool write_bmp_owned_rgb128(void *file, hbmp_t *bitmap);\n#endif\n"
+        ],
+        [
+          "src/duke_base/game_callbacks.cpp",
+          "\t\tif (write_bmp(f, bitmap))\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_BMP128_OWNED)\n\t\tconst bool written = bitmap == &scaled && scaled.surface && scaled.type == RGB &&\n\t\t\tscaled.x_size == 128 && scaled.y_size == 64 ?\n\t\t\twrite_bmp_owned_rgb128(f, &scaled) : write_bmp(f, bitmap);\n\t\tif (written)\n#else\n\t\tif (write_bmp(f, bitmap))\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

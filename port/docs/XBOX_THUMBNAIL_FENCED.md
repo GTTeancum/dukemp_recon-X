@@ -165,3 +165,17 @@ PASS266, byte count3568171, 873 reads including EOF, new digest
 FILETIME134431903920000000. The previous affected R48 digest was
 different despite the same size. This proves actual persisted file
 bytes, not saved state identification; normal cold replay is required.
+
+Actual independent R50 cold replay from the verified master booted
+normal title, showed the saved slope thumbnail in original Load Game,
+selected the same profile/episode, reached ordinary A01 ACK745, then
+actual F9 confirmation and second F9 reached original A02 ACK953.
+Submitted2041 restored Duke beside the first slope vent at HP47,
+pistol124/pipe9/Nuke1; the earlier −40 occurred after original save
+callback, so the restored HP47 is consistent with pre-damage save.
+Distinct ordinary Right200 produced the actual submitted2091 with
+Duke at the vent face, different camera/pose and same HUD. This is
+an actual persisted slope save and cold restoration with normal
+control, not end-of-area or campaign completion. R50's earlier
+29-page original readback failure is not exactly reproduced at this
+higher free-page run.
