@@ -97,6 +97,13 @@ metadata_step="${DUKEMP_XBOX_PBGL_METADATA_STEP:-}"
 if [[ -n "$metadata_step" && "$metadata_step" != 64 && "$metadata_step" != 256 ]]; then
     echo "invalid PBGL metadata step candidate" >&2; exit 2
 fi
+slab_mode=0
+slab_verify=()
+if grep -qx 'DUKEMP_XBOX_SOURCE_SMALL_STORAGE:BOOL=ON' "$B/CMakeCache.txt"; then
+    [[ "$metadata_step" == 64 ]] || { echo "small storage requires exact metadata64 owner" >&2; exit 2; }
+    slab_mode=1
+    slab_verify=(--slab)
+fi
 pbgl_cache_mode=0
 pbgl_texture_owner="$O/src/xbox_pbgl_texture_lifetime.obj"
 if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
@@ -108,6 +115,11 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"; then
     if [[ -n "$metadata_step" ]]; then
         python3 -I "$R/tools/prepare_xbox_pbgl_metadata_growth.py" "$metadata_source" census "$metadata_step" "$O/src/texture_metadata.c"
         metadata_source="$O/src/texture_metadata.c"
+    fi
+    if [[ "$slab_mode" == 1 ]]; then
+        python3 -I "$R/tests/xbox_small_texture_storage/generate.py" "$metadata_source" "$O/src/texture_slab.c"
+        metadata_source="$O/src/texture_slab.c"
+        pbgl_texture_owner="$O/src/xbox_pbgl_texture_slab.obj"
     fi
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 \
         -c -o "$pbgl_texture_owner" "$metadata_source"
@@ -156,6 +168,10 @@ if [[ "$dual_color" == 1 ]]; then
     else
         cp "$d/generated/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display.cpp"
     fi
+    if [[ "$slab_mode" == 1 ]]; then
+        python3 -I "$R/tests/xbox_small_texture_storage/generate.py" --display "$O/src/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display_slab.cpp"
+        mv "$O/src/xbox_pbgl_display_slab.cpp" "$O/src/xbox_pbgl_display.cpp"
+    fi
     pbkit_owner="$o/xbox_pbkit_color_owner.obj"
     pbgl_core_owner="$o/xbox_pbgl_color_owner.obj"
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$o/pbkit_baseline.obj" "$NXDK_DIR/lib/pbkit/pbkit.c"
@@ -194,7 +210,7 @@ MAKE
 make -C "$O" -j4
 python3 -I "$R/tools/prepare_xbox_allocator.py" --map "$O/main.map"
 if [[ "$pbgl_cache_mode" == 1 ]]; then
-    python3 -I "$R/tools/verify_xbox_pbgl_cache_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
+    python3 -I "$R/tools/verify_xbox_pbgl_cache_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map" "${slab_verify[@]}"
 else
     python3 -I "$R/tools/verify_xbox_pbgl_texture_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbgl_texture_baseline.obj" "$pbgl_texture_owner" "$O/main.map"
 fi

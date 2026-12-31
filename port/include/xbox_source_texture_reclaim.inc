@@ -5,6 +5,9 @@
 #include "xbox_pbgl_display.h"
 #include <stddef.h>
 extern "C" uint32_t duke_pbgl_owner_physical(unsigned id);
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+extern "C" uint32_t duke_pbgl_owner_storage(unsigned id,uint32_t out[6]);
+#endif
 enum {source_cache_used=0x40,source_cache_anon=0x80,source_cache_hwlru=0x100};
 typedef char source_cache_layout_check[(sizeof(void*)==4&&sizeof(unsigned long)==4&&sizeof(c_item_t)==0x98&&offsetof(c_item_t,name)==0x58&&memory_manager::SECLEVEL_AR_SIZE==256&&CI_MLRU==1&&CI_HW==4&&CI_MEM==8&&CI_NOMLRU==2&&CI_DESTROY==0x10)?1:-1];
 struct source_cache_receipt_t {
@@ -12,6 +15,9 @@ struct source_cache_receipt_t {
     uint32_t items,unloaded,live,dirty,referenced,locked_or_fixed,dependent,missing_cpu,noneligible_flags;
     uint32_t eligible,physical,eligible_physical,eligible_cpu,max_eligible_physical;
     uint32_t referenced_retained,referenced_physical,referenced_cpu,cold,cold_physical,cold_cpu;
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+    uint32_t slab_pages,slab_slots,cold_releasable,cold_releasable_physical;
+#endif
 #if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
     uint32_t draw_valid,draw_calls,draw_unique,drawn_retained,drawn_physical,drawn_cpu,
         ticker_only,ticker_only_physical,ticker_only_cpu;
@@ -23,13 +29,19 @@ extern "C" int duke_xbox_draw_marked(uint32_t id,uint32_t index,const void *owne
 extern "C" int duke_xbox_draw_counts(const void *owner,uint32_t *out_calls,uint32_t *out_unique);
 extern "C" void duke_xbox_draw_next();
 #else
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+typedef char source_cache_receipt_width[(sizeof(source_cache_receipt_t)==156&&offsetof(port_xbox_cache_totals,seen)==80)?1:-1];
+#else
 typedef char source_cache_receipt_width[(sizeof(source_cache_receipt_t)==140&&offsetof(port_xbox_cache_totals,seen)==80)?1:-1];
+#endif
 #endif
 extern "C" {
 __attribute__((aligned(16))) volatile source_cache_receipt_t duke_xbox_source_cache_receipt={
     {0x454b5544,0x43494353,0x314c4758,0x54504352},
 #if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
     3,
+#elif defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+    4,
 #else
     2,
 #endif
@@ -59,9 +71,18 @@ static uint32_t sample_source_cache(source_cache_receipt_t &r,port_xbox_cache_to
             if(ops.hw_type!=1||ops.hw_load!=rend_hw_load||ops.hw_free!=rend_hw_free)continue;
             uintptr_t id=(uintptr_t)i->hw_data;
             if(id>=4096u||(id&&(!(i->flags&source_cache_hwlru)||port_xbox_cache_seen(t,(uint32_t)id))))return 6;
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+            uint32_t storage[6]={};
+            if(id&&!duke_pbgl_owner_storage((unsigned)id,storage))return 7;
+            port_xbox_cache_item z={i->flags,(uint32_t)id,id?storage[2]:0,
+#else
             port_xbox_cache_item z={i->flags,(uint32_t)id,id?duke_pbgl_owner_physical((unsigned)id):0,
+#endif
                 i->size,i->refs,i->hw_refs,i->fixed,i->locked,ops.load&&ops.free,i->mem_data!=0,
                 i->parent!=0,i->first_child!=0,i->im_data!=0,i->atime==m.ticker};
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+            const port_xbox_storage_info info={storage[0],storage[1],storage[2],storage[3],storage[4],storage[5]};z.storage=info;
+#endif
             if(!port_xbox_cache_add(t,z))return 7;
 #if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
             if(r.draw_valid&&z.refs&&port_xbox_cache_retained(z)){
@@ -150,7 +171,12 @@ static bool is_cold_source_image(memory_manager &m,c_item_t *i) {
     uintptr_t id=(uintptr_t)i->hw_data;if(!id||id>=4096u)return false;
     port_xbox_cache_item z={i->flags,(uint32_t)id,0,i->size,i->refs,i->hw_refs,i->fixed,i->locked,
         i->ci_ops->load&&i->ci_ops->free,i->mem_data!=0,i->parent!=0,i->first_child!=0,i->im_data!=0,i->atime==m.ticker};
-    return port_xbox_cache_retained(z)&&i->refs!=0&&i->atime!=m.ticker;
+    const bool cold=port_xbox_cache_retained(z)&&i->refs!=0&&i->atime!=m.ticker;
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+    uint32_t storage[6]={};return cold&&duke_pbgl_owner_storage((unsigned)id,storage)&&storage[5]>0;
+#else
+    return cold;
+#endif
 }
 // Validate every true tail→head link before acting; select the earliest cold
 // candidate according to original source LRU order, not a new sorted cache.
@@ -171,7 +197,12 @@ static bool choose_cold(memory_manager &m,unsigned expected_live,c_item_t *&out,
 }
 static void reclaim_source_cache(const source_cache_receipt_t &s,const port_xbox_cache_totals &t) {
     source_reclaim_receipt_t r={};r.frame=s.frame;r.target=source_reclaim_target_pages;r.limit=32;
-    r.source_cold=t.cold;r.source_cold_bytes=t.cold_physical;r.call_total=reclaim_calls;r.retired_total=reclaim_retired;
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+    const uint32_t cold_limit=t.cold_releasable,cold_bytes=t.cold_releasable_physical;
+#else
+    const uint32_t cold_limit=t.cold,cold_bytes=t.cold_physical;
+#endif
+    r.source_cold=cold_limit;r.source_cold_bytes=cold_bytes;r.call_total=reclaim_calls;r.retired_total=reclaim_retired;
     uint32_t pages=0;
     if(!reclaim_pages(pages)){r.status=3;r.reason=3;publish_reclaim(r);return;}
     if(pages>=r.target)return;
@@ -181,18 +212,23 @@ static void reclaim_source_cache(const source_cache_receipt_t &s,const port_xbox
     memory_manager &m=core->mm;r.ticker=m.ticker;
     vprocess_t *rp=process_get("__rend_proc");
     if(!rp||rp->state!=PS_alive||rp->pending_signal!=GSIG_none||rp->refs<=0){r.status=3;r.reason=10;publish_reclaim(r);return;}
-    if(!t.cold){r.status=3;r.reason=1;publish_reclaim(r);return;}
+    if(!cold_limit){r.status=3;r.reason=1;publish_reclaim(r);return;}
     while(r.attempts<r.limit) {
         if(!reclaim_pages(pages)){r.status=3;r.reason=3;break;}
         r.pages_after=pages;if(pages>=r.target){r.status=2;r.reason=0;break;}
-        if(r.completed>=t.cold){r.status=3;r.reason=1;break;}
+        if(r.completed>=cold_limit){r.status=3;r.reason=1;break;}
         if(!core||&core->mm!=&m||m.ticker!=r.ticker||!port_xbox_gl1_live()||process_get("__rend_proc")!=rp||rp->refs<=0||rp->pending_signal!=GSIG_none){r.status=3;r.reason=8;break;}
         c_item_t *i=0;
         if(!choose_cold(m,t.live-r.completed,i,r)){r.status=3;r.reason=4;break;}
         if(!i){r.status=3;r.reason=1;break;}
         if(!source_owns_slot(m,i)||!is_cold_source_image(m,i)){r.status=3;r.reason=5;break;}
         uint32_t id=(uint32_t)(uintptr_t)i->hw_data;
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+        uint32_t storage[6]={};
+        uint32_t bytes=duke_pbgl_owner_storage(id,storage)?storage[5]:0;
+#else
         uint32_t bytes=duke_pbgl_owner_physical(id);
+#endif
         if(!bytes||(bytes&4095u)||bytes>64u*1024u*1024u||duke_pbgl_owner_absent(id)||r.selected_bytes>64u*1024u*1024u-bytes){r.status=3;r.reason=5;break;}
         // All identity fields are original source metadata; no names/content are read.
         unsigned flags=i->flags,refs=i->refs,hwrefs=i->hw_refs,fixed=i->fixed,locked=i->locked,size=i->size,index=i->index,atime=i->atime;
@@ -301,6 +337,9 @@ static void observe_source_cache() {
     r.free_pages=pages;r.frame=source_cache_frame;r.samples=++source_cache_samples;
     r.reason=sample_source_cache(r,t);r.status=r.reason?2:1;
     if(!r.reason)memcpy(&r.items,&t.items,offsetof(port_xbox_cache_totals,seen));
+#if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+    if(!r.reason){r.slab_pages=t.storage_account.pages;r.slab_slots=t.storage_account.slots;r.cold_releasable=t.cold_releasable;r.cold_releasable_physical=t.cold_releasable_physical;}
+#endif
 #if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
     if(r.reason||!r.draw_valid)memset(&r.draw_valid,0,9*sizeof(uint32_t));
 #endif
