@@ -56,8 +56,13 @@ int main(){
         check(dlmalloc_usable_size(blocks[i])>=sizes[i]);fill(blocks[i],sizes[i],i+1);++r.allocations;r.requested+=sizes[i];
     }
     sample(r.peak);check(r.peak.footprint>=r.before.footprint);
+#if defined(DUKEMP_TRIM_EARLY_KEEPER)
+    for(unsigned i=0;i<N;++i){check(good(blocks[i],sizes[i],i+1));free(blocks[i]);blocks[i]=0;}
+    r.live_bytes=4096;r.keeper_usable=(uint32_t)dlmalloc_usable_size(small);sample(r.freed);
+#else
     for(unsigned i=0;i<N;++i){check(good(blocks[i],sizes[i],i+1));if(i!=KEEP){free(blocks[i]);blocks[i]=0;}}
     r.live_bytes=4096+sizes[KEEP];r.keeper_usable=(uint32_t)dlmalloc_usable_size(blocks[KEEP]);sample(r.freed);
+#endif
 #ifdef DUKEMP_TRIM_DIAG
     r.trim_live=(unsigned)dlmalloc_trim(0);
 #endif
@@ -67,7 +72,11 @@ int main(){
 #else
     check(r.trimmed.footprint==r.freed.footprint);
 #endif
+#if defined(DUKEMP_TRIM_EARLY_KEEPER)
+    check(good(small,4096,101));
+#else
     check(good(small,4096,101)&&good(blocks[KEEP],sizes[KEEP],KEEP+1));
+#endif
     void *grown=realloc(small,8192);check(grown&&((uintptr_t)grown&15u)==0);
     if(grown){check(good(grown,4096,101));small=grown;fill(small,8192,102);check(good(small,8192,102));}
     free(small);free(blocks[KEEP]);blocks[KEEP]=0;sample(r.closed);

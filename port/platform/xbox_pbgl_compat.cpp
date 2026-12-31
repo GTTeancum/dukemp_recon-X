@@ -370,6 +370,49 @@ void note_small_convert(const pixel_plan_t &p,uint32_t before) {
     __atomic_store_n(&duke_xbox_small_convert_receipt.sequence,++small_convert_sequence,__ATOMIC_RELEASE);
 }
 #endif
+#if defined(DUKEMP_XBOX_HEAP_PRESSURE_TRIM)
+extern "C" size_t dlmalloc_footprint(void);
+extern "C" int dlmalloc_trim(size_t);
+struct heap_trim_receipt_t {
+    uint32_t magic[4],version,size,sequence,attempts,last_id,minimum_pages,
+             footprint_before,footprint_after,free_before,free_after,result;
+};
+static_assert(sizeof(heap_trim_receipt_t)==60,"heap trim receipt ABI");
+extern "C" {
+alignas(16) volatile heap_trim_receipt_t duke_xbox_heap_trim_receipt={
+    {0x454b5544,0x4d525448,0x314c4758,0x54504352},1,sizeof(heap_trim_receipt_t),0,0,0,0,0,0,0,0,0
+};
+}
+uint32_t heap_trim_sequence,heap_trim_attempts;
+void trim_heap_for_new_image(const texture_t &t,GLint level,GLsizei w,GLsizei h,const pixel_plan_t &p) {
+    // Only an actual new level-zero owner and a physical deficit, after
+    // the existing fence/stage retirement. Source texture bytes unchanged.
+    if(level||t.internal||w<=0||h<=0||!p.bytespp)return;
+    uint64_t bytes=(uint64_t)(unsigned)w*(unsigned)h*p.bytespp;
+    if(t.expected_mips) {
+        unsigned mw=(unsigned)w,mh=(unsigned)h;
+        while(mw>1||mh>1){mw=mw>1?mw>>1:1;mh=mh>1?mh>>1:1;bytes+=(uint64_t)mw*mh*p.bytespp;}
+    }
+    if(!bytes||bytes>64u*1024u*1024u)return;
+    const uint32_t need=(uint32_t)((bytes+4095u)/4096u);
+    uint32_t before=0,after=0;
+    if(need<2u||!port_xbox_gl1_query_free_pages(before)||before>=need)return;
+    const size_t fp=dlmalloc_footprint();
+    const int result=dlmalloc_trim(0); // public locked owner; no heap traversal by adapter.
+    const size_t fp_after=dlmalloc_footprint();
+    bool observed=port_xbox_gl1_query_free_pages(after);
+    __atomic_store_n(&duke_xbox_heap_trim_receipt.sequence,++heap_trim_sequence,__ATOMIC_SEQ_CST);
+    duke_xbox_heap_trim_receipt.attempts=++heap_trim_attempts;
+    duke_xbox_heap_trim_receipt.last_id=t.name;
+    duke_xbox_heap_trim_receipt.minimum_pages=need;
+    duke_xbox_heap_trim_receipt.footprint_before=(uint32_t)fp;
+    duke_xbox_heap_trim_receipt.footprint_after=(uint32_t)fp_after;
+    duke_xbox_heap_trim_receipt.free_before=before;
+    duke_xbox_heap_trim_receipt.free_after=observed?after:UINT32_MAX;
+    duke_xbox_heap_trim_receipt.result=(uint32_t)result;
+    __atomic_store_n(&duke_xbox_heap_trim_receipt.sequence,++heap_trim_sequence,__ATOMIC_RELEASE);
+}
+#endif
 pixels_t convert(const pixel_plan_t &p,GLint internal,const void *data) {
     if(!p.scratch_bytes)return {data,nullptr,p.native_type,p.source_bytes,0,false};
 #if defined(DUKEMP_XBOX_SMALL_CONVERSION)
@@ -611,6 +654,9 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
     pixel_plan_t p=plan_pixels(internal,w,h,fmt,type,data);
 #if defined(DUKEMP_XBOX_STAGE_PRESSURE)
     trim_stage_for_new_image(*t,level,p);
+#endif
+#if defined(DUKEMP_XBOX_HEAP_PRESSURE_TRIM)
+    trim_heap_for_new_image(*t,level,w,h,p);
 #endif
     GLsizei mw=0,mh=0;
     bool exact=level==0||(mip_extent(*t,level,mw,mh)&&w==mw&&h==mh);

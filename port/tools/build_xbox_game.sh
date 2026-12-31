@@ -144,6 +144,11 @@ if [[ -n "${DUKEMP_XBOX_STAGE_CAPACITY:-}" ]]; then
     [[ "$DUKEMP_XBOX_STAGE_CAPACITY" == 1 && "${DUKEMP_XBOX_STAGE_PRESSURE:-}" == 1 ]] || { echo "stage capacity requires explicit stage pressure owner" >&2; exit 2; }
     stage_pressure_flag="$stage_pressure_flag -DDUKEMP_XBOX_STAGE_CAPACITY=1"
 fi
+heap_trim_flag=""
+if [[ -n "${DUKEMP_XBOX_HEAP_PRESSURE_TRIM:-}" ]]; then
+    [[ "$DUKEMP_XBOX_HEAP_PRESSURE_TRIM" == 1 ]] || { echo "invalid heap pressure trim opt-in" >&2; exit 2; }
+    heap_trim_flag="-DDUKEMP_XBOX_HEAP_PRESSURE_TRIM=1"
+fi
 small_conversion_flag=""
 if [[ -n "${DUKEMP_XBOX_SMALL_CONVERSION:-}" ]]; then
     [[ "$DUKEMP_XBOX_SMALL_CONVERSION" == 1 ]] || { echo "invalid small conversion opt-in" >&2; exit 2; }
@@ -215,7 +220,7 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag $index_range_flag $small_conversion_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $stage_pressure_flag $index_range_flag $small_conversion_flag $heap_trim_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include

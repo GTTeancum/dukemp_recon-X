@@ -17,6 +17,7 @@ for mode in base trim; do
     python3 -I "$root/port/tools/prepare_xbox_allocator.py" --nxdk "$NXDK_DIR" --llvm "$LLVM_BIN" --output "$d/xbox_pdclib_malloc.obj"
     flag=""
     [ "$mode" = base ] || flag="-DDUKEMP_TRIM_DIAG=1"
+    if [ "${DUKEMP_TRIM_EARLY_KEEPER:-}" = 1 ]; then flag="$flag -DDUKEMP_TRIM_EARLY_KEEPER=1"; fi
     cat > "$d/Makefile" <<MAKE
 XBE_TITLE = DukeMP\\ allocator\\ $mode\\ probe
 GEN_XISO = duke-allocator-trim.iso
