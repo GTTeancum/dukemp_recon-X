@@ -66,3 +66,21 @@ Comparisons with earlier runs have different live resources and route
 histories, so no real-game particle-only memory saving is established.
 The next trial uses the same verified initial save and executable; only
 the host diagnostic duration is extended, not any game setting/state.
+
+R59 second ordinary trial again cold-restored the exact high-roof pose
+(ACK953/frame1305). Actual fresh right/jump and fire inputs reached
+catwalk frame1533, HP68/pistol153; later combat frame1570 HP20/pistol151.
+First automatic original death recovery completed ACK1086 and restored
+frame1618 with HP68/pistol154/pipe8/Nuke1. The next actual combat attempt
+reached crouch tutorial at frame1662, HP68; real crouch/fire inputs
+then frame1690 HP20. The second automatic death progressed through
+replacement map restored/allocated (1163/1164), old-world disconnect
+requested (1165), then the first disconnect message (1166). Completed
+presents stopped at1703, physical free pages51, resource4673/4673,
+GL errors0, no persisted abort. The host's bounded frame wait ended the
+run, not a guest abort diagnosis. This is a genuine intermittent
+recovery blocker; first recovery in the same run succeeded. Current
+cache/source ownership and phase differences need investigation, not
+an assumed kernel or renderer cause. The affected working disk is
+separate from the unchanged verified high-roof save. Full Part1 remains
+uncleared; no synthetic state progression.
