@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional Xbox correction: evaluate each existing animation cache node as the original model loop does; preserve original close, reference predicate and removal order. Default OFF until qualified.",
+      "edits": [
+        [
+          "src/skmod/skmod.cpp",
+          "\t\tskmod_anim_t *anim = (skmod_anim_t *)vptrlist_t::get_ptr(skmod_anims->get_first());\n\t\tcur = node;",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIM_FLUSH)\n\t\tskmod_anim_t *anim = (skmod_anim_t *)vptrlist_t::get_ptr(node);\n#else\n\t\tskmod_anim_t *anim = (skmod_anim_t *)vptrlist_t::get_ptr(skmod_anims->get_first());\n#endif\n\t\tcur = node;"
+        ]
+      ]
+    }
+  ]
+}
