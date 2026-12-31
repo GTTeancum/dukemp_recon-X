@@ -100,3 +100,22 @@ corrected client-state owner and ordinary display, whereas R59 has
 stock state plus qualified two-color and wrap owners. This is positive
 legal GPU parity only for the tested configuration, not independent
 qualification of the full normal combination. No production activation.
+
+## Isolated R61 ordinary numeric-only trial
+
+Exact current R60 argv20 baseline and C candidate recompiled against
+existing compact mip VFS header, OFF7168 norm0a90c344… identical,
+ON7573 norm281c11c7… identical detached GPU-qualified candidate. All
+11 public definitions and 8 imports same, one private packed helper;
+original range function body, relocations/indices/odd-tail emission,
+state flushes, validation and synchronizations unchanged. R60 stock
+client-state, exact C++ first scan, PBKit dual/wrap and other owner
+bytes unchanged. Root independent link replay from all 68 original
+input rows, baseline map exact excluding timestamp, equal globals and
+constructors, sole expected private helper addition; all 30 named
+receipt owners/ranges/initial bytes exact. XBE
+cc915c264b63ef281e20479c4a9eceda5c39b743f4df3e80d1d5775f465f65f9;
+ISO5bf6bfafffb51820ca45d9957eafe57423df150582a5a26c616e2a9e6d0a3271;
+all 27 private disc identities except XBE unchanged. No runtime or FPS
+claim from isolated link. Ordinary new-catwalk checkpoint trial pending.
+This does not activate the previously held state/UV alternatives.

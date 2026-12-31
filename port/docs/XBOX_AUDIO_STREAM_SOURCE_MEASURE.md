@@ -217,3 +217,22 @@ virtual reserve with commit-before-decode is a separate possible owner,
 but incremental allocation failure after a partial publication has no
 qualified equivalent to the original all-or-nothing allocation; hold
 implementation rather than truncate samples or change decoder behavior.
+
+R60 further genuine combat on first catwalk: ordinary crouch/fire edges
+and ordinary pause/resume (to prevent host inspection delay causing
+combat damage) eventually produced frame2761 with the SWAT actor gone,
+visible score feedback and a dropped ammo pickup. At neutral upright
+frame3045 the first catwalk remained cleared. Actual F5 source1568–1575
+saved all four worlds and the original checkpoint thumbnail; normal
+Escape source1576–1581 returned to menu before host stop. HUD was not
+visible after some repeated pause/resume calls, so exact HP/inventory
+at this checkpoint is unverified, not assumed. Final observed resource
+9411/9411, GL0, free44 at menu; no recorded abort reason. New preserved
+working disk SHA70c574ac46537667d7397d05259384b165cf48d7ba13a66c3933c40c349b5872.
+Separate native read-only metadata on its copy passed266 checks,
+duplicate132B, original My Game 2 file3,832,433B/937 reads,
+FILETIME134432001380000000, digest
+84226aa4bee9394a884235cf4846fdd5c0ead4f2066f553195d4b35a57d99048.
+Actual cold restoration of this new checkpoint still pending; the
+prior independent high-roof master is retained unchanged. First-part
+mission objectives and exit still pending. Sound output not proven.
