@@ -337,6 +337,11 @@ CFLAGS += \$(PBGL_CFLAGS)
 CXXFLAGS += \$(PBGL_CFLAGS)
 main.exe: \$(PBGL_LIB) $XIPH_LIB
 MAKE
+case "${DUKEMP_XBOX_QSORT_FIXED_SWAP:-0}" in
+    0) ;;
+    1) printf '\n%s/src/sort.obj: CXXFLAGS += -DDUKEMP_XBOX_QSORT_FIXED_SWAP=1\n' "$O" >> "$O/Makefile" ;;
+    *) echo 'invalid fixed swap opt-in' >&2; exit 2 ;;
+esac
 make -C "$O" -j4
 if [[ -n "$native_atomic_owner" ]]; then
     python3 -I "$R/tools/prepare_xbox_sdl_atomic_owner.py" --map "$O/main.map"

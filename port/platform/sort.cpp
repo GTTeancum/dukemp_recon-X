@@ -9,6 +9,15 @@ static void exchange(char *a, char *b, size_t size)
 {
 	if (a == b)
 		return;
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_QSORT_FIXED_SWAP) && DUKEMP_XBOX_QSORT_FIXED_SWAP
+    if (size == 4) {
+        char temp[4];
+        __builtin_memcpy(temp,a,4);
+        __builtin_memcpy(a,b,4);
+        __builtin_memcpy(b,temp,4);
+        return;
+    }
+#endif
 	for (; size; size--) {
 		char c = *a;
 		*a++ = *b;
