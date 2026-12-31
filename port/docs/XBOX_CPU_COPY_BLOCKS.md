@@ -84,3 +84,16 @@ physical hardware timing, or measured live size distribution.
 Keep optional default OFF. A future isolated ordinary R47 replay
 can replace only p3shared member014, retaining original RGB
 candidate member071 and all other archive owners exactly.
+
+R51 private isolated ordinary link candidate constructed against exact
+R47, not combined with WC, frustum or checkpoint thumbnail. Original
+virtual-path -Os compilation and generated OFF replay normalize to
+identical raw COFF; only p3shared member014 changed (9027→9247B), all
+95 other original archived member bytes/order exact. Existing public
+and private identities and all constructors identical; original
+memmove remains owned by PDCLib, original shared copy function
+identities unchanged. Full static link audit passed. Private candidate
+XBE SHA256 1ce7898fbc0b92c52c369f8add4e3c7174bf78c5ca55985569ba5555e97bb680,
+ISO 30caf0b10bcced08942452e75b51973460906affbbb40384640b113462ebe40c;
+27 original private disc file identities, XBE alone changed. Normal
+native gameplay qualification remains pending; no default activation.

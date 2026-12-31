@@ -132,3 +132,36 @@ ISO 5479216cc1009f710af809284b1acce81f9e121274218162e5e41a28cb1fc76c,
 all27 private disc files identical except XBE. Actual source F5,
 save metadata, independent cold restore and low-memory campaign
 qualification remain necessary. No default activation.
+
+## Actual R50 ordinary source checkpoint path (initial two saves)
+
+Cold copied the previous immutable A02 master, booted original title,
+selected original Load Game and Play, used real F9 twice at the
+original confirmation, and reached original second-area ACK953. Actual
+stable submitted807 showed HP47/pistol124/pipe9/Nuke1 on the left roof.
+Real F5 produced original source954–961: quicksave, screenshot128×64,
+original BMP, four actual live-world state writes, and exact new
+checkpoint callback-completion marker; actual frame845 displayed
+PROGRESS SAVED. Two genuine falls then restored via original source
+ACK1090 and1219. From that actual roof, ordinary genuine Ctrl/Right
+fresh press/release edges crossed the gap, actual submitted1120 Duke
+on the sloping roof beside first vent at HP47. Real F5 followed: original
+source1222–1229 quicksave, requested128×64 screenshot, original BMP,
+A01/A02/sky/stats saves, and exact new checkpoint callback marker.
+Frame1140 displayed PROGRESS SAVED at slope vent, HUD HP7/pistol124/
+pipe9/Nuke1 (actual 40 damage). Native GL errors0, resource attempts
+completed, 625 free physical pages observed shortly after save; this
+proves normal source path, not reproduction of R48's29-page failure.
+Original Escape source1231–1236 with existing menu thumbnail callback
+also succeeded. Stopped guest and preserved a new immutable disk
+SHA256 628fece579a3f275db83cd12f32ac682a007e90954ae2889989a1031d15cb43e.
+Independent save metadata and cold restoration of this distinct slope
+position are still required. No campaign part completion claimed.
+
+Independent cold metadata-only Xemu fixture on a disposable copy of
+that master returned the actual two equal132B terminal receipts,
+PASS266, byte count3568171, 873 reads including EOF, new digest
+8f264af9181658dc4e42e6eec1f6ffd39b7a5758c8ab270a4ca8d5ae3356da46,
+FILETIME134431903920000000. The previous affected R48 digest was
+different despite the same size. This proves actual persisted file
+bytes, not saved state identification; normal cold replay is required.
