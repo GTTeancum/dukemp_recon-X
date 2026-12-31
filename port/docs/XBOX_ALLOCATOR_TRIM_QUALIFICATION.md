@@ -215,3 +215,15 @@ ISO 08758f76529e7fcdd53d2fdb9cf8c553ee44914f6c5a593fb72e9e250734703c;
 started from unchanged round save. This is strictly an optional
 stage-owner trial, not default activation or proven physical gain.
 No held epoch/UV variant, no new retry or artificial pressure.
+
+Detached high-headroom native fixture source is retained as
+`port/tests/xbox_stage_heap_native.cpp` (SHA256
+ebca6670690299d386dc42db04969b948f2ade641fb27f937fbdbe4f500f46b5).
+Both OFF/ON actual targeted links passed exact allocator21, texture23
++12 cache and census, corrected-state32 code/data+9 readonly owner
+checks; fixture address0x440b0 in both. OFF XBE575a2b7e5acc…, ON
+XBEda676b497f04…. Fixture asserts original borrowed256→dedicated8192
+for 4224-byte request, real four RGB reads, 2-page release and clean
+close; ample available pages mean ON must record zero trim attempts.
+Execution remains pending; normal game trial takes priority. No
+positive pressure synthetic run, and no native fixture PASS claimed.
