@@ -1,0 +1,29 @@
+{
+  "changes": [
+    {
+      "why": "Optional share the initialized immutable original default six-plane axis box in p3shared; dimensions and query outputs remain per object. Default OFF.",
+      "edits": [
+        [
+          "src/p3shared/object_e.cpp",
+          "object_e::~object_e()\n{\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SHARED_DEFAULT_COLLISION_BOX) && DUKEMP_XBOX_SHARED_DEFAULT_COLLISION_BOX\n// The default box contains only six immutable axis normals.  Actual\n// object dimensions and contact offsets remain per-object query inputs.\nstruct xbox_default_collision_box_t {\n    cdata_t data;\n    vec4_t storage[6];\n};\ntypedef char xbox_default_collision_layout[\n    sizeof(void*)==4 && sizeof(cdata_t)==8 && sizeof(vec4_t)==16 &&\n    offsetof(xbox_default_collision_box_t,storage)==8 &&\n    sizeof(xbox_default_collision_box_t)==104 ? 1 : -1];\nstatic const xbox_default_collision_box_t xbox_default_collision_box = {\n    {NULL,6,0},\n    {vec4_t(0.0f,1.0f,0.0f,0.0f),vec4_t(0.0f,-1.0f,0.0f,0.0f),\n     vec4_t(1.0f,0.0f,0.0f,0.0f),vec4_t(-1.0f,0.0f,0.0f,0.0f),\n     vec4_t(0.0f,0.0f,1.0f,0.0f),vec4_t(0.0f,0.0f,-1.0f,0.0f)}\n};\nstatic cdata_t *xbox_default_collision_data()\n{\n    // Original query signatures are non-const; their audited implementations\n    // only read this template and write separate result storage.\n    return const_cast<cdata_t *>(&xbox_default_collision_box.data);\n}\n#endif\n\nobject_e::~object_e()\n{\n"
+        ],
+        [
+          "src/p3shared/object_e.cpp",
+          "object_e::~object_e()\n{\n\tforce_table.remove_all();\n\tif (collision_data)\n\t\tmem_sys_free(collision_data);\n",
+          "object_e::~object_e()\n{\n\tforce_table.remove_all();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SHARED_DEFAULT_COLLISION_BOX) && DUKEMP_XBOX_SHARED_DEFAULT_COLLISION_BOX\n\tif (collision_data && collision_data != xbox_default_collision_data())\n#else\n\tif (collision_data)\n#endif\n\t\tmem_sys_free(collision_data);\n"
+        ],
+        [
+          "src/p3shared/object_e.cpp",
+          "void object_e::build_collision_data()\n{\n",
+          "void object_e::build_collision_data()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SHARED_DEFAULT_COLLISION_BOX) && DUKEMP_XBOX_SHARED_DEFAULT_COLLISION_BOX\n    cdata_t *shared=xbox_default_collision_data();\n    if (collision_data && collision_data != shared)\n        mem_sys_free(collision_data);\n    collision_data=shared;\n#else\n"
+        ],
+        [
+          "src/p3shared/object_e.cpp",
+          "\tcollision_data->planes[5].set(0.0f, 0.0f, -1.0f, 0.0f);\n}",
+          "\tcollision_data->planes[5].set(0.0f, 0.0f, -1.0f, 0.0f);\n#endif\n}"
+        ]
+      ]
+    }
+  ]
+}
