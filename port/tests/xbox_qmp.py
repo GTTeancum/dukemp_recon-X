@@ -13,7 +13,7 @@ KEYS = frozenset(
     "a b c d e f g h i j k l m n o p q r s t u v w x y z "
     "1 2 3 4 5 6 7 8 9 0 ret esc tab spc up down left right "
     "shift shift_r ctrl ctrl_r alt alt_r backspace insert delete "
-    "home end pgup pgdn f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12"
+    "home end pgup pgdn f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 kp_0 kp_1"
     .split()
 )
 

@@ -220,3 +220,62 @@ authored puzzle connects destruction of the left barrel to the
 breakable wall; native destruction, genuine key pickup, normal
 room return, rescue and unlock remain pending. Do not confuse
 the Nuke with the yellow key or bomb credit.
+
+Further room testing observed genuine rightward movement toward the
+next Pig, pistol shots and visible periodic flame effects. A failed
+approach incurred damage and the original respawn again, returning
+to starting inventory. No key pickup, barrel explosion, divider
+break, rescue, or doorway passage was established. The alternate
+authored route is the far-right climb-up ladder, upper route and
+monkeybar/automatic switch, then actual barrel approach from the
+accessible side. The original fire timer runs at 3.6 source-second
+intervals; visible flame timing and direct damage cause have not
+been fully qualified. On this fresh unnamed diagnostic, the menu
+thumbnail source logged inability to create state/game_cur.bmp
+even though the row callback and menu completed. That is an
+observed diagnostic issue, not evidence of a failed named
+campaign save. Normal Quit was accepted before switching to the
+first boss diagnostic.
+
+The public ordinary QMP helper allowlist now includes the two
+genuine original keypad controls (kp_0/kp_1); the existing 5–8,
+X, right Ctrl and F10 are ordinary original inputs as well.
+A host-only command-construction check passed all nine mappings
+and refused invalid/duplicate/empty combinations. Independent
+source-derived host USB keyboard tests passed 120 checks each
+at O0/O2 and exact retained Xbox keyboard COFF reproduced.
+Actual individual native key responses remain separate. The
+original keypad bindings overlap command and weapon-cycle impulses;
+do not label them pure cycling until observed. Boss/direct-map
+restart can legitimately deny F10 where original named progress
+is unavailable. No canonical validator or original gameplay
+keyboard code was changed.
+
+The scenario builder rejects optimized Python invocation because
+its exact build checks use assertions. Additional separately
+linked Normal diagnostic builds for Gatoroid and Roachoid passed
+the same original-entry/link/constructor/import/stack gates;
+no encounter pass yet. First Porkchopper test booted from genuine
+original -map on a new disposable blank HDD and rendered its
+real letterboxed helicopter/roof-destruction intro (frame98);
+no combat pass or defeat is implied by that intro.
+
+First native Porkchopper Normal diagnostic progressed from the actual
+intro into ordinary wing-phase gameplay (frame202: full wing bar,
+HP79, pistol25). Real movement acquired original dropped large
+bullet ammo (frame232 pistol75); actual Up aim and repeated distinct
+Alt presses reduced ammo, and the boss's real attacks reduced HP.
+Actual Right Ctrl+Up input produced a visibly raised camera view
+(frame432); player HP53 and ammunition117 after a second genuine
+pickup. Ordinary Right traversed to green health pickup: frame507
+HP142/pistol167 concurrent with combat, and frame599 pistol200.
+This demonstrates actual boss activation/attacks, genuine aim/fire,
+original ammo/health pickups and camera control in the encounter.
+The wing bar remains visibly full through frame767 despite shots
+and an actual damage-sparks script load; there is no confirmed
+vulnerable wing hit, phase advance or boss defeat. Keep testing
+legitimate alignment and original weapon behavior. In 169 sampled
+completed presents during early wing combat, the minimum was 576
+available 4 KiB physical pages (2.25 MiB), with zero observed GL
+errors; the latest sample was 621 pages. These are phase-local
+samples, not worst-case or campaign-wide bounds.

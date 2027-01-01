@@ -1,5 +1,7 @@
 """Isolated original-supported -map diagnostic. No game-state modifications."""
 import argparse, collections, hashlib, json, os, pathlib, re, shlex, shutil, struct, subprocess
+if not __debug__:
+    raise SystemExit("HOLD: scenario build verification requires assertions; do not use -O")
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("map")
 parser.add_argument("--workspace",type=pathlib.Path,default=pathlib.Path.cwd())
