@@ -440,3 +440,37 @@ the next native attempt. e02p03_a01 has a long mostly level
 main-lane approach and authentic optional ammo branch, also
 an isolated candidate. Both are real original map starts,
 not injected checkpoints.
+
+### E03 alternative rescue scene: severe physical headroom, reset cause unknown
+
+Original supported e03p02_a02 fresh diagnostic loaded the genuine
+world and avatar (source607/608 ACK, 611 camera, 619 HUD) with
+visible settled player at frame68 (HP100/pistol25). During early
+scene, actual complete present samples reached only 18 available
+4 KiB physical pages (72 KiB; f78/95/106/134 and others).
+Last first-epoch f166 had 52 free pages; all 25 sampled completed
+GL resource records were GL0, actual 1027/1027 uploads complete,
+reclaim133/133 and strict cold eligibility exhausted. Ordinary
+Right QMP edge was requested and released upon bounded frame wait
+failure; no separate paired guest Right receipt was observed
+before a new stage7 entry epoch, so do not claim it caused the
+reset. No normal Quit, confirmed death marker or persisted
+abort in the current runner. The new entry at t107.307 had
+different primary stack bounds and native keyboard identity;
+ordinary source then requested the original map again. Reset
+cause remains unknown, but the measured lack of headroom is
+a concrete port resource concern.
+
+Independent comparison of early E06 and E03 scene samples showed
+E03 lower actual GPU backing (1,048,576 vs 1,634,304 B) and
+lower CPU image cache (3,054,536 vs 4,188,936 B) despite the
+more severe physical margin; audio kept increased by 715,240 B
+and encoded bytes by 99,038, equal ring size. These existing
+categories overlap; they do not establish exclusive physical
+ownership or justify dropping referenced audio. No demonstrated
+staging growth or texture upload error. Continue the second
+actual epoch and measure the same pressure; favor a scoped
+existing aggregate owner census and targeted port-side reduction
+over any quality loss or guessed reset diagnosis. Earlier
+1.5 MiB stack diagnostics were separately bounded tests, not
+normal campaign safety proof.
