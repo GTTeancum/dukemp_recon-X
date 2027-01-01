@@ -456,3 +456,19 @@ the original roof pose and same HUD again. The saved-file restore is
 verified on this binary at 480p; no new A01 exit or 720p control yet.
 A separate neutral performance window is now underway, with no input
 or capture interruptions while timing. Not a physical-hardware fps claim.
+
+Stock 480p neutral gameplay scope: after repeat F9 ACK1019 and genuine
+previous distinct movement, observed actual stationary rooftop pose and
+same HUD in completed frames2020 and2266; no input or capture during
+the measured interval. Exact valid display receipts t369.910 to435.495
+s, presents2068→2229 (161 completed in65.585 s), mean2.455 accepted
+presents per emulator-host second, minimum sampled ten-second rate0.660,
+maximum gap2.659 s, 41,377 submitted draws and zero uploads; minimum
+completed free physical pages1790. Existing display_perf.py returned
+BELOW_SAMPLED_30, not a settled 30 FPS acceptance. The source sparse
+frame phase interval2112→2176 had just four actual sampled frames;
+inclusive QPC mean539.27 ms, priority99 client view/update/draw345.70 ms,
+UI116.21, game33.31, present30.54, server12.30. These are broad
+inclusive emulator measurements, not exclusive CPU costs or physical
+Xbox frame rate. This is 480p functional/diagnostic evidence and does not
+satisfy the 720p target. The pose/HUD remained stable across the window.
