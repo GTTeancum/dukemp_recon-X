@@ -437,3 +437,22 @@ worlds and returned through normal entry to the Demos Off menu,
 then the guest shut down. No A01 exit or new objective claimed.
 The owner has now directed distinct scenario interaction tests;
 see XBOX_INTERACTION_SCENARIOS.md.
+
+### Current exact stock 480p GraffitiRoof cold restore (Jan 1)
+
+A fresh byte-identical copy of the privately retained actual GraffitiRoof
+HDD (SHA-256 `f4b0d95a379e9c3fac1e0d0350e39aeb96c3ef84c46ed43ed7948875b200d96f`)
+launched the current ordinary D16/truewide optional-source binary at
+stock 64 MiB and its original saved 640×480×32 mode. No old master was
+modified. Actual original menu Load Game, My Game card, and Play led to
+original A01/sky and connection ACK745. Genuine completed frame1542
+showed the previously saved graffiti-roof pose, HP52/pistol107/Nuke1.
+Actual F9 dialog and second genuine F9 restored original file and ACK882;
+completed frame1712 matched the saved pose and HUD. A distinct real
+paired Right edge moved to the lower billboard ledge (frame1888), with
+same HUD. No fake position or source injection. Second actual F9 dialog
+and genuine confirmation restored ACK1019, completed frame2020 showed
+the original roof pose and same HUD again. The saved-file restore is
+verified on this binary at 480p; no new A01 exit or 720p control yet.
+A separate neutral performance window is now underway, with no input
+or capture interruptions while timing. Not a physical-hardware fps claim.
