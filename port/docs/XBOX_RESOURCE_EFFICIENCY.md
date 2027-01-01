@@ -2039,3 +2039,75 @@ owner helpers. Host O0/O2/Os each OFF1,642/ON34,000 checks,
 owners, 252 ordinary Removes and252 ordinary member teardown,
 all504 destructors run, conservation and756 actual size
 queries ON/0 OFF. No native cohort or saving yet.
+
+Actual fixed/model native E03 same-map F9/Y restored original
+HUD/stats and ACK769, subsequent genuine movement, ordinary
+quit and restart, clean runner exit0. Cumulative successful
+model loads68→103, fixed usable954,860→1,102,564 (+147,704),
+growing cumulative731,948→921,740 (+189,792). Near actual
+Granny live10,156,636/84,625, not additive to cumulative new
+model loads. No freeable large model cohort established.
+Actual first-epoch terminal full PBGL texture census zero
+allocations/physical and event/sample714, alloc/free357/357;
+last sampled Granny before reboot was nonterminal, no zero
+Granny claim for this run.
+
+Actual native original controller bone-array census reached
+E03 camera/HUD and original frame174. Valid sequence636,
+events318, started1 active1,185 original ordinary Adds and
+132 Removes, actual53 current skeletons/arrays,1094 bones
+minimum328,200 bytes and exact368,588 usable, upper slack
+40,388; cumulative830,860 added and462,272 removed. No
+large capacity or storage saving demonstrated. Full qualifying
+86-object Granny archive only010_controller changed, all85
+other actual native members exact. Ordinary Quit pending
+during this observation.
+
+Important physical frontier: three actual 480p diagnostics
+show a large first-level transition burst (controller f14
+free3777→f15 free1670, fixed-model3776→1685, byteplane
+f14 3776→f16 1423), same96→108 logical draws and28 uploads
+for matched controller f14→15. Nearby controller Granny
+usable +2,072,824B and audio encoded +2,306,444,
+decoded +1,173,398, ring +131,072; sampled at separate
+times, not synchronized or additive physical accounting.
+This supports memory pressure as a likely challenge for
+720p, not the exact halted call or fault-time headroom.
+Actual dual720 f14 free1346 is earlier than late stopped
+source state; no proven allocation failure in that dual run.
+Original source health precache is part of server first
+active c_handler, genuine spawn and synchronous source
+teardown, no skip or premature free.
+
+New default-OFF `DUKEMP_XBOX_RENDER_BUCKET_MEASURE`
+sparse original-source observer (one sampled outer bucket
+per64, publish every256) measures verify, original shader
+owner work, decode, vertex/index recache, state and
+original hw_flush wrapper plus wireframe/residual.
+Nested buckets inclusive, no synchronization or draw/state
+mutation and no names/pointers. Root actual canonical target
+OFF/0 exact38,078, ON42,701; host O0/O2 ASan+UBSan
+OFF18/ON49 checks same callback checksum; current isolated
+member exact independently validated42,727. Broader fresh
+p3shared archive showed existing differences unrelated to
+this source; actual optional native archive replaces only
+066_r_device and retains all other95 exact prior native
+members. No native timing or speed improvement yet.
+
+New separate default-OFF `DUKEMP_XBOX_EARLY_PROCESS_MEASURE`
+numeric first64 original frame markers only, before and after
+original sys_frame, process cleanup, update/handler/system,
+hw_frame and messages. Original registration priority/id
+only; no clock, actor/map data, pointer, route or outcome
+state changes. Exact root pinned target OFF/0 matches both
+plain and existing frame timing source profiles; combined
+ON21,458 and exact isolated original009 process22,045,
+all62 other actual720 prism3d archive members exact. Root
+detached exact-source host positive lifecycle O0/O2/ASan+UBSan
+plain and combined, OFF1127/133 ON6137/801 for ordinary
+80-frame/9-frame original quit paths, same callback sequence
+and preserved timing calls. Bound64 freezes marker after
+64 frames; no per-frame ongoing timing claim. Private matched
+actual dual720 test linked; pending sole native guest.
+A stable entered marker means last marked original source
+call did not return during observation, not the cause.

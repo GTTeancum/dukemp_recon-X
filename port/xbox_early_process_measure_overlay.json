@@ -1,0 +1,69 @@
+{
+  "changes": [
+    {
+      "why": "Optional bounded early original process_frame execution phase progress only; no clock or source state",
+      "edits": [
+        [
+          "src/prism3d/process.cpp",
+          "#include <string.h>\n",
+          "#include <string.h>\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n#include \"xbox_early_process_measure.inc\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\tport_trace_t trace(\"frame\", PT_WORK, port_ms());\n",
+          "\tport_trace_t trace(\"frame\", PT_WORK, port_ms());\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    const bool epm_track=epm_begin();\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\tsys_frame();\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_enter(EPM_SYS_FRAME);\n#endif\n\tsys_frame();\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_leave(EPM_SYS_FRAME);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\tn = process_list.get_first();\n\twhile (n) {\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_enter(EPM_CLEANUP);\n#endif\n\tn = process_list.get_first();\n\twhile (n) {\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tn = next;\n\t}\n",
+          "\t\tn = next;\n\t}\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_leave(EPM_CLEANUP);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tp->id = get_entry(n)->id;\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n        unsigned epm_prio=0,epm_id_value=0;\n        if(epm_track){epm_prio=get_entry(n)->priority;epm_id_value=get_entry(n)->id;}\n#endif\n\t\tp->id = get_entry(n)->id;\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\t\tp->update(sys_get_lastdelta());\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_enter(EPM_UPDATE,epm_prio,epm_id_value);\n#endif\n\t\t\tp->update(sys_get_lastdelta());\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_leave(EPM_UPDATE);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\t\tp->handler();\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_enter(EPM_HANDLER,epm_prio,epm_id_value);\n#endif\n\t\t\tp->handler();\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_leave(EPM_HANDLER);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tp->system();\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_enter(EPM_SYSTEM,epm_prio,epm_id_value);\n#endif\n\t\tp->system();\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_leave(EPM_SYSTEM);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\thw_frame();\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_enter(EPM_HW_FRAME);\n#endif\n\thw_frame();\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_leave(EPM_HW_FRAME);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\twhile (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) {\n",
+          "#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track)epm_enter(EPM_MESSAGES);\n#endif\n\twhile (PeekMessage(&msg, 0, 0, 0, PM_REMOVE)) {\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n        if(epm_track&&msg.message==WM_QUIT){epm_leave(EPM_MESSAGES);epm_finish(true);}\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\tif (inp_active && inp_get_mouse_state() == 1)\n\t\tinp_cursor_reset_lazy();\n",
+          "\tif (inp_active && inp_get_mouse_state() == 1)\n\t\tinp_cursor_reset_lazy();\n#if defined(DUKEMP_XBOX_EARLY_PROCESS_MEASURE) && DUKEMP_XBOX_EARLY_PROCESS_MEASURE\n    if(epm_track){epm_leave(EPM_MESSAGES);epm_finish(false);}\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}
