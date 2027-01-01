@@ -2137,3 +2137,51 @@ cause unproven. Source trace remains a numeric bounded
 diagnostic only. Next investigate original active server
 nested precache/init/destroy/physics boundaries without
 changing gameplay or skipping work.
+
+Additional matched real dual720 native diagnosis (04:34–36 ET):
+three separate default-OFF original phase receipts, shared
+numeric helper only. Exact pinned target and root host
+qualification: server/exploder/spawner OFF/explicit0 matches
+actual original configured raw object, ON only their new
+receipt, existing memory query/GetCurrentThreadId and private
+observer code. Original source callback boundaries, no
+gameplay, outcome, names, IDs, addresses or content changes.
+Root host O0/O2/Os each OFF106,908/ON119,669 checks, exact
+original server body with same fixture callback counts
+1168/803/1168/880,438 receives,219 physics; independent nested
+positive scope3,542 samples/events, depth4. Helper also tested
+the two actual original nested source bodies independently
+(OFF2,907/ON7,336 each, same genuine synthetic call order).
+Source edge published before separate valid memory API
+completion; sample_event must equal events to be current.
+
+Actual private matched 720 source-phase build preserves
+previous dual720 early marker profile with only three original
+module members replaced: prism3d019_server, duke_base079
+actor_exploder and188 spawner_entity. Old isolated members
+exact, all62 and315 others unchanged, respectively. Actual
+two duke_base source members use prior exact O0 compile
+profile, not an unrelated fresh CMake optimization difference.
+Same original entry,198 constructors,89 imports,2MiB stack,
+27-file disc with only test XBE swapped.
+
+Native original E03 reaches exactly source608 ACK,609 entity
+found,610 lhealth script, then stable early process marker
+seq2964 and original server path **[1 handler,6 c_handler
+pass,7 individual original c_handler]**, 195 entered/194
+returned individual callbacks, valid thread28. Server
+c_handler pass entry sampled real **496 available physical
+pages** at valid event10, earlier than active event399.
+Actual exploder receipt valid seq240/events60 and **all30
+entry/return pairs completed**, ten original init calls;
+spawner seq96/events24 and all12 entry/return pairs
+completed, ten original init and one actual precache
+spawn/kill both returned. Latest completed source-phase
+memory API sample for each is **120 available pages**
+(0.469MiB) at actual final initialization return, not stale
+display f14. Server individual callback remains active;
+no Granny allocation failure, no exact later operation or
+fault cause yet. Strong evidence of severe live memory
+pressure, not proof of an allocator abort or stalled precache
+call. No gameplay or synchronization changes, no claimed 720p
+player control. Further bounded source observation running.
