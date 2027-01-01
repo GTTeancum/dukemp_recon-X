@@ -1,0 +1,150 @@
+# Recovered normal 64 MiB source profile (December 31)
+
+This is a fresh build after a workspace reset, not a byte-identical recovery
+of the R60/R61 executable, private diagnostics, or campaign checkpoint.
+Source commit `5816bbdad4cae4a03c9e760026d2f22385bc4fc1` was intact. No
+original game data, executable assets, firmware, captures, or private saves
+are included with this source checkpoint.
+
+## Dependency and core profile
+
+Use empty build directories with the original source checkout and the public
+dependency pins listed below. Follow XBOX_REPRODUCIBLE_RECOVERY.md for the
+original installed-data layout and the pinned SDK build.
+
+- NXDK `112f0f4a52076a6db1f8f67c6ca7b118cc9341e9`, all eleven recursive
+  gitlinks verified; PBGL `017ab17c4530bf3e2ad446a50de9b18ea6011548`.
+- LLVM official 20.1.8 Linux-X64 archive 2,021,269,412 bytes, SHA256
+  `1ead36b3dfcb774b57be530df42bec70ab2d239fbce9889447c7a29a4ddc1ae6`.
+- FFC `7ded1cc961cc725b8cf9dfe0d0762a562716e9d0`, header SHA256
+  `efadfb5acdd4c25132ed371f95e933bd4a951f092adf0db3b7a355055ebc669c`.
+- Ordinary Xiph libogg `3daf430dd4186a450caaaa8bd19b3ef2942cfe40` and
+  libvorbis `aa7deae7d778550e5e9e16d6318c72a1f5f42a99`, using existing
+  public source build recipe. No experimental decoder modifications.
+- Actual host CMake 4.5.2, Ninja 1.13.2, GNU objcopy; SDK cxbe and
+  extract-xiso host tools. Keep host dependencies outside source.
+
+Let S be the checkout, N the NXDK directory, L the LLVM bin directory,
+P PBGL, and F FFC. The common CMake configure uses:
+
+```sh
+cmake -S "$S/port" -B NEW_CORE -G Ninja \
+  -DCMAKE_TOOLCHAIN_FILE="$S/port/toolchain-xbox-core.cmake" \
+  -DCMAKE_BUILD_TYPE=Release -DDUKEMP_NXDK_DIR="$N" \
+  -DDUKEMP_LLVM_DIR="$L" -DDUKEMP_BINUTILS="$L" \
+  -DDUKEMP_NXDK_COFF_OBJCOPY=/usr/bin/objcopy \
+  -DDUKEMP_FFC_DIR="$F" -DDUKEMP_PBGL_DIR="$P" \
+  '-DDUKEMP_MODULES=client;ds8;duke_base;gl;input;loaders;p3shared;pmd;prism3d;psm;skmod;granny'
+```
+
+For the actual fresh normal profile, append `-DDUKEMP_XBOX_<name>=ON`
+for each of these switches:
+
+```text
+CAMERA_SPRING_SLOW CHECKPOINT_THUMBNAIL COMPACT_DIR_INODE
+COMPACT_ZIP_INODE CORE_ONLY CPU_COPY_BLOCKS DUAL_COLOR_DIAG DXT_TEXTURES
+FRUSTUM_DP GRANNY_NOEXCEPT HWLRU_HEAD_FIX LAZY_CHECK_STORAGE
+LAZY_FRAME_CACHE LAZY_IMMEDIATE LAZY_LIGHTMAP LAZY_PARTICLE_ARRAYS
+MENU_THUMBNAIL RGB_STREAM_MMX SOURCE_RECLAIM_DETAIL SOURCE_SLAB_LOOKUP
+SOURCE_SMALL_STORAGE SOURCE_TEXTURE_CACHE VFS_INLINE_Q4 VFS_SMALL_BUCKETS
+ZIP_LAZY_WINDOW
+```
+
+All other optional Boolean switches OFF, including GRANNY_ALLOC_TEST OFF.
+SOURCE_CACHE_RESERVE_PAGES=1024 and VFS_BUCKET_QUANTUM=4. Original 16 MiB
+fixed source pool retained. First compile the same source with both C/C++
+release flags `-O0 -DNDEBUG`; discover actual .CRT$XCU relocations, write
+a local CMake source-property include with exactly the original
+constructor-bearing files and `COMPILE_OPTIONS -O0`. Then configure
+the separate hybrid output with both release flags `-Os -DNDEBUG`
+and CMAKE_PROJECT_INCLUDE pointing to that manifest. Confirm all 198
+actual constructor-bearing objects and generated modules_table.cpp.obj
+equal after normalization of only the COFF timestamp. Actual core counts:
+client3/ds8 1/duke_base317/gl3/granny86/input1/loaders14/p3shared96/pmd5/
+prism3d63/psm4/skmod2 = 595 units in 12 archives.
+
+## Platform profile
+
+Use a fresh private source checkout copy Q. The unchanged published dual
+generator requires the older exact original display source from commit
+`b6052725d26f9d757aa285aaff8f7be909d6f8e6`:
+
+```sh
+git -C "$S" show b6052725d26f9d757aa285aaff8f7be909d6f8e6:port/platform/xbox_pbgl_display.cpp \
+  > "$Q/port/platform/xbox_pbgl_display.cpp"
+```
+
+The exact file SHA256 is
+`6cfaeddb5c8a048300821e811d22ca28984ce0d1b5e3fa1aec7294ece4969bba`.
+The later source adds optional census calls (OFF in this profile);
+do not weaken the generator's source identity assertions. Actual generated
+dual/wrap/slab SHA256
+`d94e730f5695b2a5c10155b405d9dca4a6fb1068c2cc3cc5525aa34d4d875bff`.
+Set NXDK_DIR, LLVM_BIN, PBGL_DIR, XIPH_DEPS and XIPH_LIB to the pinned
+local public dependencies and ordinary built Xiph archive. Set the
+following build_xbox_game.sh environment options:
+
+```text
+DUKEMP_XBOX_USB_KEYBOARD=1
+DUKEMP_XBOX_USB_STABLE_POLL=1
+DUKEMP_XBOX_SDL_NATIVE_ATOMICS=1
+DUKEMP_XBOX_AUDIO_QUEUE_TRACE=1
+DUKEMP_XBOX_AUDIO_THREAD_TRACE=1
+DUKEMP_XBOX_AUDIO_STREAM_MEASURE=1
+DUKEMP_XBOX_AUDIO_LOOP_STREAM_1M=1
+DUKEMP_XBOX_AUDIO_DECODE_DEPTH=1
+DUKEMP_XBOX_SDL_AUDIO_THREAD_TRACE=1
+DUKEMP_XBOX_APP_STACK_KIB=128
+DUKEMP_XBOX_PBGL_METADATA_STEP=64
+DUKEMP_XBOX_COMPACT_MIP_METADATA=1
+DUKEMP_XBOX_PBKIT_PUSH_KIB=128
+DUKEMP_XBOX_STAGE_PRESSURE=1
+DUKEMP_XBOX_STAGE_CAPACITY=1
+DUKEMP_XBOX_STAGE_SHARED_SLAB=1
+DUKEMP_XBOX_GL1_INDEX_RANGE=1
+DUKEMP_XBOX_SMALL_CONVERSION=1
+DUKEMP_XBOX_HEAP_PRESSURE_TRIM=1
+DUKEMP_XBOX_FRAME_TIMER_MEASURE=1
+DUKEMP_XBOX_GL1_WC_COPY=1
+```
+
+Invoke `bash "$Q/port/tools/build_xbox_game.sh" HYBRID_CORE NEW_GAME_OUT`
+with other platform options unset. Actual Makefile used NXDK_SDL=y,
+NXDK_USB_ENABLE_HID=y and link `-stack:2097152 -opt:noref -opt:noicf`.
+Ordinary owner checks passed: allocator21, texture35, indexed11,
+PBKit48, PBGL10, SDL audio30, HAL6, atomic9, HID/OHCI18, compact mip
+13 archive plus 2 replacement recipients. Fresh XBE SHA256
+`601382438ed435d65ac3bc452d4a40f768aa4df5c9be1d9e1121138d6df0a55d`.
+Packaging and compile timestamps may vary. The profile does not include
+the separate stage-heap trim, C-only packed index, or reduced primary
+stack diagnostics. Those are individually qualified options, not
+silently selected here.
+
+## Actual normal source observations
+
+Fresh regular entry stage7 reported 16,384 total physical pages, 14,154
+free, 2,097,152-byte real primary stack, 640x480x32. Original menu
+script594 and attract-demo ACK596. Genuine ordinary keyboard selection
+Easy (new 0) and ordinary intro e01_intro ACK656, spawn657, avatar659,
+camera662 and HUD671. Real Return dismissed the story; original TV
+finished naturally, then actual e01p01_a01 and sky allocation/HUD805/811.
+Submitted native frame654 showed the actual first campaign world, Duke
+and HUD. Original F5 at source818–825 saved map and sky state, completed
+the 64 original thumbnail row reads, opened the name dialog; ordinary
+Return closed it, and the visible Load Game screen frame839 subsequently
+listed My Game, Episode 1 Part 1, no parts completed. This is a visible
+named slot, not yet independent saved-file metadata or matched restored
+control. Ordinary Quit confirmation issued source841 quit, followed by
+disconnect and state-saving 845–847; subsequent automatic boot was
+observed, but no stage9 sample captured. Therefore no strict clean
+quit or cold-resume validator claim.
+
+The next normal attract mode e02p01_a02 reached actual source ACK719,
+then logged light map backing allocation failed (720). The runner's
+bounded frame query stopped on an unavailable receipt and closed the
+guest; this is separate from a campaign restore and not a proved
+underlying failure mechanism. A quiescent test HDD copy is retained for
+independent original named-file metadata and subsequent normal load.
+The earlier high-roof/catwalk save was lost with the workspace reset.
+Analog audio selection is genuine; physical output audibility and full
+campaign completion remain unverified.
