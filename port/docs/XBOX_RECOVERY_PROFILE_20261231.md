@@ -300,3 +300,47 @@ The exact rejection reason is not exposed by this message or the existing
 published-sound receipts. The 1 MiB loop-stream classification occurs
 after successful sound admission, not at this return. The game continued
 to actual control, but full soundtrack/audio parity remains unverified.
+
+The newer rooftop My Game file subsequently passed the existing independent
+native read-only metadata diagnostic on a disposable byte-equal copy of
+the quiescent HDD: two identical 132-byte terminal records, seq2/status1,
+all 266 native hash checks, 3,377,495 bytes in 826 reads, actual EOF,
+stable same-handle metadata, real close and temporary mount cleanup.
+The first attempted host receipt timed out before a terminal record;
+the second completed successfully. The newer exact generated HDD is now
+privately backed up outside the temporary VM; the previous independently
+verified backup remains separate. The next original same-build launch
+will use a fresh copy of the newer master. A durable save is not itself
+proof of matching cold restore or subsequent gameplay.
+
+### Actual same-build cold Play, F9 and real movement
+
+A fresh ordinary same-build native launch from the exact newer verified
+HDD copy reached stage7 with 14,148 available physical pages, the original
+black-background menu, actual Load Game My Game card and original episode
+selector. Actual normal Play selected Rooftop Rebellion Part 1; the
+original connection and HUD appeared, including source745 real A01 ACK.
+The bounded source ring did not retain all early load lines, so the
+missing serials are held. Native frame1944 showed the same rooftop
+green box/pipe and health81/pistol30 as the prior saved position.
+Original F9 produced the actual confirmation screen (source746–748),
+and a separate real F9 confirmed it (source751 quickload 1 and source752
+load My Game q). The source sky restore878/879 and actual connection
+ACK882 were observed. Native frame1985 independently showed the same
+roof position, health81, ammo30. Distinct real Ctrl/Right edges then
+crossed the box to the pipe, picked up +10 ammo, and actual submitted
+frame2002 showed new location and ammo40. This is genuine same-build
+cold named-slot and quicksave response with separate subsequent controls,
+not a fixture or synthetic state. Formal exact checkpoint-name and
+stage9 lifecycle gates are still held, not inferred.
+
+Later actual ordinary jumps reached the first gap hanging prompt,
+actual Up and subsequent real Up+Right reached the roof edge
+(frame2314). The original Nuke pickup and second roof descent
+(frame2387/2393), then real jump/combat and another enemy fall
+(frame2415) were observed. During subsequent ordinary combat,
+the game automatically returned to the original saved world, with
+source1005 connection ACK and frame2541 showing the saved rooftop
+HP81/ammo30. The bounded source ring missed the exact initiating
+event; don't infer a specific death cause or a full A01 exit.
+Normal campaign progression is still ongoing.
