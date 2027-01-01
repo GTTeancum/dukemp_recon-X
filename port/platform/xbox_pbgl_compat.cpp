@@ -41,6 +41,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+#include "xbox_gl1_fence_measure.inc"
+#endif
 #if defined(DUKEMP_XBOX_STAGE_SHARED_SLAB)
 extern "C" void *duke_pbgl_stage_borrow(uint32_t);
 extern "C" int duke_pbgl_stage_borrow_info(const void *,uint32_t[3]);
@@ -856,7 +859,18 @@ void port_xbox_gl1_dxt_policy(bool eligible,unsigned levels){
 void port_xbox_gl1_delete(GLsizei n, const GLuint *names) {
     if (n < 0 || (n && !names)) hold("delete texture extent");
     if (!n) return;
-    glFinish(); checked("texture completion");
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    const unsigned gft_kind=4u;
+    const gl1_fence_tick gft_first=gft_begin(gft_kind);
+#endif
+    glFinish();
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    const gl1_fence_tick gft_last=gft_now();
+#endif
+    checked("texture completion");
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    gft_end(gft_kind,gft_first,gft_last);
+#endif
     glDeleteTextures(n,names); checked("texture deletion");
 #if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
     bool changed=false;
@@ -882,7 +896,18 @@ void port_xbox_gl1_image(GLenum target, GLint level, GLint internal, GLsizei w, 
     if ((t->expected_mips && (w>2048 || h>2048)) ||
         (level && (t->base_width>2048 || t->base_height>2048)))
         hold("complete mip chain exceeds pinned backend storage");
-    glFinish(); checked("prior texture use");
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    const unsigned gft_kind=level?1u:0u;
+    const gl1_fence_tick gft_first=gft_begin(gft_kind);
+#endif
+    glFinish();
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    const gl1_fence_tick gft_last=gft_now();
+#endif
+    checked("prior texture use");
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    gft_end(gft_kind,gft_first,gft_last);
+#endif
     pixel_plan_t p=plan_pixels(internal,w,h,fmt,type,data);
 #if defined(DUKEMP_XBOX_DXT_TEXTURES)
     // Original no-compression / dynamic-image policy is supplied by hw_load.
@@ -962,7 +987,18 @@ void port_xbox_gl1_subimage(GLenum target, GLint level, GLint x, GLint y, GLsize
     texture_t *t=find(bound[server_unit]);
     if (!t || !t->internal) hold("unowned subimage texture");
     begin_texture(2,t->name,level,w,h,fmt,t->internal,t->expected_mips);
-    glFinish(); checked("prior subimage use");
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    const unsigned gft_kind=level?3u:2u;
+    const gl1_fence_tick gft_first=gft_begin(gft_kind);
+#endif
+    glFinish();
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    const gl1_fence_tick gft_last=gft_now();
+#endif
+    checked("prior subimage use");
+#if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
+    gft_end(gft_kind,gft_first,gft_last);
+#endif
     pixel_plan_t p=plan_pixels(t->internal,w,h,fmt,type,data);
 #if defined(DUKEMP_XBOX_DXT_TEXTURES)
     if(t->dxt_mode){

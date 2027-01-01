@@ -726,3 +726,115 @@ padding. Final mip valid terminal362 chains/1,260 generates/0 skips,
 75/75 encoded retirements1,459,131 logical bytes. This confirms
 material B-spline opportunity and nonmaterial measured mip arithmetic
 in this scenario, not a whole-game performance conclusion.
+
+### Ordinary wrapper actual first epoch (Jan 1 01:30 ET)
+
+Independent original E03 source-pressure + ordinary mem_sys histogram
+run: premap approximately 3,708,976 usable bytes/47,884 blocks; settled
+f85 7,405,664/57,220, exactly original mem_sys_allocated; owner28,
+valid source count, no observer error. Actual f256 7,405,572/57,219;
+separate f143 actual CRT used30,892,440/footprint33,955,840 and360
+available physical pages. Largest map-growth bin 1–4KiB ~1.26MB:
+747 blocks/1,405,492 settled. <=32/64 combined 1,916,304 across
+46,684 blocks, >64–128 223,700; 128–256 880,984; 256–512
+614,768; 512–1KiB172,068; 4–16KiB419,936; 16–64KiB444,060;
+64–256KiB1,328,352; higher classes empty. Actual source held
+positions cannot identify object types directly; source hash classes
+are a later passive owner candidate, not proven retained memory.
+Previous separate Granny heap was ~14.997MB; these observations are
+not simultaneous disjoint whole-machine accounting.
+
+Ordinary real Right interaction, Escape, actual Quit637/disconnect640
+and save641/642, source display close381 then expected restart; stopped.
+At last validated first-epoch teardown 54,189 blocks/5,305,612 usable,
+a 2,100,052 B decline from settled original wrapper count, no final zero
+sample or leakage proof. Actual display close381 2,087 available
+pages, CRT footprint31,653,888, allocated21,038,936; min2 physical pages
+during load. Actual source worker73/73 encoded1,415,722 logical.
+No unexpected reboot before deliberate Quit. No new allocation/GC policy.
+
+### Conservative lossless spline endpoint storage candidate
+
+`DUKEMP_XBOX_GRANNY_SPLINE_COMPACT_ENDPOINTS` explicit default OFF,
+isolated audited Xbox Granny original source overlay; incompatible with
+padding observer and separate evaluator split (their assumptions differ).
+Retains original three sequentially calculated prefix knots and all
+physical rotation value rows including original sign continuity. Removes
+only two exactly repeated suffix knots and virtualizes position/scale
+endpoint duplicate rows with bounded stack-local spans when required
+by original degree0–3 evaluators; direct original arithmetic inside
+unchanged evaluator. Original padded logical FindKnot indices and
+GetDuration preserved; actual raw value copy sizes and source pointer
+advance unchanged, no new parser/format or class layout. Actual position
+and scale ChangeBasis operations remain same source math for each
+logical sample; rotation loop unchanged. No quality reduction.
+
+Separate independent root exact positive fixture uses original extracted
+Sample, original basis math and unchanged original evaluator functions;
+finite synthetic values only, no motion file or game data input. At
+O0/O2/Os each PASS 23,049,729 checks,2048 mixed degree/empty/shared row
+cases,311,808 actual original Sample calls,4,988,928 bit-identical
+output components,13,830,144 original-vs-projected span values,
+6,144 actual ChangeBasis operations, old370752 vs compact273728
+stored float words. No tolerances, signed-zero and boundary/interior
+cases; fixture does not claim complete raw parser/game parity.
+Actual configured target OFF/0 exact original raw28990 normalized
+92276677a51e27af7cf2324e8592712477de82dfd9de49acec06166809228531;
+ON26054 bb224fa3e69ebe0bc9043c1bb5cb903f8ceeef8a39053791745f9f98dcb27cd7.
+Whole archive only original014 plus previously qualified heap085
+module observer changed from stock; all other84 exact. Actual link on
+existing heap observer/source-pressure profile 32,298→32,300 identities,
+two new private span helpers, all original public/import/ordered198
+constructor identities preserved; no game source changed.
+Private XBE f3edf04a9190e4d2a47bc50c4b3591ba080590568c7deef2123581008c87ad48
+ISO30930b0f6be5b0ea4dd952e66ce271f0ad22de8f960140852e40515e92e8eb9a.
+Predicted conservative requested reduction 2,877,864 in measured
+10,901-motion E03 cohort; actual physical/runtime comparison pending.
+Actual Sample compiler stack frame +368 bytes (112→480) with same
+ordinary stack reserve, no heap addition; performance must be measured.
+
+### Passive existing GL1 fence timing (independent option)
+
+`DUKEMP_XBOX_GL1_FENCE_MEASURE=1` explicit default off at private
+app build. Time only the already-existing glFinish call before its
+existing checked return, split image level0/mip tail, subimage level0/
+tail and texture deletion. Same single existing GL call and checked
+operation in same order; no state, resource, UV, sync or epoch policy
+change. Existing WinAPI QPC and QPF real clock, numerically record
+ticks/frequency, return/valid counts and max, sparse publication.
+Host exact hook synthetic modeled O0/O2 ASan+UBSan PASS1041 each,128
+existing fence+check pairs,256 QPC calls,1 frequency and3 snapshots.
+Pinned actual retained/current published source OFF/explicit0 raw38896
+normalized c9e8ea74a63a3b04a825b59efec0505486719956829d1a9371ca8548cbd48315
+exact, ON42923 d9fe7f8b5c8f40ef40dbd3188f66e1f4520dd8a3425b3613f68e2dfdbe342a7a.
+Only existing ordinary QPC/QPF imports and numeric receipt/helpers; no
+native performance claim until actual measurement.
+
+Separate passive fence native link on prior source-pressure profile:
+32,295→32,300 exact five named identities, all previous names, original
+imports/198 ordered constructors/stack unchanged. Private XBE
+28ae5404ddb5360a81a8ed265888c02e5b791361146d8d1ab9c45531556c5ce5,
+ISO05d45234467ba5058ec586a6dce99b118a4cf5d0f23bdbf133bc2596b1e240ca.
+No native timing yet.
+
+### First actual compact endpoint native result (Jan 1 01:33 ET)
+
+Same original E03 source-pressure profile + actual Granny heap owner
+observer, conservative compact endpoints enabled separately. Actual
+ordinary source avatar/HUD and e03_stats allocation, genuine paired
+Right input, completed f145 GL0. Granny live **12,114,620 usable B**
+with **110,701 live blocks**, previous original same live block count
+14,997,292 B: actual usable reduction **2,882,672 B** (~2.75 MiB),
+near conservative requested estimate2,877,864. Reported whole module
+peak12,424,880 vs previous15,284,176. Actual valid f23 physical780
+free and CRT footprint32,129,024, compared with original earlier
+spline+mip run46 free/35,123,200 footprint; prior different actual
+heap/JPEG original66 free/35,057,664. Native candidate f143
+772 pages, footprint31,817,728; prior heap/JPEG source-pressure
+f143 260 pages/34,242,560 footprint. Candidate source encoded
+pressure did not need to retire owners by this point (actual receipt
+still initialized), whereas earlier original profile did; memory
+numbers are independent samples and not all physical delta exclusively
+Granny. User 50 MiB goal still unmet (requires 3,584 free pages).
+Genuine original menu/teardown and a fresh matched baseline repeat
+remain to qualify before promoting beyond explicit optional profile.
