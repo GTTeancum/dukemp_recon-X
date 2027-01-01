@@ -85,3 +85,38 @@ real. The GPU mode restart also reconciles old display 938 pages + 133
 named texture pages + one residual against 1072 reclaimed pages; the
 new 720p display uses the expected 2922 pages. No material old-display
 leak is demonstrated.
+
+## Measured performance scopes, not a gameplay FPS result
+
+The existing sparse frame-process QPC receipt gives inclusive elapsed
+calls, not isolated CPU/GPU costs. The offline companion
+`port/tests/xbox_display_performance/phase_summary.py` accepts exact
+returned-frame endpoints, validates source counter/tick reconciliation,
+checks owner/frequency/counter continuity, and refuses reset/quit or
+ambiguous scopes. Fourteen synthetic checks passed. Actual prior normal
+720p run yielded the following exact returned-frame scopes:
+
+| Scope | Sampled frames | Inclusive sampled mean | Largest measured inclusive phases |
+|---|---:|---:|---|
+| Main menu, 6208→8320 | 132 | 53.38 ms | end/present 30.96 ms, UI 18.06 ms, game 3.51 ms |
+| E01 intro/story/TV, 8512→8704 | 12 | 374.03 ms | other handler 200.00 ms, game 63.12 ms, UI 60.92 ms, end/present 36.43 ms |
+
+The original priority-99 client registration (view update/draw) falls
+under the numeric other-handler group. This does not prove exclusive
+render time or identify a single bad function. The normal menu and
+intro are different scopes, not a sustained controllable level test;
+physical console rates are unmeasured. Use these counters with the
+existing completed-submission checker for a real settled gameplay
+window, not as a substitute for actual genuine input and source state.
+
+Independent owner audit: the additional 600 pages of the 720p mode are
+an exact HAL framebuffer replacement, not old 640 memory retained.
+The actual six-cycle qualified lifecycle shows 300 or 900 pages for
+that allocation, with 600 regained on ordinary HD→SD replacement.
+The public SDK framebuffer setter does not transfer/release its owned
+allocation; the mode needs the original debug/close restoration owner.
+No supported independent release or reduced-depth/quality shortcut is
+established. The ordinary automatic map-state store has one sequential
+64 KiB port buffer and direct source field writers, not three simultaneous
+whole-map temporary copies. No material duplicate serialization owner
+has been established; preserve all original checkpoint/retirement saves.
