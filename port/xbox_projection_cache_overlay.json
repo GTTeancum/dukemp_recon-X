@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "why": "Optional memo of exact ordinary projection calculation, preserves original workspace lookup and fallback; O0-only qualification",
+      "edits": [
+        [
+          "src/prism3d/rend_projection.cpp",
+          "void rend_get_proj_matrix(matrix_t *out)\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_PROJECTION_CACHE) && DUKEMP_XBOX_PROJECTION_CACHE\n#include <stdint.h>\n// Only this existing single-render-thread projection owner uses the memo.\n// Scalar arguments are represented by their exact binary32 bits, not equality\n// after arithmetic. Ordinary nearest/masked FP modes only; other modes retain\n// the original calculation. Read controls and sticky flags, never write them.\nstruct projection_cache_fp_t { uint16_t cw, sw; uint32_t mx; };\nstatic inline __attribute__((always_inline)) projection_cache_fp_t projection_cache_fp()\n{\n    projection_cache_fp_t f;\n    __asm__ volatile(\"fnstcw %0\\n\\tfnstsw %1\\n\\tstmxcsr %2\"\n        : \"=m\"(f.cw),\"=m\"(f.sw),\"=m\"(f.mx) : : \"memory\");\n    return f;\n}\nstatic inline __attribute__((always_inline)) uint32_t projection_cache_bits(const float &v)\n{\n    uint32_t u; __builtin_memcpy(&u,&v,sizeof(u)); return u;\n}\nstatic inline __attribute__((always_inline)) bool projection_cache_controls(const projection_cache_fp_t &f)\n{\n    return (f.cw&0x0c3fu)==0x003fu && (f.cw&0x0300u)!=0x0100u &&\n           (f.mx&0x7f80u)==0x1f80u;\n}\nstruct projection_cache_key_t { uint32_t v[5]; };\nstatic inline __attribute__((always_inline)) bool projection_cache_ordinary(const projection_cache_key_t &k)\n{\n    // Positive finite, deliberately bounded ordinary workspace, depth and FOV.\n    return k.v[0]>=0x3f800000u && k.v[0]<=0x46800000u &&\n           k.v[1]>=0x3f800000u && k.v[1]<=0x46800000u &&\n           k.v[2]>=0x3e000000u && k.v[2]<=0x44800000u &&\n           k.v[3]>k.v[2] && k.v[3]<=0x49742400u &&\n           k.v[4]>=0x3f800000u && k.v[4]<=0x43330000u;\n}\nstatic struct {\n    projection_cache_key_t key;\n    uint32_t mx_control,mx_required;\n    uint16_t cw,sw_required;\n    bool ready;\n    float data[16];\n} projection_cache;\n#endif\n\nvoid rend_get_proj_matrix(matrix_t *out)\n"
+        ],
+        [
+          "src/prism3d/rend_projection.cpp",
+          "\tfloat height = w.t - w.b;\n",
+          "\tfloat height = w.t - w.b;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_PROJECTION_CACHE) && DUKEMP_XBOX_PROJECTION_CACHE\n    projection_cache_key_t key={{projection_cache_bits(width),projection_cache_bits(height),\n          projection_cache_bits(projection->z_near),projection_cache_bits(projection->z_far),\n          projection_cache_bits(projection->fov)}};\n    const bool ordinary=projection_cache_ordinary(key);\n    projection_cache_fp_t before={0,0,0};\n    bool memo=false;\n    if(ordinary) {\n        before=projection_cache_fp();\n        memo=projection_cache_controls(before);\n        if(memo && projection_cache.ready && before.cw==projection_cache.cw &&\n           (before.mx&~0x3fu)==projection_cache.mx_control &&\n           (before.sw&projection_cache.sw_required)==projection_cache.sw_required &&\n           (before.mx&projection_cache.mx_required)==projection_cache.mx_required &&\n           key.v[0]==projection_cache.key.v[0] && key.v[1]==projection_cache.key.v[1] &&\n           key.v[2]==projection_cache.key.v[2] && key.v[3]==projection_cache.key.v[3] &&\n           key.v[4]==projection_cache.key.v[4]) {\n            // Arithmetic is in ordinary masked mode. Every sticky exception\n            // observed on the original fill is already present, so do not\n            // suppress a newly observable exception flag on this hit.\n            __builtin_memcpy(out->data,projection_cache.data,sizeof(projection_cache.data));\n            return;\n        }\n    }\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_projection.cpp",
+          "\tm[15] = 0;\n",
+          "\tm[15] = 0;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_PROJECTION_CACHE) && DUKEMP_XBOX_PROJECTION_CACHE\n    if(memo) {\n        const projection_cache_fp_t after=projection_cache_fp();\n        // Never publish across a control-mode change.\n        if(after.cw==before.cw && (after.mx&~0x3fu)==(before.mx&~0x3fu)) {\n            projection_cache.key=key;\n            projection_cache.cw=after.cw;\n            projection_cache.mx_control=after.mx&~0x3fu;\n            projection_cache.sw_required=after.sw&0x3fu;\n            projection_cache.mx_required=after.mx&0x3fu;\n            __builtin_memcpy(projection_cache.data,out->data,sizeof(projection_cache.data));\n            projection_cache.ready=true;\n        }\n    }\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}
