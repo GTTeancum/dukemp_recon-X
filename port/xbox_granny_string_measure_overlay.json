@@ -1,0 +1,29 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric original string block/text owner measurement after genuine creation and final release; no content, identity or policy changes.",
+      "edits": [
+        [
+          "src/granny/granny_string.cpp",
+          "#include \"granny/text.h\"\n",
+          "#include \"granny/text.h\"\n#include \"xbox_granny_string_measure.inc\"\n"
+        ],
+        [
+          "src/granny/granny_string.cpp",
+          "\tBlock->Text[Length] = 0;\n\treturn Block;",
+          "\tBlock->Text[Length] = 0;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_STRING_MEASURE) && DUKEMP_XBOX_GRANNY_STRING_MEASURE\n\tnote_granny_string_created(Block);\n#endif\n\treturn Block;"
+        ],
+        [
+          "src/granny/granny_string.cpp",
+          "\tNewBlock->Text[Length] = 0;\n\tRelease(Block);",
+          "\tNewBlock->Text[Length] = 0;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_STRING_MEASURE) && DUKEMP_XBOX_GRANNY_STRING_MEASURE\n\tnote_granny_string_created(NewBlock);\n#endif\n\tRelease(Block);"
+        ],
+        [
+          "src/granny/granny_string.cpp",
+          "\t\tdelete[] Block->Text;\n\t\tdelete Block;",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_STRING_MEASURE) && DUKEMP_XBOX_GRANNY_STRING_MEASURE\n\t\tconst uint32_t length=Block->Length;\n\t\tconst uint32_t header=(uint32_t)port_block_size(Block),text=(uint32_t)port_block_size(Block->Text);\n#endif\n\t\tdelete[] Block->Text;\n\t\tdelete Block;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_STRING_MEASURE) && DUKEMP_XBOX_GRANNY_STRING_MEASURE\n\t\tnote_granny_string(false,length,header,text,(uint32_t)GetCurrentThreadId());\n#endif"
+        ]
+      ]
+    }
+  ]
+}

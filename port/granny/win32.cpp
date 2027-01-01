@@ -25,6 +25,69 @@ static uint64_t granny_heap_join(uint32_t lo,uint32_t hi) {
 static void granny_heap_split(uint64_t n,volatile uint32_t &lo,volatile uint32_t &hi) {
     lo=(uint32_t)n;hi=(uint32_t)(n>>32);
 }
+#if defined(DUKEMP_XBOX_GRANNY_HEAP_BINS) && DUKEMP_XBOX_GRANNY_HEAP_BINS
+// Classify only the usable extent already obtained by the real module owner.
+// No new CRT queries, pointer table or additional source allocation.
+enum { granny_heap_bin_count=10 };
+struct granny_heap_bins_t {
+    uint32_t magic[4],version,size,sequence,status,events,total_blocks,total_usable,invalid;
+    uint32_t live_count[granny_heap_bin_count],peak_count[granny_heap_bin_count];
+    uint32_t live_usable[granny_heap_bin_count],peak_usable[granny_heap_bin_count];
+};
+typedef char granny_heap_bins_width[(sizeof(granny_heap_bins_t)==208)?1:-1];
+extern "C" {
+__attribute__((aligned(16))) volatile granny_heap_bins_t duke_granny_heap_bins_receipt={
+    {0x454b5544u,0x4e494247u,0x314c4758u,0x54504352u},1,sizeof(granny_heap_bins_t)
+};
+}
+static unsigned granny_heap_bin(uint32_t usable) {
+    if(usable<=32u)return 0;
+    if(usable<=64u)return 1;
+    if(usable<=128u)return 2;
+    if(usable<=256u)return 3;
+    if(usable<=512u)return 4;
+    if(usable<=1024u)return 5;
+    if(usable<=4096u)return 6;
+    if(usable<=16384u)return 7;
+    if(usable<=65536u)return 8;
+    return 9;
+}
+// Called only under the original aggregate's nonblocking writer guard.
+// Readers accept matching even sequences and a valid original aggregate.
+static void note_granny_heap_bins(uint32_t kind,uint32_t usable,uint32_t seq,
+                                  uint64_t live,uint32_t blocks) {
+    volatile granny_heap_bins_t &b=duke_granny_heap_bins_receipt;
+    if(b.invalid)return;
+    if(b.sequence!=seq||b.events!=seq/2u||live>64u*1024u*1024u){
+        __atomic_store_n(&b.invalid,1u,__ATOMIC_RELEASE);return;
+    }
+    const unsigned k=granny_heap_bin(usable);
+    const uint32_t cap=64u*1024u*1024u;
+    uint32_t next_bytes=b.total_usable,next_count=b.total_blocks;
+    bool ok=true;
+    if(kind==1u){
+        ok=usable&&usable<=cap&&next_bytes<=cap-usable&&next_count<0xffffffffu&&
+           b.live_usable[k]<=cap-usable&&b.live_count[k]<0xffffffffu;
+        if(ok){next_bytes+=usable;++next_count;}
+    }else if(kind==2u){
+        ok=usable&&usable<=next_bytes&&next_count&&b.live_count[k]&&b.live_usable[k]>=usable;
+        if(ok){next_bytes-=usable;--next_count;}
+    }else ok=kind==3u&&!usable;
+    if(!ok||next_bytes!=live||next_count!=blocks){
+        __atomic_store_n(&b.invalid,2u,__ATOMIC_RELEASE);return;
+    }
+    __atomic_store_n(&b.sequence,seq+1u,__ATOMIC_SEQ_CST);
+    if(kind==1u){
+        ++b.live_count[k];b.live_usable[k]+=usable;
+        if(b.live_count[k]>b.peak_count[k])b.peak_count[k]=b.live_count[k];
+        if(b.live_usable[k]>b.peak_usable[k])b.peak_usable[k]=b.live_usable[k];
+    }else if(kind==2u){
+        --b.live_count[k];b.live_usable[k]-=usable;
+    }
+    b.total_blocks=next_count;b.total_usable=next_bytes;++b.events;b.status=1;
+    __atomic_store_n(&b.sequence,seq+2u,__ATOMIC_RELEASE);
+}
+#endif
 static void note_granny_heap(uint32_t kind,size_t requested,size_t usable,uint32_t tid) {
     volatile granny_heap_receipt_t &r=duke_granny_heap_receipt;
     if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE))return;
@@ -73,6 +136,9 @@ static void note_granny_heap(uint32_t kind,size_t requested,size_t usable,uint32
     granny_heap_split(allocated,r.allocated_lo,r.allocated_hi);
     granny_heap_split(freed,r.freed_lo,r.freed_hi);
     granny_heap_split(requests,r.requested_lo,r.requested_hi);
+#if defined(DUKEMP_XBOX_GRANNY_HEAP_BINS) && DUKEMP_XBOX_GRANNY_HEAP_BINS
+    note_granny_heap_bins(kind,(uint32_t)usable,seq,live,r.live_blocks);
+#endif
     __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);
     __atomic_store_n(&granny_heap_busy,0u,__ATOMIC_RELEASE);
 }

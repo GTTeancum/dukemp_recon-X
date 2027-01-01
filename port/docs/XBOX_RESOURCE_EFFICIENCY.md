@@ -521,3 +521,81 @@ overall speedup from this single small optimization. Keep default off
 until controlled repeatable performance result; actual original source
 correctness is already qualified. No change to visuals, inputs, audio,
 cache eligibility or reclamation.
+
+### Native Granny module cohort, original E03 diagnostic
+
+The genuine original-map play diagnostic with heap/JPEG observers reached
+1,486 completed frames, actual paired native Right movement, F10 invoking
+original restart handler (rejected by original source in this map context),
+then real Escape, standard menu, Quit638, disconnect641, save642/643,
+unload644 and actual display-close1486. Then fresh expected entry; guest
+stopped. Final original module unload events were not all sampled. Actual
+source worker 75/75 encoded retirements, 1,442,367 logical bytes. First
+epoch 15 minimum available pages, closed display 1,978 pages; f1486 CRT
+footprint32,112,640, allocated23,197,976, free8,914,664. The 50 MiB goal
+(3,584 available pages) remains unmet. No reset before intentional Quit.
+
+For 199 validated pre-reset receipts, actual root checked exact event
+conservation and valid thread28, no invalid or allocation failure.
+Original module plateau **14,997,292 usable bytes across 110,701 live
+blocks** (14.30 MiB, ~135 B/block), peak15,284,176 bytes/111,909 blocks.
+At original f143 separate CRT census live31,068,872 and footprint34,242,560:
+Granny accounts for roughly half of CRT live used at comparable earlier
+phase, not a synchronized atomic ownership calculation. Actual original
+module allocation traffic before teardown37,589,908 B, freed22,592,616 B.
+At pre-reset teardown last observed 4,947,896 live usable/31,434 live
+blocks, 37,603,868 allocated−32,655,972 freed =4,947,896. This is a
+**10,049,396 usable-byte decline** since the settled plateau, not a
+simultaneous exclusive physical memory gain. No final zero sample before
+original expected restart; remaining cohort is NOT proven leaked.
+JPEG observer stayed exact initialized seq0/calls0 through the actual
+first E03 epoch. Thus no observed original JPEG decode in this scene;
+not a game-wide claim and no JPEG backing change made.
+
+### Scoped Granny size-class and string pair measurements
+
+Two additional explicit default-off options:
+- `DUKEMP_XBOX_GRANNY_HEAP_BINS` requires the already existing module
+  heap observer. Reuses the actual existing usable-size result under the
+  same nonblocking original writer guard; no new allocator query, pointer
+  table, caller trace, or per-owner allocation. Numeric 208B bins receipt
+  with sequence/events matching the original 112B heap receipt, valid1
+  and both invalid0. Live/peak block counts and usable bytes classified
+  by inclusive upper bounds 32,64,128,256,512,1024,4096,16384,65536
+  and >65536. All live count/bytes reconcile exactly with actual parent
+  receipt; per-class peaks are non-simultaneous and must not be summed.
+  Root independent positive host actual allocator fixture ASan+UBSan
+  O0/O2/Os, OFF bins each 5,639,064 checks /3332 events; ON each
+  5,909,371 checks /3354 events (1677 pairs with zero terminal live),
+  all ten size classes and independently checked numeric totals/peaks.
+  Actual pinned target existing ordinary OFF raw2317
+  normalized d9873db4..., heap ON/bins absent or explicit0 raw4061
+  normalized 01667658... exact, bins ON5256 normalized
+  2449eea7936d3b8265d30cdf60c45465617f0095b3b507f5d9be8771366e6c3e.
+- `DUKEMP_XBOX_GRANNY_STRING_MEASURE`: actual source NewBlock and
+  Concatenate allocate independent 12B header and Length+1 text, only
+  final Release retires both real owners (static EmptyBlock excluded).
+  Numeric observation after genuine construction and copy, before
+  original prior Release in Concatenate; query actual block sizes before
+  original final delete calls and publish only afterward. No text content,
+  names, pointer or internal reference change. 100B independent valid
+  receipt; header/text usable, target logical requested12+Length+1,
+  exact live/peak/count and cumulative allocation minus free. Actual
+  host pointer/layout16 differs from Xbox12 separately asserted. Exact
+  original-source synthetic fixture O0/O2/Os PASS176,129 checks,
+  256 cohorts, 145,655 text bytes checked, 1280 distinct blocks created/
+  released, identical-text separate pointers, shared-copy identity,
+  assignment/append and static EmptyBlock preserved. Pinned native
+  OFF/explicit0 normalized ab56de48f18fa539eda7358ca56c92152c5063e8260ead589c4eacc244545ada
+  exact, ON5933 27068e7ec59d18530de29f3d797907600d7e07a8992a339736aea607142271ff.
+
+Both root CMake exact target objects independently reproduced. Whole
+Granny archive only 002_granny_string.cpp.obj and 085_win32.cpp.obj
+changed, other84 exact, 198 ordered original constructors and all
+original imports unchanged. Separate combined link on previously
+qualified source pressure + Granny heap profile 32,298→32,304 map
+identities (exactly two new public receipts and four private helpers),
+private XBE b9feb62ca43bdfa02e11dfd10bc21e09be94fda979edf64126a605a81629f516,
+ISO 228845e82df2a74c6394444caf368a94eb630ff43c50dd1d70c54ae2de4d495f.
+Native source measurement pending; no string coallocation/new storage
+scheme, interning, or reclamation selected before actual cohort.
