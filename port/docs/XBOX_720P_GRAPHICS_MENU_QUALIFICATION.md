@@ -153,3 +153,13 @@ identify the last failed upload; no explicit returned GL/OOM or persisted
 abort. Unexpected fresh entry then bounded stop. No first-map completed
 controllable frame or sustained 30 FPS. This independently reproduces the
 similar A01 low-memory frontier even without in-session mode restarts.
+
+An additional host-only 128 MiB measurement attempt with the supplied
+BIOS and the identical cold 720p menu profile still exposed exactly
+16,384 guest physical pages (64 MiB) in the actual stage-7 entry and
+source sound receipt. No expanded-memory result or working-set saving
+can be claimed. The original menu booted, genuine Quit source616
+closed display status5, 1489/1489 presents, 6444 free pages, and the
+runner stopped after the expected new entry. No alternate BIOS or
+configuration inside the original data was attempted. Stock 64 MiB
+remains the only accepted target.
