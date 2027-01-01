@@ -1,0 +1,19 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric original B-spline float array ownership and existing endpoint padding observation; no samples, values, storage or evaluation change.",
+      "edits": [
+        [
+          "src/granny/bspline_motion.cpp",
+          "#include \"granny/vector_types.h\"\n",
+          "#include \"granny/vector_types.h\"\n#include \"xbox_granny_spline_padding_measure.inc\"\n"
+        ],
+        [
+          "src/granny/bspline_motion.cpp",
+          "\t\tScales[ScaleCount * 9 + 44] = Scales[ScaleCount * 9 + 35] = Scales[ScaleCount * 9 + 26];\n\t}\n}\n\nbspline_motion::~bspline_motion() {}",
+          "\t\tScales[ScaleCount * 9 + 44] = Scales[ScaleCount * 9 + 35] = Scales[ScaleCount * 9 + 26];\n\t}\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_SPLINE_PADDING_MEASURE) && DUKEMP_XBOX_GRANNY_SPLINE_PADDING_MEASURE\n\tnote_spline_padding(true,Knots,Positions,Rotations,Scales,PositionKnots,RotationKnots,ScaleKnots,(uint32_t)GetCurrentThreadId());\n#endif\n}\n\nbspline_motion::~bspline_motion() \n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_SPLINE_PADDING_MEASURE) && DUKEMP_XBOX_GRANNY_SPLINE_PADDING_MEASURE\n\tnote_spline_padding(false,Knots,Positions,Rotations,Scales,PositionKnots,RotationKnots,ScaleKnots,(uint32_t)GetCurrentThreadId());\n#endif\n}"
+        ]
+      ]
+    }
+  ]
+}

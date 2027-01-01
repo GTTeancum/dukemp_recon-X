@@ -1,0 +1,29 @@
+{
+  "changes": [
+    {
+      "why": "Optional ordinary original host heap wrapper usable-size observation; allocation and source accounting unchanged, no pointer table.",
+      "edits": [
+        [
+          "src/prism3d/mem_sys.cpp",
+          "unsigned int mem_sys_allocated;\n",
+          "unsigned int mem_sys_allocated;\n#include \"xbox_mem_sys_sizeclass_measure.inc\"\n"
+        ],
+        [
+          "src/prism3d/mem_sys.cpp",
+          "\tvoid *p = malloc(size);\n\n\tmem_sys_allocated += mem_sys_size(p);\n\treturn p;",
+          "\tvoid *p = malloc(size);\n\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MEM_SYS_SIZECLASS_MEASURE) && DUKEMP_XBOX_MEM_SYS_SIZECLASS_MEASURE\n\tconst unsigned int usable=mem_sys_size(p);\n\tmem_sys_allocated += usable;\n\tnote_mem_sys_sizeclass(1,false,0,p!=0,usable,size,mem_sys_allocated,(uint32_t)GetCurrentThreadId());\n#else\n\tmem_sys_allocated += mem_sys_size(p);\n#endif\n\treturn p;"
+        ],
+        [
+          "src/prism3d/mem_sys.cpp",
+          "\tmem_sys_allocated -= mem_sys_size(p);\n\tp = realloc(p, size);\n\tmem_sys_allocated += mem_sys_size(p);\n\treturn p;",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MEM_SYS_SIZECLASS_MEASURE) && DUKEMP_XBOX_MEM_SYS_SIZECLASS_MEASURE\n\tconst bool old_live=p!=0;\n\tconst unsigned int old_size=mem_sys_size(p);\n\tmem_sys_allocated -= old_size;\n\tp = realloc(p, size);\n\tconst unsigned int new_size=mem_sys_size(p);\n\tmem_sys_allocated += new_size;\n\tnote_mem_sys_sizeclass(2,old_live,old_size,p!=0,new_size,size,mem_sys_allocated,(uint32_t)GetCurrentThreadId());\n#else\n\tmem_sys_allocated -= mem_sys_size(p);\n\tp = realloc(p, size);\n\tmem_sys_allocated += mem_sys_size(p);\n#endif\n\treturn p;"
+        ],
+        [
+          "src/prism3d/mem_sys.cpp",
+          "\tif (p) {\n\t\tmem_sys_allocated -= mem_sys_size(p);\n\t\tfree(p);\n\t}",
+          "\tif (p) {\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_MEM_SYS_SIZECLASS_MEASURE) && DUKEMP_XBOX_MEM_SYS_SIZECLASS_MEASURE\n\t\tconst unsigned int usable=mem_sys_size(p);\n\t\tmem_sys_allocated -= usable;\n\t\tfree(p);\n\t\tnote_mem_sys_sizeclass(3,true,usable,false,0,0,mem_sys_allocated,(uint32_t)GetCurrentThreadId());\n#else\n\t\tmem_sys_allocated -= mem_sys_size(p);\n\t\tfree(p);\n#endif\n\t}"
+        ]
+      ]
+    }
+  ]
+}

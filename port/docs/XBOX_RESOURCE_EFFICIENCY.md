@@ -599,3 +599,130 @@ private XBE b9feb62ca43bdfa02e11dfd10bc21e09be94fda979edf64126a605a81629f516,
 ISO 228845e82df2a74c6394444caf368a94eb630ff43c50dd1d70c54ae2de4d495f.
 Native source measurement pending; no string coallocation/new storage
 scheme, interning, or reclamation selected before actual cohort.
+
+### Native Granny bins and string pairs: settled original E03
+
+At actual completed f88, matching module heap/bins seq561874, 110,701
+live usable blocks/14,997,292 bytes:
+
+| Usable size upper bound | Live blocks | Usable B |
+|---:|---:|---:|
+| 32 | 39,265 | 782,460 |
+| 64 | 16,877 | 764,492 |
+| 128 | 25,628 | 2,371,280 |
+| 256 | 20,380 | 4,316,368 |
+| 512 | 3,770 | 1,369,464 |
+| 1024 | 3,499 | 2,480,148 |
+| 4096 | 1,160 | 1,933,888 |
+| 16384 | 116 | 859,184 |
+| 65536 | 6 | 120,008 |
+| >65536 | 0 | 0 |
+
+In that settled first epoch actual 13,370 string blocks (26,740 existing
+header/text allocations), header160,440 usable + text344,056 usable =
+504,496 total, target requested372,635. Peak528,576 usable/13,878
+strings, all valid. Thus existing usable rounding delta131,861 bytes at
+settled boundary, not all physically reclaimable. String pair
+coallocation is secondary, not a MiB-scale fix. Actual first epoch
+reached f186, genuine Right pair, GL0 last completed free27p, original
+Escape628 with thumbnail request629; fresh unexpected entry before
+original Quit, cause unproved. Root stopped after new entry; no clean
+Quit or native release-policy claim for this measurement case.
+
+### B-spline padded arrays and source mip-chain actual scope
+
+Optional `DUKEMP_XBOX_GRANNY_SPLINE_PADDING_MEASURE` (default off,
+separate from prior pure evaluator split) observes six original float
+arrays only at completed original constructor and original destructor
+entry. Counts requested/usable/padding and single logical key arrays
+without reading values or content. Destruction note ends ownership just
+before automatic member releases, NOT actual physical receipt.
+50-word/200B typed receipt, stable even sequence, invalid0, owner thread
+unchanged, created−released=live motions, allocated usable−ending
+usable=live usable. Root original array positive fixture O0/O2/Os,
+577,873 checks each, 256 cohorts,490,524 finite synthetic float
+values checked,768 motions created/destroyed and actual host frees
+reconciled. Actual target OFF/0 normalized
+92276677a51e27af7cf2324e8592712477de82dfd9de49acec06166809228531
+exact, ON162f740e463caf493106acac09ff9c27a1db10fc77bd8dcc265d442c9bf1eb80,
+only original Granny014 object plus existing heap085 in combination.
+
+**Actual major source opportunity:** E03 original-map settled f48
+through f186/324, stable 10,901 live B-spline motions, 65,406 owned
+float arrays, 10,421,536 requested, 10,888,440 actual usable,
+**4,142,380 requested bytes of existing endpoint padding** (380
+per motion), zero single-key arrays. Exact 32,703 knot arrays, 10,901
+each position/rotation/scale. Actual heap simultaneously nearby
+14,997,292 usable, so this is a substantial identified subset of Granny,
+not additional physical memory or newly freed bytes. Source storage
+optimization under proof: retain three genuinely computed prefix knots
+and original rotation arrays/sign continuity, drop two repeated suffix
+knots and duplicate position/scale endpoint rows only. Predicted
+264 requested bytes per motion or2,877,864 B in this observed cohort,
+not measured savings. Preserve original degree0–3 formulas and
+boundary/interior sample pointers via exact value-equivalent bounded
+scratch, raw array storage only; no approximation, format/data rewrite
+or activation until bitwise source numeric and native checks.
+
+`DUKEMP_XBOX_MIP_MEASURE` optional OFF on original renderer source only.
+Observe ordinary set, generate, skip and destroy; existing timer genuine
+clock before/after source work, includes timing overhead and original
+allocation time. Count logical output and actually written pixels
+separately (degenerate original branch writes width only), unchanged
+original scratch owner, requested source scratch occupancy NOT
+additional physical. Host original source O0/O2 ASan+UBSan 3,138
+checks each, 11 chains,27 generate/9 skip, exact byte parity and real
+9 scratch alloc/free, modeled timing only. Actual target OFF/0
+677b41100ec8058a9e2bcde9e82934b3b5ffa3c3dd4a2b791135e56e20e849f7
+exact, ONec6cc362782eae1aca814685e1577405f912e484db0bda8ff24ad0fe02b99f88
+only original p3shared066. Actual native settled f324 terminal 343
+chains,1,235 generate/0 skip, 260,112 logical/260,108 actually written
+pixels, 234/234 actual original scratch alloc/free, peak65,536 requested.
+Real cumulative gen time29,872us across that interval, negligible
+against many seconds source frame-clock wall time. Hold source scalar
+mip arithmetic optimization; no original sync/fence/GL state change.
+
+Combined native heap+spline+mip source-pressure diagnostic 32,298→32,312
+map identities, exact added scope, original198 ordered constructors,
+imports and stack unchanged. Private XBE
+d25f51976594375682393884f8461089a03e113a539332f74e320bce6e99f86c
+ISO3a58cf9c8d36ba5b603e1d1bac7e3fef6629853fc1b47da43d5041934248dc04.
+
+### Ordinary source heap size-class observation
+
+New independent default-off `DUKEMP_XBOX_MEM_SYS_SIZECLASS_MEASURE`.
+Uses original ordinary mem_sys allocation wrapper's already queried
+usable size after real alloc/realloc and before real free, no extra CRT
+query/pointer table. Original source call/order/byte accounting retained;
+failed or ambiguous zero-size realloc invalidates observation rather
+than guessing original ownership. Actual owner thread/contended
+observation invalid latch, original accounting cross-check. This is
+ordinary source wrapper only, direct VM allocation is outside scope;
+>4MiB class is deliberately unclassified (not pool attribution).
+Actual host positive O0/O2/Os each19,658,430 checks,19,634,468 exact
+synthetic bytes,605 completed events,193 malloc,218 positive realloc,
+194 frees. All thirteen size classes and original sum exact, no forced
+failures or changes to source behavior. Actual configured target
+OFF/0 normalized bef53ed8c35e4b1a51c40791b9f641db69d7516b0dd0a23541297af30cb8fb0c
+exact; ON3516 b3cd172062ce822d310d237a113d4a960fd2e1a52c0cef6f75936aea3fc85c9c.
+Only member039_mem_sys.cpp.obj of prism3d archive differs; all other
+62 and original ctor/imports/stack unchanged.
+Private source pressure link XBE88d6b93915cb5ddc73fb9e16b0643e3a5656852a7da4bc3a50ac656128c2ec5f,
+ISOb5aeb4e0963195231e6c74335ff92ca081ce643967571dda964d8ab4617099f1,
+map32,295→32,299 exact one public +three private definitions, actual
+native measurement pending. No allocator policy or fixed pool change.
+
+Spline/mip trial first epoch actual f403 display-close, paired native
+Right before real Escape, menu, original Quit636, disconnect639 and
+save640/641, then expected fresh entry; stopped. At close f403
+1,888 available physical pages and CRT footprint32,464,896/used22,698,520;
+minimum completed display during load0 pages. Last actual heap before
+restart14,436,500 usable/109,411 blocks; no intermediate B-spline
+destructor sampled in this trial, so no final reclamation assertion.
+Last prior mature spline receipt unchanged10,901 motions/4,142,380
+padding. Final mip valid terminal362 chains/1,260 generates/0 skips,
+261,817 logical/261,813 actually written pixels, actual gen30,321us,
+239/239 scratch, peak65,536 requested. Actual original source worker
+75/75 encoded retirements1,459,131 logical bytes. This confirms
+material B-spline opportunity and nonmaterial measured mip arithmetic
+in this scenario, not a whole-game performance conclusion.

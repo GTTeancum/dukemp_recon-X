@@ -1,0 +1,54 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric source mip-chain work and actual timer observation through existing methods; no pixel or cache policy change.",
+      "edits": [
+        [
+          "src/p3shared/r_device.cpp",
+          "unsigned int r_device_t::mip_set_ptr(hbmp_t *bitmap, void *surface)\n",
+          "#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n#include \"xbox_mip_measure.inc\"\n#endif\nunsigned int r_device_t::mip_set_ptr(hbmp_t *bitmap, void *surface)\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "unsigned int r_device_t::mip_set_ptr(hbmp_t *bitmap, void *surface)\n{\n",
+          "unsigned int r_device_t::mip_set_ptr(hbmp_t *bitmap, void *surface)\n{\n#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const uint64_t mmip_t0=mmip_now();\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\treturn count;\n}\n\nvoid r_device_t::mip_destroy()",
+          "#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const uint64_t mmip_t1=mmip_now();\n    const mip_measure_call mmip_post={this,mip_surface,mip_temp,mip_width,mip_height,mip_pitch,mip_pixel_size};\n    mmip_set(mmip_post,mmip_t0,mmip_t1);\n#endif\n\treturn count;\n}\n\nvoid r_device_t::mip_destroy()"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "void r_device_t::mip_destroy()\n{\n",
+          "void r_device_t::mip_destroy()\n{\n#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const mip_measure_call mmip_pre={this,mip_surface,mip_temp,mip_width,mip_height,mip_pitch,mip_pixel_size};\n    const uint64_t mmip_t0=mmip_now();\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "}\n\n// Halves the image; the result replaces the surface.\n",
+          "#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const uint64_t mmip_t1=mmip_now();\n    mmip_destroy(mmip_pre,mmip_t0,mmip_t1);\n#endif\n}\n\n// Halves the image; the result replaces the surface.\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "void r_device_t::mip_gen_next()\n{\n",
+          "void r_device_t::mip_gen_next()\n{\n#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const mip_measure_call mmip_pre={this,mip_surface,mip_temp,mip_width,mip_height,mip_pitch,mip_pixel_size};\n    const uint64_t mmip_t0=mmip_now();\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "}\n\nvoid r_device_t::mip_skip_next()\n",
+          "#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const uint64_t mmip_t1=mmip_now();\n    const mip_measure_call mmip_post={this,mip_surface,mip_temp,mip_width,mip_height,mip_pitch,mip_pixel_size};\n    mmip_gen(mmip_pre,mmip_post,mmip_t0,mmip_t1);\n#endif\n}\n\nvoid r_device_t::mip_skip_next()\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "void r_device_t::mip_skip_next()\n{\n",
+          "void r_device_t::mip_skip_next()\n{\n#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const mip_measure_call mmip_pre={this,mip_surface,mip_temp,mip_width,mip_height,mip_pitch,mip_pixel_size};\n    const uint64_t mmip_t0=mmip_now();\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "}\n\n// Returns a vertex buffer with room for the vertices;",
+          "#if defined(DUKEMP_XBOX_MIP_MEASURE) && DUKEMP_XBOX_MIP_MEASURE\n    const uint64_t mmip_t1=mmip_now();\n    const mip_measure_call mmip_post={this,mip_surface,mip_temp,mip_width,mip_height,mip_pitch,mip_pixel_size};\n    mmip_skip(mmip_pre,mmip_post,mmip_t0,mmip_t1);\n#endif\n}\n\n// Returns a vertex buffer with room for the vertices;"
+        ]
+      ]
+    }
+  ]
+}
