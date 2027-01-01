@@ -1,0 +1,34 @@
+{
+  "changes": [
+    {
+      "why": "Optional count and exact usable size of original definition child pool shells; ordinary lifetime and getter unchanged",
+      "edits": [
+        [
+          "src/p3shared/def_obj.cpp",
+          "#include <string.h>\n",
+          "#include <string.h>\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE) && DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE\n#include <stdint.h>\n#include \"port.h\"\nextern \"C\" unsigned long GetCurrentThreadId(void);\n// Actual separately allocated child-pool shell of each original def_obj.\n// Numeric get_children observations and pre-clear retirement occupancy;\n// not a current count of empty/never-used child pools.\nstruct def_child_pool_receipt_t {\n    uint32_t magic[4],version,size,sequence,status,invalid,owner_thread,events,\n        created,retired,gets,live_count,peak_count,live_usable,peak_usable,allocated_usable,freed_usable,\n        get_empty,get_nonempty_list,get_nonempty_owned,get_list_items,get_owned_items,max_get_list,max_get_owned,\n        retire_empty,retire_nonempty_list,retire_nonempty_owned,pool_size;\n};\ntypedef char def_child_pool_layout[(sizeof(def_child_pool_receipt_t)==124)?1:-1];\ntypedef char def_child_pool_target_layout[(sizeof(void*)!=4||sizeof(def_pool_t)==224)?1:-1];\nextern \"C\" {\n__attribute__((aligned(16))) volatile def_child_pool_receipt_t duke_def_child_pool_receipt={\n    {0x454b5544u,0x50434447u,0x314c4758u,0x54504352u},1,124\n};\n}\nstatic volatile uint32_t def_child_pool_busy;\nstatic void dcp_invalid(uint32_t bit){__atomic_fetch_or(&duke_def_child_pool_receipt.invalid,bit,__ATOMIC_RELEASE);}\nstatic void dcp_unlock(){__atomic_store_n(&def_child_pool_busy,0u,__ATOMIC_RELEASE);}\nstatic bool dcp_fits(uint32_t a,uint32_t b){return a<=0xffffffffu-b;}\nstatic void note_def_child_pool(uint32_t kind,size_t usable,int list,int owned,uint32_t tid){\n    if(__atomic_exchange_n(&def_child_pool_busy,1u,__ATOMIC_ACQUIRE)){dcp_invalid(1u);return;}\n    volatile def_child_pool_receipt_t&r=duke_def_child_pool_receipt;\n    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE)){dcp_unlock();return;}\n    uint32_t bad=0;\n    if(!tid||(r.owner_thread&&r.owner_thread!=tid))bad|=2u;\n    const uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);\n    if(kind<1u||kind>3u||list<0||owned<0||usable>0xffffffffu||\n       (kind!=3u&&usable<sizeof(def_pool_t))||(kind==3u&&usable)||(kind==1u&&(list||owned)))bad|=4u;\n    if(seq>=0xfffffffcu||r.events==0xffffffffu)bad|=8u;\n    if(bad){dcp_invalid(bad);dcp_unlock();return;}\n    const uint32_t u=(uint32_t)usable,l=(uint32_t)list,o=(uint32_t)owned;\n    uint32_t c=r.live_count,v=r.live_usable;\n    if(kind==1u){\n        if(!dcp_fits(r.created,1u)||!dcp_fits(c,1u)||!dcp_fits(v,u)||!dcp_fits(r.allocated_usable,u))bad|=8u;\n        else{++c;v+=u;}\n    }else if(kind==2u){\n        if(!c||v<u||!dcp_fits(r.retired,1u)||!dcp_fits(r.freed_usable,u)||\n           !dcp_fits(r.retire_empty,(!l&&!o)?1u:0u)||!dcp_fits(r.retire_nonempty_list,l?1u:0u)||\n           !dcp_fits(r.retire_nonempty_owned,o?1u:0u))bad|=8u;\n        else{--c;v-=u;}\n    }else{\n        if(!c||!dcp_fits(r.gets,1u)||!dcp_fits(r.get_empty,(!l&&!o)?1u:0u)||\n           !dcp_fits(r.get_nonempty_list,l?1u:0u)||!dcp_fits(r.get_nonempty_owned,o?1u:0u)||\n           !dcp_fits(r.get_list_items,l)||!dcp_fits(r.get_owned_items,o))bad|=8u;\n    }\n    if(!bad){\n        const uint64_t alloc=(uint64_t)r.allocated_usable+(kind==1u?u:0u),freed=(uint64_t)r.freed_usable+(kind==2u?u:0u);\n        const uint64_t made=(uint64_t)r.created+(kind==1u),gone=(uint64_t)r.retired+(kind==2u);\n        const uint64_t gets=(uint64_t)r.gets+(kind==3u);\n        if(alloc<freed||alloc-freed!=v||made<gone||made-gone!=c||made+gone+gets!=(uint64_t)r.events+1u||\n           (!c&&v))bad|=8u;\n    }\n    if(bad){dcp_invalid(bad);dcp_unlock();return;}\n    __atomic_store_n(&r.sequence,seq+1u,__ATOMIC_SEQ_CST);\n    r.status=1;r.owner_thread=tid;++r.events;r.pool_size=sizeof(def_pool_t);\n    r.live_count=c;r.live_usable=v;\n    if(r.peak_count<c)r.peak_count=c;if(r.peak_usable<v)r.peak_usable=v;\n    if(kind==1u){++r.created;r.allocated_usable+=u;}\n    else if(kind==2u){\n        ++r.retired;r.freed_usable+=u;\n        if(!l&&!o)++r.retire_empty;\n        if(l)++r.retire_nonempty_list;if(o)++r.retire_nonempty_owned;\n    }else{\n        ++r.gets;if(!l&&!o)++r.get_empty;\n        if(l)++r.get_nonempty_list;if(o)++r.get_nonempty_owned;\n        r.get_list_items+=l;r.get_owned_items+=o;\n        if(r.max_get_list<l)r.max_get_list=l;if(r.max_get_owned<o)r.max_get_owned=o;\n    }\n    __atomic_store_n(&r.sequence,seq+2u,__ATOMIC_RELEASE);dcp_unlock();\n}\n#endif\n"
+        ],
+        [
+          "src/p3shared/def_obj.cpp",
+          "\tchildren = new def_pool_t(this);\n\tclear();\n",
+          "\tchildren = new def_pool_t(this);\n\tclear();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE) && DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE\n\tif(children)note_def_child_pool(1u,port_block_size(children),children->get_count(),children->count,(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/p3shared/def_obj.cpp",
+          "def_obj_t::~def_obj_t()\n{\n",
+          "def_obj_t::~def_obj_t()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE) && DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE\n\tconst bool had_child=children!=0;\n\tconst size_t child_usable=had_child?port_block_size(children):0;\n\tconst int child_list=children?children->get_count():-1,child_owned=children?children->count:-1;\n#endif\n"
+        ],
+        [
+          "src/p3shared/def_obj.cpp",
+          "\tdelete children;\n",
+          "\tdelete children;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE) && DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE\n\tif(had_child)note_def_child_pool(2u,child_usable,child_list,child_owned,(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/p3shared/def_obj.cpp",
+          "def_pool_t *def_obj_t::get_children()\n{\n",
+          "def_pool_t *def_obj_t::get_children()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE) && DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE\n\tif(children)note_def_child_pool(3u,0u,children->get_count(),children->count,(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

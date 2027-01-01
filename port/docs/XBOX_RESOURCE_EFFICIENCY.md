@@ -2349,3 +2349,80 @@ backing allocation asserted at mip1, no returned GL error or exact
 abort receipt. Reboot cause remains unproven. Root stopped the runner,
 no playable 720p or sustained30; true widescreen geometry separately
 qualified source but not active in this isolated memory trial.
+
+### Original definition-child and dstring ownership: measured no-go
+
+Default-off `DUKEMP_XBOX_DEF_CHILD_POOL_MEASURE` records only the
+genuine separately allocated 224-byte original child-pool shell
+constructor/ordinary clear-delete lifetime and numeric original getter
+occupancy. In combination with existing default-off dstring ownership
+census, no allocation, access, parse, capacity, or release policy is
+changed. Occupancy/get counts are cumulative, not evidence of a pool
+being unused/empty now. Original data and pointers remain private.
+
+Pinned exact normalized OFF/0 def_obj33951 → ON37445, dstring1791 →
+ON5124. Actual retained p3shared only members018/021 replaced, other94
+byte-identical, previous198 constructor relocations and89 imports
+unchanged. Exact CMake generated source and O0/O2/Os extracted host
+fixture PASS86919 each,2048 original synthetic child constructors/
+destructors,4864 genuine getter calls,4096 allocations/frees balanced.
+Prior dstring host198859 checks each optimization. Linked ordinary
+480 E03 diagnostic map32429→32439.
+
+Real native 480 original avatar/camera/HUD/stat world and actual
+submitted rendered level reached. At initial settled scene around
+frame39+, valid def child sequence1788/events894:461 created,
+24 retired,437 live, **103,132 actual usable bytes**, 236 each.
+Dstring sequence27922/events13961:9649 allocated−3890 freed=5759
+live, requested234956, usable303956, exact logical minimum125882,
+**109,074 logical capacity slack** and allocator rounding69,000.
+Even impossible full removal of both live owner groups totals
+407,088 usable bytes, below 0.5MiB. Getter emptiness and historical
+retirement are not current unused owners. No new shrink or release
+policy justified.
+Actual paired HID Right changed visible scene, real F5 save both
+existing worlds and real F9/Y restored original map and stats with ACK762
+and later completed presents. At first restore sample def live371/
+87556 usable, alloc139948−free52392. Dstring live5234/278296 usable,
+requested215596/minimum115976, slack99620. No growing cohort shown
+by this sample; different histories, not proof for every campaign
+or terminal teardown. Original ESC then began ordinary menu load;
+report terminal separately, do not infer clean close.
+
+### 720p preparation and audio
+
+Actual D16+1280KiB stack separate diagnostic earlier: exact kernel
+1310720, entry14319 versus1536 entry14255, +64 actual pages. Mode
+cost2922 unchanged; frame14 free1984 vs prior1920, +64, same actual
+CRT20400728/20578304 at sampled f14. Source611 avatar/614 camera,
+615/616 ambient admission errors, 16 completed real 720p presents
+at37 free pages vs previous D16/1536 161 (mixed histories), then
+unexpected new original entry before HUD/stat world; runner stopped
+automatically. Last real DXT receipt24/24, resource28/28, GL0; no new
+in-flight upload in this run. No confirmed fault cause or evidence
+the smaller stack solves it. Keep 2MiB default, 1536 previously reached
+furthest original startup. Do not reduce stack further on speculation.
+
+User approves original D16 depth for this 720p case; 32-bit color
+retained. Combined D16+true-widescreen source qualification passes
+all11 core TUs and independent window owner; unchanged target OFF/0,
+ON exact combined GL and prior wide10 raw objects, original constructor
+relocations retained. Source composition host8 arms,1216 total numeric
+checks; actual native full game still required. Staged independently
+linked normal original entry without map override, same private 720
+profile, original Hor+ world and authored UI. Not a completed
+playability, parity or 30FPS verdict.
+
+User queried XBADPCM/MP3/OGG. Actual pinned NXDK exposes fixed PCM AC97
+XAudioInit/Play/Pause/ProvideSamples and native SDL 48kHz S16 stereo,
+not compressed APU voice ownership. Original Xbox APU can decode
+ADPCM hardware blocks, but this port would need a separate full
+native voice backend, preserving existing gain/pan/rate/seek/loop and
+ordinary worker lifetime. At current 720 frontier gross hypothetical
+decoded-effects savings ~0.8–1.0MiB before hardware metadata/quality
+and not known eligible. Existing compressed OGG source cache remains;
+ADPCM may increase its size. Preserve original OGG; no media
+conversion, decoder changes, or new retention policy. Actual strict
+encoded eligibility previously ~0.67–0.86MiB logical only, same
+existing acknowledged source pressure path active; no assumed
+physical recovery.
