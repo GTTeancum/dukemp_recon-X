@@ -1147,3 +1147,40 @@ macro only skmod.cpp. Only original archive001 replaced. Native link
 ctor198/import89/stack2MiB. Private XBEc8e21b5ac147b65b952cc0020a3d78b76c5493675a5e073884a550c5fac4bacf,
 ISOc76013c75eae210bf1d5c09766798498d2a9a8f7007ce6f0e30da806c4bc0c31.
 Actual original E03 diagnostic started after previous guest stopped.
+
+Native actual E03 registry (02:12 ET): valid TID28 settled source
+avatar/HUD/stats, 322 actual opened registry entries. At f99,20
+distinct played,302 unplayed; after paired genuine Right/jump/attack,
+f272 valid322 open/40 distinct played/282 unplayed (247 positive refs,
+35 zero), 117 successful source Add operations, no retired entries.
+One original flush pair observed 319 entries before/after, one
+zero-ref unchanged. These are live registry categories only, not
+unique controller payload byte attribution or free eligibility.
+Original eager source open failure and opaque-handle presence checks,
+borrowed file-name lifetime and load-time basis transform prohibit
+substituting a placeholder or deferred disk open. Preserve exact eager
+source ownership; pursue original immutable storage equality/owner
+packing, not positive-ref eviction or deferred IO. Normal Quit still
+being observed.
+
+### Optional registered original entity allocation owner census
+
+`DUKEMP_XBOX_ENTITY_FACTORY_MEASURE` default OFF, two existing
+registered game and asset factory callbacks only. Exact pinned i386
+layout examination of all273 distinct derived factory types confirms
+primary entity_base offset0; existing port new delegates to original
+mem_sys_alloc, matching registered kill callbacks retain source order.
+Query allocator usable size only on actual successful owned allocation
+base or immediately before original delete; count retirement after
+actual delete. No pointers, names, type IDs or source-state output.
+Host O0/O2/Os each59,974 positive checks,1536 ordinary events,384+384
+actual malloc/free pairs. Pinned actual target original/absent/0
+325408/38614 normalized exact; ON327918 and38871 norm
+0e262770ef9c00a924ec16d021987e4f37c636dc6436bf4f95db3316039c10b1
+and1f1510350a43827ce94758c228ea6395fc3c896efc2ce668abda0dab69fdfa64.
+Fresh CMake macro exclusively two units and exact generated hashes.
+Archive317 original members, only235/253 replaced. Native link map
+32328→32332 with four added identities, old ctor198/import89/2MiB
+stack unchanged. Private XBE0d355c973286c9e0b26276c53bd8761b6871d3595f7fb43ff4e4c42af57ed047
+ISO409dbdf4929f35a17c84355aef85f03bd43d407733339cf0905735c3b3d79383.
+No actual factory memory claim until measured.

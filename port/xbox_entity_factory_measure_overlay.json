@@ -1,0 +1,39 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric actual original shared factory allocation and ordinary retirement owner measurement. No type, name or game state emitted.",
+      "edits": [
+        [
+          "src/duke_base/game_dll.cpp",
+          "void delete_entity(entity_base_t *e)\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n#include <stdint.h>\n#include \"port.h\"\nextern \"C\" unsigned long GetCurrentThreadId(void);\nextern \"C\" void duke_entity_factory_note(uint32_t origin,uint32_t create,size_t usable,uint32_t tid);\n// Ordinary complete allocation owners from the two existing typed factory\n// callbacks only. No entity content, names, IDs, or pointers in the receipt.\nenum { entity_factory_bins=13 };\nstruct entity_factory_bin_t { uint32_t count,bytes,peak_count,peak_bytes,created,retired; };\nstruct entity_factory_cohort_t {\n    uint32_t created,retired,count,bytes,peak_count,peak_bytes,allocated_lo,allocated_hi,freed_lo,freed_hi;\n    entity_factory_bin_t bin[entity_factory_bins];\n};\nstruct entity_factory_receipt_t {\n    uint32_t magic[4],version,size,sequence,status,invalid,owner_thread,events,origin,kind;\n    entity_factory_cohort_t cohort[2];\n};\ntypedef char entity_factory_layout[(sizeof(entity_factory_receipt_t)==756)?1:-1];\nextern \"C\" {\n__attribute__((aligned(16))) volatile entity_factory_receipt_t duke_entity_factory_receipt={\n    {0x454b5544u,0x464e5445u,0x314c4758u,0x54504352u},1,756\n};\n}\nstatic volatile uint32_t entity_factory_busy;\nstatic uint64_t entity_factory_join(uint32_t lo,uint32_t hi){return ((uint64_t)hi<<32)|lo;}\nstatic void entity_factory_split(uint64_t v,volatile uint32_t &lo,volatile uint32_t &hi){lo=(uint32_t)v;hi=(uint32_t)(v>>32);}\nstatic uint32_t entity_factory_class(uint32_t usable){\n    static const uint32_t end[12]={32,64,128,256,512,1024,4096,16384,65536,262144,1048576,4194304};\n    uint32_t i=0;while(i<12&&usable>end[i])++i;return i;\n}\nextern \"C\" void duke_entity_factory_note(uint32_t origin,uint32_t create,size_t usable,uint32_t tid) {\n    volatile entity_factory_receipt_t &r=duke_entity_factory_receipt;\n    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE))return;\n    if(__atomic_exchange_n(&entity_factory_busy,1u,__ATOMIC_ACQUIRE)){\n        __atomic_fetch_or(&r.invalid,1u,__ATOMIC_RELEASE);return;\n    }\n    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE)){\n        __atomic_store_n(&entity_factory_busy,0u,__ATOMIC_RELEASE);return;\n    }\n    const uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);\n    uint32_t bad=0;\n    if(!tid||(r.owner_thread&&r.owner_thread!=tid))bad|=2u;\n    if(origin>1||create>1||!usable||usable>0xffffffffu)bad|=4u;\n    if(seq>=0xfffffffcu||r.events>=0x7ffffffeu)bad|=8u;\n    if(bad){\n        __atomic_fetch_or(&r.invalid,bad,__ATOMIC_RELEASE);\n        __atomic_store_n(&entity_factory_busy,0u,__ATOMIC_RELEASE);return;\n    }\n    volatile entity_factory_cohort_t &c=r.cohort[origin];\n    volatile entity_factory_bin_t &b=c.bin[entity_factory_class((uint32_t)usable)];\n    const uint32_t sz=(uint32_t)usable;\n    uint64_t allocated=entity_factory_join(c.allocated_lo,c.allocated_hi),freed=entity_factory_join(c.freed_lo,c.freed_hi);\n    uint64_t counts=0,bytes=0,created=0,retired=0;\n    for(uint32_t j=0;j<entity_factory_bins;++j){\n        counts+=c.bin[j].count;bytes+=c.bin[j].bytes;\n        created+=c.bin[j].created;retired+=c.bin[j].retired;\n    }\n    if(counts!=c.count||bytes!=c.bytes||created!=c.created||retired!=c.retired||\n       c.created<c.retired||c.created-c.retired!=c.count||allocated<freed||allocated-freed!=c.bytes)bad|=16u;\n    const uint64_t max64=~(uint64_t)0;\n    if(create){\n        if(c.created==0xffffffffu||b.created==0xffffffffu||c.count==0xffffffffu||b.count==0xffffffffu||\n           c.bytes>0xffffffffu-sz||b.bytes>0xffffffffu-sz||allocated>max64-sz)bad|=8u;\n    }else{\n        if(!c.count||!b.count||c.bytes<sz||b.bytes<sz||c.retired==0xffffffffu||b.retired==0xffffffffu||\n           freed>max64-sz)bad|=16u;\n    }\n    if(bad){\n        __atomic_fetch_or(&r.invalid,bad,__ATOMIC_RELEASE);\n        __atomic_store_n(&entity_factory_busy,0u,__ATOMIC_RELEASE);return;\n    }\n    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);\n    ++r.events;r.owner_thread=tid;r.status=1;r.origin=origin;r.kind=create?1u:2u;\n    if(create){\n        ++c.created;++c.count;c.bytes+=sz;allocated+=sz;\n        ++b.created;++b.count;b.bytes+=sz;\n        if(c.count>c.peak_count)c.peak_count=c.count;if(c.bytes>c.peak_bytes)c.peak_bytes=c.bytes;\n        if(b.count>b.peak_count)b.peak_count=b.count;if(b.bytes>b.peak_bytes)b.peak_bytes=b.bytes;\n    }else{\n        ++c.retired;--c.count;c.bytes-=sz;freed+=sz;\n        ++b.retired;--b.count;b.bytes-=sz;\n    }\n    entity_factory_split(allocated,c.allocated_lo,c.allocated_hi);entity_factory_split(freed,c.freed_lo,c.freed_hi);\n    __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);\n    __atomic_store_n(&entity_factory_busy,0u,__ATOMIC_RELEASE);\n}\n#endif\n\nvoid delete_entity(entity_base_t *e)\n"
+        ],
+        [
+          "src/duke_base/game_dll.cpp",
+          "\tif (game_module->process)\n\t\tgame_module->process->unlock();\n\tif (e)\n\t\tdelete e;\n",
+          "\tif (game_module->process)\n\t\tgame_module->process->unlock();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n\tconst bool measured=e!=0;\n\tconst size_t usable=measured?port_block_size(e):0;\n#endif\n\tif (e)\n\t\tdelete e;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n\tif(measured)duke_entity_factory_note(0,0,usable,(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/duke_base/game_dll.cpp",
+          "\telse if (process)\n\t\tprocess->lock();\n\treturn e;\n",
+          "\telse if (process)\n\t\tprocess->lock();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n\tif(e)duke_entity_factory_note(0,1,port_block_size(e),(uint32_t)GetCurrentThreadId());\n#endif\n\treturn e;\n"
+        ],
+        [
+          "src/duke_base/register_assets.cpp",
+          "static void delete_asset_entity(entity_base_t *e)\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n#include <stdint.h>\n#include \"port.h\"\nextern \"C\" unsigned long GetCurrentThreadId(void);\nextern \"C\" void duke_entity_factory_note(uint32_t origin,uint32_t create,size_t usable,uint32_t tid);\n#endif\n\nstatic void delete_asset_entity(entity_base_t *e)\n"
+        ],
+        [
+          "src/duke_base/register_assets.cpp",
+          "\tif (e)\n\t\tdelete e;\n\tprocess_unlock();\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n\tconst bool measured=e!=0;\n\tconst size_t usable=measured?port_block_size(e):0;\n#endif\n\tif (e)\n\t\tdelete e;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n\tif(measured)duke_entity_factory_note(1,0,usable,(uint32_t)GetCurrentThreadId());\n#endif\n\tprocess_unlock();\n"
+        ],
+        [
+          "src/duke_base/register_assets.cpp",
+          "\telse\n\t\tprocess_lock();\n\treturn e;\n",
+          "\telse\n\t\tprocess_lock();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_ENTITY_FACTORY_MEASURE) && DUKEMP_XBOX_ENTITY_FACTORY_MEASURE\n\tif(e)duke_entity_factory_note(1,1,port_block_size(e),(uint32_t)GetCurrentThreadId());\n#endif\n\treturn e;\n"
+        ]
+      ]
+    }
+  ]
+}
