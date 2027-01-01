@@ -414,3 +414,11 @@ frame3006. All observed GL error fields were zero. These are sampled
 physical headroom measurements, not worst-case/campaign guarantees. The
 running normal build remains the ordinary 2 MiB stack and 16 MiB source
 pool, without optional audio admission instrumentation enabled.
+
+The new parapet save separately passed the exact native saved-file
+metadata fixture on a copy of the quiescent generated test HDD: duplicate
+132-byte terminal receipts sequence2/status1/error0, 266 checks, exact
+3,405,109 bytes, 833 reads including exact EOF, stable metadata, actual
+file close and owned-volume cleanup. The file digest differs from the
+prior antenna save. The exact master remains privately backed up; a new
+cold load on another identical copy is the next test.
