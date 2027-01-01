@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional original DX8-compatible 32-color D16 depth mode in exact dual720 source profile; legacy modes unchanged",
+      "edits": [
+        [
+          "src/gl/gl.cpp",
+          "        renderer->add_mode(mode.width, mode.height, 32, 24, 8, 0, mode.refresh, 0);\n",
+          "#if defined(DUKEMP_XBOX_DX8_D16_DEPTH) && DUKEMP_XBOX_DX8_D16_DEPTH\n#if !defined(DUKEMP_XBOX_DUAL_COLOR_720P) || !DUKEMP_XBOX_DUAL_COLOR_720P\n#error \"D16 requires the exact dual720 owner profile\"\n#endif\n        const bool d16=mode.width==1280&&mode.height==720&&mode.refresh==60;\n        renderer->add_mode(mode.width, mode.height, 32, d16?16:24, d16?0:8, 0, mode.refresh, 0);\n#else\n#line 197\n        renderer->add_mode(mode.width, mode.height, 32, 24, 8, 0, mode.refresh, 0);\n#endif\n#line 198\n"
+        ]
+      ]
+    }
+  ]
+}

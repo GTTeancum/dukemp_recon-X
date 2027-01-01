@@ -324,6 +324,8 @@ pbgl_core_owner=""
 dual_color=0
 wrap_color=0
 dual720_flag=""
+d16_flag=""
+d16_state_owners=""
 case "${DUKEMP_XBOX_DUAL_COLOR_720P:-0}" in
     0) ;;
     1) dual720_flag="-DDUKEMP_XBOX_DUAL_COLOR_720P=1" ;;
@@ -340,6 +342,12 @@ if grep -qx 'DUKEMP_XBOX_DUAL_COLOR_DIAG:BOOL=ON' "$B/CMakeCache.txt"; then
 fi
 if [[ -n "$dual720_flag" && ( "$dual_color" != 1 || "$wrap_color" != 1 ) ]]; then
     echo "720p dual-color opt-in requires the qualified wrapped 128/256 KiB display profile" >&2; exit 2
+fi
+if grep -qx 'DUKEMP_XBOX_DX8_D16_DEPTH:BOOL=ON' "$B/CMakeCache.txt"; then
+    [[ -n "$dual720_flag" && "$dual_color" == 1 && "$wrap_color" == 1 ]] || {
+        echo "DX8 D16 requires the exact dual720 owner profile" >&2; exit 2;
+    }
+    d16_flag="-DDUKEMP_XBOX_DX8_D16_DEPTH=1"
 fi
 if [[ "$dual_color" == 1 ]]; then
     pbkit_flag="-DDUKEMP_XBOX_PBKIT_PUSH_KIB=$DUKEMP_XBOX_PBKIT_PUSH_KIB"
@@ -365,12 +373,36 @@ if [[ "$dual_color" == 1 ]]; then
         python3 -I "$R/tests/xbox_dual720/generate.py" --display "$O/src/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display_dual720.cpp"
         mv "$O/src/xbox_pbgl_display_dual720.cpp" "$O/src/xbox_pbgl_display.cpp"
     fi
+    pbgl_source="$d/generated/pbgl.c"
+    if [[ -n "$d16_flag" ]]; then
+        gen="$R/tests/xbox_d16_depth/generate.py"
+        python3 -I "$gen" pbkit "$pbkit_source" "$d/generated/pbkit_d16.c"
+        pbkit_source="$d/generated/pbkit_d16.c"
+        python3 -I "$gen" core "$pbgl_source" "$d/generated/pbgl_d16.c"
+        pbgl_source="$d/generated/pbgl_d16.c"
+        python3 -I "$gen" display "$O/src/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display_d16.cpp"
+        mv "$O/src/xbox_pbgl_display_d16.cpp" "$O/src/xbox_pbgl_display.cpp"
+        for unit in state info misc; do
+            python3 -I "$gen" "$unit" "$PBGL_DIR/src/$unit.c" "$d/generated/$unit.c"
+            nxdk-cc "${mip_receiver[@]}" -I"$R/platform" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -std=gnu11 -O2 -fno-addrsig -c -o "$o/pbgl_${unit}_baseline.obj" "$PBGL_DIR/src/$unit.c"
+            nxdk-cc "${mip_receiver[@]}" $dual720_flag $d16_flag -I"$R/platform" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -std=gnu11 -O2 -fno-addrsig -c -o "$o/xbox_pbgl_d16_${unit}.obj" "$d/generated/$unit.c"
+            d16_state_owners="$d16_state_owners $o/xbox_pbgl_d16_${unit}.obj"
+        done
+    fi
     pbkit_owner="$o/xbox_pbkit_color_owner.obj"
     pbgl_core_owner="$o/xbox_pbgl_color_owner.obj"
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$o/pbkit_baseline.obj" "$NXDK_DIR/lib/pbkit/pbkit.c"
-    nxdk-cc $dual720_flag -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$pbkit_source"
+    if [[ -n "$d16_flag" ]]; then
+        nxdk-cc $dual720_flag $d16_flag -I"$R/platform" -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$pbkit_source"
+    else
+        nxdk-cc $dual720_flag -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$pbkit_source"
+    fi
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$o/pbgl_base.obj" "$PBGL_DIR/src/pbgl.c"
-    nxdk-cc "${mip_receiver[@]}" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$pbgl_core_owner" "$d/generated/pbgl.c"
+    if [[ -n "$d16_flag" ]]; then
+        nxdk-cc "${mip_receiver[@]}" $dual720_flag $d16_flag -I"$R/platform" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$pbgl_core_owner" "$pbgl_source"
+    else
+        nxdk-cc "${mip_receiver[@]}" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$pbgl_core_owner" "$d/generated/pbgl.c"
+    fi
 elif [[ -n "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" ]]; then
     [[ "$DUKEMP_XBOX_PBKIT_PUSH_KIB" == 256 ]] || { echo "invalid PBKit push candidate" >&2; exit 2; }
     pbkit_flag="-DDUKEMP_XBOX_PBKIT_PUSH_KIB=256"
@@ -401,7 +433,7 @@ CXXFLAGS += $source_sound_cache_flag $texture_meta_flag $idle_cache_pressure_fla
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $native_atomic_owner $usb_interval_owners $sdl_y_owner $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj $source_cache_math_owner -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $native_atomic_owner $usb_interval_owners $sdl_y_owner $pbkit_owner $pbgl_core_owner $d16_state_owners $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj $source_cache_math_owner -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)
@@ -409,7 +441,7 @@ CXXFLAGS += \$(PBGL_CFLAGS)
 main.exe: \$(PBGL_LIB) $XIPH_LIB
 MAKE
 if [[ -n "$dual720_flag" ]]; then
-    printf '\n%s/src/xbox_pbgl_display.obj: CXXFLAGS += %s\n' "$O" "$dual720_flag" >> "$O/Makefile"
+    printf '\n%s/src/xbox_pbgl_display.obj: CXXFLAGS += %s %s\n' "$O" "$dual720_flag" "$d16_flag" >> "$O/Makefile"
 fi
 if grep -qx 'DUKEMP_XBOX_TRUE_WIDESCREEN:BOOL=ON' "$B/CMakeCache.txt"; then
     printf '\n%s/src/xbox_window.obj: CXXFLAGS += -DDUKEMP_XBOX_TRUE_WIDESCREEN=1\n' "$O" >> "$O/Makefile"
@@ -487,6 +519,7 @@ fi
 if [[ "$dual_color" == 1 ]]; then
     wrap_verify=()
     if [[ "$wrap_color" == 1 ]]; then wrap_verify=(--wrap); fi
+    if [[ -n "$d16_flag" ]]; then wrap_verify+=(--d16); fi
     python3 -I "$R/tests/xbox_dual_color/verify.py" "$O/dual-color/owner-objects" "$LLVM_BIN/llvm-nm" "$O/main.map" "${wrap_verify[@]}"
 elif [[ -n "$pbkit_owner" ]]; then
     python3 -I "$R/tools/verify_xbox_pbkit_push_owner.py" "$LLVM_BIN/llvm-nm" "$O/src/pbkit_baseline.obj" "$pbkit_owner" "$O/main.map"

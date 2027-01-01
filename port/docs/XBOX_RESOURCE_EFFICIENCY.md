@@ -2283,3 +2283,69 @@ original no-stencil use required. Arithmetic gives 448 physical
 pages (~1.75 MiB) possible saving at 1280x720, not yet a measured
 native saving. Do not expose or promote without actual GPU depth
 readback tests, full mode lifetime, and original gameplay parity.
+
+### Native original DX8-compatible 720p depth profile
+
+The original PC DX8 normal X8R8G8B8/R8G8B8 32-bit color modes
+select D3DFMT_D16 in init/reset, stencil disabled; PC OpenGL uses
+a different depth choice. The optional Xbox profile
+`DUKEMP_XBOX_DX8_D16_DEPTH=ON` requires Xbox core dual-color and
+`DUKEMP_XBOX_DUAL_COLOR_720P=1` with the qualified wrapped
+128/256 KiB profile. All unsupported/default configurations remain
+unchanged. Genuine 32-bit color and 1280x720 are retained.
+Only the exact 720p profile switches 24/8 to 16/0; legacy 640x480
+continues 24/8. Original depth precision differs by format: do not
+claim bit-identical depth between D24 and D16 at nearby values.
+
+Reproduce synthetic numeric geometry with
+`port/tests/xbox_d16_depth/build.sh NXDK PBGL LLVM_BIN NEW_OUT`
+using the pinned public SDKs, and independent host arithmetic
+`port/tests/xbox_d16_depth/host.sh CLANG`. Source generator preserves
+the original owner and default OFF; all seven actual pinned
+OFF/explicit0 objects normalize exactly to the old objects. Native
+game candidate replaces only original GL 001 member (other two exact),
+PBKit/PBGL core, explicit stock state/info/misc owners, and display
+admission; original source unaffected outside port overlays. The
+source owner verifier checks 49 PBKit,10 PBGL core,32 state,5 info,
+4 misc exact definitions, one owner each; stock state/info/misc
+not selected. Current CMake generated GL source exact SHA
+7f98b1e5ce2af13c6e3b58bda21510acc20800ec92d512c1dffa96f5ff328ef7.
+Root standalone reproducible build linked all three fixture arms.
+Pinned host O0/O2 ASan+UBSan **196,620 checks** each.
+
+**Actual native A/B:** OFF seq2/status1/checks525, ON seq2/status1/
+checks543, six ordinary close/reopen cycles each (640,720,720,
+640,720,640), 72 genuine completed presents each, 648 original RGB
++66 prior-front +156 depth-probe RGB =870 actual comparisons each.
+All60 depth and18 precision-specific quantization probes pass per arm,
+ON18 intentional unsupported stencil API rejections, actual query
+16/0 only at 720. Genuine GPU tests preserve expected far/near/equal,
+clear, write mask, range and per-format near-quantization colors.
+All close DMA/vblank complete, exact original 640 depth1228800 restored
+after actual D16. Warm same-mode OFF before/closed15259/open12489 costs
+2770 physical pages; ON before/closed15258/open12936 costs2322:
+**exact 448 real 4096-byte pages (1.75 MiB)** reduction, with depth
+allocation3686400→1851392 (logical1843200, aligned16KiB). Native
+negative close test PASS8, pending phase2, free12937→12937, retains
+actual 7372800 color/1851392 depth/270336 push and texture/context,
+no unsafe retirement or reopened mode. All three runners exit0.
+Synthetic timing varies between runs including unchanged 640; no
+causal FPS claim.
+
+First separate normal matched E03 D16+1536KiB stack diagnostic reaches
+source611 avatar,614 camera,621 original HUD script,625 original
+stats world script and **626/627 loaded/allocated**. Actual 16/16
+completed 1280x720 presents at161 free pages vs previous D24 run7
+(different source memory; not another isolated 448-page comparison).
+Music source admission still fails, ambient admission errors from
+the prior run were not logged in this run. The original stats world
+is intentionally preloaded active, participates in save/restore and
+must not be deferred or removed without source parity. Subsequently
+unexpected guest new entry; no normal Quit. Last stable actual
+resource status2, attempt125/124 completed, original compressed mip1
+128x128 RGBA, input65536/scratch16 bytes, 46 free pages at conversion
+description. Existing DXT mip writes to preallocated chain; no new
+backing allocation asserted at mip1, no returned GL error or exact
+abort receipt. Reboot cause remains unproven. Root stopped the runner,
+no playable 720p or sustained30; true widescreen geometry separately
+qualified source but not active in this isolated memory trial.
