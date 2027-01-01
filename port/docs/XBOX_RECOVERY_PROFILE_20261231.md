@@ -641,3 +641,24 @@ animation may delay ordinary input; target broad vent/solid
 surface, release Down and confirm stable grounded HUD before F5.
 There is no original ordinary hard-landing HP deduction; the
 actual restore reason still unclassified, not presumed fall damage.
+
+### Independent cold replay of the private rim save (07:32–07:40 ET)
+
+Fresh exact private rim-master copy, unchanged ordinary stock 480p
+baseline (optional optimization and render observer disabled). Original
+Load My Game / Play reached A02 connection ACK746 and actual f2774,
+matching saved rim HP27 / pistol173 / pipe8 / Nuke1. Original F9
+confirmation f2876 and subsequent normal F9 reached ACK888, actual
+settled same rim f3018. This verifies cold gameplay replay independently
+of the read-only file-metadata fixture.
+
+Two further genuine short Ctrl+Right / release Ctrl / fresh Ctrl /
+release movement attempts reached the first vent: f3177 and f3262
+showed the first attempt at the vent with HUD HP27, followed by original
+restore ACK1019. F5 issued during that restore produced genuine rim
+quicksave/thumbnail/A02/sky/stats writes (source1012–1017), not a
+slope checkpoint. Second attempt f3380 showed a lying pose on the vent
+with the same HUD, subsequently original A02 restore ACK1144. Neither
+attempt proves stable grounded control on the slope. No confirmed damage
+cause or demonstrated physics defect; no artificial movement/state change.
+The independently verified stopped rim master is retained unchanged.
