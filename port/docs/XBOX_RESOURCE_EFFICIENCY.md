@@ -1291,3 +1291,33 @@ Original198 constructors/89 imports/2MiB stack unchanged.
 Private diagnostic XBE8b6042089854a9d6c7674af3f881b309faa57e316cd4dd5a99c9aafdcb39ddca
 ISO64a5c5709da55df474393a70914aa7a330b75163ea27f649a625c6462a8c67a4.
 No native equality result yet.
+
+Third actual ordinary E03 quickload and final Quit (02:27 ET): source
+restored original saved world975, avatar/camera1004 HUD1012 and stats
+saved file1016; confirmed prior source F5 and three real F9/Y requests.
+Post-restore entity shells stable275 game/105 assets, usable550,660
+and267,740 respectively over all three repeats. Source registry
+322 opened unchanged, four genuine flush pairs. At matched settled
+receipt samples after restore1/2/3, Granny11,293,044/11,341,812/
+11,390,580 B (+48,768 per repeat, observed retention not proof of
+permanent leak); other later active samples reached11,391,252.
+Source inactive matches during reloads38, then51 at Quit, no exclusive
+ref1; cumulative events, not distinct live owners. Potential source
+controlled-affector/sequence lifetime merits existing source map
+counts in a later independent ordinary test; no unproven release.
+
+Actual comparable CRT census f909/f1168/f1383 after three restores:
+physical617/695/583 pages available; CRT footprint32,104,448/
+31,662,080/32,112,640 B; used25,701,544/25,578,328/25,616,808.
+First→third active used *decreased*84,736B, footprint +8192B, interior
+free +92,928B. Physical floor not monotonically correlated with live
+object growth. Original world/menu audio logical retirements and CRT
+interior retained chunks overlap; no double counting or generic trim.
+Actual ordinary Quit1028/disconnect1031/save1032/1033, display close
+f1573 2454 available pages GL0, fresh entry and stopped. Last first
+epoch typed factory zero both cohorts: game1209 alloc=free /3,705,436B;
+asset526 alloc=free /1,370,040B. Registry all322 ref0 after real
+inc/dec667, last sample before module unload, not terminal. Last
+Granny sampled10,829,788/110653, no terminal zero sample here; prior
+ordinary stage2 actual zero remains proven. No cold reboot claim.
+Separate actual value-scope E03 diagnostic started after sole guest stop.
