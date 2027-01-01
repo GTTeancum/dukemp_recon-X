@@ -127,6 +127,12 @@ if [[ -n "${DUKEMP_XBOX_APP_STACK_KIB:-}" ]]; then
     rm "$O/src/sdl_sound.cpp"
     python3 -I "$R/tools/prepare_xbox_app_stack_candidate.py" "$R/platform/sdl_sound.cpp" "$O/src/sdl_sound.cpp"
 fi
+source_sound_cache_flag=""
+if grep -qx 'DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE:BOOL=ON' "$B/CMakeCache.txt"; then
+    python3 -I "$R/tools/prepare_xbox_source_sound_cache.py" "$O/src/sdl_sound.cpp" "$O/src/sdl_sound_source_cache.cpp"
+    mv "$O/src/sdl_sound_source_cache.cpp" "$O/src/sdl_sound.cpp"
+    source_sound_cache_flag="-DDUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE=1"
+fi
 sources+=("$O/src/xbox_sdl_audio_trace.c")
 cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h,xbox_gl1_pixel_math.h} "$O/src/"
 if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then
@@ -343,7 +349,7 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $map_flag $hid_flag $audio_trace_flag $pbkit_flag $allocator_threshold_flag $memory_census_flag $stage_pressure_flag $stage_uv_flag $index_range_flag $small_conversion_flag $color_cardinality_flag $dxt_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $source_sound_cache_flag $map_flag $hid_flag $audio_trace_flag $pbkit_flag $allocator_threshold_flag $memory_census_flag $stage_pressure_flag $stage_uv_flag $index_range_flag $small_conversion_flag $color_cardinality_flag $dxt_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include

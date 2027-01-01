@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional Xbox ordinary owner cleanup: interrupted script commands are individually allocated; remove each original list node and delete its solely owned payload, preserving other source lifecycle behavior. Default OFF until qualified.",
+      "edits": [
+        [
+          "src/duke_base/classes/script_entity_e.cpp",
+          "\tcommands.remove_all();",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SCRIPT_COMMAND_CLEANUP)\n\twhile (commands.get_first())\n\t\tdelete (script_command_t *)commands.remove_first();\n#else\n\tcommands.remove_all();\n#endif"
+        ]
+      ]
+    }
+  ]
+}

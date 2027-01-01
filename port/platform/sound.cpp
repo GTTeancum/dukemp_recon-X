@@ -70,6 +70,10 @@ struct sound_item_t {  // the data of an item
 	port_sound_t *sound;
 };
 
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
+#include "xbox_source_sound_cache.inc"
+#endif
+
 // The names of the console variables are those of src/ds8, so that the configuration files of the game keep their meaning.
 static cvar_t ds8_reverse_stereo = { "ds8_reverse_stereo", "0", 0, 0, true };
 static cvar_t ds8_music_volume = { "ds8_music_volume", "1.0", 1, 0, true };
@@ -188,6 +192,9 @@ bool sound_device_t::init()
 #else
 	message("<ds8> sound through SDL3 (%s)", port_sound_driver());
 #endif
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
+    ssc_reopen();
+#endif
 	guard->lock();
 	snd_device_t::init();
 	listener_pos = vec3_t(66666666.6f, 66666666.6f, 66666666.6f);
@@ -218,6 +225,9 @@ void sound_device_t::handler()
 		pos = next ? next : playing.get_first();
 	}
 	check_pos = pos;
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
+    if(state==HS_running)ssc_sample();
+#endif
 }
 
 // Out of reach a loop is taken away, other sounds go on without being heard.
@@ -286,14 +296,23 @@ void *sound_device_t::ci_mem_load(c_item_t *item)
 	data->sound = sound;
 	item->flags |= CI_MEM;
 	ci_mlru_add(item);
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
+    ssc_load(item);
+#endif
 	return data;
 }
 
 void sound_device_t::ci_mem_free(c_item_t *item)
 {
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
+    const bool had_data=item->mem_data!=0;
+#endif
 	if (item->mem_data)
 		port_sound_delete(((sound_item_t *)item->mem_data)->sound);
 	snd_device_t::ci_mem_free(item);
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
+    if(had_data)ssc_free(item);
+#endif
 }
 
 port_voice_t *sound_device_t::open_voice(snd_element_t *sound)
