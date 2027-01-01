@@ -227,6 +227,9 @@ void sound_device_t::handler()
 	check_pos = pos;
 #if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
     if(state==HS_running)ssc_sample();
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM
+    if(state==HS_running)ssc_pressure_step();
+#endif
 #endif
 }
 

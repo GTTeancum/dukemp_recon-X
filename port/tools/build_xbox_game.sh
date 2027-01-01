@@ -28,6 +28,13 @@ modules=(client ds8 duke_base gl input loaders p3shared pmd prism3d psm skmod gr
 archives=()
 for m in "${modules[@]}"; do test -f "$B/modules/$m.a"; archives+=("-wholearchive:$B/modules/$m.a"); done
 for f in "$B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj" "$B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj" "$B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj" "$B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj"; do test -f "$f"; done
+source_cache_math_owner=""
+if grep -qx 'DUKEMP_XBOX_SOURCE_CACHE_MATH_O2:BOOL=ON' "$B/CMakeCache.txt"; then
+    grep -qx 'DUKEMP_XBOX_SOURCE_TEXTURE_CACHE:BOOL=ON' "$B/CMakeCache.txt"
+    grep -qx 'DUKEMP_XBOX_SOURCE_SMALL_STORAGE:BOOL=ON' "$B/CMakeCache.txt"
+    source_cache_math_owner="$B/CMakeFiles/xbox_core_cache_math.dir/platform/xbox_source_cache_math.cpp.obj"
+    test -f "$source_cache_math_owner"
+fi
 # Do not link any test-only Granny instrumentation or unresolved test hooks.
 if "$LLVM_BIN/llvm-nm" -u "$B/modules/granny.a" | grep -q 'port_granny_test_'; then echo "instrumented Granny is forbidden in game build" >&2; exit 3; fi
 test ! -e "$2"
@@ -132,6 +139,13 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE:BOOL=ON' "$B/CMakeCache.txt"
     python3 -I "$R/tools/prepare_xbox_source_sound_cache.py" "$O/src/sdl_sound.cpp" "$O/src/sdl_sound_source_cache.cpp"
     mv "$O/src/sdl_sound_source_cache.cpp" "$O/src/sdl_sound.cpp"
     source_sound_cache_flag="-DDUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE=1"
+fi
+if grep -qx 'DUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM:BOOL=ON' "$B/CMakeCache.txt"; then
+    [[ -n "$source_sound_cache_flag" ]] || { echo "source sound reclaim requires measurement" >&2; exit 2; }
+    python3 -I "$R/tools/prepare_xbox_source_sound_reclaim.py" "$O/src/sdl_sound.cpp" "$O/src/sdl_sound_source_reclaim.cpp"
+    mv "$O/src/sdl_sound_source_reclaim.cpp" "$O/src/sdl_sound.cpp"
+    cp "$R/platform/xbox_audio_source_reclaim.inc" "$O/src/"
+    source_sound_cache_flag="$source_sound_cache_flag -DDUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM=1"
 fi
 sources+=("$O/src/xbox_sdl_audio_trace.c")
 cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h,xbox_gl1_pixel_math.h} "$O/src/"
@@ -353,7 +367,7 @@ CXXFLAGS += $source_sound_cache_flag $map_flag $hid_flag $audio_trace_flag $pbki
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include
-LDFLAGS += $native_atomic_owner $usb_interval_owners $sdl_y_owner $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
+LDFLAGS += $native_atomic_owner $usb_interval_owners $sdl_y_owner $pbkit_owner $pbgl_core_owner $index_range_owner $O/src/xbox_pdclib_malloc.obj $pbgl_texture_owner $O/src/xbox_hal_audio.obj ${archives[*]} $B/CMakeFiles/xbox_core_table.dir/modules_table.cpp.obj $B/CMakeFiles/xbox_core_table.dir/engine/modules.cpp.obj $B/CMakeFiles/xbox_core_numeric.dir/platform/xbox_numeric.c.obj $B/CMakeFiles/xbox_core_calendar.dir/platform/xbox_calendar.c.obj $source_cache_math_owner -stack:2097152 -opt:noref -opt:noicf -map:$O/main.map
 include $NXDK_DIR/Makefile
 include $PBGL_DIR/config_pbgl.make
 CFLAGS += \$(PBGL_CFLAGS)

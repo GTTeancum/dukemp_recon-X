@@ -142,3 +142,74 @@ existing map identities preserved (32,253 to 32,262; only two
 new public metadata symbols and seven private counters).
 No native eligibility result is claimed until valid receipts are
 observed.
+
+### Actual source sound eligibility follow-up
+
+Separate E03 original-map native observer reached the same playable
+source path (avatar, camera, HUD, movement). Correct stable 112-byte
+receipt values:
+
+| Source handler calls | Available physical pages | Sound owners | Encoded bytes | Unreferenced bytes | Strict eligible owners | Strict eligible bytes | Referenced bytes |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 7407 | 11 | 376977 | 0 | 0 | 0 | 376977 |
+| 16 | 35 | 160 | 4864229 | 1533911 | 72 | 1354775 | 3330318 |
+| 128 | 185 | 164 | 4991796 | 1785663 | 76 | 1606527 | 3206133 |
+| 144 | 72 | 164 | 4991796 | 1785663 | 76 | 1606527 | 3206133 |
+| 256 | 252 | 165 | 5022630 | 1823257 | 77 | 1644121 | 3199373 |
+
+At the latter four points source flags/refs/owner and exact sum
+invariants all passed; six unreferenced exclusions comprise 179,136
+bytes. These are actual source-eligible encoded metadata, **not**
+physical pages already returned. Only original source owner release
+and existing asynchronous worker cleanup may be considered; referenced
+owners remain protected. The last completed frame 262 had 64 free
+physical pages and GL0; another fresh startup epoch followed, with no
+confirmed causal reset mechanism. Genuine HID moves were delivered;
+no causal input blame or successful rescue is asserted. The host
+runner was subsequently stopped. No new policy was active in this run.
+
+### Independent cleanup and speed candidates
+
+The already qualified animation per-node flush has now reproduced its
+current normalized raw OFF exactly, namespace-isolated OFF member
+exactly, and exact previously qualified ON member. An isolated E03
+single-owner link preserves all 32,253 map identities, 198 constructor
+entries, kernel imports and 2 MiB stack. Actual native comparison
+is next; no production memory saving claimed yet. The subsequent
+post-set flush candidate has separate positive host proof (147,969
+checks each O0/O2/Os) and exact real-path OFF/ON source compiles; it
+requires the per-node correction and remains disabled by default.
+
+The separate O2 pure accounting owner has host parity of 379,008
+checks at O0/O2/Os. Actual caller OFF is byte-equivalent normalized,
+ON changes only one of 63 module members; publicly linked definitions
+of four prior port-only arithmetic COMDATs disappear, replaced by six
+arithmetic-only wrapper symbols. The original source-policy engine
+and scan are untouched, ordinary compiler profile remains unchanged
+when OFF. Actual native performance comparison is pending.
+
+Default-OFF pressure retirement draft based on **actual** eligibility
+above: only the original MLRU tail-to-head source owner with strict
+source guard is retired through its original CI_MEM free callback and
+ordinary asynchronous ORDER_FORGET. Original worker ownership stays
+live until its own final voice drop/unlink/free; no alternate decoder,
+media handling or direct free. Single pending ticket, fresh actual
+physical pressure below 512 pages, target 768. The isolated source
+positive fixture independently passes 118 checks at O0/O2 with
+UBSan trap; actual pinned two-owner OFF equals prior observer ON,
+new policy ON compiles. Receipt tracks selected/acknowledged logical
+bytes and actual before/after memory separately; this is not yet a
+verified physical saving or production activation.
+
+Per-node-only E03 native comparison reached actual playable source,
+HUD and completed frames through 298, with 180 free pages at the
+last sample and GL0. Early load reached zero available physical
+pages; after genuine movement another fresh entry epoch appeared.
+No original reset cause or improvement is proved. This is not a
+refutation of the per-node cleanup itself; this starting-map
+comparison does not establish a previous set cohort to retire.
+A separate original transition test is still required. The pressure
+retirement diagnostic now links with precisely 33 added identities
+(3 public symbols, 30 private), all prior identities, 198 constructors,
+original imports and 2 MiB primary stack preserved. No native policy
+acknowledgment or memory-saving claim until that isolated run.

@@ -4,6 +4,13 @@
 #include "xbox_source_texture_cache.h"
 #include "xbox_pbgl_display.h"
 #include <stddef.h>
+#if defined(DUKEMP_XBOX_SOURCE_CACHE_MATH_O2)
+#if !defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
+#error Optimized source cache math requires the existing small-storage ABI.
+#endif
+typedef char cache_fast_caller_abi[(sizeof(port_xbox_cache_item)==64&&offsetof(port_xbox_cache_item,storage)==40&&sizeof(port_xbox_cache_totals)==832&&offsetof(port_xbox_cache_totals,storage_account)==592&&offsetof(port_xbox_cache_totals,cold_releasable)==824)?1:-1];
+extern "C" bool duke_xbox_source_cache_add_optimized(port_xbox_cache_totals &,const port_xbox_cache_item &);
+#endif
 extern "C" uint32_t duke_pbgl_owner_physical(unsigned id);
 #if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
 extern "C" uint32_t duke_pbgl_owner_storage(unsigned id,uint32_t out[6]);
@@ -83,7 +90,11 @@ static uint32_t sample_source_cache(source_cache_receipt_t &r,port_xbox_cache_to
 #if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
             const port_xbox_storage_info info={storage[0],storage[1],storage[2],storage[3],storage[4],storage[5]};z.storage=info;
 #endif
+#if defined(DUKEMP_XBOX_SOURCE_CACHE_MATH_O2)
+            if(!duke_xbox_source_cache_add_optimized(t,z))return 7;
+#else
             if(!port_xbox_cache_add(t,z))return 7;
+#endif
 #if defined(DUKEMP_XBOX_SOURCE_DRAW_MEASURE)
             if(r.draw_valid&&z.refs&&port_xbox_cache_retained(z)){
                 int draw=duke_xbox_draw_marked(z.id,(uint32_t)i->index,&m);

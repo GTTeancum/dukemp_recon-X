@@ -95,3 +95,7 @@ static void ssc_sample() {
     for(unsigned j=0;j<sizeof(r)-7u*sizeof(uint32_t);++j)dst[j]=src[j];
     __atomic_store_n(&duke_xbox_source_sound_cache_receipt.sequence,++ssc_seq,__ATOMIC_RELEASE);
 }
+
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM
+#include "xbox_source_sound_reclaim.inc"
+#endif

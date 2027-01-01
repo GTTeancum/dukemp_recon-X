@@ -1,0 +1,19 @@
+{
+  "changes": [
+    {
+      "why": "Optional collection after ordinary unused animation-set release; retain original first flush and reference semantics; requires corrected per-node flush. Default OFF.",
+      "edits": [
+        [
+          "src/duke_base/game_process.cpp",
+          "\t\tgame_module->get_ai_server(0)->unload_anim_sets(false);",
+          "\t\tgame_module->get_ai_server(0)->unload_anim_sets(false);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_POST_SET_GC)\n\t\tskmod_flush_models();\n#endif"
+        ],
+        [
+          "src/duke_base/classes/end_part_e.cpp",
+          "\tgame_module->get_ai_server(0)->unload_anim_sets(false);",
+          "\tgame_module->get_ai_server(0)->unload_anim_sets(false);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_POST_SET_GC)\n\tskmod_flush_models();\n#endif"
+        ]
+      ]
+    }
+  ]
+}
