@@ -489,3 +489,58 @@ and pistol106. No new checkpoint or A02 exit claimed. Original Escape
 1148–1153 completed genuine thumbnail callback; original Quit1156 and
 module shutdown1165–1170, actual checked close3471/3471 free4355, expected
 new stage7 entry and runner exit0. Original private master unchanged.
+
+## 2027-01-01 06:45–06:56 ET current ordinary baseline A01→A02
+
+The previous scalar candidate was not enabled: this is the exact
+current stock480 normal baseline, independently copied genuine
+GraffitiRoof master. Original cold Load My Game/Play source ACK745,
+actual completed frame1961 with HP52, pistol107, Nuke1. Real Right
+moved to lower billboard ledge f1990. First crouched shot hit metal
+rather than the barrel, pistol106, HP52. Fresh Left retreat f2175,
+Right4/Space2/Right4 completed-frame sequence reached original far
+side of AC f2296, HP52. Two actual crouched shots destroyed the
+barrels, revealed health, and damaged the lower enemy; f2350 HP22,
+pistol104. A short paired Right/Alt approach genuinely collected the
+health and ammo and removed the lower enemy from the path, f2394
++100 HP / 10 AMMO, HP128/pistol113. Normal grounded F5 f2459
+PROGRESS SAVED and source756–761 original map/sky/thumbnail.
+
+Original Ctrl+Up and genuine Up mantle reached the crate f2595,
+HP100, original DOUBLE JUMP instruction and F5 f2606 with source
+762–767. Paired Ctrl/Right/double-jump sequence reached original
+next-building ladder f2671 PRESS UP ARROW TO CLIMB. Six ordinary
+Up1500 pulses with waits climbed and mantled f2753 onto the balcony,
+HP100; original F5 f2787/source769–774. Actual Right collected
+10 PIPEBOMBS at f2806 and original Z control hint. Second genuine
+double-jump and Up mantle reached standing on high AC f2857,
+original F5 f2901/source775–780.
+
+Real right traversal reached stair enemy f3066. Player damage brought
+HP50 f3115 then HP10 f3157. Ordinary Z release/detonation with actual
+pipebomb projectile and explosion source781–786 produced f3197
+enemy defeat, +7 HP (HP17), pipebomb10→9, and original F5 f3244/source
+787–792. Genuine right movement picked up 10 AMMO at f3258
+(pistol123), then box landing f3316 and +10 health f3331 HP27.
+A second ordinary pipebomb used at lower doorway area (pipebomb8),
+but no second-enemy defeat claim. Real right movement reached original
+loading f3434 and source884–898 genuine A02 connection, spawn,
+ACK892, avatar/camera; HUD source908, sky/stats through920.
+Actual f3451 controllable A02 original scene with HP27/pistol123/
+pipebomb8/Nuke1 and natural PROGRESS SAVED. Distinct paired Right
+then submitted3507 showed new settled position, same HUD. Ordinary
+F5 source922–928 saved A02, sky, stats and real thumbnail;
+f3568 PROGRESS SAVED. This proves an ordinary current-build A01→A02
+transition and genuine new controlled position, not first part
+completion or formal ordered campaign validator acceptance. Next
+positive gate is actual A02 room switch, yellow key, captive/defuse
+and lock, none yet claimed on this run. Private images/disk remain
+outside Git.
+
+Actual original Escape returned menu via thumbnail source929–934;
+visible Quit confirmation and Yes produced source937 quit, 941–943
+A02/stats/sky save. Actual closed display status5/3646 returned
+of3646, 3,967 free pages, and runner normal exit0. The new private
+A02-entry master is a byte-verified copy of the stopped guest disk,
+not the prior GraffitiRoof master; both remain intact. Independent
+file metadata/cold restore on the new master remains pending.
