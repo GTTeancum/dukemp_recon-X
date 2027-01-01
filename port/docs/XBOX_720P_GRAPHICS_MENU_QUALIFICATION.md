@@ -67,10 +67,21 @@ profile attract demo, not completed controllable first-level gameplay.
 
 Last completed native display 8743/8743 at 1280×720 (GL error 0) had 120
 physical pages free. Valid census f8738 free719, CRT footprint
-21,622,784 bytes; f8742 free319, CRT footprint 25,702,400 (arena + mapped
+21,622,784 bytes; f8742 free319, CRT footprint 24,526,848 (arena + mapped
 regions), used 20,437,752. Later resource 571 attempted/570 completed,
 texture 109 mip 1, 64×64, free279, no returned resource result. A genuine
 unexpected source entry restarted the guest; runner stopped with no
 persisted explicit abort, so the cause is not established. No first-map
 completed image/control or sustained 30 FPS is claimed. Source ownership
 and measured memory budget remain the next priorities.
+
+The CRT footprint increased 2,904,064 bytes while used fell 798,944
+and free increased 3,703,008; top was only 32,368 bytes. This suggests
+retained interior free chunks rather than active allocation growth. It
+does not establish a safe trim policy. Independent transition owner
+receipts show game/asset factory live storage falling 309,240 bytes and
+Granny live storage falling 485,608 bytes; normal old-world retirement is
+real. The GPU mode restart also reconciles old display 938 pages + 133
+named texture pages + one residual against 1072 reclaimed pages; the
+new 720p display uses the expected 2922 pages. No material old-display
+leak is demonstrated.
