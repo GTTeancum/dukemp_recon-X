@@ -379,3 +379,11 @@ the existing lightmap owner committed only8192 bytes. These are observed
 samples, not a universal memory bound. Retain the ordinary build;
 previously qualified stage-owner trim is reserved for a demonstrated
 matching shortage. No new quality reduction or source-state shortcut.
+
+The latest subsequent antenna exterior My Game file independently passed
+two identical native 132-byte terminal receipts: seq2/status1/stage0,
+266 hash checks, actual 3,405,109 bytes in 833 reads including exact EOF,
+stable metadata, actual close and owned-volume cleanup. The verified
+generated HDD is retained privately outside the VM; earlier independently
+verified saves remain separately preserved. Cold resume of this latest
+slot is a new separate test.
