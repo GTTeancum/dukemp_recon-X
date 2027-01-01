@@ -1996,3 +1996,46 @@ prior Third/control same retained source. Private native
 diagnostic linked exact original entry/198 ctor/89 imports,
 pending native run after byteplane. Cumulative successful
 model load observations are not live ownership or savings.
+
+Actual byte-plane diagnostic completed genuine original F9/Y
+restore source766, subsequent actual presents and movement,
+ordinary source quit/disconnect/save. Last first-epoch sampled
+receipt still valid while retirement underway (1022/10901
+retired, remaining9879); the final zero-live sample was missed
+before ordinary restart. Thus no terminal byte-plane or Granny
+zero claim for this particular run. Runner exited0 after
+ordinary restart; prior separate binding-release trial had
+actual zero endpoint.
+
+Actual E03 fixed-model native diagnostic now reached original
+avatar/camera/HUD/stats and completed presents. At the initial
+settled source sample both observers were valid, 68 successful
+original model loads, fixed 897 typed owners requested947,956
+usable954,860 (rounding6,904), points/normals/colors each285,124,
+mesh weights63,400, per-bone zero, copies36,088. Growing
+separate cumulative usable731,948, upper slack363,236
+(capacity plus allocator; not known live or freeable).
+No multi-MiB opportunity established from these source cohorts.
+Existing complete PBGL texture census sampled via actual
+named owner: physical1,253,376/payload1,180,600,
+metadata18,944, invalid0; sample_event136 vs event140, so
+snapshot is earlier than latest counters, not a synchronized
+current total or additive to CRT. Further actual settled
+samples and normal lifecycle pending.
+
+Optional original controller-owned skeleton bone-array
+observation (default OFF) separately qualified. Source only
+after exact original completed list Add ownership transfer
+and Remove, before original ordinary controller destructor
+member teardown; no traversal or retained pointer table.
+Measures existing bone array Count×300 lower bound and actual
+usable, upper slack combines capacity+allocator, no payload
+or object mutation. Destructor-entry cohort is pending real
+member teardown, not an actual free claim. Root actual pinned
+raw target OFF/explicit0 exact original 23,041-byte canonical
+owner, ON27,656, only receipt/imports and existing inline
+owner helpers. Host O0/O2/Os each OFF1,642/ON34,000 checks,
+64 synthetic controller scopes, 504 actual synthetic skeleton
+owners, 252 ordinary Removes and252 ordinary member teardown,
+all504 destructors run, conservation and756 actual size
+queries ON/0 OFF. No native cohort or saving yet.
