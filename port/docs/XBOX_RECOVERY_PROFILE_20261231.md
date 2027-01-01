@@ -148,3 +148,30 @@ independent original named-file metadata and subsequent normal load.
 The earlier high-roof/catwalk save was lost with the workspace reset.
 Analog audio selection is genuine; physical output audibility and full
 campaign completion remain unverified.
+
+### Independent actual save verification
+
+The published single-path detached save metadata diagnostic, on an exact
+disposable copy of the quiescent test HDD, independently returned two
+identical terminal132-byte PASS receipts: seq2/status1/stage0/WinError0,
+266 hash self-checks, actual 3,372,077 bytes in 825 reads including EOF,
+same-handle unchanged metadata, actual close and owned E mount cleanup.
+This proves the visible My Game slot was written to the original named
+file. A private checkpoint archive outside the temporary VM retains a
+hash-verified copy of that generated test HDD. No game media or test HDD
+is in Git. Strict original quit/stage9 and matched cold-resume control
+remain separate open tests.
+
+### Separate reduced-primary-stack trial
+
+After the second attract demo lightmap allocation failure, the existing
+previously qualified 1536 KiB stack diagnostic was selected for a new
+separately labeled link, not made the production default. Only actual
+xbox_main.obj changed (18,259 to 18,273 bytes); the other 34 local
+platform/SDK replacement objects were byte-equal. The same core archives
+and SDK dependencies were reused. Actual PE reserve/commit changed
+2,097,152/4,096 to 1,572,864/4,096; every one of the other 26 original
+disc files is byte-equal and only the XBE differs. Candidate SHA256
+`0f54553ee555077dd5f34ba7bab2c3776e1a0301e0f481bf1ebda1bd6726f740`.
+Native cold boot and original named save restoration are the next tests;
+no universal stack margin or corrected gameplay claim yet.
