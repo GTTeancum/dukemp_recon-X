@@ -139,8 +139,50 @@ int main(){
 '''
 q=(r/'src/granny/quaternion.cpp').read_text()
 fixture=pre+q+'\nnamespace old {\n'+cl+methods(old)+'\n}\n#define DUKEMP_XBOX 1\n#define DUKEMP_XBOX_GRANNY_SPLINE_COMPACT_ENDPOINTS 1\nnamespace compact {\n'+cl+methods(new)+'\n}\n'+h
+# Optional second stage: logical rotation rows, independently verify the
+# source sign-correction count and retained prefix equality.
+if '--rotations' in sys.argv:
+    rot=new
+    for f,a,b in json.loads((r/'port/xbox_granny_spline_compact_rotations_overlay.json').read_text())['changes'][0]['edits']:
+        assert f=='src/granny/bspline_motion.cpp' and rot.count(a)==1
+        rot=rot.replace(a,b)
+    assert hashlib.sha256(rot.encode()).hexdigest()=='ce9c1f78f7cca2fcd2c21313eb981c837a4dd066cd0b3991a799044119e0c6b3'
+    def counted_methods(s,is_old):
+        text=methods(s)
+        a='\t\t\tNegate(&Rotations[Index]);\n'
+        assert text.count(a)==1
+        added='\t\t\tif (Index>=12 && Index<Rotations.GetCount()-8) ++logical_negations;\n' if is_old else '\t\t\t++logical_negations;\n'
+        return 'static uint64_t logical_negations;\n'+text.replace(a,a+added)
+    def one(a,b):
+        global h
+        assert h.count(a)==1,a
+        h=h.replace(a,b)
+    one('if(width==4&&d==3)v=1.0f+v*0.125f;',"""if(width==4) {
+   // Four near-half-turn orientations, with dominant X/Y alternating so
+   // matrix-to-quaternion canonicalization can cross the hemisphere.
+   const float r[4][4]={{0.75f,-0.625f,0.0625f,0.03125f},{0.625f,-0.75f,-0.0625f,0.03125f},
+       {-0.75f,0.625f,0.03125f,-0.0625f},{-0.625f,0.75f,-0.03125f,-0.0625f}};
+   v=r[j%4][d];
+  }""")
+    one('if(d==0&&(j%3==0))','if(width!=4&&d==0&&(j%3==0))')
+    one('owner(a.Positions,b.Positions,3,false);owner(a.Rotations,b.Rotations,4,true);owner(a.Scales,b.Scales,9,false);',"""owner(a.Positions,b.Positions,3,false);
+ if(!a.Rotations.GetCount()){ck(!b.Rotations.GetCount()&&!a.Rotations.Begin()&&!b.Rotations.Begin());}
+ else{
+  const unsigned n=a.Rotations.GetCount()/4-5;ck(b.Rotations.GetCount()==n*4);
+  // Every original prefix record equals the first logical owner exactly;
+  // the two suffix records are intentionally not observed by Sample.
+  for(unsigned j=0;j<n+3;++j)for(unsigned d=0;d<4;++d)
+   eq(a.Rotations[j*4+d],b.Rotations[(j<3?0:j-3)*4+d]);
+ }
+ owner(a.Scales,b.Scales,9,false);""")
+    one('counts[a.RotationKnots],4,true,s','counts[a.RotationKnots],4,false,s')
+    one('a.Rotations,b.Rotations,4,dr,times[t],true','a.Rotations,b.Rotations,4,dr,times[t],false')
+    one('if(counts[a.PositionKnots])want+=15;if(counts[a.ScaleKnots])want+=45;','if(counts[a.PositionKnots])want+=15;if(counts[a.RotationKnots])want+=20;if(counts[a.ScaleKnots])want+=45;')
+    a='ck(cases==2048&&basis==6144&&components==16*samples&&old_words>=new_words);'
+    one(a,a+'\n ck(old::logical_negations==compact::logical_negations&&old::logical_negations>0);\n printf("Exact original logical rotation sign flips %llu\\n",(unsigned long long)old::logical_negations);')
+    fixture=pre+q+'\nnamespace old {\n'+cl+counted_methods(old,True)+'\n}\n#define DUKEMP_XBOX 1\n#define DUKEMP_XBOX_GRANNY_SPLINE_COMPACT_ENDPOINTS 1\n#define DUKEMP_XBOX_GRANNY_SPLINE_COMPACT_ROTATIONS 1\nnamespace compact {\n'+cl+counted_methods(rot,False)+'\n}\n'+h
 with tempfile.TemporaryDirectory() as d:
     d=pathlib.Path(d);src=d/'fixture.cpp';src.write_text(fixture)
     for opt in ('-O0','-O2','-Os'):
-        out=d/'fixture';subprocess.run([sys.argv[1] if len(sys.argv)>1 else 'clang++',opt,'-std=gnu++98','-fno-fast-math','-ffp-contract=off','-fno-strict-aliasing','-fwrapv','-I'+str(r/'src'),str(src),'-o',str(out)],check=True)
+        out=d/'fixture';subprocess.run([next((v for v in sys.argv[1:] if not v.startswith('--')),'clang++'),opt,'-std=gnu++98','-fno-fast-math','-ffp-contract=off','-fno-strict-aliasing','-fwrapv','-I'+str(r/'src'),str(src),'-o',str(out)],check=True)
         subprocess.run([str(out)],check=True)

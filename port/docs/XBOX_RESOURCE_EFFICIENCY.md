@@ -838,3 +838,78 @@ numbers are independent samples and not all physical delta exclusively
 Granny. User 50 MiB goal still unmet (requires 3,584 free pages).
 Genuine original menu/teardown and a fresh matched baseline repeat
 remain to qualify before promoting beyond explicit optional profile.
+
+### Matched compact-stage1 comparison and separate rotation stage
+
+Stage1 first epoch completed genuine Right movement, Escape, original
+Quit637/disconnect640 and source save641/642, display close728 then
+expected fresh entry (not an unexpected reset). Actual completed frame
+floor620 available pages (2.42 MiB), last normal frame723 free830/GL0,
+close728 free2606; no encoded pressure retirement activated in this run.
+Actual settled Granny12,114,620 usable vs original same110,701 blocks
+14,997,292; last pre-reset Granny11,553,828 usable at first teardown
+sample, no final zero or persistent-leak assertion.
+
+Fresh exact OFF original comparison used same original source-pressure
+profile plus **only the same existing Granny heap observer**. At early
+actual same110,695 live blocks baseline14,995,892 vs compact12,113,220
+=2,882,672 fewer usable bytes. f15 actual physical490 vs compact1148,
+f23 87 vs780, f143204 vs772 (568 pages/2.219MiB more in compact).
+f143 baseline actual CRT footprint34,611,200 vs31,817,728
+(2,793,472 bytes lower). At settled f143–164 original heap14,998,108
+vs compact12,114,620, same110,701 counts. Earlier source-pressure ON
+original actual encoded cleanup is active; compact initial pressure
+did not activate. These are real measured same-map samples, different
+allocation histories/motion windows, not atomic exclusive physical
+attribution or full campaign parity. Memory target not met.
+
+Independent optional second-stage `DUKEMP_XBOX_GRANNY_SPLINE_COMPACT_ROTATIONS`
+requires previous compact endpoint option, defaults OFF. It stores
+N logical quaternion rows instead of N+5; original ChangeBasis
+forward sign-continuity loop and evaluator formulas unchanged, uses
+same exact boundary value projection. Original suffix rows are never
+sampled, first three duplicates and first logical row have exact same
+basis transform/sign continuity in tested finite source shapes.
+Root original evaluator/basis numeric fixture extended with near-half-
+turn alternating signed orientations: at each O0/O2/Os 22,959,618
+checks,2048 cases,311,808 original Sample calls,4,988,928 bit-identical
+output components,13,830,144 exact compared spans,6144 original
+ChangeBasis calls, **5,696 exact matched actual source logical rotation
+sign corrections**. This is synthetic valid finite numeric parity,
+not malformed-input or full motion-parser testing. Target actual
+configured OFF/explicit0 exact stage1 26054 normalized bb224fa3...;
+ON24878 25ce70a162fa8a4f3170f111a8453266c760f2ab4a261354d0fb098b2fdec274;
+original fully OFF raw28990 exact. Only original Granny014 differs
+from stage1 archive, all map32,300 identities (including prior private
+helpers), ordered original198 ctors, import identity/stack preserved.
+Stage2 separate XBE649b54f222a10260c0398e36ed69a0575bc4ef6533413ca6995c2be84c2f9e91,
+ISO512b236bc11789be70c3edc4a529a6bf1a1278a41af523cebf975c2bf7a4fedf.
+Predicted incremental 872,080 requested B on observed full cohort,
+not physical until actual native.
+
+Separate optional `DUKEMP_XBOX_GRANNY_SPLINE_CONSTANT_MEASURE` requires
+compact stage1, stage2 optional. Passive constructor-complete cumulative
+cohort observation only, exact bitwise comparisons of already-owned
+logical position/rotation/scale records, no pointer or value output.
+Report actual per-channel allocations/rows/requested/usable, empty,
+single, bitwise-constant arrays with >1 key, requested one-record
+reduction beyond compact logical storage. Signed zero differences
+are not treated equal. No storage or basis changes in this observer;
+if any destructor has begun the cumulative totals are NOT a live
+snapshot. Root synthetic actual owned array host O0/O2/Os first stage
+602,614 checks/503,801 exact synthetic values, stage2 550,974/452,161,
+256 cohorts/768 creation-destruction pairs each. Target configured
+OFF/0 exact stage2 or stage1, stage2 ON27878 norm
+84dd4788e81b264869b9e7d3eb3189572fccc356609617c636ae31cde0eb8d36;
+stage1 ON29070 4aa71113eca22a0d15d0e89d9eda8aaaff400e0d6631e79db7c544564f97b274.
+Only original Granny014 archive owner changes. Native combined stage2+
+constant measurement next; no constant channel storage candidate yet.
+
+Combined stage2+constant passive measurement candidate exact link:
+32,300→32,305 map identities (two public including exact const array
+accessor COMDAT, three private helpers), same original constructor
+order/imports/stack, only original Granny014 archive member different
+from stage2. Private XBE926314965e26db9ef1fdc4d02baaf8106f678208f21b2dd46faca4120500188e
+ISO04ec805ab26c2e086a47f3f71f54e8f236cdce56398f962936c15b6330a8bcd9.
+No constant-channel content is output or new source data stored by
+observer. Candidate native comparison pending.
