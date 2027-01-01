@@ -375,3 +375,14 @@ free81, footprint35,098,624. The ~78-page difference is consistent
 with a roughly315 KB lower measured footprint but not a controlled
 causal proof across independently scheduled runs. The 50 MiB target
 remains far away, and later movement/teardown regression pending.
+
+Later 128 KiB threshold original-map trial reached native completed
+f367, 60 physical pages, GL0, valid current CRT footprint34,455,552;
+source75/75 acknowledged1,542,102 logical encoded bytes. After paired
+real Right motion a fresh entry appeared without original Quit, reset
+cause unproved. First epoch had a completed display sample with zero
+free pages. This does not qualify the threshold for production or
+show the target met; keep default prior allocator policy. No changes
+to original fixed pool or content. The retained Granny owner observation
+is now separately linked on the source-pressure profile that previously
+completed ordinary Quit, with only four expected numeric identities.
