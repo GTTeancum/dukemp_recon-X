@@ -147,6 +147,21 @@ if grep -qx 'DUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM:BOOL=ON' "$B/CMakeCache.txt"
     cp "$R/platform/xbox_audio_source_reclaim.inc" "$O/src/"
     source_sound_cache_flag="$source_sound_cache_flag -DDUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM=1"
 fi
+idle_cache_pressure_flag=""
+if [[ -n "${DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE:-}" ]]; then
+    [[ "$DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE" == 1 ]] || { echo "invalid idle decoded-cache pressure candidate" >&2; exit 2; }
+    grep -qx 'DUKEMP_XBOX_SOURCE_SOUND_CACHE_RECLAIM:BOOL=ON' "$B/CMakeCache.txt"
+    python3 -I "$R/tools/prepare_xbox_audio_idle_cache_pressure.py" "$O/src/sdl_sound.cpp" "$O/src/sdl_sound_idle_pressure.cpp"
+    mv "$O/src/sdl_sound_idle_pressure.cpp" "$O/src/sdl_sound.cpp"
+    cp "$R/platform/xbox_audio_idle_cache_pressure.inc" "$O/src/"
+    idle_cache_pressure_flag="-DDUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE=1"
+fi
+texture_meta_flag=""
+if [[ -n "${DUKEMP_XBOX_GL1_TEXTURE_META:-}" ]]; then
+    [[ "$DUKEMP_XBOX_GL1_TEXTURE_META" == 1 || "$DUKEMP_XBOX_GL1_TEXTURE_META" == 2 ]] || { echo "texture metadata mode must be 1 (shadow) or 2 (direct)" >&2; exit 2; }
+    cp "$R/platform/xbox_gl1_texture_meta_lookup.inc" "$O/src/"
+    texture_meta_flag="-DDUKEMP_XBOX_GL1_TEXTURE_META=$DUKEMP_XBOX_GL1_TEXTURE_META"
+fi
 sources+=("$O/src/xbox_sdl_audio_trace.c")
 cp "$R/platform/"{port.h,xbox_files.h,xbox_fd.h,xbox_memory.h,xbox_system.h,xbox_paths.h,xbox_pbgl_display.h,xbox_pbgl_compat.h,xbox_gamepad.h,xbox_sdl2_audio.h,xbox_audio_receipt.h,xbox_runtime_receipts.h,xbox_gl1_resource_receipt.h,xbox_gl1_pixel_math.h} "$O/src/"
 if [[ -n "${DUKEMP_XBOX_DIAGNOSTIC_MAP:-}" ]]; then
@@ -363,7 +378,7 @@ XBE_TITLE = Duke\\ Nukem\\ Manhattan\\ Project
 SRCS = ${sources[*]}
 NXDK_SDL = y
 $hid_make
-CXXFLAGS += $source_sound_cache_flag $map_flag $hid_flag $audio_trace_flag $pbkit_flag $allocator_threshold_flag $memory_census_flag $stage_pressure_flag $stage_uv_flag $index_range_flag $small_conversion_flag $color_cardinality_flag $dxt_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
+CXXFLAGS += $source_sound_cache_flag $texture_meta_flag $idle_cache_pressure_flag $map_flag $hid_flag $audio_trace_flag $pbkit_flag $allocator_threshold_flag $memory_census_flag $stage_pressure_flag $stage_uv_flag $index_range_flag $small_conversion_flag $color_cardinality_flag $dxt_flag $heap_trim_flag $shared_stage_flag -std=c++17 -O2 -Wall -Wextra -Wno-logical-op-parentheses -DDUKEMP_XBOX=1 -DDUKEMP_XBOX_HOLD_SCREEN=1 -fms-extensions -fno-addrsig -fno-exceptions -fno-rtti -fno-threadsafe-statics
 CFLAGS += -std=gnu11 -O2 -fno-addrsig
 $sdk_audio_trace_rule
 CXXFLAGS += -I$R/platform -I$R/engine -isystem $XIPH_DEPS/libogg-1.1.3/include -isystem $XIPH_DEPS/libvorbis-1.2.0/include

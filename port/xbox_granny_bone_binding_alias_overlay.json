@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional exact identity reuse of original pure name lookup; preserve separate skeleton searches and all original matrix operations.",
+      "edits": [
+        [
+          "src/granny/bone_binding.cpp",
+          "\t\tbone *ToBone = FindBone(To, Names[Index]);\n\t\tbone *ObjectBone = FindBone(Object, Names[Index]);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_BONE_BINDING_ALIAS)\n\t\tbone *ToBone = (&To == &From) ? FromBone : FindBone(To, Names[Index]);\n\t\tbone *ObjectBone = (&Object == &From) ? FromBone : ((&Object == &To) ? ToBone : FindBone(Object, Names[Index]));\n#else\n\t\tbone *ToBone = FindBone(To, Names[Index]);\n\t\tbone *ObjectBone = FindBone(Object, Names[Index]);\n#endif"
+        ]
+      ]
+    }
+  ]
+}

@@ -213,3 +213,72 @@ retirement diagnostic now links with precisely 33 added identities
 (3 public symbols, 30 private), all prior identities, 198 constructors,
 original imports and 2 MiB primary stack preserved. No native policy
 acknowledgment or memory-saving claim until that isolated run.
+
+## Actual source pressure retirement result, 00:37 ET
+
+Isolated E03 original-map diagnostic (same asset quality, original
+source startup). All 112 nonzero first-epoch pressure receipts passed
+ticket and logical arithmetic invariants. 77 actual original source
+free callbacks and 77 actual worker acknowledgments retired 1,627,765
+encoded bytes; no pending ticket or policy disable, strict eligible
+pool exhausted. Normal source still referenced and excluded owners
+were protected (latest gameplay source census 92 owners, 3,517,399
+encoded bytes; referenced 83/3,209,827 bytes; nine excluded/307,572;
+strict zero). The earlier source observation was 164 owners/
+4,991,796 bytes, 76 eligible/1,606,527 bytes. Encoded logical
+retirement is not equal to physical pages returned.
+
+Real keyboard movement moved from the ladder to the rescue-side wall;
+actual original Escape menu, Quit selection and Y confirmed. Original
+source logged Quit, disconnecting, saving both map states, library
+unloads and system shutdown before the expected fresh entry. First
+native epoch reached 704 completed frames, no unexpected reset before
+this deliberate exit, GL0. Later gameplay still sampled just 16 free
+4 KiB pages despite retirement; at frame 704 display had 151 free and
+separate teardown census had 2,135 free. The 50 MiB total target is
+not reached, and no causal guarantee, full rescue, campaign completion,
+or actual speaker-quality claim follows. A measured encouraging
+original-lifecycle regression, not an assertion of universally safe
+memory headroom.
+
+### Independent allocation attribution and speed work
+
+A separate original E03 diagnostic with both passive Granny binding and
+compiled-shader source-cache observers unexpectedly restarted during
+first load (last frame16, 121 available pages), reason unproved and no
+input. Second epoch reached actual HUD/playable source. Both epochs
+recorded 185 completed original binding copies with 184,412 total
+requested duplicate bytes and 12,468 maximum per-copy, no invalid
+receipts. Late shader 64 original owners, 74 allocs/10 frees, requested
+58,108/usable58,480, strict eligible7/5,300 usable; this tiny owner
+cannot meaningfully solve 14 MiB target. Prioritize actual larger
+owners instead. Separate positive host and target builds qualify
+optional guarded code, not runtime speed or memory savings.
+
+Current decoded worker cache independent measured opportunity: at an
+actual low-memory point the existing no-voice decoded cache held about
+1.5–1.6 MiB eligible backing beyond source encoded retirement. The
+separate optional idle cache pressure candidate uses the existing
+ordinary no-voice LRU and original decoded owner release; no decoder
+or file access changes. Actual positive synthetic host and pinned
+app compile passed; native trial is separate. Original source lookup
+identity reuse and compatibility metadata shadow/direct modes also
+have independently reproduced numeric host parity and exact disabled
+objects; shadow must be verified natively before direct, and actual
+speed needs matched native workload evidence.
+
+Actual isolated E03 texture metadata shadow mode reached native
+playable source and frame200/free269/GL0. Eleven valid nonzero
+receipts, latest 1,536 lookups / 1,284 exact shadow hits / 252 misses,
+1,536 original authoritative list scans, 18,220 examined nodes, no
+mismatch or overflow. Shadow mode itself still scans; no speed gain
+claimed. This justifies independent direct-mode native comparison.
+Host runner stopped for next memory trial, no clean Quit claimed.
+
+Idle decoded-cache candidate now has independently reproduced pinned
+app OFF/ON objects and strict isolated link (32,295 to 32,311 map
+identities; only 16 new numeric/worker-private symbols, original
+constructors/imports/2 MiB stack unchanged). Current trial adds that
+one app owner on the earlier source-pressure profile, in order to
+compare genuine decoded retirement against the already proven source
+encoded retirement, no changed source assets or other options.

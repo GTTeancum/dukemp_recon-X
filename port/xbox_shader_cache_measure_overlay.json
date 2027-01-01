@@ -1,0 +1,34 @@
+{
+  "changes": [
+    {
+      "why": "Optional aggregate-only compiled shader CPU allocation observation at exact original load, free and swap boundaries; no policy or shader changes.",
+      "edits": [
+        [
+          "src/p3shared/r_device.cpp",
+          "#include \"citem.h\"\n",
+          "#include \"citem.h\"\n#if defined(DUKEMP_XBOX_SHADER_CACHE_MEASURE) && DUKEMP_XBOX_SHADER_CACHE_MEASURE\n#include \"xbox_shader_cache_measure.inc\"\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\tmemset(&stats, 0, sizeof(stats));\n}\n\nvoid r_device_t::swap_clear",
+          "\tmemset(&stats, 0, sizeof(stats));\n#if defined(DUKEMP_XBOX_SHADER_CACHE_MEASURE) && DUKEMP_XBOX_SHADER_CACHE_MEASURE\n    sc_sample();\n#endif\n}\n\nvoid r_device_t::swap_clear"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\titem->unfix(1);\n}\n\nvoid r_device_t::hw_shd_free",
+          "\titem->unfix(1);\n#if defined(DUKEMP_XBOX_SHADER_CACHE_MEASURE) && DUKEMP_XBOX_SHADER_CACHE_MEASURE\n    sc_loaded(item,size);\n#endif\n}\n\nvoid r_device_t::hw_shd_free"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "void r_device_t::hw_shd_free(c_item_t *item)\n{\n",
+          "void r_device_t::hw_shd_free(c_item_t *item)\n{\n#if defined(DUKEMP_XBOX_SHADER_CACHE_MEASURE) && DUKEMP_XBOX_SHADER_CACHE_MEASURE\n    const sc_extent extent=sc_prepare_free(item);\n#endif\n"
+        ],
+        [
+          "src/p3shared/r_device.cpp",
+          "\tprocess_get(\"__rend_proc\")->unlock();\n}\n\nvoid r_device_t::reset_state",
+          "\tprocess_get(\"__rend_proc\")->unlock();\n#if defined(DUKEMP_XBOX_SHADER_CACHE_MEASURE) && DUKEMP_XBOX_SHADER_CACHE_MEASURE\n    sc_freed(extent);\n#endif\n}\n\nvoid r_device_t::reset_state"
+        ]
+      ]
+    }
+  ]
+}

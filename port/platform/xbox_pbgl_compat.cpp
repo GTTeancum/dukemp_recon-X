@@ -240,6 +240,9 @@ struct texture_t { GLuint name; GLint internal; GLsizei base_width,base_height; 
 #endif
     texture_t *next; };
 texture_t *textures;
+#if defined(DUKEMP_XBOX_GL1_TEXTURE_META) && DUKEMP_XBOX_GL1_TEXTURE_META
+#include "xbox_gl1_texture_meta_lookup.inc"
+#endif
 [[noreturn]] void hold(const char *why) {
     printf("DukeMP Xbox GL1 hold: %s\n", why);
     abort();
@@ -412,9 +415,13 @@ void stage(unsigned first, unsigned count) {
     checked("binding actual staged client arrays");
 }
 texture_t *find(GLuint id) {
+#if defined(DUKEMP_XBOX_GL1_TEXTURE_META) && DUKEMP_XBOX_GL1_TEXTURE_META
+    return meta_find(id);
+#else
     for (texture_t *t = textures; t; t = t->next)
         if (t->name == id) return t;
     return nullptr;
+#endif
 }
 texture_t *record(GLuint id) {
     if (!id) hold("source texture name zero");
@@ -432,13 +439,20 @@ texture_t *record(GLuint id) {
         *t = {id, 0, 0, 0, false, textures};
 #endif
         textures = t;
+#if defined(DUKEMP_XBOX_GL1_TEXTURE_META) && DUKEMP_XBOX_GL1_TEXTURE_META
+        meta_new(id,t);
+#endif
     }
     return t;
 }
 void forget(GLuint id) {
     texture_t **t = &textures;
     while (*t && (*t)->name != id) t = &(*t)->next;
-    if (*t) { texture_t *old = *t; *t = old->next; free(old); }
+    if (*t) { texture_t *old = *t;
+#if defined(DUKEMP_XBOX_GL1_TEXTURE_META) && DUKEMP_XBOX_GL1_TEXTURE_META
+        meta_forget(id,old);
+#endif
+        *t = old->next; free(old); }
 }
 bool power2(GLsizei x) { return x > 0 && x <= 4096 && !(x & (x - 1)); }
 struct pixels_t {
@@ -752,6 +766,9 @@ void port_xbox_gl1_release_clients() {
     glFinish();
     drop_stage_after_finish();
     while (textures) forget(textures->name);
+#if defined(DUKEMP_XBOX_GL1_TEXTURE_META) && DUKEMP_XBOX_GL1_TEXTURE_META
+    meta_close();
+#endif
 #if defined(DUKEMP_XBOX_DXT_OPACITY_MEASURE)
     opacity_invalidate();
 #endif
