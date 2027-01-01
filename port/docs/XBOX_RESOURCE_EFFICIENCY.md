@@ -2111,3 +2111,29 @@ and preserved timing calls. Bound64 freezes marker after
 actual dual720 test linked; pending sole native guest.
 A stable entered marker means last marked original source
 call did not return during observation, not the cause.
+
+Actual controller diagnostic completed original Right/Escape/
+QUIT/Y and normal restart. Valid first-epoch controller
+receipt seq742,185 original Adds and185 ordinary Removes,
+all current owner groups zero,830,860 usable both additions/
+removals; no pending closing members in that sample. Actual
+destructor entry after this was not captured before expected
+restart, so no separate dtor-entry claim. Runner exit0.
+
+Actual matched dual720 early-process diagnostic 04:27 ET:
+original source replayed exact ACK608/entity found609/
+health-script610. Actual stable valid early receipt seq2964,
+thread28, started14/completed13, active1, phase4 original
+handler, edge1 entered, priority10/id0 (original server
+registration), entered728/returned727. Last actual completed
+display14/14, resolution1280×720 pitch5120, GL0, free1345
+at that last present (not fault-time pages). Actual Granny
+alloc failure0 and usable10,399,124. This reproduces the
+previous source/present frontier while now positively locating
+the incomplete original server handler, no evidence camera
+or HUD or hardware frame entered afterward. Current bounded
+observation still running; specific nested operation and
+cause unproven. Source trace remains a numeric bounded
+diagnostic only. Next investigate original active server
+nested precache/init/destroy/physics boundaries without
+changing gameplay or skipping work.
