@@ -1,0 +1,53 @@
+# Original Graphics menu: native 720p diagnostic
+
+The original menu filters every enumerated mode through a fixed 4:3
+aspect test. The Xbox renderer already enumerates the real qualified
+1280×720 mode; it was not selectable through the original UI. Add a
+separate default-OFF `DUKEMP_XBOX_GRAPHICS_720P_MENU` option requiring
+Xbox core, dual-color 720p, D16, and true widescreen. Its sole edit admits
+an already enumerated 1280×720×32, D16, zero stencil/alpha, 60 Hz mode.
+It does not add a mode, force a mode, alter a setting, alter the original
+4:3 test, or change the original mode-list/selection/accept owners.
+
+## Exact source and host checks
+
+- Root generated overlay source SHA-256
+  `3d7ff33998ba0601c4914c6852e8d9e058e4e30f0c1b78ec41ccf444de5c5b33`.
+- Actual target disabled object and all other 316 Duke archive members
+  reproduced exactly; actual candidate changed only the Graphics TU.
+- Original add-mode, mode filtering, string matching and ID 9 cycle
+  exercised with 27 checks per O0/O2 × OFF/ON arm, all 108 passed.
+  `port/tests/xbox_graphics_720p_menu/run.py` reproduces the source checks.
+- Native link preserved 198 constructor triples and 89 imports.
+  Private test build SHA-256
+  `cc99c1858aeed6f7f8db249f694b665316c13af4516d61d37efd9e2aaa63be4c`.
+- 32-bit color is unchanged. D16 depth is the separately qualified
+  depth-only option; original 4:3 remains available.
+
+This is not release qualification. The independent native display
+fixtures do not establish full-campaign memory or sustained 30 FPS.
+A previously ordinary UI-configured Demos Off test profile is used to
+isolate the genuine mode selection; blank-profile attract behavior is
+still a distinct unresolved memory-pressure case.
+
+## Actual ordinary guest UI
+
+On the retained, genuine Demos Off preferences profile, the original
+entry loaded the original 640×480 main menu. Physical HID Down/Left/Return
+entered Graphics options. The original resolution displayed 640×480×32
+at frame 4498, then one genuine Return on resolution ID 9 selected
+1280×720×32 at completed native frame 5290. All quality controls remained
+unchanged. These are real menu results, not a mode-setting simulation.
+The first genuine Accept reopened 640×480 (source 621–625), exactly the
+original `accept()` early device-name normalization and `read_settings()`
+path; frame 5778 showed the old choice again. This is not yet 720p mode
+activation. The ordinary second selection is required to exercise the
+mode-setting branch after normalization.
+Second genuine resolution selection and Accept (frame 6043) completed
+ordinary shutdown at source serial 626 (checked display close status 5,
+6109/6109 completed presents), exact `1280x720x32` init at 627, native
+PBGL init at 628–630, and return to original main menu at 631–633.
+Actual 1280×720 pitch 5120, third real context, GL error zero, 6128
+completed presents and 3390 free physical pages were observed immediately
+after reopening. Thus ordinary UI mode activation is demonstrated, not
+just listing. No fresh 720p campaign-control or sustained FPS claim yet.

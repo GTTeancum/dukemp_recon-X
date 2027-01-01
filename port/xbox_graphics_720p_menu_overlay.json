@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional actual enumerated 720p native D16 truewide profile in original Graphics menu; no mode invented",
+      "edits": [
+        [
+          "src/duke_base/classes/ui_hdl_options_graphics_e.cpp",
+          "bool ui_hdl_options_graphics_e::is_mode_shown(r_mode_t *mode)\n{\n",
+          "bool ui_hdl_options_graphics_e::is_mode_shown(r_mode_t *mode)\n{\n#if defined(DUKEMP_XBOX_GRAPHICS_720P_MENU) && DUKEMP_XBOX_GRAPHICS_720P_MENU\n#if !defined(DUKEMP_XBOX_TRUE_WIDESCREEN) || !DUKEMP_XBOX_TRUE_WIDESCREEN || !defined(DUKEMP_XBOX_DX8_D16_DEPTH) || !DUKEMP_XBOX_DX8_D16_DEPTH || !defined(DUKEMP_XBOX_DUAL_COLOR_720P) || !DUKEMP_XBOX_DUAL_COLOR_720P\n#error \"720p Graphics menu requires the exact Xbox D16 truewide dual720 profile\"\n#endif\n    // Only admit the genuine enumerated qualified HD mode. No mode creation.\n    if(mode->x_res==1280&&mode->y_res==720&&mode->color_bits==32&&\n       mode->depth_bits==16&&mode->stencil_bits==0&&mode->alpha_bits==0&&mode->refresh==60)\n        return true;\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}
