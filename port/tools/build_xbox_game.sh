@@ -156,6 +156,10 @@ if [[ -n "${DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE:-}" ]]; then
     cp "$R/platform/xbox_audio_idle_cache_pressure.inc" "$O/src/"
     idle_cache_pressure_flag="-DDUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE=1"
 fi
+if [[ -n "${DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE_TIGHT:-}" ]]; then
+    [[ "$DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE_TIGHT" == 1 && -n "$idle_cache_pressure_flag" ]] || { echo "tight pressure band requires explicit idle pressure candidate" >&2; exit 2; }
+    idle_cache_pressure_flag="$idle_cache_pressure_flag -DDUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE_TIGHT=1"
+fi
 texture_meta_flag=""
 if [[ -n "${DUKEMP_XBOX_GL1_TEXTURE_META:-}" ]]; then
     [[ "$DUKEMP_XBOX_GL1_TEXTURE_META" == 1 || "$DUKEMP_XBOX_GL1_TEXTURE_META" == 2 ]] || { echo "texture metadata mode must be 1 (shadow) or 2 (direct)" >&2; exit 2; }

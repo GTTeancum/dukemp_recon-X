@@ -23,3 +23,14 @@ No synthetic physical-page claim. Pinned app OFF independently equals
 existing encoded source-pressure ON; ON compiles, no removed symbols,
 new receipt and private helper functions only. Native real decoded
 cache retirement and actual physical headroom still pending.
+
+The tighter separate `DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE_TIGHT=1`
+requires explicit idle pressure candidate. Only pressure thresholds
+change to 128/256 pages; absent/0 exactly reproduces the original
+512/768 object. The expanded source-derived fixture enumerates all
+16,385 valid numerical free-page values with both starting active
+states and verifies one real check per eight ordinary idle returns.
+Actual broad O0/O2 each PASS115,235; tight each PASS114,851; both
+preserve the same four original retirements and modeled logical
+bytes. Same pinned app size and symbols, OFF/0 exact. Actual tight
+A/B native memory and workload comparison pending.

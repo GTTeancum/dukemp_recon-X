@@ -282,3 +282,96 @@ constructors/imports/2 MiB stack unchanged). Current trial adds that
 one app owner on the earlier source-pressure profile, in order to
 compare genuine decoded retirement against the already proven source
 encoded retirement, no changed source assets or other options.
+
+## Broad decoded pressure trial update, 00:47 ET
+
+Actual separate first epoch with 512/768 decoded idle thresholds on top
+of the original source pressure path reached frame502, 53 free pages,
+GL0. 119/119 actual worker decoded retirements, cumulative9,622,948
+logical bytes, source 78/78 cumulative1,568,460 encoded bytes; no
+pending disable. These are cumulative release traffic, including
+ordinary reappearances in the worker cache, not simultaneous memory.
+Genuine paired Right input delivered, then genuine Escape was issued;
+an unexpected fresh entry appeared before original menu/Quit
+confirmation. No causal reset mechanism is established. Most sampled
+individual idle releases did not change immediately available pages,
+though some did (e.g. 327168B with 70→150 pages; later second epoch
+813204B with 43→242 pages). Sustained release/reappearance suggests
+possible decoder work churn and the user's processing goal warrants a
+separate tighter threshold trial. Do not promote the broad mode on the
+basis of cumulative bytes alone. Original source-only pressure profile
+previously completed deliberate Quit, but this broad idle variant did
+not establish equivalent lifecycle stability.
+
+The separate default-OFF tight candidate changes only two existing
+pressure threshold constants 512/768→128/256; exact previous app
+object when absent/0 and same map identities 32,311 with tight ON.
+Expanded host broad/tight gate matrix passes 115,235/114,851 checks
+respectively at both O0/O2 with ASan/UBSan; actual tight run separately
+in progress. No decoder, data, source reference, signal or other owner
+change.
+
+Additional Granny texture Third and control/sequence counts are passive
+source observations at real successful lifecycle boundaries only. They
+may quantify retained metadata and residual controlled handles; no
+reclamation or source-state mutation. Texture Third minimum requested
+metadata size132 bytes per expired record excludes strings; controlled
+wrapper/affector minimum base204 bytes plus 68 per bound track, excluding
+shared referenced data. No count-based estimate is a physical allocation
+claim. Separate actual native observations are next.
+
+Early real tight-band native E03 comparison: actual idle worker9/9
+acknowledged 1,686,296 cumulative decoded bytes, largest selected
+813,204 with original kept1,261,700→448,496 and actual free181→380
+pages; next genuine sample deactivated at target380. No further idle
+retirement observed through completed frame216 (still >128 free).
+At f143 actual census409 free vs broad idle345 and source-only81,
+CRT footprint33,759,232, used31,530,136/internal free2,229,096;
+scene samples are not synchronized identical allocation histories.
+Source encoded pressure independently later acknowledged72/72 logical
+1,338,653B. This is evidence of actual deactivation and reduced early
+churn, not yet proof of overall speed or steady memory parity.
+
+Additional independent current source-profile link: the existing already
+published public 128 KiB allocator mapping threshold opt-in, applied once
+at native entry, exact OFF/ON compiler proof and single main-owner link
+with 2 added receipt/literal identities (all other map identities,
+constructors and original source 16 MiB pool unchanged). Old different
+normal demo trial failed under pressure; this isolated E03 retry is a
+comparison of allocator fragmentation with the earlier source-pressure
+profile, not a production recommendation. Native trial pending.
+
+Tight decoded A/B final first epoch: original source/game HUD and paired
+Right movement, 543 completed frames and 81 available physical pages
+at last display, GL0. 40/40 actual idle decoded retirements cumulative
+4,967,090 logical bytes, source75/75 encoded1,457,493. The resumed
+low-pressure phase reactivated the idle candidate from earlier
+threshold deactivation. Broad first epoch 119/119 cumulative9,622,948
+by frame502, though movement/timing histories differ. After genuine
+Escape request the tight run also unexpectedly started a new epoch
+before original Quit confirmation (source-only previously succeeded).
+Thus neither decoded policy is ready for production; tighter mode
+reduces observed cumulative retirement traffic, but no causal speed,
+reset fix or target-memory claim.
+
+Two further pure CPU candidates have measured source-derived parity:
+the exact unloaded id0 cache path (65,741 checks each O0/O2 across both
+storage ABIs) for a real observed 1,859 unloaded/2,099 matching items;
+and original B-spline pure evaluator extraction into separately optimized
+unit (414,721 checks/27,648 positive cases/147,456 bit-identical outputs
+at O0/O2/Os, no FP contraction/fast-math). Current target OFF is exact,
+ON only expected source owner(s), strict native links keep original
+constructor and import identity. Actual native timing and regression
+remain required. These are processing candidates, not 14 MiB memory
+solutions.
+
+128 KiB allocator trial actual entry accepted threshold (result1),
+footprint65,536 unchanged, actual available14,449 unchanged at that
+call. Current isolated E03 actual valid census f23 free75, footprint
+35,004,416; f143 free159, footprint34,783,232 (arena31,129,528 + mapped
+3,653,704), used31,512,088/free3,271,144; f218 free127, footprint
+34,914,304, free3,398,056. At f143 source-only pressure comparison
+free81, footprint35,098,624. The ~78-page difference is consistent
+with a roughly315 KB lower measured footprint but not a controlled
+causal proof across independently scheduled runs. The 50 MiB target
+remains far away, and later movement/teardown regression pending.

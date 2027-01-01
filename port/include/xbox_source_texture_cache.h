@@ -22,6 +22,15 @@ struct port_xbox_cache_totals {
     uint32_t cold_releasable,cold_releasable_physical;
 #endif
 };
+#if defined(DUKEMP_XBOX_SOURCE_CACHE_FAST_UNLOADED) && DUKEMP_XBOX_SOURCE_CACHE_FAST_UNLOADED
+// Exactly the existing unloaded-item numeric branch. The caller already
+// proved the real source slot/owner, zero id and zero backing/storage;
+// no callback, GL query or state mutation is added.
+inline __attribute__((always_inline)) bool port_xbox_cache_add_unloaded(port_xbox_cache_totals &t,uint32_t flags) {
+    if(!(flags&0x40u)||(flags&0x104u))return false;
+    ++t.items;++t.unloaded;return true;
+}
+#endif
 inline bool port_xbox_cache_seen(const port_xbox_cache_totals &t,uint32_t id) {
     return id>0&&id<4096&&(t.seen[id>>5]&(1u<<(id&31)))!=0;
 }

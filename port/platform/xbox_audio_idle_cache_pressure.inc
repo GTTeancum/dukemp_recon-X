@@ -12,6 +12,16 @@ extern "C" {alignas(16) volatile idle_cache_pressure_t duke_xbox_idle_cache_pres
 static uint32_t icp_seq,icp_calls,icp_samples,icp_attempts,icp_completed,icp_pause;
 static uint64_t icp_retired;
 static bool icp_active,icp_disabled;
+// Separate tighter pressure-band A/B. Absent or zero retains the qualified
+// 512/768 policy exactly; original begin() and eligibility are unchanged.
+#if defined(DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE_TIGHT) && DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE_TIGHT
+#if DUKEMP_XBOX_AUDIO_IDLE_CACHE_PRESSURE_TIGHT != 1
+#error "invalid decoded idle pressure band candidate"
+#endif
+static constexpr uint32_t icp_enter_pages=128u,icp_leave_pages=256u;
+#else
+static constexpr uint32_t icp_enter_pages=512u,icp_leave_pages=768u;
+#endif
 struct idle_cache_choice {
     port_sound_t *sound;const void *file;short *data;
     int encoded_size,kept_before;
@@ -50,11 +60,11 @@ static __attribute__((noinline)) idle_cache_choice icp_choose() {
     port_xbox_memory_t m;
     if(!icp_pages(m)){icp_fail(c,1u);return c;}
     c.total_pages=m.total_pages;c.free_before=m.available_pages;c.kept_before=kept;
-    if(m.available_pages>=768u){
+    if(m.available_pages>=icp_leave_pages){
         if(icp_active){icp_active=false;icp_publish(c,1u,2u,m.available_pages);}
         return c;
     }
-    if(!icp_active&&m.available_pages>=512u)return c;
+    if(!icp_active&&m.available_pages>=icp_enter_pages)return c;
     icp_active=true;
     if(kept<0){icp_fail(c,3u,m.available_pages);return idle_cache_choice{};}
     unsigned walked=0;port_sound_t *oldest=0;

@@ -1,0 +1,19 @@
+{
+  "changes": [
+    {
+      "why": "Optional separate exact original pure B-spline evaluator owner, leaving original state/constructor and Sample unchanged.",
+      "edits": [
+        [
+          "src/granny/bspline_motion.cpp",
+          "// The weights of the four values of a cubic piece.",
+          "#if !defined(DUKEMP_XBOX) || !defined(DUKEMP_XBOX_GRANNY_BSPLINE_EVAL_O2)\n// The weights of the four values of a cubic piece."
+        ],
+        [
+          "src/granny/bspline_motion.cpp",
+          "inline void Negate(real32 *Rotation)",
+          "#endif\n\ninline void Negate(real32 *Rotation)"
+        ]
+      ]
+    }
+  ]
+}

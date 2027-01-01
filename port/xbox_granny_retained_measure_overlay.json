@@ -1,0 +1,74 @@
+{
+  "changes": [
+    {
+      "why": "Optional source-owned retained texture and control/sequence numeric counts at original successful lifetime boundaries, no reclamation or data access.",
+      "edits": [
+        [
+          "src/granny/session.cpp",
+          "#include \"granny/controller.h\"\n",
+          "#include \"granny/controller.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_TEXTURE_THIRD_MEASURE)\n#include <stdint.h>\n// Observe original collection counters only, after genuine completed calls.\nstruct granny_texture_third_receipt_t {\n    uint32_t magic[4],version,size,sequence,status;\n    uint32_t events,finish_ok,model_close_ok,sequence_close_ok,kind;\n    uint32_t pending,expired,max_expired,base_bytes,peak_base_bytes,bytes_per_expired,invalid;\n};\ntypedef char texture_third_width[(sizeof(granny_texture_third_receipt_t)==80&&\n    sizeof(texture)==108&&sizeof(counted<texture>)==12&&\n    sizeof(owner_node<collection<texture>::element>)==12)?1:-1];\nextern \"C\" {\n__attribute__((aligned(16))) volatile granny_texture_third_receipt_t duke_granny_texture_third_receipt={\n    {0x454b5544u,0x33544347u,0x314c4758u,0x54504352u},1,80,0,0,0,0,0,0,0,0,0,0,0,0,132,0\n};\n}\nstatic void note_texture_third(collection<texture> *owner,uint32_t kind) {\n    volatile granny_texture_third_receipt_t &r=duke_granny_texture_third_receipt;\n    uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);\n    if(seq>=0xfffffffcu)return;\n    const int pending=owner?owner->GetCount():-1;\n    const int expired=owner?owner->GetUnusedCount():-1;\n    const bool ok=kind>=1&&kind<=3&&pending>=0&&expired>=0&&\n        (uint32_t)expired<=0xffffffffu/132u;\n    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);\n    ++r.events;r.kind=kind;\n    if(kind==1)++r.finish_ok;\n    else if(kind==2)++r.model_close_ok;\n    else if(kind==3)++r.sequence_close_ok;\n    if(ok){\n        r.status=1;r.pending=(uint32_t)pending;r.expired=(uint32_t)expired;\n        r.base_bytes=r.expired*132u;\n        if(r.expired>r.max_expired){r.max_expired=r.expired;r.peak_base_bytes=r.base_bytes;}\n    }else{r.status=2;r.pending=r.expired=r.base_bytes=0;++r.invalid;}\n    __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);\n}\n#endif\n"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\tif (Models.Take(Model.Model, Entry)) {\n\t\tdelete Entry;\n\t\treturn Call.End(GrannyOK);",
+          "\tif (Models.Take(Model.Model, Entry)) {\n\t\tdelete Entry;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_TEXTURE_THIRD_MEASURE)\n\t\tnote_texture_third(Textures.GetPointer(),2);\n#endif\n\t\treturn Call.End(GrannyOK);"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\tif (Sequences.Take(Sequence.Sequence, Entry)) {\n\t\tController.GetPointer()->RemoveSkeleton(Entry->Object);\n\t\tdelete Entry;\n\t\treturn Call.End(GrannyOK);",
+          "\tif (Sequences.Take(Sequence.Sequence, Entry)) {\n\t\tController.GetPointer()->RemoveSkeleton(Entry->Object);\n\t\tdelete Entry;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_TEXTURE_THIRD_MEASURE)\n\t\tnote_texture_third(Textures.GetPointer(),3);\n#endif\n\t\treturn Call.End(GrannyOK);"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\treturn FinishNewTexture(Texture, Cookie, Call);",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_TEXTURE_THIRD_MEASURE)\n\tconst granny_result result=FinishNewTexture(Texture, Cookie, Call);\n\tif(result==GrannyOK)note_texture_third(Textures.GetPointer(),1);\n\treturn result;\n#else\n\treturn FinishNewTexture(Texture, Cookie, Call);\n#endif"
+        ],
+        [
+          "src/granny/session.cpp",
+          "#include \"granny/animation_affector.h\"\n",
+          "#include \"granny/animation_affector.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n#include <stdint.h>\n// Ordinary successful source owner counts, without visiting control/tree nodes.\nstruct granny_control_counts_receipt_t {\n    uint32_t magic[4],version,size,sequence,status,events;\n    uint32_t open_normal,open_invisible,create_animation,create_pose,release,remove,close_sequence,dtor_begin;\n    uint32_t kind,controls,sequences,peak_controls,peak_sequences;\n    uint32_t last_close_controls,last_close_sequences,peak_close_controls;\n    uint32_t zero_sequence_closes,peak_controls_when_zero_sequences,invalid;\n};\ntypedef char control_counts_width[(sizeof(granny_control_counts_receipt_t)==112)?1:-1];\nextern \"C\" {\n__attribute__((aligned(16))) volatile granny_control_counts_receipt_t duke_granny_control_counts_receipt={\n    {0x454b5544u,0x43434347u,0x314c4758u,0x54504352u},1,112\n};\n}\nstatic void note_control_counts(int controls,int sequences,uint32_t kind) {\n    volatile granny_control_counts_receipt_t &r=duke_granny_control_counts_receipt;\n    uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);\n    if(seq>=0xfffffffcu)return;\n    bool ok=kind>=1&&kind<=8&&controls>=0&&sequences>=0;\n    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);\n    ++r.events;r.kind=kind;\n    switch(kind){\n        case 1:++r.open_normal;break;\n        case 2:++r.open_invisible;break;\n        case 3:++r.create_animation;break;\n        case 4:++r.create_pose;break;\n        case 5:++r.release;break;\n        case 6:++r.remove;break;\n        case 7:++r.close_sequence;break;\n        case 8:++r.dtor_begin;break;\n    }\n    if(ok){\n        r.status=1;r.controls=(uint32_t)controls;r.sequences=(uint32_t)sequences;\n        if(r.controls>r.peak_controls)r.peak_controls=r.controls;\n        if(r.sequences>r.peak_sequences)r.peak_sequences=r.sequences;\n        if(kind==7){\n            r.last_close_controls=r.controls;r.last_close_sequences=r.sequences;\n            if(r.controls>r.peak_close_controls)r.peak_close_controls=r.controls;\n            if(!r.sequences){\n                ++r.zero_sequence_closes;\n                if(r.controls>r.peak_controls_when_zero_sequences)r.peak_controls_when_zero_sequences=r.controls;\n            }\n        }\n    }else{r.status=2;r.controls=r.sequences=0;++r.invalid;}\n    __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);\n}\n#endif\n"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\towned_pointer<skeleton> Object(Original->Copy(*Controller.GetPointer()));\n\tif (Object.GetPointer()) {\n\t\tif (Controller.GetPointer()->Add(Object)) {\n\t\t\tsequence_entry *Entry = new sequence_entry(Object.GetPointer());\n\t\t\tif (AddHandle(Sequences, Sequence->Sequence, Entry)) {\n\t\t\t\treturn Call.End(GrannyOK);",
+          "\towned_pointer<skeleton> Object(Original->Copy(*Controller.GetPointer()));\n\tif (Object.GetPointer()) {\n\t\tif (Controller.GetPointer()->Add(Object)) {\n\t\t\tsequence_entry *Entry = new sequence_entry(Object.GetPointer());\n\t\t\tif (AddHandle(Sequences, Sequence->Sequence, Entry)) {\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\t\t\t\tnote_control_counts(Controls.Count,Sequences.Count,1);\n#endif\n\t\t\t\treturn Call.End(GrannyOK);"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\towned_pointer<skeleton> Object(true, false, new skeleton);\n\tif (Object.GetPointer()) {\n\t\tif (Controller.GetPointer()->Add(Object)) {\n\t\t\tsequence_entry *Entry = new sequence_entry(Object.GetPointer());\n\t\t\tif (AddHandle(Sequences, Sequence->Sequence, Entry)) {\n\t\t\t\treturn Call.End(GrannyOK);",
+          "\towned_pointer<skeleton> Object(true, false, new skeleton);\n\tif (Object.GetPointer()) {\n\t\tif (Controller.GetPointer()->Add(Object)) {\n\t\t\tsequence_entry *Entry = new sequence_entry(Object.GetPointer());\n\t\t\tif (AddHandle(Sequences, Sequence->Sequence, Entry)) {\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\t\t\t\tnote_control_counts(Controls.Count,Sequences.Count,2);\n#endif\n\t\t\t\treturn Call.End(GrannyOK);"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\t\t\tSetSequence(*Control, Sequence);\n",
+          "\t\t\tSetSequence(*Control, Sequence);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\t\t\tnote_control_counts(Controls.Count,Sequences.Count,3);\n#endif\n"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\t\tControl->Sequence = Sequence.Sequence;\n",
+          "\t\tControl->Sequence = Sequence.Sequence;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\t\tnote_control_counts(Controls.Count,Sequences.Count,4);\n#endif\n"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\tif (Controls.Take(Control.Control, Entry)) {\n\t\tEntry->Affector->SetUncontrolled(true);\n\t\tdelete Entry;\n",
+          "\tif (Controls.Take(Control.Control, Entry)) {\n\t\tEntry->Affector->SetUncontrolled(true);\n\t\tdelete Entry;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\t\tnote_control_counts(Controls.Count,Sequences.Count,5);\n#endif\n"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\tif (Sequences.Get(Control.Sequence, First) && Controls.Take(Control.Control, Entry)) {\n\t\tController.GetPointer()->RemoveAffector(Entry->Affector);\n\t\tdelete Entry;\n",
+          "\tif (Sequences.Get(Control.Sequence, First) && Controls.Take(Control.Control, Entry)) {\n\t\tController.GetPointer()->RemoveAffector(Entry->Affector);\n\t\tdelete Entry;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\t\tnote_control_counts(Controls.Count,Sequences.Count,6);\n#endif\n"
+        ],
+        [
+          "src/granny/session.cpp",
+          "\tif (Sequences.Take(Sequence.Sequence, Entry)) {\n\t\tController.GetPointer()->RemoveSkeleton(Entry->Object);\n\t\tdelete Entry;\n",
+          "\tif (Sequences.Take(Sequence.Sequence, Entry)) {\n\t\tController.GetPointer()->RemoveSkeleton(Entry->Object);\n\t\tdelete Entry;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\t\tnote_control_counts(Controls.Count,Sequences.Count,7);\n#endif\n"
+        ],
+        [
+          "src/granny/session.cpp",
+          "session::~session()\n{\n\tmodel_entry *Model;\n",
+          "session::~session()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_CONTROL_COUNTS_MEASURE)\n\tnote_control_counts(Controls.Count,Sequences.Count,8);\n#endif\n\tmodel_entry *Model;\n"
+        ]
+      ]
+    }
+  ]
+}

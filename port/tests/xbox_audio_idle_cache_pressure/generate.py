@@ -7,5 +7,5 @@ def extract(a,b):
  assert s.count(a)==s.count(b)==1;return s[s.index(a):s.index(b,s.index(a))]
 st=extract(b'struct decoded_t {',b'// A loop of a stream');a=b'static int bytes_of(const port_sound_t *s)';assert s.count(a)==1;b=s[s.index(a):s.index(b'\n',s.index(a))+1]
 f=extract(b'static void forget_data(port_sound_t *s)\n',b'\nstatic void drop(port_sound_t *s)')
-inc=(r/'xbox_audio_idle_cache_pressure.inc').read_bytes();assert hashlib.sha256(inc).hexdigest()=='1fbbaa47b2aa413cfc4d69308e781badb4bb0643fa07612aca4627b34bcf4c49';inc=inc.replace(b'#include "xbox_memory.h"\n',b'')
-v=(p/'prefix.cpp').read_bytes()+st+(p/'model.cpp').read_bytes()+b+f+inc+(p/'suffix.cpp').read_bytes();assert hashlib.sha256(v).hexdigest()=='a9e1ac1cc0b0d07aa823ba6718d0bdf025d8db342925313290b091323b276983',(len(v),hashlib.sha256(v).hexdigest());out.write_bytes(v)
+inc=(r/'xbox_audio_idle_cache_pressure.inc').read_bytes();assert hashlib.sha256(inc).hexdigest()=='03990e471b9bad0ee244e35d25107082eb8bd7ce2a60930cdfb2468910502deb';inc=inc.replace(b'#include "xbox_memory.h"\n',b'')
+v=(p/'prefix.cpp').read_bytes()+st+(p/'model.cpp').read_bytes()+b+f+inc+(p/'suffix.cpp').read_bytes();assert hashlib.sha256(v).hexdigest()=='5721ee78e08e77735e15acf2f426da13c61214b7924604dc54e353802d017ee2',(len(v),hashlib.sha256(v).hexdigest());out.write_bytes(v)

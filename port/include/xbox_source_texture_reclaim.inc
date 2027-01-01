@@ -78,6 +78,12 @@ static uint32_t sample_source_cache(source_cache_receipt_t &r,port_xbox_cache_to
             if(ops.hw_type!=1||ops.hw_load!=rend_hw_load||ops.hw_free!=rend_hw_free)continue;
             uintptr_t id=(uintptr_t)i->hw_data;
             if(id>=4096u||(id&&(!(i->flags&source_cache_hwlru)||port_xbox_cache_seen(t,(uint32_t)id))))return 6;
+#if defined(DUKEMP_XBOX_SOURCE_CACHE_FAST_UNLOADED) && DUKEMP_XBOX_SOURCE_CACHE_FAST_UNLOADED
+            // id==0 supplies physical=0 and an all-zero storage descriptor
+            // in the original general path. All other fields are unused by
+            // its unloaded branch; no backend owner or draw can exist.
+            if(!id){if(!port_xbox_cache_add_unloaded(t,i->flags))return 7;continue;}
+#endif
 #if defined(DUKEMP_XBOX_SOURCE_SMALL_STORAGE)
             uint32_t storage[6]={};
             if(id&&!duke_pbgl_owner_storage((unsigned)id,storage))return 7;
