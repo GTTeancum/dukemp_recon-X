@@ -40,6 +40,28 @@ scalar frustum profile, and explicitly compiles this exact owner at O0.
   five exclusive owners, separate actual original/candidate O0 projection
   TUs and identical O2 QPC driver, 5 profiles with 65,536 calls/arm;
   actual XBE SHA `a0b36b484cb92e1631f41a23209cb4d09a8ad54feca4a57c82f44ed2f117dec5`.
-  Terminal receipt still pending at this checkpoint. No speed, FPS, memory
-  or gameplay claim. Fixture source/test generator and build scripts are
+  Terminal real native receipt PASS: sequence2, status1, checks20,088,
+  hold0, five profiles, 192 exact paired complete matrices each; every
+  65,536-call arm digest matched its expected value, QPC 3,375,000 Hz.
+  No gameplay or physical-hardware FPS claim. Fixture source/test generator and build scripts are
   in `port/tests/xbox_projection_cache`, not integrated into game startup.
+
+## Native timing decision: reject activation
+
+The actual detached original/candidate/candidate/original (ABBA) ticks
+were as follows. All arms independently matched the expected digest and
+all exact matrix comparisons/controls passed.
+
+| Profile | Original A1 | Candidate B1 | Candidate B2 | Original A2 |
+|---|---:|---:|---:|---:|
+| 1280×720 repeated | 186438 | 404702 | 378123 | 173239 |
+| 640×480 repeated | 158846 | 374374 | 381106 | 175946 |
+| Nested widescreen | 204857 | 486458 | 456095 | 219244 |
+| Mixed eight calls per key | 198078 | 388661 | 466123 | 154366 |
+| Finite out-of-cache range | 188276 | 263194 | 262828 | 177991 |
+
+Even the intended repeated-key 720p case cost about 2.18× the original
+mean inclusive ticks; all five profiles regressed. The extra key/FP checks
+and retained memcpy path are not justified by this evidence. Keep the
+option **OFF**; do not integrate it into the normal game or treat matrix
+parity as performance qualification. No real game run was changed.
