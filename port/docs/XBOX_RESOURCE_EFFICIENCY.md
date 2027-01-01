@@ -1237,3 +1237,57 @@ Normal private XBEb22c46d651a183726d5b64eac46e4357a6c663d0d8813407b54dc17a53b45e
 ISO3b8c1f7b161601fb106c7bc5fd6186a2b58a4e15f2ccc1b93cb19d160031b622;
 normal run queued, only original menu and actual controls accepted.
 No timing or transition result claimed here.
+
+Entity E03 genuine source F5/F9 repeats (02:23 ET): actual original
+quicksave629, state saves632/633 and checkpoint thumbnail callback634.
+Standard F9 quickload635, original actual "load last saved point?"
+dialog with Y/No, genuine Y. Original source base restored from saved
+file719 and stats760, normal avatar/camera748 and HUD756. Real paired
+Right after restore. Second genuine F9/Y source map restore847,
+avatar/camera876 HUD884, stats restore888. Real subsequent movement
+input paired. This qualifies same-session original saved-file restore,
+not cold reboot/campaign completion. Actual after second restore
+game275/550,660B, asset105/267,740B; created940/395 and retired665/290,
+exact count balances. Initial total805,876, second818,400B; original
+factory objects not major retained owner. Registry created/opened322
+unchanged after reloads. Stage2 actual Granny live11,242,540 (initial),
+11,295,468 after first and11,341,812 after second; +99,272B observed,
+different settled active histories, no proven leak or monotonic physical
+loss. Physical 615 pages first post-restore and ~695 second, variable.
+Third actual F9/Y restore underway. No claim about cold reload until
+separately verified.
+
+### Optional exact private controller pre-basis value-row equality
+
+`DUKEMP_XBOX_GRANNY_VALUE_SCOPE_MEASURE` default OFF, requires both
+audited compact endpoint stages and is independent from previous
+within-motion knot/constant/padding observations. On original successful
+controller Load, bounded private scope compares actual owned same-channel
+same-length logical P/R/S arrays bitwise before original ChangeBasis.
+Internal hash only selects candidates; exact equality required;
+temporary borrowed references cleared before controller publication or
+source destruction, invalidates on scope/thread/capacity failure.
+No pointers, hashes or sample values published, no share/free/lazy
+disk load or gameplay change. Pre-basis equality is NOT a proof of
+post-basis equivalence or current freeable bytes. Host real typed arrays,
+O0/O2/Os each226,678 checks/33 scopes/185,116 exact scalar checks;
+forced constant fingerprint O0/O2/Os each226,681 checks, same duplicate
+99/101/103 rows, duplicate requested10,596/14,576/33,048 B. Unequal
+collision cohorts3339/3340/3342 still exact. Independently verified
+actual host usable per optimization (not fixed allocator rounding).
+Target stage2 bspline absent/0 24878 exact normalized
+25ce70a162fa8a4f3170f111a8453266c760f2ab4a261354d0fb098b2fdec274,
+ON31568 normd7e816f8e219c55fac0a41fbb82009d68f3bc1afb0b058f9890fc206c1a4c880.
+Original controller absent/0 43530 normd23d58ebe7de8f0e0002aa89773e7a16c7bf371dd05f4c334d5c7404cdc65e65,
+ON44163 norm6aa82438643487ef9caa649f4d60aed60a74e648b46fda4d19d2c2825e6fc419.
+Fresh CMake exact generated29519 and8342B and macro only two TUs.
+Granny86 archive members, only014/049 changed versus prior stage2+
+inactive owner archive. Native link map32352→32372 replacing prior
+separate knot observation with value scope; removed five prior knot
+observer symbols including its auxiliary const array Begin identity,
+same underlying inline auxiliary method now selected unsuffixed in
+same original source owner, no original baseline symbol removed.
+Original198 constructors/89 imports/2MiB stack unchanged.
+Private diagnostic XBE8b6042089854a9d6c7674af3f881b309faa57e316cd4dd5a99c9aafdcb39ddca
+ISO64a5c5709da55df474393a70914aa7a330b75163ea27f649a625c6462a8c67a4.
+No native equality result yet.
