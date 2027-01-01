@@ -1184,3 +1184,56 @@ Archive317 original members, only235/253 replaced. Native link map
 stack unchanged. Private XBE0d355c973286c9e0b26276c53bd8761b6871d3595f7fb43ff4e4c42af57ed047
 ISO409dbdf4929f35a17c84355aef85f03bd43d407733339cf0905735c3b3d79383.
 No actual factory memory claim until measured.
+
+Registry actual ordinary source Quit follow-up (02:14 ET): actual source
+quit636, disconnect639, save640/641, unload client642, original
+skmod shutdown643/unload644, display close f574 free2744p GL0, new entry
+and stop. **Stage2 actual terminal module heap zero**, valid receipt
+alloc=free214936, allocated=freed32,888,432 B, zero live blocks/bytes,
+no incorrect owner/failure. Last registry sample before module unload
+all322 opened, all322 refs0 with inc=dec409,40 played,282 unplayed;
+retirement/shutdown snapshots not sampled. This is not a registry leak
+claim; actual module allocation cleanup completed. Inactive13 matched
+events, no exclusive reference. No full-campaign completion assertion.
+
+Native registered entity actual original E03 early settled (02:17 ET):
+valid685 events, game 397 created/129 retired/268 live,543,760 usable,
+peak683,328; asset131 created/28 retired/103 live,262,116 usable,
+peak307,876. Total805,876 usable across371 live typed registered
+objects. All original allocation/free byte and per-bin counts
+reconcile, no MiB-scale eligible mechanism proven. This measures
+object shells only, not members' separately allocated backing.
+
+### Optional sparse process frame phase observation
+
+`DUKEMP_XBOX_FRAME_PHASE_MEASURE` default OFF, scopes existing
+process.cpp original callbacks. Counts actual complete setup/kill walk,
+handler/update and system return by original numeric registration
+priority group, actual hardware frame, event/cursor tail and original
+final return. Sampling first/every16 frame returns; sparse publish
+first/every64. No process identity/name or source state output.
+Full elapsed QPC inclusive and residual exactly reconcile; not
+exclusive CPU times or proof of genuine Quit outside sparse sampling.
+No extra original callback or state mutation. Existing trace remains
+unchanged; do not enable desktop trace in constrained memory.
+Independent host ASan/UBSan O0/O2 each2,565 checks,191 regular and one
+modeled quit return,12 samples,504 deterministic stub queries,
+four publications. Actual target raw original/absent/0 10514 norm
+015dabe25e4ceadfd21b61f683f8a0f57709200f3f0952686a56ea49872a0c07,
+ON17547 norm9b82902806ad59f299e1591b3aa449fd2b6dba22d8ef0c120d1a902653697a2a.
+Fresh CMake generated exact7176B source SHA179ad7f7218810c98d8108814c9bba78288a9caf4affa49405a1656b917a8d8d.
+Only 009 of63 original prism3d members changed, isolated18134 norm
+bfbc957dd539bd13d2f2406bcaaf3fe55084f7efcda4efd591660e36d4709414.
+No actual game phase timing yet.
+
+Process phase E03 diagnostic link map32332→32352 (20 added original
+process owner identities), then independently exact original normal
+boot entry replaces only -map-specific main object. Normal map32351
+(only original main-specific symbol delta), unchanged198 constructor
+entries,89 imports,2MiB stack, and same privately staged game files.
+E03 private XBE1311bee7281ffe94cf32069f61c7070e124c9cb4f631b9f014535e8cdff28404
+ISO455b97dfc1d43f8a5d7d6aa3f695379ddb0e2fdbaf675895a828853f399433c0.
+Normal private XBEb22c46d651a183726d5b64eac46e4357a6c663d0d8813407b54dc17a53b45ee8,
+ISO3b8c1f7b161601fb106c7bc5fd6186a2b58a4e15f2ccc1b93cb19d160031b622;
+normal run queued, only original menu and actual controls accepted.
+No timing or transition result claimed here.

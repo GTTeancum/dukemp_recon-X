@@ -1,0 +1,69 @@
+{
+  "changes": [
+    {
+      "why": "Sparse timing of existing original process frame callbacks and hardware events, preserving order and source state.",
+      "edits": [
+        [
+          "src/prism3d/process.cpp",
+          "#include <string.h>\n",
+          "#include <string.h>\n#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n#include \"xbox_frame_phase_measure.inc\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\tport_trace_t trace(\"frame\", PT_WORK, port_ms());\n",
+          "\tport_trace_t trace(\"frame\", PT_WORK, port_ms());\n#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n    fpm_begin();fpm_enter(0);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\tfor (n = process_list.get_first(); n; n = process_list.get_next(n)) {\n\t\tvprocess_t *p = get_entry(n)->proc;\n\n\t\tp->id = get_entry(n)->id;\n",
+          "#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n    fpm_leave(0);\n#endif\n\tfor (n = process_list.get_first(); n; n = process_list.get_next(n)) {\n\t\tvprocess_t *p = get_entry(n)->proc;\n\n\t\tp->id = get_entry(n)->id;\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tp->id = get_entry(n)->id;\n",
+          "#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n        const unsigned fpm_kind=fpm_group(get_entry(n)->priority,get_entry(n)->id);\n#endif\n\t\tp->id = get_entry(n)->id;\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tif (p->state == PS_alive && p->pending_signal == GSIG_none) {\n",
+          "\t\tif (p->state == PS_alive && p->pending_signal == GSIG_none) {\n#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n            fpm_enter(1u+fpm_kind);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\t\tp->handler();\n",
+          "\t\t\tp->handler();\n#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n            fpm_leave(1u+fpm_kind);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tp->system();\n",
+          "#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n        fpm_enter(9u+fpm_kind);\n#endif\n\t\tp->system();\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tp->system();\n",
+          "\t\tp->system();\n#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n        fpm_leave(9u+fpm_kind);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\thw_frame();\n",
+          "#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n    fpm_enter(17);\n#endif\n\thw_frame();\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\thw_frame();\n",
+          "\thw_frame();\n#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n    fpm_leave(17);fpm_enter(18);\n#endif\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\t\tif (msg.message == WM_QUIT)\n\t\t\treturn 0;\n",
+          "\t\tif (msg.message == WM_QUIT) {\n#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n            fpm_leave(18);fpm_finish(true);\n#endif\n\t\t\treturn 0;\n\t\t}\n"
+        ],
+        [
+          "src/prism3d/process.cpp",
+          "\treturn process_list.get_count();\n",
+          "#if defined(DUKEMP_XBOX_FRAME_PHASE_MEASURE) && DUKEMP_XBOX_FRAME_PHASE_MEASURE\n    const int fpm_result=process_list.get_count();\n    fpm_leave(18);fpm_finish(false);\n    return fpm_result;\n#else\n\treturn process_list.get_count();\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}
