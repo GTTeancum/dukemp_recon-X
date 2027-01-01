@@ -228,3 +228,75 @@ O0/O2 direct scripts passed all seven budget cases each, all four split
 configurations and 25 loop policy checks each in four configurations.
 The original production audio source and both threshold definitions are
 unchanged. These synthetic metadata tests do not prove audible output.
+
+#### Fresh blank profile and original attract-demo data risk
+
+The fresh ordinary blank profile reached real source startup, menu and
+the original first attract demo (e03p01_a02). Its visible Game Options
+screen could be opened through ordinary keyboard input, but the guest
+restarted before a confirmed Demos Off acceptance. Sampling every
+existing stable lightmap receipt in this epoch produced 67 nonzero
+samples, all status1. The last had 938 requests, five actual growths,
+102,400 committed bytes, request304, and 49 available pages before and
+after. This is real pressure, not a captured lightmap rejection. A later
+original launch again selected Easy through genuine New Game input and
+entered e01_intro. No saved-game restoration or completed map claimed.
+
+Ten actual plain-loader ENOENT messages in the preceding e03p01_a02
+attract demo name one expected volume, maps/e03p01_a02/area_switch3/avolume.
+Read-only exact membership checks of the supplied installed and staged
+ZIPFS central-directory manifests found no such normalized case-folded
+entry or standalone file. Source item registration does not prove
+payload existence: the original plain loader leaves memory absent on
+failed reads, the original area's volume use safely returns false
+when no volume is available, and its ordinary switch overlap cannot
+trigger without a valid volume. The demo continued; whether the
+corresponding campaign transition is affected must be observed during
+genuine play. No invented volume, source event shortcut or external
+game data will be substituted. Preserve this content risk separately
+from memory and port behavior.
+
+#### Actual normal first-level control and persistent menu option
+
+In the next ordinary blank-profile epoch, genuine keyboard New Game Easy
+(selected source600 new 0) went through e01_intro and the naturally
+completed original TV scene. Actual e01p01_a01 source load/allocation
+753/754, avatar/connection and HUD805 progressed to the actual
+completed non-letterboxed frame623 with Duke and health100.
+Real Right+Attack and ordinary jump/rejump key edges produced actual
+successive frame639/661/685/701 movement across the rooftop. An actual
+enemy fell on the pipe platform, Duke's visible health recovered to81,
+and the HUD showed pistol ammo30. This is actual local gameplay and
+combat, not a scripted simulated route. Normal Escape was accepted and
+the original pause menu opened. From the resulting settled playable
+position, ordinary F5 created source833–840 save/thumbnail/name dialog,
+then genuine Return accepted My Game. Independent file verification of
+this newer save is in progress; the earlier verified backup remains
+intact.
+
+While paused in that actual first level, ordinary Options → Game
+was opened. Four genuine Up taps focused Demos; its ON glyph was visibly
+selected, and one real Return changed the original control to OFF.
+Down navigation and a verified highlighted Accept returned to the menu.
+Reopening the same original Game Options subsequently showed Demos OFF
+(frame903), with the other settings unchanged. Actual original Quit
+confirmation issued source860 quit, state saves864/865, unloaded original
+modules866–873 and source874 system shutdown. The next automatic original
+boot reached menu scripts610–613 without starting an attract demo; native
+submitted frame218 showed the ordinary black-background menu. This
+verifies the legitimate player setting persists across the observed
+restart. It is not a change to the original defaults or source. Stage9
+was not captured, so the formal strict clean-quit receipt remains held.
+The guest was closed through standard host QMP after the new menu, and a
+quiescent test HDD copy retained for independent metadata verification.
+Full A01 exit and campaign completion remain unverified.
+
+One new original sound admission error appeared at source793 for the
+first map music entry. Exact directory membership confirms the entry is
+present in both authorized installed and staged archives; no music bytes
+were extracted or reproduced. Original sound_device_t::read_sound logs
+this after the file-read path if the real port_sound_new returns NULL.
+The exact rejection reason is not exposed by this message or the existing
+published-sound receipts. The 1 MiB loop-stream classification occurs
+after successful sound admission, not at this return. The game continued
+to actual control, but full soundtrack/audio parity remains unverified.
