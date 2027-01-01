@@ -1862,3 +1862,63 @@ and affector owners differ ON. Private actual game candidate
 linked; native reload and sustained gameplay still pending.
 Prior measured actual E03 reload cohorts retained35,336 bytes
 per reload; this is a candidate, not a measured reduction.
+
+Actual dual720 E03 diagnostic completed bounded observation:
+source mode allocation9146→5776 versus triple9144→4874,
+exactly900 fewer physical pages from the same two-page
+baseline difference. At present14 free1346 versus triple444.
+Real source player spawn ACK and entity found at608–609,
+source610 original health-powerup script; actual Granny
+allocation failures0 and live10,399,124 usable bytes. The
+runner stopped after120 seconds without source/present
+progress, exit0; no camera, HUD, control or sustained frame-rate
+proof and no persisted abort. This advances beyond triple's
+actual Granny allocation failure, but does not establish the
+cause of the later hold or playable 720p.
+
+Reproducible default-OFF `DUKEMP_XBOX_DUAL_COLOR_720P=1`
+build-script option requires existing dual-color core mode
+and its explicit wrapped128/256KiB push profile; accepts
+existing slab profile whose original requester is disabled
+at720. The pinned PBKit generator's two exact checked
+720-only seams preserve original 480 and all existing close/
+queue checks. Current tracked display memory-census source
+is versioned alongside the historical exact generator input;
+no broad source-hash relaxation. Production defaults remain
+unchanged. Standalone synthetic fixture build in
+`port/tests/xbox_dual720/build.sh` uses real source-backed
+SDK/PBGL allocation and rendering APIs, no game data.
+Current independent build linked, all allocator/texture/
+PBKit/PBGL owner verifiers PASS, original fixture display
+object byte-identical modulo timestamp. Actual PBKit code/
+relocations all match original native-qualified candidate;
+only embedded assert source-file path differs. OFF/explicit0
+compared across68 COFF sections, exact except source path.
+Current regenerated slab and non-slab display variants
+compile with original symbols/imports; census OFF means
+the macro is absent. New no-slab profile is target-qualified,
+not independently native-qualified. Existing 720 linked
+game had slab requester, correctly disabled at720.
+
+Actual 480p E03 optional binding release native trial (03:46–
+03:52 ET): ordinary original -map diagnostic reached source611
+avatar/camera, original HUD at619 and stats626, real settled
+frame87; genuine HID Right, two normal F5 saves, two original
+F9 confirmation/Y restores and original HUD/stats/ACK source770
+and899. First reload sampled before84,239 blocks/10,144,020
+bytes, after84,625/10,156,556 (+386/+12,536); second sampled
+before84,625/10,156,636, after85,011/10,170,068 (+386/+13,432).
+Prior passive trial's +412/+48,768 and +413/+49,612 differ by
+26/27 blocks and36,232/36,180 bytes; histories differ slightly,
+so this is not an exact whole-heap A/B. Exact same matching
+binding cohort observed13 events/26 arrays/516 records per
+restore,35,336 bytes per restore (70,672 cumulative after2);
+the new narrow release follows that observer. Actual original
+Third count75 then113; native motion and both restores worked.
+Real Right after second restore, ordinary Escape/QUIT/Y,
+source909–923 disconnect/save and normal module shutdown.
+Terminal first-epoch Granny receipt valid, allocation/free
+259,193/259,193; cumulative39,988,044 bytes both; live0/0,
+no allocation failure. Ordinary restart entry observed and
+runner clean exit0. This qualifies this narrow release under
+the exercised scenario, not complete campaign or 720p.

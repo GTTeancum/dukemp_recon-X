@@ -181,7 +181,7 @@ once('  while (pb_busy());\n\n  pb_reset();\n\n  // restore vars','  if(duke_pbk
 s+='\nint duke_pbgl_context_retained(void){return pbgl.active||duke_pbkit_dual_active();}\n'
 (out/'pbgl.c').write_text(s)
 # Fixture-only use of checked display APIs. Exact current published source.
-s=(root/'port/platform/xbox_pbgl_display.cpp').read_text();assert hashlib.sha256(s.encode()).hexdigest()=='6cfaeddb5c8a048300821e811d22ca28984ce0d1b5e3fa1aec7294ece4969bba'
+s=(root/'port/platform/xbox_pbgl_display.cpp').read_text();assert hashlib.sha256(s.encode()).hexdigest() in ('6cfaeddb5c8a048300821e811d22ca28984ce0d1b5e3fa1aec7294ece4969bba','55f243583bc68f623cbc8adee8b5dbcdae27106db6807c1779dad964522b8ff2')
 # add checked prototypes without changing headers or default build path
 anchor='static bool live;';once(anchor,anchor+'\nstatic bool held;\nextern "C" int duke_pbgl_swap_buffers_checked(void);\nextern "C" int duke_pbgl_shutdown_checked(void);\nextern "C" int duke_pbgl_context_retained(void);\nextern "C" int duke_pbkit_dual_can_close(void);\nextern "C" int duke_pbkit_color_request(unsigned);')
 once('if (live || width <= 0 || height <= 0)', 'if (live || held || duke_pbgl_context_retained() || width <= 0 || height <= 0)')

@@ -3,7 +3,7 @@ import hashlib,sys
 if len(sys.argv)==4 and sys.argv[1]=="--display":
  source,out=map(Path,sys.argv[2:])
  s=source.read_text()
- assert hashlib.sha256(s.encode()).hexdigest() in ("37e2bd6fb0e7751af99624bbf413adf8b0ef6f0a30b0f9d0f0078dc4bd5979cf","ff68c59471bc9cc88f1d9b1f3b32da683b6b08463d549e6184e0878105de771e")
+ assert hashlib.sha256(s.encode()).hexdigest() in ("37e2bd6fb0e7751af99624bbf413adf8b0ef6f0a30b0f9d0f0078dc4bd5979cf","ff68c59471bc9cc88f1d9b1f3b32da683b6b08463d549e6184e0878105de771e","e614991a2707a07deeebf5b86f2b6b65449480d73c77fefb71842d83820a1eac","834eb6d7714de78dfff38dd1dd4fac3d61500673c989b16273e29fa64412b2d6")
  a='    init_result = pbgl_init(1);'
  assert s.count(a)==1
  s=s.replace(a,'    if (!duke_pbgl_small_request(width==640&&height==480?1u:0u)) { init_result=-104; return false; }\n'+a,1)

@@ -323,6 +323,12 @@ pbkit_owner=""
 pbgl_core_owner=""
 dual_color=0
 wrap_color=0
+dual720_flag=""
+case "${DUKEMP_XBOX_DUAL_COLOR_720P:-0}" in
+    0) ;;
+    1) dual720_flag="-DDUKEMP_XBOX_DUAL_COLOR_720P=1" ;;
+    *) echo "invalid 720p dual-color opt-in" >&2; exit 2 ;;
+esac
 if grep -qx 'DUKEMP_XBOX_DUAL_COLOR_DIAG:BOOL=ON' "$B/CMakeCache.txt"; then
     # Dual color is explicit, experimental and linked with checked display ownership.
     case "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" in
@@ -331,6 +337,9 @@ if grep -qx 'DUKEMP_XBOX_DUAL_COLOR_DIAG:BOOL=ON' "$B/CMakeCache.txt"; then
         *) echo "dual-color qualification requires a measured 256 or wrapped 128 KiB push setting" >&2; exit 2 ;;
     esac
     dual_color=1
+fi
+if [[ -n "$dual720_flag" && ( "$dual_color" != 1 || "$wrap_color" != 1 ) ]]; then
+    echo "720p dual-color opt-in requires the qualified wrapped 128/256 KiB display profile" >&2; exit 2
 fi
 if [[ "$dual_color" == 1 ]]; then
     pbkit_flag="-DDUKEMP_XBOX_PBKIT_PUSH_KIB=$DUKEMP_XBOX_PBKIT_PUSH_KIB"
@@ -350,10 +359,16 @@ if [[ "$dual_color" == 1 ]]; then
         python3 -I "$R/tests/xbox_small_texture_storage/generate.py" --display "$O/src/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display_slab.cpp"
         mv "$O/src/xbox_pbgl_display_slab.cpp" "$O/src/xbox_pbgl_display.cpp"
     fi
+    if [[ -n "$dual720_flag" ]]; then
+        python3 -I "$R/tests/xbox_dual720/generate.py" --pbkit "$pbkit_source" "$d/generated/pbkit_dual720.c"
+        pbkit_source="$d/generated/pbkit_dual720.c"
+        python3 -I "$R/tests/xbox_dual720/generate.py" --display "$O/src/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display_dual720.cpp"
+        mv "$O/src/xbox_pbgl_display_dual720.cpp" "$O/src/xbox_pbgl_display.cpp"
+    fi
     pbkit_owner="$o/xbox_pbkit_color_owner.obj"
     pbgl_core_owner="$o/xbox_pbgl_color_owner.obj"
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$o/pbkit_baseline.obj" "$NXDK_DIR/lib/pbkit/pbkit.c"
-    nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$pbkit_source"
+    nxdk-cc $dual720_flag -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$pbkit_source"
     nxdk-cc -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$o/pbgl_base.obj" "$PBGL_DIR/src/pbgl.c"
     nxdk-cc "${mip_receiver[@]}" -I"$PBGL_DIR/include" -I"$PBGL_DIR/src" -DXBOX -DPBGL_VERSION=0.1 -DPBGL_GL_VERSION=1.2 -c -o "$pbgl_core_owner" "$d/generated/pbgl.c"
 elif [[ -n "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" ]]; then
@@ -393,6 +408,9 @@ CFLAGS += \$(PBGL_CFLAGS)
 CXXFLAGS += \$(PBGL_CFLAGS)
 main.exe: \$(PBGL_LIB) $XIPH_LIB
 MAKE
+if [[ -n "$dual720_flag" ]]; then
+    printf '\n%s/src/xbox_pbgl_display.obj: CXXFLAGS += %s\n' "$O" "$dual720_flag" >> "$O/Makefile"
+fi
 case "${DUKEMP_XBOX_QSORT_FIXED_SWAP:-0}" in
     0) ;;
     1) printf '\n%s/src/sort.obj: CXXFLAGS += -DDUKEMP_XBOX_QSORT_FIXED_SWAP=1\n' "$O" >> "$O/Makefile" ;;

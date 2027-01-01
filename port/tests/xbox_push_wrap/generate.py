@@ -3,7 +3,7 @@ import hashlib,sys
 if len(sys.argv)==4 and sys.argv[1]=="--display":
  source,out=map(Path,sys.argv[2:])
  s=source.read_text()
- assert hashlib.sha256(s.encode()).hexdigest()=="37e2bd6fb0e7751af99624bbf413adf8b0ef6f0a30b0f9d0f0078dc4bd5979cf"
+ assert hashlib.sha256(s.encode()).hexdigest() in ("37e2bd6fb0e7751af99624bbf413adf8b0ef6f0a30b0f9d0f0078dc4bd5979cf","834eb6d7714de78dfff38dd1dd4fac3d61500673c989b16273e29fa64412b2d6")
  a='    static_assert(DUKEMP_XBOX_PBKIT_PUSH_KIB == 256, "only qualified push-buffer candidate");\n    pb_size(DUKEMP_XBOX_PBKIT_PUSH_KIB * 1024u);'
  assert s.count(a)==1
  s=s.replace(a,'    static_assert(DUKEMP_XBOX_PBKIT_PUSH_KIB == 128, "explicit wrapped push-buffer candidate");\n    pb_size((width==640&&height==480 ? 128u : 256u) * 1024u);',1)
