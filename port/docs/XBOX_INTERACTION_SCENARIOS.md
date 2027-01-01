@@ -342,3 +342,53 @@ through the intervening genuine respawn. Thus original boss
 damage and original threshold drop are **positively observed**
 in native normal-source play. Later automatic respawn ACK898
 was observed; no defeat, exit or campaign credit yet.
+
+Independent review of Gatoroid's first combat epoch: 214 valid
+completed display samples through genuine source Quit, minimum
+1,029 available 4 KiB pages (~4.02 MiB) at f344; actual one
+24,576-byte/6-page reclaim completed without guard fault.
+All 188 sampled resource records GL0, staging and lightmap
+settled, original 2 MiB entry stack. Genuine source ACKs
+676/732/787/842/898/953 were followed by actual completed frames.
+No sampled allocation/GL failure explains the ordinary repeated
+combat deaths. Actual quit source965–973 saved the three worlds
+and unloaded source owners before automatic diagnostic restart.
+
+### Optional weapon room: ordinary traversal and pickup subset
+
+An isolated fresh original Normal e08p01_a02_r01 launched from
+the actual original map request and real spawn ACK598/599.
+Initial playable frame66 showed the blue room and ladder, HP100/
+pistol25. Ordinary Left+Up reached the actual ladder (frame177);
+Up and the genuine Ctrl jump led upward to the blue structure
+(f386), with the next actual view in the cargo corridor (f449).
+The source map includes original teleport and track owners;
+this camera/route change alone is not sufficient to identify a
+specific teleport activation.
+
+Ordinary low-gravity double-jump and left traversal collected
+a real large bullet pickup, visible 50 AMMO and pistol75 at
+frame585; frame622 subsequently showed the settled crate stack
+position. After real Right, Up and Right at the green-arrow ramp,
+the player crossed the visible doorway into the illuminated
+electric corridor (frame1135), with actual onward controls.
+This is doorway traversal, not proof of the separate authored
+door's automatic opening or closing. Subsequent genuine jumps
+reached lower platform and health pickups: frame1240 HP85 with
+two green health pickups visible, frame1266 actual +10/+10 and
+-5 text with HP90, then frame1303 stable. The damage type isn't
+established merely by nearby electrical visuals. The weapon row
+and its refill switch were not reached. No weapon acquisition or
+special weapon hit is marked passed, and low-gravity jump does
+not certify standard gravity. Ordinary menu/quit accepted;
+unnamed fresh-map thumbnail file creation again failed despite
+successful source row capture as noted previously.
+
+Static isolated candidates for e06p03_a01 (compact actual red
+key/captive/lock, five hinge doors and lever/barrel triggers),
+e06p01_a03 (close standalone captive), and e01p03_a01_r01
+(assault pickup and loose red key) passed the same strict original
+entry build checks. They are separate diagnostics, not synthetic
+checkpoints or natural campaign entry. Prioritize actual rescue,
+key/door interactions through these nearer authored scenarios
+rather than spending every scenario slot navigating one long room.
