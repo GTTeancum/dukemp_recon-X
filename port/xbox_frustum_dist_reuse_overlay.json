@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional exact original scalar distance predicate reuse, no visibility rule/state or order change",
+      "edits": [
+        [
+          "src/prism3d/rend_projection.cpp",
+          "\tif (planes[4][0] * pos[0] + planes[4][1] * pos[1] + planes[4][2] * pos[2] - planes[4][3] - distance > 0.0f)\n\t\treturn false;\n\treturn rend_sphere_visible(pos, radius);\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_FRUSTUM_DIST_REUSE) && DUKEMP_XBOX_FRUSTUM_DIST_REUSE\n#if !defined(DUKEMP_XBOX_FRUSTUM_DP) || !DUKEMP_XBOX_FRUSTUM_DP\n#error Distance reuse requires the already qualified ordered scalar sphere implementation.\n#endif\n    // Same distance pretest and the same ordered sphere comparisons. The\n    // existing dirty refresh is above this branch; no additional state change.\n    const float *xyz=&pos[0],*distance_coeff=&planes[4][0];\n    const float x=xyz[0],y=xyz[1],z=xyz[2];\n    const float plane4_signed=distance_coeff[0]*x+distance_coeff[1]*y+distance_coeff[2]*z-distance_coeff[3];\n    if(plane4_signed-distance>0.0f)return false;\n    for(unsigned i=0;i<num_planes;++i) {\n        if(i==4u) {\n            // Exact binary32 dot already computed under the same FP mode.\n            if(plane4_signed+radius<=0.0f)return false;\n        } else {\n            const vec4_t &plane=planes[i];\n            const float *p=&plane[0];\n            if(p[0]*x+p[1]*y+p[2]*z-p[3]+radius<=0.0f)return false;\n        }\n    }\n    return true;\n#else\n\tif (planes[4][0] * pos[0] + planes[4][1] * pos[1] + planes[4][2] * pos[2] - planes[4][3] - distance > 0.0f)\n\t\treturn false;\n\treturn rend_sphere_visible(pos, radius);\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

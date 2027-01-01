@@ -472,3 +472,20 @@ UI116.21, game33.31, present30.54, server12.30. These are broad
 inclusive emulator measurements, not exclusive CPU costs or physical
 Xbox frame rate. This is 480p functional/diagnostic evidence and does not
 satisfy the 720p target. The pose/HUD remained stable across the window.
+
+After the neutral timing scope, genuine paired Right crossed from the
+roof onto the lower billboard ledge (completed2340). Several ordinary
+run/kick attempts remained at the AC. A fresh approach with Left retreat,
+Right four completed frames, Space down two/release and Right four
+more then release reached the far side of the original AC (3020).
+The observed intermediate running pose (3012) and later completed scene
+prove movement through that obstruction; no isolated sliding-state
+receipt or exact sliding-pose proof is claimed. Ordinary crouch+Alt
+attack removed the barrels and revealed original health pickup, wounded
+lower enemy, and actual player health fell52→22, pistol107→106 (3098).
+The next ordinary attempted movement/attack encountered death recovery
+with original A01 ACK1146, then same rooftop visible at3161 with HP52
+and pistol106. No new checkpoint or A02 exit claimed. Original Escape
+1148–1153 completed genuine thumbnail callback; original Quit1156 and
+module shutdown1165–1170, actual checked close3471/3471 free4355, expected
+new stage7 entry and runner exit0. Original private master unchanged.
