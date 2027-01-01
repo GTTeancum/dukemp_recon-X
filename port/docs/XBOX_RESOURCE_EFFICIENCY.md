@@ -1667,3 +1667,57 @@ ISO17c13955370a474f4728ab0d676ab8a0ded397e6707a835540883affd6f85c5e,
 map32399→32420, no removed identities, unchanged198 original
 constructors,89 imports and2MiB stack. Actual native diagnostic
 launched after previous candidate stopped. No activation by default.
+
+Actual combined E03 native observer (03:11 ET): exact knot
+receipt repeated unchanged, 322 closed successful loads,
+1,099,336 net usable B. Source initial actual PML census
+10,880 calls,10,852 hits/28 misses,191,045 original visits,
+10,851 previous-hit probes,4,814 same ordinal matches,
+75,098 gross potentially avoided comparisons,6,037 extra
+nonmatching probes (69,061 net logical comparisons, about
+36.1%; not actual accelerator or CPU-time saving). At source
+after first same-map restore PML 25,600 calls,25,572 hits,
+453,371 visits,176,406 gross and14,485 extra (35.7% net
+hypothetical logical count). One actual list init, no eviction.
+
+Actual original F5 quicksave629/632/633, genuine F9/Y source
+restore719, avatar/HUD756, original stats760, ACK763.
+Post-F5 stable heap84,245/10,144,940 B → first
+restored84,657/10,193,708, **+412 blocks and +48,768 B**;
+controls23→36, sequences53, expired Third37→75. The new
+valid binding receipt13 matching controlled permanent Notify
+events,26 actual owned arrays,516 records. Offsets33,024 requested
+/33,180 usable and bone pointers2,064 requested/2,156 usable,
+**35,336 B cumulative actual binding usable** measured at that
+matching source deactivation boundary. This is 72% of the
+nearby aggregate retention delta numerically, not exact live
+per-object accounting, since cumulative event owners could later
+be freed. Existing inactive reference observer agrees13 matching
+events. This justifies a narrow independently qualified optional
+release of the permanently inactive private binding arrays,
+preserving the control/affector/controller identity and never
+reclaiming the controller or changing source public behavior.
+No release implemented/activated in this build. Repeat native
+measurements and genuine gameplay before any promotion.
+
+### Optional original dstring live-buffer census
+
+`DUKEMP_XBOX_DSTRING_OWNER_MEASURE` default OFF, original sole
+`alloc_buf`/`free_buf` and genuine original length header transitions,
+one actual source TU. No capacity, growth or pointer stability change;
+static shared empty buffer excluded. Report aggregate actual requested
+and usable bytes and original logical minimum (8-byte header plus
+length plus terminator), not scanning mutable text or exporting data.
+Four original request cohorts32/64/128/>128; counts and usable
+allocation/retirement conserved, current slack requested−minimum is
+an upper bound on capacity savings, never a prescription to shrink.
+Exact source merged9167 SHA226f4cbee52193d24c461d97249bba8e1f5edcae9777d59f66dbb831d7a8a3dc.
+Root actual pinned canonical Os OFF/explicit0 raw1791 norm
+e8e06c6f688dbe61e405cf9c64ae0c663e9bb650f49dfd13588884dc17d054e6,
+ON5124 normce9cd3a89482a78caad39cc697ac5f262ba8c040f77cb559667e63d364f410e7.
+Separate CMake no-optimization absent/0 raw2941 match, ON8010 valid.
+Independent exact original class/methods with real host malloc
+O0/O2/Os each198,859 checks,7,176 events,2,136 allocated=freed,
+2,904 length changes. Original pointer stability, logical content
+and actual ownership preserved in synthetic ordinary workloads.
+Native live capacity materiality not yet measured.
