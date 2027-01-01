@@ -1444,3 +1444,19 @@ existing control/Third session owner: model absent or0 raw169710
 norm380a1d6acb18df5480d86021b8b4d80e82ab739f3de45dea57114cee25a81d98;
 combined enabled178323 norm186cb78526be48258d38fca3f7c23d9b28709535b33855bb9768ba21160ccf0f.
 This is source/target-only qualification, not native activation.
+
+Combined retained trial normal Quit (02:42 ET): source dialog904/Y
+then source quit906, disconnect909, save map/stats910/911, client
+unload912 and original skmod shutdown913, display close f1000 free2593
+GL0, expected new entry and stopped. Last valid control counts
+40 controls/0 sequences after actual close, Third expired113
+(minimum14,916 B), not terminal session cleanup. Both factory cohorts
+ordinary zero: game945 alloc=free/2,807,772B, asset393 alloc=free/
+1,023,228B. Registry last135 rows mid-retirement at shutdown, inc=dec581,
+not terminal. Last heap5,493,372/52,121, bins next sample later seq
+not paired, no invalid leak claim. The original session destructor
+retirement is a genuine later boundary; cannot reuse uncertain
+controlled identities after sequence closure. Source-safe optional
+typed knot sharing is separately being qualified, no activated
+candidate yet. Normal original boot profile launched after sole
+diagnostic guest stopped, no forced source map.
