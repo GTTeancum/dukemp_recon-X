@@ -1721,3 +1721,81 @@ O0/O2/Os each198,859 checks,7,176 events,2,136 allocated=freed,
 2,904 length changes. Original pointer stability, logical content
 and actual ownership preserved in synthetic ordinary workloads.
 Native live capacity materiality not yet measured.
+
+Second original F9/Y in same candidate native run (03:13 ET):
+source normal restoration, restored stats888/ACK891;
+control49/sequence53, Third113; genuine matching controlled
+binding events26,52 rows and1,032 records, cumulative
+offset usable66,360 and bone usable4,312, **70,672 B**.
+Exactly another35,336 B observed at the matching permanent
+source boundary independent of allocation history. Settled
+Granny heap85,070/10,243,320 (413 more blocks/49,612 B vs
+the first restored sample, some actual later activity).
+Current actual PML 61,952 calls61,924 hits28 misses,1,082,297
+visits, gross421,832−extra35,125=386,707 hypothetical net
+logical visits35.73%. Actual name comparisons only61,924,
+one per hit; no actual elapsed-time saving yet. Independent
+source narrow binding-release candidate is being qualified;
+default remains unchanged.
+
+Combined passive scenario ordinary Quit: source901 quit, original
+disconnect904/save905/906, unload915, actual ordinary terminal
+Granny receipt282,541 allocated=freed, 40,861,740 usable bytes
+allocated=freed, zero arrays and bytes before expected new entry;
+game factory946/946 zero. Binding census cumulatively39 genuine
+matching permanent notifications,78 arrays,1,547 records, actual
+99,476+6,452=105,928 usable B (ordinary Quit cohort differs from
+the two exact reload cohorts). PML terminal guard invalid4 arose
+after an apparent close (65,604 calls,28 insertions,28 shutdown
+removed, zero live); earlier valid in-game results remain scoped
+observations. Source calls normal `pml_shutdown` from both UI
+termination and WinMain cleanup, legitimate second empty close,
+which observer currently rejects. No change to source lifecycle
+or acceleration activation; terminal observer qualification held
+until the repeat-close contract is represented.
+
+## Native resolution, aspect and frame-rate target
+
+User's standing original Xbox port target (Jan 1, 03:20 ET):
+up to actual 1280×720, at least sustained 30 FPS, and true
+16:9 widescreen (not stretched 4:3), while keeping original 4:3
+support, gameplay, appearance and sound parity. 30 frames/s
+requires at most 33.33 ms per frame; distinguish actual guest
+completed-frame timing, host emulator wall-clock and eventual
+physical console qualification. Existing source diagnostic is
+640×480, 32-bit color; 720p is not yet qualified. Actual prior
+E03 sampled physical free floor928 pages in typed-share trial,
+normal first-level load170 pages. Pinned source allocation
+budget: each 32-bit color/Z24S8/SDK scanout surface 300 pages
+at 640×480 vs900 at1280×720. Current qualified native dual color
+selector is only640×480;720p uses original triple. Current dual
+480 four buffers total1200 pages vs720 stock five4500, +3300
+pages or12.89MiB before other costs. Same observed E03 minimum
+would need2372 additional pages (~9.27MiB) just to fit, no
+usable headroom; not a measured 720p game result. Do not force
+dual720 selector, change fixed pool, sacrifice quality or fake
+timing. Actual options source filters 4:3 and current native GL1
+2D projection has not yet applied original true-wide helper;
+source-owned proper wide camera/frustum, corrected UI/bitmap
+proportions and cinema/viewport handling must be separately proven.
+
+Independent standalone real HDTV setting/mode test built from
+the pinned SDK and PBGL. Only a private copied test EEPROM;
+ordinary public console XC_VIDEO API, preserve unrelated prefs,
+set explicit 720p and Widescreen and clear conflicting letterbox.
+Actual test initially booted slowly, then main reached real
+settings read/write: previous value0, verified actual new
+0x00030000, query/save return0, status2 requesting reboot.
+No raw EEPROM edit or encoder override. Reboot same test copy
+and require actual encoder flag, standard listed 1280×720 mode
+and actual native display dimensions before game test. Separately
+prepared original E03 game test with only original renderer
+default r_mode string switched to 1280×720×32 in a private
+test build, no other behavior or source-state changes. Exact
+baseline raw rend_if59433 norm4b7503c4…, test same59433
+norme97af88a…, isolated original OFF exactly matched current
+prism3d:042 actual owner. Only that member changed from prior
+typed share game, identical map32389, original198 constructors,
+89 imports, 2MiB stack. Mode receipt must prove actual native
+720p; default production remains unchanged. This private build
+is a resolution-admission test, not a full true-wide solution.
