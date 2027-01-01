@@ -85,3 +85,33 @@ GL0, physical141, no persisted abort. Exact disposable disk
 SHA aae02d34176a42f1ba8e91bee42d6fa6c994412371dd379bc5c67cce56c42559;
 pristine ventilation master unchanged. Optional independent R56 normal
 slab lookup trial from same saved master retains identical timer owner.
+
+## Current ordinary A02 initial gap observation, 2027-01-01 07:11 ET
+
+After independently verified cold restore, actual ordinary movement
+fell at the first gap three times and genuine game recovery returned
+to the same HP27/pistol123/pipe8/Nuke1 save. Prior actual normal
+R48/R50 crossed the same gap, so these are failed current inputs,
+not proof of a broken collision or a wrong time unit. Current
+100-byte timer observations have positive even sequence, status1,
+no backwards clock: calls2838→2864 saw >400ms count166→192 and
+>=500ms152→178 (26 of26 intervals in both counts). Calls2945→2964
+saw >400ms248→263 and >=500ms228→242. Later settled recovery
+calls3002→3038 had no new >400ms/≥500ms counts, latest 145109µs,
+previous 16-interval block max279440µs. The ordinary runner sampled
+single even snapshots for timer (not dedicated paired-byte
+qualification), so treat these as descriptive observations.
+
+Original process caps dt to .5s; original fresh boost gate needs
+elapsed >.2s and height >= launch−50, and airborne deceleration is
+10 vs grounded2000 units/sec². At slow actual intervals, both
+overshooting a roof and missing a fresh boost window are plausible.
+The prior unchanged original detached numerical jump model PASS29
+is not a native collision reproduction. Try only ordinary genuine
+controls in a naturally warmer, settled window with recent clock
+blocks below ~.30s: Ctrl+Right together, one observed completed
+frame, release Ctrl while keeping Right, one observed frame, fresh
+Ctrl, one observed frame, then release. Do not pause or capture
+midair. Frame waits after HID edges are lower bounds, not exact
+source action times. No forced dt, no camera/physics alteration and
+no claim that this procedure guarantees a successful crossing.

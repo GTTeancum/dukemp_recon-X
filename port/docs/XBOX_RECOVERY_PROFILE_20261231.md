@@ -552,3 +552,37 @@ receipts, seq2/status1/checks266/failure0. Actual existing file
 The original private master hash remained identical and the diagnostic
 runner exited normally. This validates file presence/integrity, not
 cold gameplay restoration; a new ordinary game run is separate.
+
+Fresh copy of the verified A02-entry master ordinary baseline cold
+boot/Load My Game/Play reached A02 ACK746 and frame2470 HP27,
+pistol123/pipebomb8/Nuke1. Actual F9 confirmation f2500 and second
+F9 restored A02/sky/stats, connection ACK887 and frame2620 same
+settled roof/HUD. No change in keyboard receipt across stationary
+measurement 365.135–441.359 host seconds; no input/capture/pause
+during the interval, same actual roof f2840 after endpoint.
+Full 76.224-second candidate scope observed183 completed returns but
+existing display oracle held due maximum changed-receipt gap4.053s.
+A separately explicit contiguous subscope after the initial two
+gaps (373.225–441.359) passed coverage: 181 completed in68.134s,
+2.65653 per emulator-host second, minimum sampled10s .98118,
+largest gap2.905s, 41,464 draws, no new uploads, minimum completed
+free pages2281. BELOW_SAMPLED_30, not physical console FPS. Exact
+existing sparse frame-phase scope2688–2752 four samples broad
+inclusive mean441.35ms, client252.45/UI117.41/game30.73/server23.60/
+present14.09; not exclusive cost or a causal renderer optimization.
+
+Actual distinct Right moved from saved rooftop under the platform
+f2861; further ordinary Right overshot the edge and fell, automatic
+restore ACK1009. Another legitimate jump+Right then short Right
+also fell, restore ACK1132. A fresh Ctrl/Right double-jump input
+attempt fell, third automatic restore ACK1255 with actual matching
+roof/HUD f3022. This proves original recovery and distinct real
+control after cold restore; it is not a new gap-crossing success.
+No confirmed source timing error, no artificial change to movement
+or saved state. Existing previous-build A02 catwalk proof remains
+historical, with current-build room/key/rescue/unlock still pending.
+
+Baseline cold replay ordinary Escape thumbnail1259 and real Quit1264
+saved A02/sky/stats1268–1270, valid close status5 3123/3123 with
+4,015 free pages, expected new stage7 and normal runner exit0.
+Private original A02 master remains unchanged.
