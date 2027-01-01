@@ -1954,3 +1954,45 @@ bitmap rules; stack-only fixture disables unsupported LSAN
 under traced CI. Separate helper source tests passed94 world/
 UI,153 nested viewport and1506/1524 bitmap checks each arm.
 No native truewide game or sustained30-FPS claim.
+
+Passive exact animation value byte-plane projection (default
+OFF, requires the qualified compact endpoints/rotation and
+typed knot share profile): current root source exact original
+bspline_motion constructor, repeated ChangeBasis, and ordinary
+destructor boundaries; counts only, no encoded data, addresses,
+source value changes or per-frame sampling. Host O0/O2/Os
+each578286 checks, actual source basis bit parity,256 ctor/
+256 dtor/768 basis events,1338 typed arrays allocated/freed.
+Actual target OFF/explicit0 exact, only original Granny member
+014 changes in both full86-object archive and actual linked
+native profile; all other85 exact. Actual original E03 480p
+camera/HUD/controlled scene and F5/F9 restore tested:
+valid receipt10901 motions,10901 actual basis changes,
+32703 typed array owners, raw5,075,180B, actual usable5,334,724B.
+Exact byte-plane proposal including internal projected
+metadata4,859,560, top16-only5,071,440, best4,859,092.
+Only **216,088B logical projected reduction (4.26%)**,
+position27,436/rotation182,908/scale5,744, before target
+allocator/extra representation overhead; pre-basis best
+4,855,448 and post-basis4,859,092. After genuine same-map
+F9 restore the same live and projection receipt held (cached
+unchanged motions). No actual compression or memory gain,
+not a practical route to the remaining multi-MiB budget.
+
+Separate fixed-model owner diagnostic (default OFF and
+requires existing successful private model owner census):
+counts only six original typed array classes: points, normals,
+vertex colors, mesh weights, per-bone weights, copies.
+No UV/triangle/ray/payload/cookie interpretation or change,
+no extra model traversal beyond validated source-owned header
+scope. Exact root host O0/O2/Os each139811 checks,128 synthetic
+models/29085 actual array allocations, valid typed identity
+and allocation conservation. Independent combined retained
+Third/control and existing model owner target absent/0 exact;
+ON adds one receipt and five original typed Count/Begin
+definitions, no removed symbol. Actual full86-unit build only
+064_session changes; all other85 native archive members exact,
+prior Third/control same retained source. Private native
+diagnostic linked exact original entry/198 ctor/89 imports,
+pending native run after byteplane. Cumulative successful
+model load observations are not live ownership or savings.
