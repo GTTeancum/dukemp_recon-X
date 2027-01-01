@@ -344,3 +344,38 @@ source1005 connection ACK and frame2541 showing the saved rooftop
 HP81/ammo30. The bounded source ring missed the exact initiating
 event; don't infer a specific death cause or a full A01 exit.
 Normal campaign progression is still ongoing.
+
+### Further ordinary antenna-roof combat and incremental saves
+
+The second manually confirmed F9 recovered ACK1141 and actual frame3423
+at the original saved rooftop. Repeated ordinary jump movement reached
+the pipe, +10 ammo (HP81/40); F5 source1144–1149 and actual frame3548
+showed PROGRESS SAVED. Another genuine jump crossed to the upper Nuke
+and dark antenna roof (frame3600) and landed. Actual new F5
+1161–1166 with frame3685 showed HP61, ammo40, Nuke1. Direct crouched
+individual attack presses, separated by released input and ordinary
+Escape pauses, cleared two visible pig enemies, with real drops and
+health/ammo changes (frames3803/3818/4150). The original saved map
+automatically restored during later live combat, including ACK1332 and
+ACK1518. Bounded source samples do not identify every initiating event.
+The actual SWAT at the shed subsequently disappeared after genuine
+crouching attack (visible blood, ammo and health changes); actual frame4487
+showed HP52/47 with PROGRESS SAVED. Ordinary movement/jump then reached
+the exposed shed interior, collecting the visible 50-ammo pickup and
+HUD107 ammunition (frame4566). A further original F5 saved this state,
+then actual movement returned to the exterior upright rooftop between the
+antenna and shed. The final visible PROGRESS SAVED frame4804 showed
+HP52, pistol107, Nuke1 at this later safe position (source1772–1774).
+Ordinary Quit source1783–1788 saved map/sky state, followed by actual
+automatic original startup to the Demos Off title source612–613; standard
+QMP closed the new menu. The exact quiescent generated test HDD is
+backed up privately; independent original-file metadata is next.
+No actual A01 exit or full campaign completion is implied.
+
+Current native cache/resource samples in the earlier cold A01 restores
+showed substantially healthier headroom than prior low-memory runs:
+sampled valid completed frame2936 had 795 free pages, no GL error, and
+the existing lightmap owner committed only8192 bytes. These are observed
+samples, not a universal memory bound. Retain the ordinary build;
+previously qualified stage-owner trim is reserved for a demonstrated
+matching shortage. No new quality reduction or source-state shortcut.
