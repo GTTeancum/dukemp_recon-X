@@ -41,6 +41,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+#include "xbox_gl1_draw_measure.inc"
+#endif
 #if defined(DUKEMP_XBOX_GL1_FENCE_MEASURE) && DUKEMP_XBOX_GL1_FENCE_MEASURE
 #include "xbox_gl1_fence_measure.inc"
 #endif
@@ -308,8 +311,14 @@ void stage(unsigned first, unsigned count) {
         checked("prior draw completion");
     }
 #else
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_shape(count,bytes);
+#endif
     glFinish();
     checked("prior draw completion");
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(2);
+#endif
 #endif
 #if defined(DUKEMP_XBOX_STAGE_CAPACITY)
     if(bytes>arena_size) {
@@ -378,6 +387,9 @@ void stage(unsigned first, unsigned count) {
         next=arena_capacity;
     }
     arena_epoch_cursor=next;
+#endif
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(3);
 #endif
     for (unsigned i = 0; i < 7; ++i) {
         const array_t &a = arrays[i];
@@ -802,20 +814,41 @@ void port_xbox_gl1_disable_client(GLenum a) {
 void port_xbox_gl1_arrays(GLenum m, GLint first, GLsizei n) {
     if (!n) return; // standard zero-count draw
     if (first < 0 || n < 0) hold("array range");
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_begin(0,(unsigned)n);
+#endif
     stage((unsigned)first, (unsigned)n);
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(4);
+#endif
     glDrawArrays(m,0,n); checked("array draw");
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(5);
+#endif
     port_xbox_gl1_note_draw((unsigned)n,false);
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_finish();
+#endif
 }
 void port_xbox_gl1_elements(GLenum m, GLsizei n, GLenum t, const GLvoid *p) {
     if (!n) return;
     if (n < 0 || n > 262144 || t != GL_UNSIGNED_SHORT || !p) hold("indexed draw extent/type");
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_begin(1,(unsigned)n);
+#endif
 #if defined(DUKEMP_XBOX_GL1_INDEX_RANGE)
     duke_gl1_index_span_t range={};
     if(!duke_gl1_index_span(p,(uint32_t)n,&range))hold("indexed draw source range");
     stage(range.first,range.count);
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(4);
+#endif
     if(range.first)duke_pbgl_draw_elements16_range(m,n,p,range.first,range.count);
     else glDrawElements(m,n,t,p);
     checked("indexed draw");
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(5);
+#endif
 #else
     unsigned last = 0;
     const unsigned char *src = (const unsigned char *)p;
@@ -824,10 +857,19 @@ void port_xbox_gl1_elements(GLenum m, GLsizei n, GLenum t, const GLvoid *p) {
         if (index > last) last = index;
     }
     stage(0,last+1);
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(4);
+#endif
     // Pinned PBGL synchronously copies these indices into its push buffer.
     glDrawElements(m,n,t,p); checked("indexed draw");
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_point(5);
+#endif
 #endif
     port_xbox_gl1_note_draw((unsigned)n,true);
+#if defined(DUKEMP_XBOX_GL1_DRAW_MEASURE) && DUKEMP_XBOX_GL1_DRAW_MEASURE
+    gdm_finish();
+#endif
 }
 void port_xbox_gl1_active(GLenum u) {
     if (u < GL_TEXTURE0 || u >= GL_TEXTURE0 + 4) hold("texture unit");

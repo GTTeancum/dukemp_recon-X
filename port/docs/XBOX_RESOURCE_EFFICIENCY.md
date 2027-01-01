@@ -1076,3 +1076,27 @@ hash-table trim unattractive for this scenario. Granny last sample
 10,681,748 B on109,411, no terminal zero sample on this run, separate
 matched OFF still demonstrates terminal zero. No new campaign state
 accepted from this original -map diagnostic.
+
+### Optional sparse ordinary GL1 draw phase observation (02:03 ET)
+
+`DUKEMP_XBOX_GL1_DRAW_MEASURE` default OFF, only actual ordinary
+checked array/index draw path; explicitly incompatible with held
+append/UV variants. Counts exact completed draw shapes and samples
+first/every16 per kind only. Separate phases: original range and
+extent, existing checked prior-draw fence, backing ownership,
+existing copy/client bind, backend submission/checked. No added
+synchronization, no changed source data or draw behavior. Existing
+texture-fence observer remains independent. Original published
+texture-meta guards preserved and inactive in exact normal build.
+Actual host ASan/UBSan O0/O2 each675 checks,256 synthetic hook cycles,
+102 deterministic stub clock queries, five published receipts.
+No host GL or FPS claim. Pinned target absent/0 both38896 original;
+fence enabled with draw absent or0 both42923 exact; both1 raw48696
+normalized4247aa4d1a5617b7d8df7a97b35a75f4ddbc4bba9eb9f35869d26b8e62bf8166.
+Combined stage2 plus previous original inactive-Notify source object,
+only extra 11 map identities32310→32321; ctor198/89 import entries/
+2MiB stack preserved. Private XBE47eec012448369ba82f45b70d12c9214dc8d6ab335ba6b128236ab5a1bbbd533
+ISO438cfe2907f5855405bffc3d147cf4a93003e564bd57860d9f4377d09f5120ec.
+Native E03 diagnostic underway, also observing prior existing named
+fixed-pool counters (no pool source or capacity change). The current
+user target remains 50MiB, original 16MiB pool unchanged.
