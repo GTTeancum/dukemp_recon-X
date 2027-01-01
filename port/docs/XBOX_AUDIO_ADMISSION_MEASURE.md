@@ -59,3 +59,19 @@ public argument guards, ordinary opened device, two voices sharing one
 source, normal finite nonmusical pulses, mute, real teardown and reopen.
 No protected music or game data is needed. Do not activate this candidate
 in a normal game until independently qualified.
+
+## Standalone synthetic WAV-only target fixture
+
+The exact standalone `port/tests/xbox_wav_admission_lifecycle.cpp` and
+`port/tests/build_xbox_wav_admission_lifecycle.sh` exercise the public
+application audio admission and lifecycle path using two synthetic
+nonmusical scalar pulses. No original game music, encoded fixture
+input or decoder changes are used; the pinned already-built public
+archive is link-only. Root reproduced host O0/O2 metadata PASS55
+and exact i386 COFF OFF equality excluding timestamp; ON added only
+the intended receipt with identical undefined imports. The actual
+fixture linked with the explicit 21 allocator, 9 SDL atomic, 6 HAL
+audio and 30 SDL audio owners, exact application/stacks/trace owners,
+and the extra 76-byte admission receipt. Native terminal validation,
+actual output and production activation remain unproven; this is a
+detached build, not a change to the ordinary game.

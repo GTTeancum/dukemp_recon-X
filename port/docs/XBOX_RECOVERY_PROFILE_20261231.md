@@ -422,3 +422,18 @@ metadata fixture on a copy of the quiescent generated test HDD: duplicate
 file close and owned-volume cleanup. The file digest differs from the
 prior antenna save. The exact master remains privately backed up; a new
 cold load on another identical copy is the next test.
+
+Subsequent verified parapet cold Play ACK745 (frame1379) and ordinary
+F9 ACK882 (frame1505) matched HP52/pistol107/Nuke1. Actual Right+Up
+ladder approach and ordinary Up pulses, followed by a continuous Up
+across two bounded eight-present waits, reached the higher roof
+frame1832 under original movement. F5 source885–890 and visible
+PROGRESS SAVED frame1862; actual Right reached the green-arrow room
+exterior (frame1874). Two genuine Ctrl+Right pulses followed by Up
+mantled the adjacent graffiti roof (frame2137). Original F5
+source893–898, then ordinary Right to settled roof center frame2191,
+final F5 source899–904. Original Quit source913–918 saved both
+worlds and returned through normal entry to the Demos Off menu,
+then the guest shut down. No A01 exit or new objective claimed.
+The owner has now directed distinct scenario interaction tests;
+see XBOX_INTERACTION_SCENARIOS.md.
