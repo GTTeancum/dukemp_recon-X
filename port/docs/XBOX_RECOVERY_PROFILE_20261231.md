@@ -387,3 +387,30 @@ stable metadata, actual close and owned-volume cleanup. The verified
 generated HDD is retained privately outside the VM; earlier independently
 verified saves remain separately preserved. Cold resume of this latest
 slot is a new separate test.
+
+### Subsequent same-build antenna-to-parapet native traversal
+
+The exact original normal game XBE cold-loaded the verified antenna save
+through Load Game/Play (A01 connection ACK745, actual HUD HP52/pistol107/
+Nuke1 frame3006). F9 then used the game's own quickload confirmation,
+`load My Game q`, ACK882, and the same settled HUD/pose at frame3094.
+After multiple actual tower climbs, ordinary shed-edge control succeeded:
+from the exterior, a fresh Ctrl+Right 250ms produced visible edge hang
+(frame4662); Up 400ms and Up+Right 600ms followed by a valid submitted
+frame4732 showed Duke upright on the narrow left parapet of the next
+building beyond the shed, with the same HUD. No manual entry or game
+state modification. F5 source885–890 saved both A01 and sky and completed
+64 original source thumbnail reads. A separate F9 source891–896 again
+restored this save, ACK1025 and frame4911 matched the new parapet pose
+and HUD. Subsequent ladder attempts did not prove the higher roof mantle.
+Original Quit source1034–1042 saved both worlds, unloaded the client and
+returned to the normal Demos Off title (new boot source612–613); the guest
+then closed normally. No full Part 1 exit or campaign completion implied.
+
+At 10:20 PM ET, the live actual video receipt's completed-present sample
+4720 had 1,284 available physical 4 KiB pages (5.016 MiB), with 927 pages
+(3.621 MiB) the minimum among 477 valid completed-present samples since
+frame3006. All observed GL error fields were zero. These are sampled
+physical headroom measurements, not worst-case/campaign guarantees. The
+running normal build remains the ordinary 2 MiB stack and 16 MiB source
+pool, without optional audio admission instrumentation enabled.
