@@ -236,3 +236,31 @@ FILETIME134432001380000000, digest
 Actual cold restoration of this new checkpoint still pending; the
 prior independent high-roof master is retained unchanged. First-part
 mission objectives and exit still pending. Sound output not proven.
+
+## 2027-01-01 current ordinary 480p source evidence
+
+The exact baseline and scalar-distance-only candidate link maps retain
+identical analog SDL and source audio owners. Their current ordinary
+runner collects source stream/cache and playing-state metadata, not the
+actual mix-thread, callback or nonzero PCM receipt. Stable baseline
+settled post-recovery samples show 10–11 voices, eight marked playing
+shared voices and two playing rings, 196,608 bytes in private rings;
+normal Quit reports zero voices/rings/references (not proof that every
+cached allocation was freed). Candidate ordinary A01 similarly reports
+playing source voices/rings then zero during genuine F9 restore. These
+are playing-state reports, not audible output. No current actual
+callback comparison, nonzero sample comparison or decoder CPU duration
+is measured. Earlier normal callback/lifecycle and separately synthetic
+analog endpoint evidence remain valid at their stated scopes; the
+detached numeric conversion test is not a full decoder/mixer benchmark.
+
+Retain original Ogg and source-defined content; no conversion is
+required or supported by this evidence. Analog-only output remains the
+supported route, digital stub unchanged. On ordinary supported hardware
+use actual Game Options SFX/music sliders (IDs 10/20, existing
+`ui_hdl_options_game_e.cpp` source apply/restore), real effects, scene
+transition, pause/reload and restore original settings. Human listening
+must separately confirm actual audible music/effects/ambience, stereo,
+volume and absence of pops or stalls. This is an acceptance gate, not a
+claim of acoustic parity. No recording, audio reproduction or asset
+change is part of this test.

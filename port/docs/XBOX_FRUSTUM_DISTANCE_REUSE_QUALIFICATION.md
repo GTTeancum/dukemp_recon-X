@@ -57,3 +57,72 @@ profile. This supports a narrow future ordinary game A/B trial, not an
 actual gameplay FPS improvement. Keep default OFF until real original
 scene visibility, state, input and repeated matched timings pass. Other
 source paths and the prior rejected projection cache remain unchanged.
+
+## Target configuration and normal link isolation
+
+Fresh pinned Ninja/CMake Release configure with the distance reuse
+option ON and projection cache OFF produced exactly one compile
+command containing the new definition: the original
+`rend_projection.cpp` translation unit. It uses `-O0` and the prior
+`DUKEMP_XBOX_FRUSTUM_DP=1` and contains no projection-cache definition.
+The independently linked ordinary candidate replaces exactly
+prism3d archive member 044; the other 62 members and all 26 non-XBE
+disc files are byte-identical to the current normal build. 32,455 map
+identities, 198 constructor entries and 89 imports match the baseline.
+The private normal candidate is not a release or a campaign acceptance
+build. Its actual first saved-point load still uses normal startup,
+menu selection, source connection and original avatar/camera/HUD path.
+
+## Ordinary stock 480p matched-roof trial, default remains OFF
+
+Both variants cold-load independently copied genuine GraffitiRoof
+save, same ordinary menu/load/Play and A01 connection. Scalar
+candidate actual ACK745, upright roof f1793, HP52/pistol107/Nuke1.
+Real F9 confirmation and second F9 produce ACK882 with the same HUD
+and roof at f1855. Paired actual Right movement changes position to
+the lower billboard ledge f1880; second original F9 confirmation and
+reload ACK1019 returns to the same roof/HUD f1966 and f1970.
+No injected source state or private altered save.
+
+First settled no-input, no-pause/capture timing interval:
+
+| | Baseline | Scalar distance candidate |
+|---|---:|---:|
+| Actual completed presents | 161 | 120 |
+| Completed span, host seconds | 65.585 | 65.139 |
+| Mean completed/host sec | 2.45483 | 1.84221 |
+| Lowest sampled 10s rate | 0.6604 | 0.6427 |
+| Largest sample gap | 2.659 | 2.629 |
+| Draws / completed frame (average) | 257 | 257 |
+| New uploads | 0 | 0 |
+| Minimum sampled free pages | 1790 | 1982 |
+
+Actual source phase receipts from each settled interval have four
+sparse timed samples: baseline f2112–2176 539.27 ms mean inclusive
+(345.70 ms other/client, 116.21 UI, 33.31 game, 30.54 present,
+12.30 server); candidate f2048–2112 860.17 ms (505.99, 213.26,
+60.40, 40.48, 38.94 respectively). This is broad inclusive timing;
+almost all phases were slower in the later host environment.
+Neither scope achieves sampled 30, and this is not physical-console
+FPS or a causal measurement of the isolated predicate. Actual after
+frame f2154 still matches pose/HUD and visible first-roof scene.
+No production performance gain established; default remains OFF.
+
+A second candidate neutral window f2183–2288 returned 105 completed
+presents / 65.284 host seconds (1.60836/sec), minimum sampled 10s
+0.64374/sec, maximum gap 2.089s, 26,985 draws / 105 frames = 257,
+no new uploads, and minimum sampled free 1,725 pages. No exact
+multi-sample phase endpoint pair exists within this second scope;
+do not infer a timing breakdown. Both real candidate windows are
+slower than the earlier baseline host observation. Because isolated
+test speed and real scene speed differ, retain the qualified candidate
+as default OFF and continue ordinary campaign tests with the existing
+baseline.
+
+Candidate ordinary Escape, thumbnail receipt source 1023 and original
+Quit confirmation/Yes led to source 1028 quit, 1032–1033 normal
+map/sky save, actual display status5 with 2445/2445 returned and
+4,195 free pages, followed by expected new source stage7 entry.
+Runner ended normally, exit 0; exact private checkpoint master
+remained unchanged. This is a separate lifecycle pass, not 30 FPS
+qualification.

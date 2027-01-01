@@ -474,3 +474,24 @@ existing aggregate owner census and targeted port-side reduction
 over any quality loss or guessed reset diagnosis. Earlier
 1.5 MiB stack diagnostics were separately bounded tests, not
 normal campaign safety proof.
+
+## 2027-01-01 06:36 ET published-evidence reconciliation
+
+This is not a new campaign acceptance result. Normal earlier
+A01→A02 and actual A02 catwalk are functional evidence; the ordered
+validator still reports 0/80 accepted checkpoints. The 52 validator,
+13 collector and 13 pacing tests are host structural tests.
+
+| Evidence scope | Actual verified | Still missing |
+|---|---|---|
+| Ordinary first-level campaign | Normal original startup/menu/Play, A01 control, jumps, mantle, ladder, AC traversal, actual pistol combat, health/ammo/Nuke pickup, pipebomb detonation and Pig removed, prior original A01→A02 transition and A02 catwalk | Current scalar candidate beyond A01; complete ordered chain |
+| Save/UI | Actual F5/thumbnail, F9 confirmation/restore, cold restore, death recovery, pause/resume and quit | Formal linked whole campaign save/restore and final cold resume |
+| Objectives | Actual locked-door denial in A02 | Actual prerequisite key/rescue/defuse, unlock and pass, timed/pressure switches, retained-room revisit |
+| Separate original direct-map diagnostic | A02 room Nuke; E08 weapons-room traversal, pickups and damage; E06 rescue-area traversal and guard combat; E03 ladder and ordinary save/reload | No actual rescue, correct key, powered hinge, full weapon coverage or normal link between these diagnostics |
+| Boss diagnostics | Porkchopper attack/damage/recovery; Gatoroid genuine visible damage and Nuke threshold reward/drop | No boss victory, no later boss results, no finale, credits or natural final menu |
+| Output | Ordinary 480p control and truewide 720p graphics-menu/source startup | 720p controllable scene and minimum 30 FPS; physical controller/audio parity |
+
+Next positive original route gates remain the actual ladder/pipebomb and
+A01 exit, then A02 real use-hint/room entry, key, rescue/defuse and
+unlock. No source shortcut, expected-data assertion, or single
+diagnostic should be counted as campaign completion.

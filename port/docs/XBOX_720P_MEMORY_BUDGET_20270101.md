@@ -76,3 +76,27 @@ count reduced texture quality as a memory saving. A separate original-like
 optional 16-color profile would need user visual preference and real
 native correctness/performance qualification. Current stock 32-bit
 color, D16 depth, true 16:9 and original 4:3 remain unchanged.
+
+## Independent settled 480p cross-check
+
+After the genuine second combat/death recovery (connection ACK 1146)
+and before normal Quit, positive 480p census records f3216–3456
+span 68.789 host seconds. Both show 2,115 free stock physical pages;
+CRT footprint remains 25,079,808 bytes (6,123 pages). Used CRT
+19,949,464→20,081,272 bytes and free CRT 5,130,344→4,998,536
+move within that footprint, with top free unchanged 66,848 bytes.
+Named texture backing is stable at 149 live entries / 738 pages
+(3,022,848 bytes); cumulative source uploads and subimages unchanged
+1,593 / 236. There is no demonstrated neutral-scene physical leak in
+this interval. Do not infer that all remaining CRT interior space is
+reclaimable.
+
+The qualified display owner difference between this 480p configuration
+(1,238 pages, including the 300-page HAL predecessor) and 720p
+(3,222 pages) is 1,984 pages / 7.75 MiB. Counterfactually holding all
+other owners exactly fixed would leave only 131 pages (0.512 MiB)
+from the observed 2,115-page 480p margin. This is not a measured 720p
+scene or a minimum-memory claim; it is consistent with actual near-zero
+720p startup margins. No additional independently measured disposable
+large owner has been established. Preserve current color format, depth
+qualification, fixed pool contract and original content fidelity.
