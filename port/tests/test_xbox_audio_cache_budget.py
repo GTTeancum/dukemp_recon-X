@@ -9,7 +9,7 @@ import tempfile
 source = Path(__file__).resolve().parents[1] / "platform/sdl_sound.cpp"
 text = source.read_text()
 start = text.index("#if defined(DUKEMP_XBOX)\n// Native 64 MiB budget:")
-end = text.index("enum { LONG_STREAM", start)
+end = text.index("#if defined(DUKEMP_XBOX_AUDIO_LOOP_STREAM_1M)\n", start)
 threshold = text[start:end]
 assert threshold.count("enum { MOST_KEPT = 2 << 20 };") == 1
 assert threshold.count("enum { MOST_KEPT = 16 << 20 };") == 1

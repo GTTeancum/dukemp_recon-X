@@ -204,3 +204,27 @@ game fault or a stack failure. Its actual PE entry RVA, XBE encoded entry,
 image extents and owner identity were independently checked; only the
 existing stack guard literal and matching reserve differ. The actual
 guest stack bounds and original startup must still be observed.
+
+The second reduced-stack cold attempt was stopped after three host minutes
+without a nonzero entry. The unchanged 2 MiB baseline on the preserved
+save copy subsequently did report native stage7 and 14,150 free pages.
+The original menu reopened and showed the durable My Game slot again;
+the second attract demo nevertheless restarted the guest after actual
+connection ACK, before a confirmed Play/resume action. The new lightmap
+receipt remained at its static initial value in the collected samples;
+the earlier fatal message remains genuine, but no precise failure status
+was recovered from this run. The source and actual saved HDD are retained.
+An independent fresh ordinary launch is testing the actual menu's
+original Demos Off setting before starting gameplay. Neither failure
+reason nor restored player control is certified yet.
+
+Host-only regression: 78 existing campaign collect/pacing/validator
+tests passed. The audio cache-budget test had a stale extraction boundary
+inside the newer conditional loop threshold; the split test hardcoded
+the old threshold. The test-only correction extracts balanced original
+source, preserves default host/native 16/2 MiB soft targets, and executes
+the original observer with both 4 MiB and 1 MiB loop criteria. Actual
+O0/O2 direct scripts passed all seven budget cases each, all four split
+configurations and 25 loop policy checks each in four configurations.
+The original production audio source and both threshold definitions are
+unchanged. These synthetic metadata tests do not prove audible output.
