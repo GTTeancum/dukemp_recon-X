@@ -47,3 +47,41 @@ largest individual A01 input is under 0.5 MiB even if it were independently
 releasable; no safe elimination is established. The runtime numeric
 receipt is the next evidence, not a reason to alter the input format or
 original fixed pool.
+
+## Actual stock 720p normal entry measurement
+
+The exact private observer build cold-loaded the prior genuine 720p
+preferences (no old save restore). Actual Normal selection, intro story
+(frame1326) and paired Return, then natural TV hide687. Original A01
+spawn/camera, music admission error805, HUD817, sky loaded and allocated
+822–823. Last completed 1571/1571 at actual 1280×720, GL0, free135 pages;
+then unexpected new stage7 before real player control. Last resource
+sample456/455 at 128×128 fresh image, free355 during work, no returned
+fault. Source restart cause remains unestablished.
+
+Stable, valid named receipt sequence288/event144, owner28, status1,
+invalid0, before reset: **48 original loader scopes, all 48 exact input
+requests, final requests and scratch releases reconciled; zero active
+scratch**. Peak one input, global requested scratch peak887,254 bytes,
+max simultaneous input + new final request2,078,902. Stage deltas:
+
+| Stage | Original scopes | Raw input requested and released | Final requested (cumulative) |
+|---|---:|---:|---:|
+| Intro | 10 | 1,186,074 B | 1,569,104 B |
+| First area | 34 | 949,864 B | 1,490,404 B |
+| Sky | 4 | 3,136 B | 5,448 B |
+| Total | 48 | 2,139,074 B | 3,064,956 B |
+
+Largest intro actual parent-lightmap pair887,254 input +1,191,648 final;
+A01 largest actual pair mesh462,014 input +778,304 typed final. All
+stage raw totals match the private directory metadata without extracting
+content. Original whole-file ZIP read already decodes directly into
+caller scratch and closes its file before typed output allocation; no
+third full input backing. Mesh sizing and subsequent typed expansion
+need the existing raw pointer; parent lightmap similarly sizes then
+materializes original source layers, before actual free. Changing the
+last free cannot remove the already-incurred original pair, and all
+input scratch is retired at the observed pressure frontier. No safe
+new material transient or leak was identified; do not change parser,
+fixed pool, original releases, or infer physical saving from these
+requests. Native normal gameplay control remains unverified at 720p.
