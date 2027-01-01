@@ -1460,3 +1460,88 @@ controlled identities after sequence closure. Source-safe optional
 typed knot sharing is separately being qualified, no activated
 candidate yet. Normal original boot profile launched after sole
 diagnostic guest stopped, no forced source map.
+
+### Typed immutable same-controller knot sharing (optional)
+
+`DUKEMP_XBOX_GRANNY_KNOT_SHARE` independently default OFF, requires
+exact compact stages1+2 and the pinned Granny no-exception core.
+Unlike the prior read-only knot census, this is a typed owner change.
+Original source knots retain their original allocation extent and all
+mandatory allocations occur before any optional descriptor. During
+the original private controller Load, track exact equal row counts
+and bitwise contents, and only after genuine success install one
+counted descriptor per equal group. Each typed row owns a counted
+reference; canonical retains its original actual float array, other
+independent arrays free normally; final ref releases the canonical
+allocation and descriptor. Optional allocation failure leaves that
+whole group in its original raw ownership. No change to value arrays,
+duration, sample, knot evaluator indices, or basis operations.
+No pointer or content is emitted; bounded scope table is cleared at
+Load exit, with no sharing between controllers. Scope capacity and
+unexpected lifetime/owner guards hold without generic reclamation.
+
+Pinned i386 header layout 76B/align4 unchanged, knot row8B with
+Count0 and tagged Storage4, descriptor12B. Original target
+`new[]` uses the Granny null-return malloc wrapper; actual Granny
+target retains `-fcheck-new`. Fresh CMake full Granny target builds
+86 source units with target-wide definition, OFF/ON compared all
+raw normalized COFF and isolated archive members: 84 exact, only
+014 and049 changed. Raw OFF spline24878 norm25ce70a1… to ON33357
+normff40825d…; controller43530 normd23d58eb… to44159 normdc6dde11….
+Source artifacts generated exact header5974 SHA3ed3ace11…,
+spline30572 SHA3465ba4c… and controller8297 SHA6398c77e….
+Independent reproducible detached host test O0/O2/Os each
+2,042,198 checks, 74,544 samples, 1,192,704 exact output components,
+1,632 original basis transforms, 128 successful/8 unsuccessful
+synthetic scopes, 1,304 rows,544 unique,760 duplicates,271
+shared groups/632 duplicate physical arrays released,55 benign
+optional descriptor declines; all owners allocation/free balanced.
+Four separate benign scope guards at each optimization also PASS:
+nested 5132, foreign synthetic thread ID5132, early typed
+destructor notification5131, capacity11275, all actual ordinary
+owned arrays remain raw and release (3/3/3/3075 owner counts).
+No default activation. Cumulative native 1,120,756 B gross identified
+prior to this source; actual net must deduct metadata and static
+scope cost (57,344 B, 14 pages) and compare like-for-like live
+heap/physical usage. Root replaces exact two target archive members
+in prior retained E03 profile, remaining84 byte-identical. Private
+native XBE609dfd12e4cfe24c1007efb6a5fa2883db157cd63039b2123224152f877dec2c,
+ISO425d4130f983f7879863c2f0cfc46cef4e2213376d05d276a81dd59337721c49,
+map32378→32389, unchanged original198 constructor entries,89 import
+names and2MiB stack. Native candidate not yet run.
+
+### Original normal New Game timing and memory trial
+
+Independent from direct-map diagnostics. Original standard main
+normal boot (no scenario map) XBE b22c46d651a183726d5b64eac46e4357a6c663d0d8813407b54dc17a53b45ee8.
+An earlier normal epoch ended unexpectedly before the second entry;
+cause unproved. The second genuine entry ran original title attract
+demo E03, actual keyboard Up and Return original Normal difficulty
+source604 new 1, original demo disconnect610, source615 e01_intro
+allocation, ACK655/spawn656/actual camera658/HUD669. Original story
+visible, genuine Return release source673 hide and674 actual TV,
+natural TV completion675; no skip, no forced source state. Actual
+first campaign world transitioned normally, source777 request,
+782 spawn, 785 ACK,786 spawn ACK,789 avatar/camera,794 original
+state save,804 HUD,805–810 original sky load. Real submitted frame
+695 showed original A01 Duke and HUD100 health/25 ammo. Later original
+automatic same-map restore source818 and source1068, ordinary avatar
+and camera/HUD reattachment. Native paired Right4/4 received by
+keyboard (PC205, zero bad/drop) later during an observed letterbox
+period: no claim of a new independently verified movement advance
+in this particular repeat. Earlier ordinary A01/A02 gameplay remains
+separate proven route; no campaign completion.
+
+Second normal epoch actual phase attempts448→640 included TV-to-map
+transition, twelve sampled returned process calls, 2,097.449 ms
+inclusive exact sum: client99 59.26%, game18.70%, end16.99%, UI1.78%.
+Initial A01 visible before automatic restoration, attempts704→768
+four sampled process calls, 2,920.853 ms, client55.16%, UI13.56%,
+server10.32%, game10.07%, end8.80%. Small mixed windows, no whole
+frame FPS claim and no proven render operation removable. Normal
+loading f652 aggregate569 free pages and CRT30,924,800 footprint
+(25,898,056 active,4,125,624 allocator internal free); f654 physical
+170 pages (~63.34MiB occupied). f710 actual valid display1028 free
+(approximately60MiB occupied), later changing due original combat/
+restore. 50MiB peak therefore not met; requires3,584 free pages on a 64MiB total. No quality reduction or
+new allocator trim assumed.
