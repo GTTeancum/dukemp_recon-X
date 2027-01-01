@@ -120,3 +120,22 @@ established. The ordinary automatic map-state store has one sequential
 64 KiB port buffer and direct source field writers, not three simultaneous
 whole-map temporary copies. No material duplicate serialization owner
 has been established; preserve all original checkpoint/retirement saves.
+
+## Cold preference persistence (ordinary UI only)
+
+The first unexpected restart did not persist the 720p choice: a copy
+of that private test HDD cold-booted the original menu in 640×480.
+Repeat ordinary Graphics selection, first original 640 device
+normalization, then actual 720p init (source 622–625), with unchanged
+quality controls. Ordinary Quit screen and genuine `Y` (source 631)
+closed the actual display with 4458/4458 presents and 6444 free pages.
+A fresh copy of the orderly-quit test HDD then cold-booted the same
+binary directly into the original 1280×720 menu (private frame 200,
+context 1, pitch 5120, GL error zero) with no in-session mode restart.
+Thus normal settings persist through an actual original Quit. The
+subsequent actual menu at frame334 had 3240 free pages versus 3390 in
+the earlier restart history; this is not a demonstrated memory saving.
+Real Normal selection and original E01 intro followed, not old-save
+restore or external configuration editing. Demos Off remains an
+ordinary prior test preference; the blank-profile attract case is still
+separate and unresolved.
