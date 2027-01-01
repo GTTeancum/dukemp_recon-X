@@ -61,14 +61,59 @@ static void __fastcall mult_sparse_matrix(matrix_t *r, const matrix_t &a, const 
 }
 
 // default_rotate_matrix asks ten times for the sine and cosine of three angles, of which most are 0.
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_YAW_MATRIX) && DUKEMP_XBOX_YAW_MATRIX
+static inline uint32_t yaw_matrix_bits(const float &v)
+{
+    uint32_t u; __builtin_memcpy(&u,&v,4); return u;
+}
+static inline bool yaw_matrix_normal_or_zero(uint32_t u)
+{
+    u &= 0x7fffffffu;
+    return u == 0 || (u >= 0x00800000u && u < 0x7f800000u);
+}
+static inline bool yaw_matrix_exact(matrix_t *m,const vec3_t &v,const float *s,const float *c)
+{
+    // Only original pure yaw, after the unchanged original trig calls.
+    // All retained products by 0/1 and sums with zero are exact for
+    // finite normal or zero coefficients. Nearest rounding makes the
+    // resulting structural zeros positive in both sparse products.
+    if ((yaw_matrix_bits(v[0])|yaw_matrix_bits(v[2])|
+         yaw_matrix_bits(s[0])|yaw_matrix_bits(s[2])) & 0x7fffffffu ||
+        yaw_matrix_bits(c[0]) != 0x3f800000u ||
+        yaw_matrix_bits(c[2]) != 0x3f800000u)
+        return false;
+    uint32_t sy=yaw_matrix_bits(s[1]),cy=yaw_matrix_bits(c[1]);
+    if (!yaw_matrix_normal_or_zero(sy) || !yaw_matrix_normal_or_zero(cy))
+        return false;
+    uint32_t mxcsr;
+    __asm__ volatile("stmxcsr %0":"=m"(mxcsr)::"memory");
+    if (mxcsr & 0x6000u) return false;
+    uint32_t ny=sy^0x80000000u;
+    if (!(sy&0x7fffffffu)) sy=ny=0;
+    if (!(cy&0x7fffffffu)) cy=0;
+    unit_matrix(m);
+    __builtin_memcpy(&m->data[0],&cy,4);
+    __builtin_memcpy(&m->data[10],&cy,4);
+    __builtin_memcpy(&m->data[2],&sy,4);
+    __builtin_memcpy(&m->data[8],&ny,4);
+    return true;
+}
+#endif
+
 static void __fastcall rotate_all(matrix_t *m, const vec3_t &v)
 {
+#if !defined(DUKEMP_XBOX) || !defined(DUKEMP_XBOX_YAW_MATRIX) || !DUKEMP_XBOX_YAW_MATRIX
 	matrix_t x, y, z, t;
+#endif
 	float s[3], c[3];
 	for (int k = 0; k < 3; k++) {
 		s[k] = v[k] == 0.0f ? v[k] : t_sin_d(v[k]);
 		c[k] = v[k] == 0.0f ? 1.0f : t_cos_d(v[k]);
 	}
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_YAW_MATRIX) && DUKEMP_XBOX_YAW_MATRIX
+	if (yaw_matrix_exact(m, v, s, c)) return;
+	matrix_t x, y, z, t;
+#endif
 	unit_matrix(&x);
 	unit_matrix(&y);
 	unit_matrix(&z);

@@ -1,0 +1,87 @@
+#include <stdint.h>
+#include <stdio.h>
+#include <string.h>
+#include <math.h>
+#include <fenv.h>
+#include <errno.h>
+#include <stdlib.h>
+#define __fastcall
+#define DUKEMP_XBOX 1
+#define DUKEMP_XBOX_YAW_MATRIX 1
+#define DEG2RAD(a) ((a)*0.01745329251994f)
+struct matrix_t { float data[16]; };
+struct vec3_t { float data[3]; const float &operator[](int i) const {return data[i];} };
+#include "vectors.h"
+@UNIT@
+@ROWS@
+@SPARSE@
+@TRIG@
+static unsigned trace_n,trace_a[8],trace_k[8],simulate;
+static float synthetic_s,synthetic_c;
+static float test_sin(float a){if(trace_n>=8)__builtin_abort();unsigned i=trace_n++;memcpy(&trace_a[i],&a,4);trace_k[i]=1;if(simulate){errno=71;return synthetic_s;}return default_sin_d(a);}
+static float test_cos(float a){if(trace_n>=8)__builtin_abort();unsigned i=trace_n++;memcpy(&trace_a[i],&a,4);trace_k[i]=2;if(simulate){errno=72;return synthetic_c;}return default_cos_d(a);}
+static float (*t_sin_d)(float)=test_sin;
+static float (*t_cos_d)(float)=test_cos;
+@OLD@
+@BLOCK@
+static unsigned accepted;
+@NEW@
+struct fp_t {uint16_t cw,sw;uint32_t mx;int err;};
+static fp_t fp(){fp_t f;__asm__ volatile("fnstcw %0\n\tfnstsw %1\n\tstmxcsr %2":"=m"(f.cw),"=m"(f.sw),"=m"(f.mx)::"memory");f.err=errno;return f;}
+static void mxset(uint32_t x){__asm__ volatile("ldmxcsr %0"::"m"(x):"memory");}
+static uint32_t getbits(float x){uint32_t y;memcpy(&y,&x,4);return y;}
+static float value(uint32_t x){float y;memcpy(&y,&x,4);return y;}
+static unsigned total,fast,slow,checks;
+static unsigned rndstate=0x231dca7fu;
+static uint32_t rng(){rndstate^=rndstate<<13;rndstate^=rndstate>>17;rndstate^=rndstate<<5;return rndstate;}
+static void fail(const char*why,const vec3_t&v,unsigned mode,unsigned pre,unsigned i,unsigned a,unsigned b){printf("HOLD %s case%u v=%08x/%08x/%08x round=%u preset=%u idx=%u old=%08x new=%08x simulate=%u\n",why,total,getbits(v[0]),getbits(v[1]),getbits(v[2]),mode,pre,i,a,b,simulate);exit(2);}
+static void reset(unsigned mode,unsigned pre,unsigned ftz){
+ int rounds[]={FE_TONEAREST,FE_DOWNWARD,FE_UPWARD,FE_TOWARDZERO};
+ if(fesetround(rounds[mode>>2]))exit(3);
+ feclearexcept(FE_ALL_EXCEPT); __asm__ volatile("fnclex":::"memory"); mxset(fp().mx&~0x3fu);
+ if(pre&1)feraiseexcept(FE_INEXACT|FE_INVALID);
+ if(pre&2)feraiseexcept(FE_DIVBYZERO);
+ uint32_t x=fp().mx;x=(x&~(0xe040u))|(ftz?0x8040u:0u)|((mode&3u)<<13);mxset(x);
+ errno=29;trace_n=0;memset(trace_a,0,sizeof(trace_a));memset(trace_k,0,sizeof(trace_k));
+}
+struct box {uint32_t left[4];matrix_t m;uint32_t right[4];};
+static void one(const vec3_t&v,unsigned mode,unsigned pre,unsigned ftz){
+ box a,b;memset(&a,0x7b,sizeof(a));memset(&b,0x7b,sizeof(b));
+ reset(mode,pre,ftz);fp_t before=fp();
+ rotate_old(&a.m,v);fp_t oa=fp();unsigned n=trace_n,ar[8],kr[8];memcpy(ar,trace_a,sizeof(ar));memcpy(kr,trace_k,sizeof(kr));
+ reset(mode,pre,ftz);fp_t before2=fp();unsigned oldaccept=accepted;
+ rotate_new(&b.m,v);fp_t ob=fp();
+ total++;
+ if(before.cw!=before2.cw||((before.sw^before2.sw)&0x383f)||before.mx!=before2.mx||before.err!=before2.err)fail("initial FP",v,mode,pre,0,before.mx,before2.mx);
+ checks++;
+ for(unsigned i=0;i<16;i++){unsigned x=getbits(a.m.data[i]),y=getbits(b.m.data[i]);if(x!=y)fail("matrix",v,mode,pre,i,x,y);checks++;}
+ if(memcmp(a.left,b.left,sizeof(a.left))||memcmp(a.right,b.right,sizeof(a.right))||a.left[0]!=0x7b7b7b7b||a.right[3]!=0x7b7b7b7b)fail("guard",v,mode,pre,0,0,1);checks+=8;
+ if(n!=trace_n||memcmp(ar,trace_a,sizeof(ar))||memcmp(kr,trace_k,sizeof(kr)))fail("trig",v,mode,pre,0,n,trace_n);checks+=17;
+ if(oa.cw!=ob.cw)fail("cw",v,mode,pre,0,oa.cw,ob.cw);checks++;
+ if((oa.sw^ob.sw)&0x383f)fail("x87 flags/top",v,mode,pre,0,oa.sw,ob.sw);checks++;
+ if(oa.mx!=ob.mx)fail("mxcsr",v,mode,pre,0,oa.mx,ob.mx);checks++;
+ if(oa.err!=ob.err)fail("errno",v,mode,pre,0,oa.err,ob.err);checks++;
+ if(accepted!=oldaccept){if(accepted!=oldaccept+1||(mode&3u)||((getbits(v[0])|getbits(v[2]))&0x7fffffffu))fail("gate",v,mode,pre,0,oldaccept,accepted);fast++;}else slow++;
+}
+int main(){
+ uint32_t initial=fp().mx;
+ const uint32_t raw[]={0,0x80000000u,0x3f800000u,0xbf800000u,0x42b40000u,0xc2b40000u,0x43340000u,0xc3340000u,0x43b40000u,0xc3b40000u,1,0x80000001u,0x007fffffu,0x807fffffu,0x00800000u,0x80800000u,0x3f7fffffu,0x7f7fffffu,0xff7fffffu,0x7f800000u,0xff800000u,0x7fc00123u,0xffc00456u};
+ const uint32_t coeff[]={0,0x80000000u,0x3f800000u,0xbf800000u,0x3eaaaaabu,0xbeaaaaabu,0x00800000u,0x80800000u,1,0x80000001u,0x007fffffu,0x807fffffu,0x7f7fffffu,0xff7fffffu,0x7f800000u,0xff800000u,0x7fc00123u,0xffc00456u};
+ for(unsigned mode=0;mode<16;mode++)for(unsigned pre=0;pre<4;pre++)for(unsigned ftz=0;ftz<2;ftz++){
+  simulate=0;
+  for(unsigned z=0;z<4;z++){
+   vec3_t v={{value(z&1?0x80000000u:0),0,value(z&2?0x80000000u:0)}};
+   for(unsigned i=0;i<sizeof(raw)/4;i++){v.data[1]=value(raw[i]);one(v,mode,pre,ftz);}
+   for(unsigned i=0;i<96;i++){v.data[1]=(float)((int)(rng()%1440001)-720000)/1000.f;one(v,mode,pre,ftz);}
+   simulate=1;v.data[1]=37.0f;
+   for(unsigned i=0;i<sizeof(coeff)/4;i++)for(unsigned j=0;j<sizeof(coeff)/4;j++){synthetic_s=value(coeff[i]);synthetic_c=value(coeff[j]);one(v,mode,pre,ftz);}
+   simulate=0;
+  }
+  // Mixed axes must retain exact original fallback.
+  for(unsigned i=0;i<sizeof(raw)/4;i++){vec3_t v={{value(raw[i]),37.f,-13.f}};one(v,mode,pre,ftz);}
+  for(unsigned i=0;i<128;i++){vec3_t v={{(float)((int)(rng()%1441)-720), value(raw[i%(sizeof(raw)/4)]), (float)((int)(rng()%1441)-720)}};one(v,mode,pre,ftz);}
+ }
+ fesetround(FE_TONEAREST);mxset(initial);
+ if(!fast||!slow||total!=fast+slow) return 4;
+ printf("PASS %u checks/%u cases/fast%u/fallback%u\n",checks,total,fast,slow);return 0;
+}
