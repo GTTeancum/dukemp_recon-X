@@ -981,3 +981,18 @@ Separate knot rows native link (stage2 + heap, no constant observation)
 same old identities32300→32305 exact five additions. Private XBE
 1e483b6686d515b7a3cca167404ec53343580a4b254f13d52a29c767be0c9e19
 ISOe1120f09036e32fd4d4292c985713a57c21fcf0d453a4c101a78bc5dae9d214d.
+
+Stage2 normal original E03 follow-up (01:45 ET): real USB HID Right
+down/up paired (PC205), followed by original Escape, menu navigation,
+and Y on the genuine Quit dialog. Original source quit637,
+disconnect640 and save641/642, actual display close stage5 at frame172
+with 2,920 available physical pages and GL0, then expected fresh
+entry stage1/7. Last sampled Granny owner before fresh entry was
+10,681,748 B on 109,411 blocks; terminal zero not sampled on this run.
+The separate matched OFF run did demonstrate exact zero live Granny
+storage after ordinary Quit. No inference of a leak or of full-campaign
+safety from either stage2 result.
+
+Separate knot/fence combined build uses same stage2, module heap and
+existing original fence observation; map32305→32310 with exact five
+fence additions. Native trial started only after prior guest stopped.
