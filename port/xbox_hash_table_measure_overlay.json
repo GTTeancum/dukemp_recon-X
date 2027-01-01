@@ -1,0 +1,124 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric shared hash-table owner storage and retained-empty lifecycle observation; no allocation, key, bucket or reclamation change.",
+      "edits": [
+        [
+          "src/p3shared/vhash.cpp",
+          "bool ptr_mm_ready;\n\n",
+          "bool ptr_mm_ready;\n\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n#include \"xbox_hash_table_measure.inc\"\n#endif\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "vptrhash_t::~vptrhash_t()\n{\n",
+          "vptrhash_t::~vptrhash_t()\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),ptrs.get_count(),0u);\n    duke_hash_measure_dtor_begin(&htm_old);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "}\n\nvoid vptrhash_t::grow()\n",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    duke_hash_measure_dtor_end(&htm_old,table,keys.get_count(),ptrs.get_count());\n#endif\n}\n\nvoid vptrhash_t::grow()\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "void vptrhash_t::grow()\n{\n\tif (level < 7) {\n",
+          "void vptrhash_t::grow()\n{\n\tif (level < 7) {\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n        hash_measure_snapshot htm_old={};\n        duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),ptrs.get_count(),0u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "\t}\n}\n\nvdatalist_t::node_t *vptrhash_t::find_key",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n        hash_measure_snapshot htm_new={};\n        duke_hash_measure_capture(&htm_new,this,table,level,keys.get_count(),ptrs.get_count(),0u);\n        duke_hash_measure_grow(&htm_old,&htm_new);\n#endif\n\t}\n}\n\nvdatalist_t::node_t *vptrhash_t::find_key"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "void vptrhash_t::remove_node(vdatalist_t::node_t *n)\n{\n",
+          "void vptrhash_t::remove_node(vdatalist_t::node_t *n)\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    if(table&&keys.get_count()==1)duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),ptrs.get_count(),0u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "}\n\nvoid vptrhash_t::clear()\n",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    if(htm_old.valid)duke_hash_measure_empty(&htm_old,table,level,keys.get_count(),ptrs.get_count(),1u);\n#endif\n}\n\nvoid vptrhash_t::clear()\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "void vptrhash_t::clear()\n{\n",
+          "void vptrhash_t::clear()\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),ptrs.get_count(),0u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "}\n\nvoid vptrhash_t::put(",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    duke_hash_measure_empty(&htm_old,table,level,keys.get_count(),ptrs.get_count(),0u);\n#endif\n}\n\nvoid vptrhash_t::put("
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "void vptrhash_t::put(const void *key, unsigned int length, void *ptr)\n{\n",
+          "void vptrhash_t::put(const void *key, unsigned int length, void *ptr)\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    if(table&&keys.get_count()==0)duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),ptrs.get_count(),0u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "\t\treturn;\n\t}\n\tunsigned short count = 0;\n",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n        if(htm_old.valid)duke_hash_measure_reuse(&htm_old,table,level,keys.get_count(),ptrs.get_count());\n#endif\n\t\treturn;\n\t}\n\tunsigned short count = 0;\n"
+        ],
+        [
+          "src/p3shared/vhash.cpp",
+          "}\n\nvoid *vptrhash_t::remove_key(",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    if(htm_old.valid)duke_hash_measure_reuse(&htm_old,table,level,keys.get_count(),ptrs.get_count());\n#endif\n}\n\nvoid *vptrhash_t::remove_key("
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "#include <string.h>\n\n",
+          "#include <string.h>\n\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n#include \"xbox_hash_table_measure.h\"\n#endif\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "vdatahash_t::~vdatahash_t()\n{\n",
+          "vdatahash_t::~vdatahash_t()\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),data.get_count(),1u);\n    duke_hash_measure_dtor_begin(&htm_old);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "}\n\nvoid vdatahash_t::grow()\n",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    duke_hash_measure_dtor_end(&htm_old,table,keys.get_count(),data.get_count());\n#endif\n}\n\nvoid vdatahash_t::grow()\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "void vdatahash_t::grow()\n{\n\tif (level < 7) {\n",
+          "void vdatahash_t::grow()\n{\n\tif (level < 7) {\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n        hash_measure_snapshot htm_old={};\n        duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),data.get_count(),1u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "\t}\n}\n\nvdatalist_t::node_t *vdatahash_t::find_key",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n        hash_measure_snapshot htm_new={};\n        duke_hash_measure_capture(&htm_new,this,table,level,keys.get_count(),data.get_count(),1u);\n        duke_hash_measure_grow(&htm_old,&htm_new);\n#endif\n\t}\n}\n\nvdatalist_t::node_t *vdatahash_t::find_key"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "void vdatahash_t::remove_node(vdatalist_t::node_t *n)\n{\n",
+          "void vdatahash_t::remove_node(vdatalist_t::node_t *n)\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    if(table&&keys.get_count()==1)duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),data.get_count(),1u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "}\n\nvoid vdatahash_t::clear()\n",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    if(htm_old.valid)duke_hash_measure_empty(&htm_old,table,level,keys.get_count(),data.get_count(),1u);\n#endif\n}\n\nvoid vdatahash_t::clear()\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "void vdatahash_t::clear()\n{\n",
+          "void vdatahash_t::clear()\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),data.get_count(),1u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "}\n\nvoid *vdatahash_t::put(",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    duke_hash_measure_empty(&htm_old,table,level,keys.get_count(),data.get_count(),0u);\n#endif\n}\n\nvoid *vdatahash_t::put("
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "void *vdatahash_t::put(const void *key, unsigned int length)\n{\n",
+          "void *vdatahash_t::put(const void *key, unsigned int length)\n{\n#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    hash_measure_snapshot htm_old={};\n    if(table&&keys.get_count()==0)duke_hash_measure_capture(&htm_old,this,table,level,keys.get_count(),data.get_count(),1u);\n#endif\n"
+        ],
+        [
+          "src/p3shared/vdatahash.cpp",
+          "\treturn vdatalist_t::get_data(((hash_key_t *)vdatalist_t::get_data(n))->data_node);\n}",
+          "#if defined(DUKEMP_XBOX_HASH_TABLE_MEASURE) && DUKEMP_XBOX_HASH_TABLE_MEASURE\n    if(htm_old.valid)duke_hash_measure_reuse(&htm_old,table,level,keys.get_count(),data.get_count());\n#endif\n\treturn vdatalist_t::get_data(((hash_key_t *)vdatalist_t::get_data(n))->data_node);\n}"
+        ]
+      ]
+    }
+  ]
+}

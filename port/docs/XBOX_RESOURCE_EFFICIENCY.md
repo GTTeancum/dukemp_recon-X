@@ -996,3 +996,48 @@ safety from either stage2 result.
 Separate knot/fence combined build uses same stage2, module heap and
 existing original fence observation; map32305→32310 with exact five
 fence additions. Native trial started only after prior guest stopped.
+
+Actual combined E03 knot/fence native (01:50 ET): original source
+avatar/HUD and stats, paired USB Right, genuine Escape/Down/Return/Y,
+original Quit637, disconnect640, save641/642, display close stage5
+frame231 with 2,814 available pages, GL0 and fresh entry. Granny last
+sample before new entry 6,696 blocks/1,117,248 B, not terminal zero.
+Stage2 remains an opt-in. Full constructor cohort 10,901, no destructor
+started, 4,054 duplicate-eligible: row1 4,053 duplicate rows/98,532
+requested/114,924 usable B; row2 1/80/92 B; no unused rows and row0
+always retained. Only **115,016 usable B** potential; no knot storage
+change justified by this small yield.
+
+Actual original texture-fence observation valid through 832 completed
+calls: image0 218, tail445, deletes169; QPC frequency733333333,
+elapsed ticks636972514,532464871,82257246 respectively (~1.707 s
+cumulative including load/quit), all returned and counted. Between
+ordinary samples at t162.902 and185.282 another256 calls took measured
+0.382 s of fence-time versus22.38 s host elapsed. These clocks are
+distinct and snapshots not atomic; no global FPS attribution. Measure
+ordinary draw-path waiting, staging and API return separately before
+any behavior change.
+
+### Optional shared hash-table owner observation
+
+`DUKEMP_XBOX_HASH_TABLE_MEASURE` default OFF, scopes only original
+vptrhash/vdatahash owners. Store no keys or bucket values. Actual
+growth/reuse/empty/destruct entry/return measure real live table
+allocation base through existing allocator usable size and original
+linked-list counts. Destructor-internal clear does not assert retained
+empty. Single-thread receipt invalidates on inconsistency, bounded
+14 bins and original ownership unchanged. The diagnostic adds no
+reclaim policy. Host ASan/UBSan O0/O2 independently pass21,658 checks,
+58 actual malloc/free pairs,113 lifecycle events; explicit terminal
+zero; host LSAN unavailable in executor, no LSAN claim. Original two
+target raw objects disabled/zero exactly reproduce normalized
+7958/3180-byte originals. Independent ON target object hashes
+facca37a484d1928bd3a2c67122d6e661562f0b9f08442f42f6cf64741c35def
+and e2c41d9355357f5734771474c8cf8e0a07c92a7391565212e06a58b9ccd8284b.
+Archive96 members, only086/087 changed, other94 exact. Fresh CMake
+configured generated sources to exact helper SHA, macro only two units.
+Actual native link map32310→32330, original get_count COMDAT owner
+preserved, ctor198/imports89/stack2MiB unchanged, 20 added symbols
+all in these two original owners. Private XBE69ddb6fd0fa07b1e4fb597df98755829a6ffa4f784271b543589a8718dbf83c7,
+ISO734823c0c992d0d86698aa8c95f2037f09bb97173e815c0ae83f1b7df0fdbf5e.
+Native actual observer run initiated after preceding guest stopped.
