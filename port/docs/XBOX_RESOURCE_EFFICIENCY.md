@@ -2459,3 +2459,46 @@ source linked with the independent low512 owner only, map32454→32455,
 original 198 constructor identities/89 imports and mapped image size
 unchanged. Guest qualification of this ordinary boot remains separate.
 The observer is not a new allocation-policy or a claimed FPS fix.
+
+Actual normal boot D16+truewide+low512 with no map override: genuine
+intro and original attract demo001, original E03P01_A02 source
+avatar/camera, original centered menu at actual 1280x720x32
+(pitch5120). Internal completed frame178 confirms authored centered
+menu rather than simply expanding it to full width; no user
+screenshot or claim of actual in-level truewide yet. Earlier main
+menu focus observed Load Game, but first run unexpectedly returns
+to a new source entry before actual New Game input acceptance.
+Only 190 completed native presents, no player control/campaign/FPS.
+
+Actual low512 receipt valid sample f185, physical available33→33,
+CRT arena20,709,272 + mmapped5,656,680 =
+**26,365,952** footprint =24,729,208 used +1,636,744 free,
+top235,328. f190 physical17→17, footprint26,169,344,
+used24,634,168/free1,535,176/top38,720. From named near-time f161
+physical1972 to f185 consumed1939p /7,942,144 bytes;
+CRT footprint grew6,115,328, of which mmapped grew5,656,576.
+Distinct actual source GPU contiguous texture receipts near f160
+and184 grew389120→2166784 (+1,777,664); together growth7,892,992,
+only49,152 below actual physical change (non-atomic snapshots).
+Then CRT footprint −196608 while GPU backing +262144 reproduces
+the later observed −16 pages. Within CRT, worker audio total
+encoded+decoded+rings grew4,691,781→7,493,312 logical and Granny
+live usable7,329,768→7,521,236. Do not count these again on top of
+CRT, or infer a specific leak. Actual normal attract scene reset
+cause unproven, no accepted player control. A second normal test
+will use actual original menu focus and genuine keys, not force
+game state.
+
+The numeric offline performance assessor
+`port/tests/xbox_display_performance/display_perf.py` has12 passing
+synthetic scope checks. Run with explicit verified real-control
+interval only (no intro/menu/demo/load/reset) using actual display
+receipt JSONL, mode width/height and host start/stop seconds.
+Requires >=60 measured seconds, stable receipt and mode, positive
+even sequence, display status3 genuine completed submissions at
+both ends; status6 in-flight contributes no new frame. Requires
+sample gaps <=3.5 seconds and checks overall plus every sampled
+>=10 second interval reaching the threshold. Report observed
+completed submits/host second only; physical Xbox hardware and
+entire campaign need separate proof. A synthetic PASS does not
+establish game30.
