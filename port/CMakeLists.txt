@@ -195,6 +195,10 @@ if(DUKEMP_XBOX_HWLRU_HEAD_FIX AND NOT DUKEMP_XBOX_CORE_ONLY)
     message(FATAL_ERROR "Hardware LRU head correction is Xbox core-only")
 endif()
 option(DUKEMP_XBOX_DUAL_COLOR_DIAG "Explicit native dual-color display diagnostic" OFF)
+option(DUKEMP_XBOX_TRUE_WIDESCREEN "Optional true 16:9 world and authored UI geometry diagnostic" OFF)
+if(DUKEMP_XBOX_TRUE_WIDESCREEN AND NOT DUKEMP_XBOX_CORE_ONLY)
+    message(FATAL_ERROR "True widescreen geometry requires Xbox core")
+endif()
 if(DUKEMP_XBOX_DUAL_COLOR_DIAG AND NOT DUKEMP_XBOX_CORE_ONLY)
     message(FATAL_ERROR "Dual-color display diagnostic is Xbox core-only")
 endif()
@@ -444,6 +448,9 @@ if(DUKEMP_XBOX_CORE_ONLY)
     list(APPEND EXTRA "${ROOT}/port/xbox_runtime_overlay.json")
     list(APPEND EXTRA "${ROOT}/port/xbox_texture_overlay.json")
     list(APPEND EXTRA --xbox-gl1 "${ROOT}/port/xbox_gl1_ui_overlay.json")
+    if(DUKEMP_XBOX_TRUE_WIDESCREEN)
+        list(APPEND EXTRA "${ROOT}/port/xbox_true_widescreen_overlay.json")
+    endif()
     if(DUKEMP_XBOX_SHARED_DEFAULT_COLLISION_BOX)
         list(APPEND EXTRA "${ROOT}/port/xbox_shared_collision_box_overlay.json")
     endif()
@@ -767,6 +774,7 @@ if(DUKEMP_XBOX_BMP128_OWNED)
     set_property(SOURCE "${ROOT}/src/duke_base/bitmap_file.cpp" "${ROOT}/src/duke_base/game_callbacks.cpp" APPEND PROPERTY COMPILE_DEFINITIONS DUKEMP_XBOX_BMP128_OWNED=1)
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/xbox_lazy_particle_arrays_overlay.json")
+set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/xbox_true_widescreen_overlay.json" "${ROOT}/port/include/wide_bitmap.h")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/xbox_camera_spring_slow_overlay.json" "${ROOT}/port/include/xbox_camera_spring.h")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${ROOT}/port/xbox_bmp128_owned_overlay.json" "${ROOT}/port/include/xbox_bmp128_owned.h")
 if(DUKEMP_XBOX_LAZY_FRAME_CACHE)
@@ -792,6 +800,21 @@ if(DUKEMP_XBOX_LAZY_LIGHTMAP)
 endif()
 if(DUKEMP_XBOX_LAZY_CHECK_STORAGE)
     set_property(SOURCE "${ROOT}/port/engine/check.cpp" APPEND PROPERTY COMPILE_DEFINITIONS DUKEMP_XBOX_LAZY_CHECK_STORAGE=1)
+endif()
+if(DUKEMP_XBOX_TRUE_WIDESCREEN)
+    set_property(SOURCE
+        "${ROOT}/src/gl/gl.cpp"
+        "${ROOT}/src/prism3d/rend_cache.cpp"
+        "${ROOT}/src/prism3d/rend_viewport.cpp"
+        "${ROOT}/port/game/ui_hdl_options_controls.cpp"
+        "${ROOT}/src/duke_base/classes/ui_inputline_e.cpp"
+        "${ROOT}/src/duke_base/classes/ui_text_e.cpp"
+        "${ROOT}/src/duke_base/classes/ui_slider_e.cpp"
+        "${ROOT}/src/duke_base/classes/ui_logview_e.cpp"
+        "${ROOT}/src/duke_base/classes/ui_menuitem_e.cpp"
+        "${ROOT}/src/duke_base/classes/ui_button_e.cpp"
+        "${ROOT}/src/duke_base/classes/ui_frame_e.cpp"
+        APPEND PROPERTY COMPILE_DEFINITIONS DUKEMP_XBOX_TRUE_WIDESCREEN=1)
 endif()
 if(DUKEMP_XBOX_DUAL_COLOR_DIAG)
     set_property(SOURCE "${ROOT}/src/gl/gl.cpp" "${ROOT}/src/gl/gl_read.cpp" APPEND PROPERTY COMPILE_DEFINITIONS DUKEMP_XBOX_DUAL_COLOR_DIAG=1)

@@ -411,6 +411,9 @@ MAKE
 if [[ -n "$dual720_flag" ]]; then
     printf '\n%s/src/xbox_pbgl_display.obj: CXXFLAGS += %s\n' "$O" "$dual720_flag" >> "$O/Makefile"
 fi
+if grep -qx 'DUKEMP_XBOX_TRUE_WIDESCREEN:BOOL=ON' "$B/CMakeCache.txt"; then
+    printf '\n%s/src/xbox_window.obj: CXXFLAGS += -DDUKEMP_XBOX_TRUE_WIDESCREEN=1\n' "$O" >> "$O/Makefile"
+fi
 case "${DUKEMP_XBOX_QSORT_FIXED_SWAP:-0}" in
     0) ;;
     1) printf '\n%s/src/sort.obj: CXXFLAGS += -DDUKEMP_XBOX_QSORT_FIXED_SWAP=1\n' "$O" >> "$O/Makefile" ;;

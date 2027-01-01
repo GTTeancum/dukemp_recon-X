@@ -1,0 +1,34 @@
+{
+  "changes": [
+    {
+      "why": "Optional true 16:9 world and authored UI projection; preserve 4:3, avoid unqualified mode selection",
+      "edits": [
+        [
+          "src/gl/gl.cpp",
+          "\tgl.glOrtho(rect->l, rect->r, rect->b, rect->t, near_plane, far_plane);\n",
+          "#if defined(DUKEMP_XBOX_TRUE_WIDESCREEN) && DUKEMP_XBOX_TRUE_WIDESCREEN\n    float wx, wy;\n    port_edges(&wx,&wy);\n    if(wx!=1.0f || wy!=1.0f){\n        const float cx=(rect->l+rect->r)*0.5f, cy=(rect->b+rect->t)*0.5f;\n        gl.glOrtho(cx+(rect->l-cx)*wx,cx+(rect->r-cx)*wx,\n                   cy+(rect->b-cy)*wy,cy+(rect->t-cy)*wy,near_plane,far_plane);\n    } else\n#endif\n\tgl.glOrtho(rect->l, rect->r, rect->b, rect->t, near_plane, far_plane);\n"
+        ],
+        [
+          "src/include/game/ui_draw.h",
+          "\t\tpml_set_ref((float)width, (float)height);\n",
+          "#if defined(DUKEMP_XBOX_TRUE_WIDESCREEN) && DUKEMP_XBOX_TRUE_WIDESCREEN\n        float wx,wy;port_edges(&wx,&wy);\n        if(wx!=1.0f || wy!=1.0f)\n            pml_set_ref((float)width/wx,(float)height/wy);\n        else\n#endif\n\t\tpml_set_ref((float)width, (float)height);\n"
+        ],
+        [
+          "src/prism3d/rend_viewport.cpp",
+          "\t*r = *view;\n",
+          "\t*r = *view;\n#if defined(DUKEMP_XBOX_TRUE_WIDESCREEN) && DUKEMP_XBOX_TRUE_WIDESCREEN\n    // The only nested source viewport is an authored 4:3 UI model preview.\n    // Keep its stored normalized rectangle unchanged; map only the actual view.\n    if(depth>1){\n        float wx,wy;port_edges(&wx,&wy);\n        if(wx!=1.0f || wy!=1.0f){\n            r->l/=wx;r->r/=wx;r->b/=wy;r->t/=wy;\n        }\n    }\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_viewport.cpp",
+          "\t*r = workspace;\n",
+          "\t*r = workspace;\n#if defined(DUKEMP_XBOX_TRUE_WIDESCREEN) && DUKEMP_XBOX_TRUE_WIDESCREEN\n    // Both original projection consumers use the root workspace aspect.\n    // Inside the genuine UI preview, keep that original 4:3 projection aspect.\n    if(depth>1){\n        float wx,wy;port_edges(&wx,&wy);\n        if(wx!=1.0f || wy!=1.0f){\n            const float cx=(r->l+r->r)*0.5f,cy=(r->b+r->t)*0.5f;\n            r->l=cx+(r->l-cx)/wx;r->r=cx+(r->r-cx)/wx;\n            r->b=cy+(r->b-cy)/wy;r->t=cy+(r->t-cy)/wy;\n        }\n    }\n#endif\n"
+        ],
+        [
+          "src/prism3d/rend_cache.cpp",
+          "\tif (!wide_bitmap(pos, part))\n",
+          "#if defined(DUKEMP_XBOX_TRUE_WIDESCREEN) && DUKEMP_XBOX_TRUE_WIDESCREEN\n\tif (!wide_bitmap(pos, part, item))\n#else\n\tif (!wide_bitmap(pos, part))\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

@@ -1922,3 +1922,35 @@ Terminal first-epoch Granny receipt valid, allocation/free
 no allocation failure. Ordinary restart entry observed and
 runner clean exit0. This qualifies this narrow release under
 the exercised scenario, not complete campaign or 720p.
+
+Optional true-widescreen source geometry diagnostic
+`DUKEMP_XBOX_TRUE_WIDESCREEN=ON` (default OFF) is now
+reproducible independently of mode admission. At actual16:9,
+original camera's horizontal FOV90 becomes106.2602 while
+preserving vertical FOV; original 4:3 unchanged. GL1 original
+ortho expands the horizontal coordinate extent, dynamic PML
+reference becomes960×720 instead of1280×720, and original
+nested UI model preview maps its authored coordinates to the
+central4:3 viewport and preserves projection aspect. Ordinary
+nonrepeating authored images stay centered and unstretched;
+repeat scales maintain source UV density. The existing exact
+named live black fade material can fill the wider edges even
+with a positive clipped repeat span; no arbitrary TV artwork
+assumption, no pixel/asset inspection. Existing cinematic bar
+heights/animation, HUD lifecycle and camera state unchanged;
+actual cinema/TV and widescreen game parity still require
+native testing. No unqualified menu mode selection exposed.
+Independent root pinned i386 COFF compilation of eleven
+original core consumers and exact native window owner:
+OFF and explicit0 all twelve byte-identical modulo timestamp
+to retained baseline, ON no removed symbols; only existing
+port_edges/strncmp imports and private constants added. Fresh
+CMake configuration generated exact four patched source files,
+selected exactly eleven intended source consumers; platform
+owner macro bound to same CMake flag by build script. Root
+reproducible detached O0/O2 ASan+UBSan numeric test144 checks
+each arm, actual source projections, nested viewport, PML and
+bitmap rules; stack-only fixture disables unsupported LSAN
+under traced CI. Separate helper source tests passed94 world/
+UI,153 nested viewport and1506/1524 bitmap checks each arm.
+No native truewide game or sustained30-FPS claim.

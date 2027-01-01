@@ -134,6 +134,9 @@ float port_camera_angle(float fov)
 {
     float x,y; port_edges(&x,&y);
     float wide=port_widescreen_try>=0.f?port_widescreen_try:port_widescreen;
+#if defined(DUKEMP_XBOX_TRUE_WIDESCREEN) && DUKEMP_XBOX_TRUE_WIDESCREEN
+    if(view_width>0 && view_height>0 && view_width*9==view_height*16) wide=1.0f;
+#endif
     if (wide<0.f) wide=0.f; if (wide>1.f) wide=1.f;
     x=1.f+wide*(x-1.f);
     return x==1.f?fov:atanf(tanf(fov*(3.14159265358979323846f/360.f))*x)*(360.f/3.14159265358979323846f);
