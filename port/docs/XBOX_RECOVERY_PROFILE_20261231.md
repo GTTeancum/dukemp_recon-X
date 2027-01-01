@@ -544,3 +544,11 @@ of3646, 3,967 free pages, and runner normal exit0. The new private
 A02-entry master is a byte-verified copy of the stopped guest disk,
 not the prior GraffitiRoof master; both remain intact. Independent
 file metadata/cold restore on the new master remains pending.
+
+Independent save metadata diagnostic from a fresh private copy of
+the stopped A02-entry disk returned two equal 132-byte terminal
+receipts, seq2/status1/checks266/failure0. Actual existing file
+3,552,758 bytes, 869 read calls including EOF and verified close.
+The original private master hash remained identical and the diagnostic
+runner exited normally. This validates file presence/integrity, not
+cold gameplay restoration; a new ordinary game run is separate.
