@@ -315,3 +315,30 @@ gates. The former is a genuine predecessor useful for health,
 weapons, jetpack, Force Field, red key and captive/lock before
 Porkchopper; the latter is a separate real enemy-key-drop
 scenario. Neither has native completion evidence yet.
+
+### Gatoroid Normal diagnostic: positive boss damage/drop observation
+
+The isolated original-supported e02p03_a02 build reached stage 7
+naturally after 179.359 seconds of host startup latency, without
+a restart or source workaround. Actual source map and avatar
+connection proceeded, then the original boss activated and
+rendered its full health bar (frame76). Repeated genuine player
+damage and ordinary automatic recovery were observed. The boss
+has original normal 450 HP and uses ordinary monster damage, not
+Porkchopper's separate wing collider; authored upper ammo and
+lower-left crates are potential legitimate resupply.
+
+Actual fresh directional movement, crouch and distinct Alt
+presses from the ramp showed muzzle fire, ammo consumption,
+boss bar reduction and Nuke reward. Frame340 shows HP84/ammo14,
+NUKE text, HUD Nuke1 and reduced green bar. A later genuine
+encounter frame405 shows HP40/ammo22, a visible dropped Nuke
+near the actor and a reduced boss bar. The actual 640x480
+submitted framebuffer green segment at y17 spans x90–549
+(460 pixels) in the earlier full-bar frame76, x90–544
+(455) in frame340, and x90–539 (450) in frame405; these
+are separate observed encounters, not a continuous sequence
+through the intervening genuine respawn. Thus original boss
+damage and original threshold drop are **positively observed**
+in native normal-source play. Later automatic respawn ACK898
+was observed; no defeat, exit or campaign credit yet.
