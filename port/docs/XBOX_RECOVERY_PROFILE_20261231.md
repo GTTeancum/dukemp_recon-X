@@ -175,3 +175,32 @@ disc files is byte-equal and only the XBE differs. Candidate SHA256
 `0f54553ee555077dd5f34ba7bab2c3776e1a0301e0f481bf1ebda1bd6726f740`.
 Native cold boot and original named save restoration are the next tests;
 no universal stack margin or corrected gameplay claim yet.
+
+#### Follow-up classification and ordinary menu settings
+
+The source lightmap fatal message does not by itself identify the reason.
+The existing named 60-byte `duke_xbox_lightmap_receipt` in the ordinary
+lightmap owner records status3 for rejected dimensions/extent, status4
+for virtual reserve failure, and status5 for commitment failure. Collect
+the valid unchanged receipt in a later normal run, not unrelated memory.
+The last R62 samples before the fatal message were 857 available pages
+and 3,035,136 bytes of live GPU storage; neither is a fault-time sample.
+The original static bitmap's published identity and process-long lifetime
+are essential. Do not shrink the surface, free it on a frame boundary,
+skip its guard or claim a specific memory shortage without the actual
+request result.
+
+Original Game Options exposes a legitimate Demos ON/OFF toggle. Use only
+the actual visible menu, navigate to Demos, accept OFF through the separate
+Accept button, and verify the UI and original subsequent behavior.
+Original handler ID50 toggles demo selection; Accept ID2 applies archived
+g_demo=-1. The original quit path stores configuration. This is an
+ordinary optional player setting, not an edit to the saved profile,
+skipping original gameplay, or changing lighting quality.
+
+The isolated reduced-stack candidate's first cold attempt stopped on a
+host QMP timeout before a nonzero entry receipt. This is not proof of a
+game fault or a stack failure. Its actual PE entry RVA, XBE encoded entry,
+image extents and owner identity were independently checked; only the
+existing stack guard literal and matching reserve differ. The actual
+guest stack bounds and original startup must still be observed.
