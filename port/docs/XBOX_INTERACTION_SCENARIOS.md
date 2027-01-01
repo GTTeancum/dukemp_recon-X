@@ -279,3 +279,39 @@ completed presents during early wing combat, the minimum was 576
 available 4 KiB physical pages (2.25 MiB), with zero observed GL
 errors; the latest sample was 621 pages. These are phase-local
 samples, not worst-case or campaign-wide bounds.
+
+Later Porkchopper evidence: genuine X zoom produced a close camera
+view (frame1026), then release; actual attacks lowered Duke to
+HP5 at frame1248. Original automatic encounter recovery accepted
+connection ACK658 and fresh playable frame1307 HP92/pistol25,
+wing bar full. Further ordinary aim and shots (frame1371 HP83/
+pistol24) produced no confirmed wing bar decrement despite generic
+sparks. Ordinary Escape/thumbnail (source666–671) and Quit
+(source672–680) succeeded. Final pre-menu sample set of 391
+completed presents since initial combat frame202 had minimum555
+available pages (2.168 MiB), including phase/recovery pressure,
+and zero sampled GL errors. Independent receipt review found
+bounded free-memory fluctuation, staging and lightmap sizes
+constant and normal source reclaim, not a demonstrated leak.
+
+Original source distinguishes generic hull-hit sparks from the
+separate flashing wing rocket-pod child, which alone reduces
+wing health while vulnerable. A visible generic hit does not
+establish real wing health damage. Legitimate next attempt should
+align beneath the flashing pod during the slow parallel pass.
+A source-only conditional Granny rendering/ray-cache concern
+was noted but not demonstrated in this fight. No speculative
+fix or invalid test is justified; an authentic valid synthetic
+skinned-triangle model fixture was unavailable, so that detached
+test remains unexecuted. The Normal trial is **partial** (boss
+activation, attacks, pickups, firing, camera/zoom, death and
+original recovery); wing damage, later phases and boss victory
+remain pending. Test other actual scenarios rather than treating
+this one encounter as a hard blocker.
+
+Additional original direct-map static builds e01p03_a01 and
+e01p02_a02 passed the strict entry-only build and disc isolation
+gates. The former is a genuine predecessor useful for health,
+weapons, jetpack, Force Field, red key and captive/lock before
+Porkchopper; the latter is a separate real enemy-key-drop
+scenario. Neither has native completion evidence yet.
