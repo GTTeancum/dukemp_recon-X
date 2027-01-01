@@ -386,3 +386,48 @@ show the target met; keep default prior allocator policy. No changes
 to original fixed pool or content. The retained Granny owner observation
 is now separately linked on the source-pressure profile that previously
 completed ordinary Quit, with only four expected numeric identities.
+
+### Jan 1 01:00 follow-up: actual Granny lifecycle on the earlier clean-Quit profile
+
+The separately linked E03 original-map diagnostic (original source
+sound pressure, passive Third texture/control observers, no decoded idle
+pressure) reached actual rendered play, paired native Right input and
+ordinary Escape -> menu -> confirmed Quit. Source serial637–651 included
+Quit, disconnect, both save-state requests, module unload and system
+shutdown; only then did a fresh entry appear. The guest was stopped.
+Completed display samples reached f467 (display-close f468), min66
+available physical pages and GL0; source 78/78 original worker-confirmed
+encoded retirements, 1,688,007 logical bytes. Actual teardown census
+f468: 2024 free pages, footprint31,916,032, allocated21,952,584,
+free9,963,448, top369,728. This is a second confirmed normal Quit, not
+campaign completion or a 50 MiB whole-machine budget pass.
+
+Texture Third: actual 113 texture finishes +34 model closes +185 sequence
+closes =332 events, pending0, expired37/peak37, 4,884 base requested bytes;
+no invalid. This is small, not a multi-MiB memory opportunity. Control
+observer actual last first-epoch record: 185 normal opens,150 create anim,
+4 release,133 remove,185 sequence closes, residual13 with zero sequences,
+peak27 controls/53 sequences, zero-sequence closes1, invalid0. Minimum
+13*204=2,652 requested base bytes, binding tracks and shared data unknown.
+Original session destruction owns remaining controls/affectors and binding
+arrays; no destructor event was sampled before normal shutdown/reset.
+Therefore the residual cohort is not proof of persistent leak. Measure
+ordinary same-session transitions and total Granny allocation ownership
+before changing shared lifetimes.
+
+User target is ~50 MiB whole-console resident use (14 MiB or 3,584 free
+physical pages on a 64 MiB Xbox). The actual source-pressure run's early
+f143 census had 297 available pages, footprint34,217,984 and live CRT
+30,913,080 bytes; these overlapping categories do not add independently.
+The target remains unmet at gameplay and load peaks. Keep original game
+parity and prioritize MiB-scale owners: exact scoped Granny module usable
+allocation accounting and existing source JPEG decode transient ownership
+are under analysis. No reclamation/format change on either lane yet.
+
+Separately link the already-qualified exact zero-id unloaded source-cache
+fast path onto the earlier clean-Quit sound-pressure profile: all 32,295
+map identities equal, 198 original constructors preserved, original
+imports and stack unchanged. Private XBE SHA256
+`e29a69bddda145b1b908bbcc068d91c548e2578bdcd8246ab641dc9234cbf456`;
+ISO `cc8d44b601610d567abb239ea17f1e75f178eaddb11fa40731f2188b8ef8f2fb`.
+Actual native timing/completion trial pending; no speedup claimed.
