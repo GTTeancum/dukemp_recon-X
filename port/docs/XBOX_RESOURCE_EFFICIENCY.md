@@ -2426,3 +2426,36 @@ conversion, decoder changes, or new retention policy. Actual strict
 encoded eligibility previously ~0.67–0.86MiB logical only, same
 existing acknowledged source pressure path active; no assumed
 physical recovery.
+
+Ordinary 480 followup: actual source763 Escape, generated menu thumbnail
+and genuine menu, selected Quit via real HID, source771 quit,
+774 disconnect and775/776 saved both original worlds, expected new
+entry; runner stopped clean. Last pre-restart display close status5,
+836/836 presents; actual controller371 adds/371 removes, live0.
+Last def-child sample before teardown still371 shells (87,556 usable),
+last dstring sample4904 live requested188,976/usable247,776/minimum98,149,
+not terminal zero. Neither observation is a monotonic growing cohort or
+a teardown leak proof; no inferred free. Existing GPU texture census
+stat5 zero live, last Granny sample nonterminal. No reason to prolong
+small-owner measurement.
+
+Combined D16+truewide linked normal entry (not direct map) preserves
+32454 map identities and original198 constructors/89 imports; the
+new source composition member scopes independently retain all other
+archive members and exact legacy behavior. Root independently compiles
+combined GL with existing D16, OFF/0 raw41720 and ON42187, isolated
+ON42650; same previously qualified remaining wide owners and window.
+A separate qualified optional `DUKEMP_XBOX_MEMORY_CENSUS_LOW512=1`
+requires existing `DUKEMP_XBOX_MEMORY_CENSUS=1`. It adds one bounded
+attempt on first genuinely completed present at <=512 actual free
+physical pages; original ordinary cadence markers never moved by
+the extra sample, no retry if trailing query fails, forced mode open
+and close do not consume it. No allocation/trim or policy changes,
+unchanged receipt ABI and imports. Exact source host O0/O2 ASan/UBSan
+OFF148/ON153 checks; actual pinned D24 and D16 OFF/explicit0 match
+previous exact objects, D16 ON13595 adds one private Boolean.
+Reproduce `port/tests/xbox_memory_census_low512/run.py`. Root normal
+source linked with the independent low512 owner only, map32454→32455,
+original 198 constructor identities/89 imports and mapped image size
+unchanged. Guest qualification of this ordinary boot remains separate.
+The observer is not a new allocation-policy or a claimed FPS fix.

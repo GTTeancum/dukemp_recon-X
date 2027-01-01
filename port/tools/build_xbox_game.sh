@@ -271,6 +271,12 @@ if [[ -n "${DUKEMP_XBOX_MEMORY_CENSUS:-}" ]]; then
     cp "$R/platform/xbox_memory_census.inc" "$O/src/"
     memory_census_flag="-DDUKEMP_XBOX_MEMORY_CENSUS=1"
 fi
+case "${DUKEMP_XBOX_MEMORY_CENSUS_LOW512:-0}" in
+    0) ;;
+    1) [[ "${DUKEMP_XBOX_MEMORY_CENSUS:-}" == 1 ]] || { echo "low512 requires existing numeric memory census" >&2; exit 2; }
+       memory_census_flag+=" -DDUKEMP_XBOX_MEMORY_CENSUS_LOW512=1" ;;
+    *) echo "invalid low512 memory census opt-in" >&2; exit 2 ;;
+esac
 stage_pressure_flag=""
 if [[ -n "${DUKEMP_XBOX_STAGE_PRESSURE:-}" ]]; then
     [[ "$DUKEMP_XBOX_STAGE_PRESSURE" == 1 ]] || { echo "invalid stage pressure opt-in" >&2; exit 2; }

@@ -18,6 +18,11 @@ extern "C" {alignas(16) volatile xbox_memory_census_t duke_xbox_memory_census_re
     {0x454b5544,0x534e434d,0x314c4758,0x54504352},1,sizeof(xbox_memory_census_t)
 };}
 static unsigned census_last_present=UINT32_MAX,census_last_band=UINT32_MAX;
+#if defined(DUKEMP_XBOX_MEMORY_CENSUS_LOW512) && DUKEMP_XBOX_MEMORY_CENSUS_LOW512
+// One extra bounded attempted census on the first completed present under
+// severe pressure, per process. Mode-open/close force calls do not consume it.
+static bool census_low512_attempted;
+#endif
 static void sample_memory_census(unsigned frame,bool force) {
     MM_STATISTICS first={};first.Length=sizeof(first);
     if(!NT_SUCCESS(MmQueryStatistics(&first))||!first.TotalPhysicalPages||
@@ -26,9 +31,22 @@ static void sample_memory_census(unsigned frame,bool force) {
     // chunks. Sample sparsely and at genuine pressure-band crossings.
     unsigned band=first.AvailablePages>=2048?4u:first.AvailablePages>=1024?3u:
         first.AvailablePages>=512?2u:first.AvailablePages>=128?1u:0u;
+#if defined(DUKEMP_XBOX_MEMORY_CENSUS_LOW512) && DUKEMP_XBOX_MEMORY_CENSUS_LOW512
+    // Existing checked first sample; no extra kernel query or retry. A real
+    // post-present call is the only unforced caller. Claim before mallinfo:
+    // even a failed trailing statistics query cannot repeat the extra walk.
+    const bool first_low=!force&&!census_low512_attempted&&first.AvailablePages<=512u;
+    if(first_low)census_low512_attempted=true;
+    const bool ordinary_skip=!force&&census_last_present!=UINT32_MAX&&frame-census_last_present<120u&&
+       (band>=census_last_band||frame-census_last_present<8u);
+    if(ordinary_skip&&!first_low)return;
+    // An extra sample must not move the ordinary cadence markers.
+    if(!ordinary_skip){census_last_present=frame;census_last_band=band;}
+#else
     if(!force&&census_last_present!=UINT32_MAX&&frame-census_last_present<120u&&
        (band>=census_last_band||frame-census_last_present<8u))return;
     census_last_present=frame;census_last_band=band;
+#endif
     const auto before=dlmalloc_footprint();const auto h=dlmallinfo();const auto after=dlmalloc_footprint();
     MM_STATISTICS last={};last.Length=sizeof(last);
     if(!NT_SUCCESS(MmQueryStatistics(&last))||last.TotalPhysicalPages!=first.TotalPhysicalPages||
