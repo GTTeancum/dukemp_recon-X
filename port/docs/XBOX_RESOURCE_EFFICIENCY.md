@@ -913,3 +913,71 @@ from stage2. Private XBE926314965e26db9ef1fdc4d02baaf8106f678208f21b2dd46faca412
 ISO04ec805ab26c2e086a47f3f71f54e8f236cdce56398f962936c15b6330a8bcd9.
 No constant-channel content is output or new source data stored by
 observer. Candidate native comparison pending.
+
+### Matched native ordinary teardown reached actual zero
+
+The fresh exact original heap-only OFF comparison completed paired
+original Right interaction and genuine menu Quit636, disconnect639,
+save640/641, actual f542 display close then expected fresh entry.
+The final pre-entry valid module heap receipt sequence854532 had
+**213,633 actual allocations =213,633 frees; 36,579,628 cumulative
+usable allocated =36,579,628 freed, zero live blocks and zero live
+usable bytes**, no invalid/failure. This proves normal Granny owner
+cleanup in this E03 scenario, not a universal absence of leaks.
+Earlier original actual heap last partial teardown was not a leak.
+Optimize genuine live peak, not indiscriminate collection. OFF repeat
+min83 available pages, display close1929, original encoded cache
+retirements75/75 (1,573,350 logical B). Compact stage1 min620 pages
+comparison thus sustained observed improvement, not a precisely matched
+physical causal attribution across scheduling histories.
+
+### Separate optional knot-row owner observation
+
+`DUKEMP_XBOX_GRANNY_SPLINE_KNOT_ROWS_MEASURE` default OFF, requires
+compact endpoint stage, independent from constant observation. Counts
+only existing actual compact knot rows after completed constructor;
+duration row0 always retained, determine which other rows are unused by
+original three selectors, or bitwise duplicates of an earlier selected
+surviving row of equal extent. No original allocation/release/selector
+change, no knot values, addresses, names or content output. Count
+cumulative constructor-complete cohort; if a destructor has started
+do not assert the cumulative counts are all live. Actual host positive
+O0/O2/Os each47,893 checks,297 cohorts covering 27 selector triples
+and eleven synthetic shapes,16,200 exact unchanged numeric values,
+239 eligible synthetic cases; signed-zero distinct, row0 preserved,
+equal length not equal contents handled. Actual scoped target OFF/0
+exact stage2 raw24878 and stage1 raw26054; stage2 ON27702 normalized
+8a8a0c04da3a863454529184cd08b5b39561b8551adb5823acc14d370e8738f0,
+stage1 ON28878 87073735418e823e19e62f70230dec5beb857e7d6ce677dc379fc68c531f8714.
+Only original Granny014 target archive member changes. No predicted
+real savings without a native cohort.
+
+### Actual native stage2 original E03 settled result (Jan 1 01:42 ET)
+
+Compact rotation stage2 + existing module heap and constant cohort
+observer. Actual original startup, avatar/HUD and e03_stats allocation,
+f64 completed display1068 free pages/GL0, earlier f23 874 free and
+CRT footprint31,739,904. Valid actual Granny heap **11,242,540 usable
+bytes/110,701 live blocks**, peak11,559,840, no invalid/failure.
+Versus independently native verified stage1 12,114,620 with the same
+110,701 blocks, **exact 872,080 actual usable-byte incremental
+reduction**, exactly earlier predicted requested saving.
+Combined against original steady14,997,292 usable, **3,754,752 bytes**
+(~3.58 MiB) lower measured module live allocation, unchanged block count.
+Original matched OFF repeat14,998,108 difference3,755,568.
+No claim this is an equal simultaneous whole-machine physical delta;
+the source-pressure low-memory policy did not activate in current initial
+stage, unlike original OFF. User target3,584 free pages still unmet.
+
+Actual full passive constant constructor cohort10,901, destroy_started0:
+position 326 constant arrays/978 rows, logical additional7,824 bytes;
+rotation6/18 rows,192 bytes; scale95/190 rows,3,420 bytes.
+Total only **11,436 B** potential logical saving, not material.
+Do NOT add constant storage complexity against this evidence. The
+separate knot row observer remains queued. Actual movement/ordinary
+Quit later to qualify runtime; stage2 still explicit default-off.
+
+Separate knot rows native link (stage2 + heap, no constant observation)
+same old identities32300→32305 exact five additions. Private XBE
+1e483b6686d515b7a3cca167404ec53343580a4b254f13d52a29c767be0c9e19
+ISOe1120f09036e32fd4d4292c985713a57c21fcf0d453a4c101a78bc5dae9d214d.

@@ -1,0 +1,19 @@
+{
+  "changes": [
+    {
+      "why": "Optional aggregate original compact unused and bitwise duplicate selected knot row ownership; no data or pointer output, no storage change, duration row retained.",
+      "edits": [
+        [
+          "src/granny/bspline_motion.cpp",
+          "#include \"granny/vector_types.h\"\n",
+          "#include \"granny/vector_types.h\"\n#include \"xbox_granny_spline_knot_rows_measure.inc\"\n"
+        ],
+        [
+          "src/granny/bspline_motion.cpp",
+          "\n}\n\nbspline_motion::~bspline_motion() {}",
+          "\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_SPLINE_KNOT_ROWS_MEASURE) && DUKEMP_XBOX_GRANNY_SPLINE_KNOT_ROWS_MEASURE\n\tnote_spline_knot_rows(true,Knots,PositionKnots,RotationKnots,ScaleKnots,(uint32_t)GetCurrentThreadId());\n#endif\n}\n\nbspline_motion::~bspline_motion()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_SPLINE_KNOT_ROWS_MEASURE) && DUKEMP_XBOX_GRANNY_SPLINE_KNOT_ROWS_MEASURE\n\tnote_spline_knot_rows(false,Knots,PositionKnots,RotationKnots,ScaleKnots,(uint32_t)GetCurrentThreadId());\n#endif\n}"
+        ]
+      ]
+    }
+  ]
+}
