@@ -26,6 +26,6 @@ delete=b'''void port_sound_delete(port_sound_t *s)
     if(output)order(ORDER_FORGET,s,0);
 }
 '''
-s=checked('sound.cpp','b86f05d50a3b862431c739cbdb2d20cae357670f5b4a2236a66e2fcacfc77e2e');a=b'void *sound_device_t::ci_mem_load(c_item_t *item)\n';b=b'port_voice_t *sound_device_t::open_voice(';assert s.count(a)==s.count(b)==1;f=s[s.index(a):s.index(b)];f=f.replace(b'#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE\n',b'').replace(b'#endif\n',b'')
+s=checked('sound.cpp','6c23b6d44a36a2348d856dd54af4e3b976b52fe4771094dcbdab10b3ebbca591');a=b'void *sound_device_t::ci_mem_load(c_item_t *item)\n';b=b'port_voice_t *sound_device_t::open_voice(';assert s.count(a)==s.count(b)==1;f=s[s.index(a):s.index(b)];f=f.replace(b'#if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE\n',b'').replace(b'#endif\n',b'')
 core=checked('xbox_source_sound_reclaim.inc','4b73a6b1aac723f4ef2da301d2ebce84e79732afbb9621db03a2dbc1d343f71e')
 v=(p/'prefix.cpp').read_bytes()+obs+q+b'#define DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE 1\n'+app+delete+f+core+(p/'suffix.cpp').read_bytes();assert hashlib.sha256(v).hexdigest()=="d5ca8ca25881df6cad727952a691a3b471b82a0130ae86e0921b4b7605789563";out.write_bytes(v);print(len(v),hashlib.sha256(v).hexdigest())

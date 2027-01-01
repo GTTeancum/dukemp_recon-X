@@ -73,6 +73,9 @@ struct sound_item_t {  // the data of an item
 #if defined(DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_CACHE_MEASURE
 #include "xbox_source_sound_cache.inc"
 #endif
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_PRECACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_PRECACHE_MEASURE
+#include "xbox_source_sound_precache.inc"
+#endif
 
 // The names of the console variables are those of src/ds8, so that the configuration files of the game keep their meaning.
 static cvar_t ds8_reverse_stereo = { "ds8_reverse_stereo", "0", 0, 0, true };
@@ -407,8 +410,12 @@ void sound_device_t::snd_rem_sound(snd_element_t *sound)
 
 void sound_device_t::snd_precache_sound(snd_element_t *sound)
 {
-	if (!(sound->flags & SEF_STREAM))
+	if (!(sound->flags & SEF_STREAM)) {
 		ci_get_mem_nofail(sound->item);
+#if defined(DUKEMP_XBOX_SOURCE_SOUND_PRECACHE_MEASURE) && DUKEMP_XBOX_SOURCE_SOUND_PRECACHE_MEASURE
+        if(state==HS_running)spp_sample();
+#endif
+	}
 }
 
 void sound_device_t::snd_listener(const vec3_t &pos, const matrix_t &matrix, const vec3_t &)

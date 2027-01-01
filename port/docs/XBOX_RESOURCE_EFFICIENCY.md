@@ -2185,3 +2185,59 @@ fault cause yet. Strong evidence of severe live memory
 pressure, not proof of an allocator abort or stalled precache
 call. No gameplay or synchronization changes, no claimed 720p
 player control. Further bounded source observation running.
+
+### Original outer handler / early sound ownership, dual 720p
+
+Acceptance target is true 1280x720, 16:9 (no stretch) and sustained
+30 FPS minimum, with original visual and gameplay parity. 720p is a
+required delivery profile, not a stretch goal; diagnostics alone do
+not satisfy it. Keep the working 4:3 path independent.
+
+Four additional diagnostics are opt-in and default OFF:
+`DUKEMP_XBOX_EXPLODER_HANDLER_PHASE_MEASURE`,
+`DUKEMP_XBOX_FIELDER_HANDLER_PHASE_MEASURE`,
+`DUKEMP_XBOX_PLAYER_HANDLER_PHASE_MEASURE`,
+`DUKEMP_XBOX_SOURCE_SOUND_PRECACHE_MEASURE`. The three first retain
+the earlier distinct exploder/spawner receipts. Only selected original
+method entries and returns are observed; no new game calls or state
+changes. Shared fielder adds no memory query. The sound observer is
+read-only: at the return of a genuine nonstream precache, while the
+original sound owner is running, count strictly eligible source owners
+with the existing source census. Monotonic lower pressure bands and
+periodic samples are bounded by 2048 actual calls / at most 133 scans.
+No retirement, waiting, or direct worker-voice state read.
+
+Root reproduced exact pinned OFF/explicit0 objects, ON source targets
+and independently compiled the extracted actual bodies. Outer-handler
+host OFF135/ON3930 checks at O0/O2/Os, same original callback counts:
+272 shared fielder, 192 exploder (48 init,29 damage,48 removal),128
+player; ON2458 memory queries, OFF0. Sound precache O0/O2 ASan+UBSan
+OFF2119/ON4200, 9 source loads/frees and 1 original MLRU touch in both,
+no queue changes except cleanup, 2048 queries /133 scans on bounded
+ON, frozen after limit. Existing sound retirement fixture assembly
+still matches its prior exact digest. Actual CPU source build retains
+314 exact other Duke archive members; only 079/092/116 and the single
+DS8 sound object replaced. Same 198 constructor pointers, 89 imports,
+2 MiB primary stack and 27-file private disc; only XBE changed.
+
+Actual next 720p E03 run again reaches source608/609/610 and stops
+after 120 seconds without source or present progress; runner clean
+exit. This time outer exploder is active path [1,4] (original contents
+spawner init), prior nested exploder active [1,3], spawner [1,2]
+(actual original spawn script); stable current edge samples 230 free
+physical pages. Shared fielder completed all50 observed pairs, player
+outer receipt not entered. Earlier separate native run completed these
+nested calls at 120 free pages, so do not assert a unique failure
+operation across both histories. Granny failure0 and live10,399,124
+usable, 14 completed presents; no player control or 30FPS.
+
+Actual early sound receipt valid sequence44, calls593/samples22,
+thread28, 478 free pages, band1: 188 encoded owners 5,945,079 bytes,
+92 source-unreferenced 2,108,500 bytes, but only **9 strict eligible
+owners / 281,343 logical bytes**, 83 excluded /1,827,157 bytes, 96
+referenced /3,836,579 bytes. Earlier call128 at3220 free pages all
+56 encoded 2,717,660 bytes were worker no-voice, yet **zero** strict
+source eligible; even 16 source-unref owners were excluded. Captured
+low-band strict eligibility is below a useful half-MiB target and is
+not proof of physical pages returned or per-owner worker-voice zero.
+No earlier retirement policy is activated from this evidence.
