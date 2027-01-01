@@ -1065,3 +1065,14 @@ nonmatching notifications,2,080 matched controlled-close events,
 zero exact8704-byte original object; ON10061 normalized
 3c95b43f914e1f974ec1b19508bf2af0c80ec7f6021cbc98ee4433f57c8354de.
 No runtime measurement or release claim.
+
+Hash actual normal original Quit follow-up (01:56 ET): paired real
+Right PC205, original Escape and confirmed menu/dialog, source quit636,
+disconnect639, save640/641; display-close frame761 with 2,985 physical
+pages and GL0, expected next entry observed and guest stopped. Last
+valid hash before new entry events2,420,393 live/45,804 usable and
+one retained-empty/76 usable; peak retained only228 B. This makes a
+hash-table trim unattractive for this scenario. Granny last sample
+10,681,748 B on109,411, no terminal zero sample on this run, separate
+matched OFF still demonstrates terminal zero. No new campaign state
+accepted from this original -map diagnostic.
