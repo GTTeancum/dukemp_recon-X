@@ -1041,3 +1041,27 @@ preserved, ctor198/imports89/stack2MiB unchanged, 20 added symbols
 all in these two original owners. Private XBE69ddb6fd0fa07b1e4fb597df98755829a6ffa4f784271b543589a8718dbf83c7,
 ISO734823c0c992d0d86698aa8c95f2037f09bb97173e815c0ae83f1b7df0fdbf5e.
 Native actual observer run initiated after preceding guest stopped.
+
+Native E03 hash initial settled result (01:54 ET): actual original
+avatar/HUD/stats, receipt valid same-thread events2,078, live468
+table owners/45,888 requested/51,504 usable B, retained empty0,
+peak retained-empty only152 B. All per-bin and totals reconcile.
+Actual stage2 module11,242,540 usable at110,701 blocks reproduced.
+No hash reclamation policy justified in this scenario; actual ordinary
+Quit still to observe.
+
+### Optional controlled inactive animation reference observation
+
+`DUKEMP_XBOX_GRANNY_INACTIVE_ANIMATION_MEASURE` default OFF. Original
+rst_affector::Notify, only matching explicitly inactive controlled
+Kind0 source call after original SetActive(false). Count actual
+controller ReferenceCount and LockCount by category, no names,
+no playback/ownership change or reclamation; cumulative notification
+events not unique objects or current residency. Exclusive unlocked
+reference is only an instantaneous observation. Independent pinned
+host O0/O2/Os each249,615 checks,16,640 synthetic ordinary matching and
+nonmatching notifications,2,080 matched controlled-close events,
+89,440 references and43,680 locks. Actual pinned target disabled and
+zero exact8704-byte original object; ON10061 normalized
+3c95b43f914e1f974ec1b19508bf2af0c80ec7f6021cbc98ee4433f57c8354de.
+No runtime measurement or release claim.

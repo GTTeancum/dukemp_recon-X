@@ -1,0 +1,19 @@
+{
+  "changes": [
+    {
+      "why": "Optional cumulative genuine controlled inactive-affector owner reference observations; no release or control changes.",
+      "edits": [
+        [
+          "src/granny/rst_affector.cpp",
+          "#include \"granny/rst_affector.h\"\n",
+          "#include \"granny/rst_affector.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_INACTIVE_ANIMATION_MEASURE) && DUKEMP_XBOX_GRANNY_INACTIVE_ANIMATION_MEASURE\n#include <stdint.h>\nextern \"C\" unsigned long GetCurrentThreadId(void);\n// Genuine matching controlled sequence-removal notifications only.\n// Cumulative event cohorts, not unique animations or current ownership.\nenum inactive_animation_metric_t {\n    IAM_ONE,IAM_TWO,IAM_MORE,IAM_REFERENCES,IAM_UNLOCKED,IAM_LOCKED,IAM_LOCKS,\n    IAM_EXCLUSIVE_UNLOCKED,IAM_TWO_UNLOCKED,IAM_NUM\n};\nstruct granny_inactive_animation_receipt_t {\n    uint32_t magic[4],version,size,sequence,status,invalid,owner_thread,events;\n    uint32_t total[IAM_NUM];\n};\ntypedef char inactive_animation_layout[(sizeof(granny_inactive_animation_receipt_t)==80)?1:-1];\nextern \"C\" {\n__attribute__((aligned(16))) volatile granny_inactive_animation_receipt_t duke_granny_inactive_animation_receipt={\n    {0x454b5544u,0x414e4947u,0x314c4758u,0x54504352u},1,80\n};\n}\nstatic volatile uint32_t inactive_animation_busy;\nstatic void note_inactive_animation(uint32_t refs,uint32_t locks,uint32_t tid) {\n    volatile granny_inactive_animation_receipt_t &r=duke_granny_inactive_animation_receipt;\n    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE))return;\n    if(__atomic_exchange_n(&inactive_animation_busy,1u,__ATOMIC_ACQUIRE)){\n        __atomic_fetch_or(&r.invalid,1u,__ATOMIC_RELEASE);return;\n    }\n    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE)){\n        __atomic_store_n(&inactive_animation_busy,0u,__ATOMIC_RELEASE);return;\n    }\n    const uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);\n    uint32_t m[IAM_NUM]={};\n    uint32_t bad=0;\n    if(!tid||(r.owner_thread&&r.owner_thread!=tid))bad|=2u;\n    // Each lock has its own reference; this controlled affector is another.\n    if(!refs||refs>0xffffu||locks>=refs)bad|=4u;\n    if(seq>=0xfffffffcu||r.events>=0x7ffffffeu)bad|=8u;\n    if(!bad){\n        m[refs==1?IAM_ONE:refs==2?IAM_TWO:IAM_MORE]=1;\n        m[IAM_REFERENCES]=refs;m[locks?IAM_LOCKED:IAM_UNLOCKED]=1;m[IAM_LOCKS]=locks;\n        if(!locks&&refs==1)m[IAM_EXCLUSIVE_UNLOCKED]=1;\n        if(!locks&&refs==2)m[IAM_TWO_UNLOCKED]=1;\n        for(uint32_t j=0;j<IAM_NUM;++j)if(r.total[j]>0xffffffffu-m[j])bad|=8u;\n    }\n    if(bad){\n        __atomic_fetch_or(&r.invalid,bad,__ATOMIC_RELEASE);\n        __atomic_store_n(&inactive_animation_busy,0u,__ATOMIC_RELEASE);return;\n    }\n    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);\n    ++r.events;r.owner_thread=tid;r.status=1;\n    for(uint32_t j=0;j<IAM_NUM;++j)r.total[j]+=m[j];\n    __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);\n    __atomic_store_n(&inactive_animation_busy,0u,__ATOMIC_RELEASE);\n}\n#endif\n"
+        ],
+        [
+          "src/granny/rst_affector.cpp",
+          "\t\tSetActive(false);\n",
+          "\t\tSetActive(false);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_INACTIVE_ANIMATION_MEASURE) && DUKEMP_XBOX_GRANNY_INACTIVE_ANIMATION_MEASURE\n\t\tif (Kind==0 && !GetUncontrolled()) {\n\t\t\tconst counted<rst_controller> *Owner=Controller.Counted;\n\t\t\tnote_inactive_animation(Owner?Owner->ReferenceCount:0u,Owner?Owner->LockCount:0u,(uint32_t)GetCurrentThreadId());\n\t\t}\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}
