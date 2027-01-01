@@ -56,3 +56,167 @@ loaded is not a boss defeat. If a fresh map lacks normal prerequisite
 equipment/keys, mark it held and discover the original route, pickup,
 or legitimate predecessor save/replay. Do not conflate separate
 fresh-map diagnostic success with full campaign completion.
+
+## Authored interaction census and compact scenario suite
+
+Independent read-only inspection of the original user-supplied
+non-media level scripts establishes 85 authored world definitions, 136
+direct class names and 17,436 direct spawn records (including support
+and visuals). The canonical route remains 80 rows / 72 distinct
+maps. A selected census of 151 actionable authored metadata groups
+has 31 representative map starts/continuations; this is a greedy
+coverage plan, not a mathematical minimum or native success. Do not
+export the original map scripts or any retail payload.
+
+In addition to A01, A02, A02_r01 and e01p02_a02, prioritize the
+ordinary weapons room e08p01_a02_r01, all nine boss maps above,
+credits e08p03_a03, timed e06p02_a01/e08p01_a01, pressure
+e02p02_a03_r01/e08p02_a06, ice/cold e06p01_a04 and
+slide/drowning e06p01_a01. Additional representative groups are
+e03p02_a02_r01, e06p03_a01, e08p02_a01_r01, e02p02_a02,
+e04p03_a01, e08p01_a02, e03p01_a01, e05p01_a01 and
+e05p01_a02. Use normal predecessor/return where obtainable rather
+than restarting unnecessarily. This compact set may be refined
+when actual interactions reveal unmet prerequisites.
+
+Distinct behavior gates (all pending except the explicitly observed
+subsets in the initial ledger):
+
+- **Movement:** forward/backward and neutral, crouch and aimed
+  fire, standing kick versus running slide, fresh second jump,
+  edge grab/mantle, ladder approach/climb/descend/stop or climb-up
+  (authored perpendicular-stop, with-track stop, with-track climb,
+  against-track climb), monkeybar swing/drop, jetpack thrust/hover/
+  expiry/landing, original animal capture and release, Porkchopper
+  rope climb and attack, look/zoom without avatar displacement,
+  track turns, moving-platform carry, original cutscene/control
+  lock and natural release. No debug free movement.
+- **Weapons:** pistol, pipebomb throw and fresh detonation, shotgun,
+  assault rifle, glopp ray, rocket launcher, pulse cannon; X3000
+  only after actual original Hard all-Nuke completion reward.
+  Actual weapon ownership, ammo consumption, shot/recoil, actor
+  damage and actual enemy response are separately observable.
+  Weapon selection, no-owned-weapon rejection, next/previous and
+  original automatic fallback when naturally exhausted. The
+  optional weapons room contains real pickups for five guns,
+  three ammo types, original replenishment triggers and organic/
+  mechanical opponents; preserve some live targets until distinct
+  attacks are tested. Its authored altered gravity does not prove
+  ordinary A01 jump parity.
+- **Pickups:** each bullet/C5/glopp ammo amount, below-cap and
+  full-ammo refusal, small/large health, Berserk and timed expiry,
+  Nuke/threshold award, Force Field and Jetpack protection/fuel/
+  expiry, blue/yellow/red keys, secret trigger and one-time credit,
+  actual authored equipment take/give events and persistence.
+  The source life pickup is Berserk, not an extra life. A Nuke
+  is not a defused bomb.
+- **Switches/doors:** authored switch types 1 manual toggle,
+  2 manual once, 3 repeat trigger, 4 automatic buzzer, 6 automatic
+  once, 7 automatic always; distinct manual punch versus lever.
+  Types 0 and 5 are source-defined but no authored instances
+  were found, so do not invent campaign scenarios. All 29 authored
+  hinged doors and the single sliding door use connected pins
+  (activation 0); test actual linked switches, moving transform,
+  collision passage and close/reopen where authored. Source
+  manual/touch variants have no authored instances in this census.
+  A visual shed fade is not a door unlock.
+- **Objectives:** all three key colors from contact; enemy key
+  drop; missing-key and missing-defuse denial where naturally
+  reachable; real captive activation, opened container, actual
+  bomb credit and health, no repeat credit; force-field/keyhole
+  unlock followed by traversable space. Actual room entry,
+  retained return, pressure and timed switch, source timer/
+  transport outcomes and natural map/part result. Normal-effect
+  and automatic no-effect teleports and distinct authored fades
+  are only qualified by real source map arrival and renewed control.
+- **Environment:** normal, explosive and glopp breakables/barrels/
+  crates, flaming barrel; explosive/melee-only versus any-damage
+  breakable, boss-damage variant, moving obstacles, roach pods,
+  mover obstruction kill/reverse/wait, collapsible and repairable
+  platforms, seesaw/pendulum/rotor/trains, natural force versus
+  direct force, player/monster target distinctions, ice/cold/water
+  (drowning is not swimming), generic/melee/contact/glopp/glopp-ray/
+  pit/drowning/electrical/fire/explosion damage and recovery,
+  actual authored Snap/Artillery/Linear spawns (no authored Spray),
+  security camera and original cutscene release.
+- **Enemies:** each actual authored Pig, Gatoroid, Ratoid, Roachoid,
+  Gloppoid, Hovermech, Femech and SecurityMech variant plus animals;
+  actual alert/approach/attack, dodge/damage, defeat/drop. Glopp-ray
+  organic morph followed by an ordinary kick is a distinct test;
+  a single Pig defeat must not certify all AI. Unauthored source
+  variants remain code-only, not a manufactured scene.
+- **Bosses:** each real original activation/attack, evasion/damage,
+  substantive phase and actual death/finish, independently of
+  direct-entry consistency. Porkchopper child vulnerability and
+  rope phase; Queenroach chase/train phase; MechNukem head/body
+  phase limits; Wozma natural first-hit activation and source-owned
+  temporary ammo behavior. Ratoid, Gloppoid, Femech and MechNukem
+  have original auto-once trigger entry, not a forced Up. All boss
+  maps are authored non-recordable; do not classify refusal to save
+  mid-fight as a port defect. Preserve pre-fight genuine profile
+  where needed. The optional Wozma battle direct map does not
+  qualify its Hard all-Nuke natural unlock.
+- **Lifecycle:** independent menu difficulty selection, options
+  accept/cancel and persistence, real pause/resume, original
+  waypoint and save, death restore, F5/F9 and cold Play,
+  restart/replay actual authorized part/slot, part-result awards,
+  finale, credits and natural title return. Direct map default
+  starts no named save progress and pistol-only original
+  inventory; no inflation or fabricated equipment.
+
+## First separate native diagnostic
+
+A02 original-supported startup candidate was independently linked
+from the exact ordinary 2 MiB-stack native build, recompiling only
+the existing entry object for the original `-map e01p01_a02`
+argument. Normal baseline COFF reproduced exactly excluding
+timestamp, candidate added one readonly diagnostic string; actual
+linked identity count 32,248 to 32,249, all 29 constructor segments/
+198 initializer pointers and 88 original kernel imports identical,
+same ordinary original CRT entry and 2 MiB stack. All 27 private
+disc files except diagnostic XBE are identical. Original data is
+not checked in.
+
+Actual native fresh-map start on disposable blank test HDD: source486
+original map request, source600 spawn request, 603/604 connection/
+spawn ACK, 606 actual avatar/camera attach, 614 original HUD, frame156
+HP100/bullets25/Nuke0. Real right input produced displaced playable
+pose (frame293), subsequent genuine jump fell into the rooftop gap
+(frame950); original code reloaded the actual A02 map and source
+736/737 connection/spawn ACK, frame1005 restored playable initial
+pose and original HUD. These are direct-map diagnostic **movement
+and automatic fall/recovery** observations, not rescue/key/door
+completion, and not campaign continuity. Actual 174 sampled completed
+presents up to pause showed minimum 1,205 available physical 4 KiB
+pages (4.707 MiB) and zero observed GL errors. Normal Esc and Quit
+were accepted (source760–768), then the guest stopped after ordinary
+automatic diagnostic startup; this is not a campaign save.
+
+First boss e01p03_a02, weapons room e08p01_a02_r01, and
+A02 key room e01p01_a02_r01 are separately linked fresh
+diagnostics, no native result implied at build time. The room
+diagnostic can independently qualify key pickup and actual ordinary
+room exit/return, but not the predecessor room-entry switch.
+
+The reusable recovered-profile scenario builder is
+`port/tests/build_recovered_scenario.py <authored-map> --workspace <workspace>`.
+It requires the already restored exact private baseline and public
+toolchain, reconstructs the original entry-only diagnostic object,
+checks link identities/constructor segments/imports/stack and stages
+a separate private disc with the one changed XBE. It does not
+retrieve game data. Actual timed-switch e06p02_a01 static link
+also passed all strict gates, including original CRT entry and
+198 constructor pointers; no native timed-switch pass yet.
+
+A02_r01 fresh native room entry used source486 original map request,
+561/562 ACK and 565 avatar/camera. At frame99 real observed -10
+damage and HP50; a subsequent original respawn (611/612) restored
+HP100, and real Left/Alt showed visible pistol muzzle and HUD
+ammo 24 at frame353. Further ordinary movement collected the
+visible pickup (Nuke HUD 0 to 1 by frame527); the yellow key and
+red barrel were visibly behind a metal divider, still present
+after real shots at frame664 (ammo21). The authorized original
+authored puzzle connects destruction of the left barrel to the
+breakable wall; native destruction, genuine key pickup, normal
+room return, rescue and unlock remain pending. Do not confuse
+the Nuke with the yellow key or bomb credit.
