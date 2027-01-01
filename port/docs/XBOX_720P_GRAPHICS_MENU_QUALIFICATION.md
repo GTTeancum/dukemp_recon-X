@@ -51,3 +51,26 @@ Actual 1280×720 pitch 5120, third real context, GL error zero, 6128
 completed presents and 3390 free physical pages were observed immediately
 after reopening. Thus ordinary UI mode activation is demonstrated, not
 just listing. No fresh 720p campaign-control or sustained FPS claim yet.
+
+## Ordinary 720p New Game frontier
+
+The same guest accepted real Normal selection (`new 1`, source 634),
+loaded original E01 intro (658), attached avatar/camera (690), showed
+original story (private completed native frame 8519), accepted ordinary
+Return (705–706), and naturally hid TV at 707. The original normal
+transition allocated E01P01_A01, connected and acknowledged player spawn
+(818–822), loaded camera (825), then reported original city-loop admission
+error (826), saved genuine intro and A01 state (827–829), and loaded HUD
+(838) and original sky (839–844). The sky allocation listed A01 only,
+not intro, after normal registry removal. This is farther than the blank
+profile attract demo, not completed controllable first-level gameplay.
+
+Last completed native display 8743/8743 at 1280×720 (GL error 0) had 120
+physical pages free. Valid census f8738 free719, CRT footprint
+21,622,784 bytes; f8742 free319, CRT footprint 25,702,400 (arena + mapped
+regions), used 20,437,752. Later resource 571 attempted/570 completed,
+texture 109 mip 1, 64×64, free279, no returned resource result. A genuine
+unexpected source entry restarted the guest; runner stopped with no
+persisted explicit abort, so the cause is not established. No first-map
+completed image/control or sustained 30 FPS is claimed. Source ownership
+and measured memory budget remain the next priorities.
