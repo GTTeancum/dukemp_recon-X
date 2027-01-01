@@ -1,0 +1,49 @@
+{
+  "changes": [
+    {
+      "why": "Optional original PML bounded resource list lookup counts, no extra lookup or ownership behavior",
+      "edits": [
+        [
+          "src/prism3d/pml.cpp",
+          "#include <string.h>\n",
+          "#include <string.h>\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n#include \"xbox_pml_lookup_measure.inc\"\n#endif\n"
+        ],
+        [
+          "src/prism3d/pml.cpp",
+          "\tscissor.on = false;\n\tpml_reset();\n}\n\nvoid pml_shutdown()",
+          "\tscissor.on = false;\n\tpml_reset();\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n    pll_init();\n#endif\n}\n\nvoid pml_shutdown()"
+        ],
+        [
+          "src/prism3d/pml.cpp",
+          "void pml_shutdown()\n{\n",
+          "void pml_shutdown()\n{\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n    pll_close_begin();\n#endif\n"
+        ],
+        [
+          "src/prism3d/pml.cpp",
+          "\t\tui_item_list.remove_first();\n\t}\n\tdelete buffer;\n\tbuffer = 0;\n}\n",
+          "\t\tui_item_list.remove_first();\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n        pll_close_removed();\n#endif\n\t}\n\tdelete buffer;\n\tbuffer = 0;\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n    pll_close_end();\n#endif\n}\n"
+        ],
+        [
+          "src/prism3d/pml.cpp",
+          "c_item_t *get_resource(const char *name, unsigned short hash)\n{\n",
+          "c_item_t *get_resource(const char *name, unsigned short hash)\n{\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n    pml_lookup_call pll_call=pll_begin(hash==0);\n#endif\n"
+        ],
+        [
+          "src/prism3d/pml.cpp",
+          "\t\tif (r->hash == hash && !_stricmp(r->name, name))\n\t\t\tbreak;\n",
+          "#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n        ++pll_call.visits;\n        if (r->hash == hash) {\n            ++pll_call.names;\n            if (!_stricmp(r->name, name))\n                break;\n        }\n#else\n\t\tif (r->hash == hash && !_stricmp(r->name, name))\n\t\t\tbreak;\n#endif\n"
+        ],
+        [
+          "src/prism3d/pml.cpp",
+          "\t\t\tui_item_list.remove_first();\n\t\t}\n\t\tr = (pml_res_t *)vdatalist_t::get_data(ui_item_list.append());\n",
+          "\t\t\tui_item_list.remove_first();\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n            pll_call.evicted=true;\n#endif\n\t\t}\n\t\tr = (pml_res_t *)vdatalist_t::get_data(ui_item_list.append());\n"
+        ],
+        [
+          "src/prism3d/pml.cpp",
+          "\t\tr->item = mm_precache(r->name);\n\t\treturn r->item;\n\t}\n\treturn r->item;\n}\n",
+          "\t\tr->item = mm_precache(r->name);\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n        pll_done(pll_call,false,r->item==0);\n#endif\n\t\treturn r->item;\n\t}\n#if defined(DUKEMP_XBOX_PML_LOOKUP_MEASURE) && DUKEMP_XBOX_PML_LOOKUP_MEASURE\n    pll_done(pll_call,true,r->item==0);\n#endif\n\treturn r->item;\n}\n"
+        ]
+      ]
+    }
+  ]
+}

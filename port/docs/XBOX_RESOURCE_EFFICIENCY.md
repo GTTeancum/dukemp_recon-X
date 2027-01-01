@@ -1545,3 +1545,125 @@ loading f652 aggregate569 free pages and CRT30,924,800 footprint
 (approximately60MiB occupied), later changing due original combat/
 restore. 50MiB peak therefore not met; requires3,584 free pages on a 64MiB total. No quality reduction or
 new allocator trim assumed.
+
+Actual native typed share initial E03 (03:00 ET), validated closed
+receipt with exact prior census: 322/322 successful loads, zero
+failed/active/outside/invalid, 32,703 rows,4,456 unique,28,247
+duplicates. All duplicate rows freed: 945,112 requested,
+1,120,756 usable B. 1,785 shared descriptors,21,420 requested
+and usable; zero declined groups. **Actual net scoped reclamation
+1,099,336 usable B**, before separately accounting 57,344 B
+static scratch and code. Native original settled heap 84,239
+live blocks,10,143,124 usable B vs same prior E03 110,701/
+11,242,540, exact expected block delta−26,462 and actual byte
+delta−1,099,416 (80 B additional allocation rounding/other
+allocation difference, no precise attribution). At f144 current
+aggregate free1,360 pages versus earlier f143 977 (383 observed
+pages more, histories differ; physical gain not assigned solely
+to knots). Current CRT footprint30,846,976 vs earlier31,387,648,
+different overall allocation histories. For this E03 candidate
+real submitted f252 HUD100/25, genuine Right and f362 visible
+movement to adjacent ladder, genuine Ctrl/Alt and f378 ammo24;
+actual keyboard3 complete pairs, zero dropped/malformed. No
+artificial state or injected source result. Native held default
+promotion pending continued lifecycle and broader campaign.
+
+### Optional permanently inactive controlled binding owner census
+
+`DUKEMP_XBOX_GRANNY_INACTIVE_BINDING_MEASURE` default OFF, target-wide
+for the Granny module, no layout change. Original matching controlled
+Kind0 RST Notify sets Active false; no source caller sets it true.
+Only active `Affect` consumes the private binding arrays. Retain the
+actual control, controller reference, cached duration and all owner
+identities. This observation measures only the two original owned
+arrays after actual permanent matching notification, and performs
+no deallocation, refcount or other object mutation. Counts are
+cumulative deactivations, not surviving live owners; a subsequent
+normal destructor may already have released the bytes.
+Actual pinned target IR for original array<transform> and array<bone*>
+shows Begin allocation base directly, no cookie; target transform
+64B trivial destructor and bone pointer4B. Validate exact equal
+original counts and usable bytes, no object or pointer output.
+
+Independent root full CMake 86 units with the existing inactive
+reference observer and typed knot sharing, OFF/ON 84 normalized
+byte-identical; only original bone_binding22820→24034 norm
+1ea7d9a4007d76ed171faa68b2012d1626c1337566d032ee11bc956ea62794bb
+and combined rst_affector10061→12075 norm
+30bdd8ef6a7e6ba9c89751460a80a186d81092ce2215fc32886639b5e28acb67.
+Combined generated8091 B SHA b046ca78e8f6c90c071406586ead170216684e0d42f6a925787e8a05793a6ab9.
+Detached actual original Notify + typed source array host fixture
+O0/O2/Os each75,488 checks;128 genuine matching controlled synthetic
+notifications,1 empty,127 nonempty,8,203 records,1016 allocations
+and frees; all original array pointers, count and contents preserved.
+Matching Kind1, uncontrolled, unrelated, inactive repeated cases
+excluded by the original source routing. No release policy or
+native byte attribution yet.
+
+Native binding-census composition on same typed sharing trial
+archive only replaces original019 and050; 84 other archive
+members byte-identical. Actual map32389→32399; original
+`array<transform>::GetCount` COMDAT selected from 019 instead of
+054; independently compared actual disassembly identical (same
+count load/return; no code semantic change), prior inactive-animation
+receipt now namespaced by module isolate. Original198 constructors,
+89 imports and 2MiB stack unchanged. Actual private linked
+XBE223b8d47ca39bfa1b20515e2df4745e8610eb0b06909311bbf05b4718d25a4c8,
+ISOd912084f867fb30391a98a07372d4f82645750d54c9303e5c21e2a7f641f0058.
+Await separate native run after typed sharing lifecycle.
+
+Typed sharing actual F5 and F9 (03:03 ET): original quicksave
+source629, source saved map/stats632/633 and original fallback
+thumbnail634. Actual F9 original dialog635–637, N genuine hide638/
+639 (subsequent resumed world may create another dynamic control).
+Second actual F9/Y genuine saved-file restore with original source
+avatar/camera752/HUD760 and restored original stats764,
+ACK767. f982 real rendered Duke/HUD100/24 ammunition (matches
+postattack saved state), subsequent genuine Right reached original
+ladder at f1024. No new knot scope during this original reload,
+same valid322 closed scopes and exact saved byte counts. Still
+separate scenario diagnostic, not cold campaign completion.
+
+Typed sharing scenario ladder validation: after original reload,
+actual Right reached foot of original ladder f1024, genuine Up
+f1061 mounted/raised pose, subsequent actual paired sustained Up
+and f1110 shows Duke at upper opening above previous floor,
+unchanged HUD100/24. The bounded frame wait timed out and safely
+released keys, but subsequent completed frame establishes real
+climb. Ordinary Escape source776, actual Quit dialog782, Y source784,
+disconnect787 and source saves788/789; terminal display stage5
+at f1397, then expected new entry and stopped exit0. Actual factory
+last pre-entry game cohort744 allocated=freed and zero; last
+Granny sample pre-entry not terminal (no terminal zero claim on
+this trial). This is verified original ladder interaction under
+real console input, not a full-route stage completion.
+
+### Optional original PML lookup comparison census
+
+`DUKEMP_XBOX_PML_LOOKUP_MEASURE` default OFF, original sole
+64-entry resource FIFO list in `pml.cpp::get_resource`, counts only
+existing traversal/hash-matched case-insensitive comparison calls,
+actual hit/miss, FIFO insert/evict/close and stable-list repeated
+hit ordinal. No extra lookup, pointer/name/content retention,
+resource reference or rendering changes. The gross logical saved
+entry comparisons of a hypothetical one-entry repeat accelerator
+are counted, separate rejected extra probes; no actual CPU-time
+benefit or accelerator activation. Original lifecycle and callback
+order preserved. Independent target generated33633 SHA
+9c9a7eb41c2d7b3e83f0ddc6beafab9232ca6fb2ba76b04c5f2d5d72d5b3042a;
+raw OFF/explicit0 49712 norm2ccc53b4…, isolated50956 normbb9fd98a…;
+ON55737 norm79214a6e312516e642b02ff9c77f22e7947021c62e5ce8244a4bcdc57a14b1f1,
+isolated56993 cf9653e747d56ce5afa67d81cb07b0fa67dcfb204b4d2adc891420dbfdb33948.
+Independent actual source host ASAN/UBSAN O0/O2 OFF170322 checks,
+ON171825 each, two complete synthetic list lifetimes,1334
+lookups,1060 hits/274 misses,56000 scans/40800 case compares,
+1058 repeat probes722 same/336 different,26574 hypothetical
+gross visits,146 FIFO evictions/128 close removals/274 owners
+released,49 font flushes. Synthetic purposely collision-heavy;
+no normal game performance claim. Prior frame-phase prism3d
+archive only025 changed, all other62 exact; combined binding+PML
+private XBE32fe400a27c915721a43f4abde63aa04fccb6065f83d1159ac28edb1927f7154,
+ISO17c13955370a474f4728ab0d676ab8a0ded397e6707a835540883affd6f85c5e,
+map32399→32420, no removed identities, unchanged198 original
+constructors,89 imports and2MiB stack. Actual native diagnostic
+launched after previous candidate stopped. No activation by default.
