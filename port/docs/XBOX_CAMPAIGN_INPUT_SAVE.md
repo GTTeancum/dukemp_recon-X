@@ -644,3 +644,18 @@ original timing and collision code; use genuine shorter observed
 input edges when the next source state permits them. The model
 does not read game objects or automate input. Run
 `python3 -I port/tests/xbox_jump_timing_model.py`.
+
+### Controller source audit (Jan 1, source-only)
+
+Current published controller mapping has original-source routes for
+every essential campaign action: menus, movement, Up/interact/ladder,
+jump, combat, kick, bomb, look/zoom, weapon cycling, pause, quicksave
+and quickload. Original and Modern layouts are distinct. Actual
+physical connected Xbox controller qualification remains outstanding;
+existing keyboard HID evidence must not be presented as controller
+proof. Default save names support pad navigation/acceptance, but
+custom typed save names still require USB keyboard. Engine controller
+count is initialized at original input open; Options may not reflect
+later hotplug. Verify real connected pad at boot first, then genuine
+hotplug count and release lifecycle separately; no unverified remap.
+User-facing visual proofs remain limited as requested.

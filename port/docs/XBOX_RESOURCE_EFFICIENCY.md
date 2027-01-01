@@ -1376,3 +1376,71 @@ new same-controller knot scope and existing named receipts only,
 Private XBE6d018ce0e9be6b107f261d728e1768a25fea8e39463d9778c8fa31b9f7314225,
 ISO395b02557331856d65c4552bbb2c074b9cad9b9a53ed30ad87b00cc35c78bc62.
 Native E03 diagnostic running. No concrete saving or retirement claim.
+
+Actual full same-controller knot census (02:35 ET): original E03
+complete322 successful source Load scopes, zero failed/outside/active,
+10,901 motions/32,703 owned knot rows. Actual 4,456 unique vs28,247
+duplicates, 1,596,412 requested/1,798,964 usable total; duplicates
+**945,112 requested /1,120,756 usable B**, no hash collision.
+Substantially higher than within-motion115,016 or value72,076 B.
+Potential only, not current freed bytes; immutable knot owners can
+now justify a narrow separately qualified typed sharing design with
+actual owner refcounts, safe allocation fallback and exact original
+Sample/Duration/basis/destructor parity. No raw aliasing, no sharing
+activation until original success/error ownership and host/target
+fixtures prove it. Current E03 native also includes existing control,
+Third texture and heap-bin observers. At source settled initial
+Granny110,701/11,242,540 B, control22/sequence53, expired Third37
+(minimum metadata4,884 B), valid same-sequence bins conserve aggregate.
+Native actual ordinary Right/jump/attack then F5 source saves and
+post-save settled valid controls23/sequence53, expired37,
+heap110,707/11,244,276. One extra control and six blocks, not
+attributed until a controlled repeat. Next original F9 cancel and
+confirmed Y reloaded save separates dialog and world lifetime.
+
+Native matched F9 control/Third/bins (02:39 ET): genuine original F5
+saved source map/stats; N canceled actual F9 prompt then source dialog
+hidden and resumed visible original level. Post-F5/cancel exact same
+control23, sequences53, Third expired37, heap110,707/11,244,276,
+all ten live bins identical. Two separate genuine F9/Y restores with
+original avatar/camera/HUD and stats restored from saved file.
+Settled restore1 valid control36/sequences53/Third75, heap111,119/
+11,293,044; restore2 control49/seq53/Third113, heap111,531/
+11,341,732. **Each actual reload adds 13 controlled owners,38 expired
+metadata objects,412 Granny blocks, and ~48.7KB**; first+48,768,
+second+48,688 B. Registry opened count unchanged. First ten bins
+count delta286/15/74/24/0/2/11/0/0/0, second286/15/75/23/0/2/11/
+0/0/0. Signed matched same-seq heap/bin sums exact; metadata lower
+bound38×132=5016 B plus actual strings/allocations, binding owner
+cohort plausible but no exact per-owner byte assignment or permanent
+leak claim. Source controlled owner lifetime and texture metadata
+retention now strongly implicated; no direct release or guessed
+post-close handle identity. Genuine normal shutdown previously
+demonstrated module zero. Earlier physical per-reload variance not a
+direct function of the small active allocation delta.
+
+### Optional successful model typed allocation owner census
+
+`DUKEMP_XBOX_GRANNY_MODEL_OWNER_MEASURE` default OFF, original
+session.cpp successful ReadSkeleton before normal model publication.
+Five typed array cohorts: model Bones, model Meshes, exclusive newly
+read mesh Bones and Triangles, per-skeleton-mesh Textures. Known
+owner ref1/no locks/owned allocation required; no new locks/refcount
+or data output. Real allocation usable minus Count*sizeof(T) is
+an upper bound on unconstructed capacity plus allocator rounding,
+not exact capacity nor current live bytes. Cumulative successful
+model constructions only. Independently host O0/O2/Os each56,274
+checks/128 synthetic model shape constructions/6,055 actual
+array owners, exact real allocator arithmetic. Actual pinned
+session original/absent/0 167610 norm
+8b21f402b0a9a999c49cd445cddc8ccb842e7ad3e31810fe7ec38c9d204ad04a,
+ON176223 normc0a6393aef5dc337c7ae9d6c258260d204fad68eb47183fe75e5296948a9065a.
+CMake scoped to original session owner, generated61394 exact SHA
+a806a78c83d8d9dedbcfbfeec6b0149cea9f339e90d3c3965114b518e9c3ab51.
+Independent option no runtime measurement or move/shrink policy claim.
+
+Independent compositional target qualification of model census with
+existing control/Third session owner: model absent or0 raw169710
+norm380a1d6acb18df5480d86021b8b4d80e82ab739f3de45dea57114cee25a81d98;
+combined enabled178323 norm186cb78526be48258d38fca3f7c23d9b28709535b33855bb9768ba21160ccf0f.
+This is source/target-only qualification, not native activation.
