@@ -431,3 +431,93 @@ imports and stack unchanged. Private XBE SHA256
 `e29a69bddda145b1b908bbcc068d91c548e2578bdcd8246ab641dc9234cbf456`;
 ISO `cc8d44b601610d567abb239ea17f1e75f178eaddb11fa40731f2188b8ef8f2fb`.
 Actual native timing/completion trial pending; no speedup claimed.
+
+### Aggregate actual Granny heap and JPEG temporary owner measurements
+
+Two independent passive, core-only, default-off options, using the real
+existing allocation owners. No source input, decoded media, content,
+pointer table beyond the decoder's fixed 4x4 existing typed owners, heap
+walk, or allocator/reclamation policy changes.
+
+- `DUKEMP_XBOX_GRANNY_HEAP_MEASURE=ON` observes ONLY the module's
+  original scalar/array new/delete owner (the existing array aliases use
+  that same owner). On a successful malloc and before its real free, query
+  actual SDK usable size through the existing `port_block_size` seam.
+  The receipt is numeric only. One nonblocking writer guard and actual
+  thread ID: any contention, other owner thread, arithmetic saturation,
+  invalid size or conservation failure permanently invalidates the
+  observation. It does not wait or change actual allocations. 112B
+  named receipt, stable even seq=2*events, invalid0, allocated minus
+  freed equals live, alloc_ok minus free_ok equals live_blocks. Live/peak
+  usable sizes and cumulative traffic are separate; requested cumulative
+  records successful normalized requests, not live requested. libc file,
+  SDL and direct system allocations are outside this module owner.
+  Root positive actual host fixture at O0/O2/Os ASan+UBSan:
+  5,639,064 checks /5,608,620 synthetic numeric bytes/3332 events per
+  configuration, 1666 allocations and frees each, exact live zero.
+  LeakSanitizer unavailable under this host's ptrace; real lifetime
+  reconciliation explicitly checked. Pinned actual target OFF/explicit0
+  normalized d9873db4116f522b18ff3f97e2bf3cc10cadd6899ca19dbddf0637c0e1268ec4
+  exact; ON/configured 01667658d546eaccacc4c285ba2bd759d2a2e3ceb1572510d8596bdf2082e3a7.
+  Actual namespace/archive diff only 085_win32.cpp.obj, three named map
+  additions (one public receipt and two private locals); all other 85
+  archive members and every original ordered constructor/import preserved.
+- `DUKEMP_XBOX_JPEG_OWNER_MEASURE=ON`: original JPEG existing DC/AC
+  tables, coefficient/pixel planes; observe their actual successful
+  allocation owners, successful scan/transform/convert and original
+  cleanup. Observe simultaneous duplicate plane backing only where the
+  paired coefficient owner actually exists with equal requested size.
+  No coefficient/pixel/name bytes are read or persisted by this observer;
+  existing decoder contents and cleanup unchanged. Numeric 208B receipt,
+  stable even sequence, valid status1/no reason; individual requested
+  and usable totals, peak overlap, actual sampled physical pages.
+  Host exact original cleanup fixture O0/O2 ASan+UBSan PASS113 each,
+  27 actual malloc/free pairs and zero live. Modeled 512x512 4:2:0
+  component shapes peaked at 3,932,160 requested bytes, simultaneous
+  duplicate 1,572,864 bytes, not actual game usage. No JPEG decode fed
+  to fixture. In ordinary source loader only the existing JPEG path
+  triggers decoder; initialization alone does not prove decode. Pinned
+  actual target OFF/explicit0 normalized ceb319ee32c0a4f7b3d395eace140191f0008d7cfe5d3a64fbec3ecb4cb1a9c9
+  exact; ON/configured 1a8620c9ca210c37d289917042d3089324d22d22a6cd94deeff8591124dd24df.
+  Actual p3shared archive only member046_jpeg.cpp.obj changed, all
+  95 other members and ordered constructors preserved.
+
+Separate current source-pressure diagnostic links: Granny heap only
+private XBE e2ac428a0796253f4c64d55fe41fd8e3c4ff08da92ee7f1c0bdbd05dd807e145,
+ISO d69d8dc235720a47eea69846d734ff4dd752cd5c21aaae995cec888c35c15fbd
+(32,295→32,298 map identities); both passive options XBE
+92738571cc21bd5202bf24fd7275c25e2609b38e87e8346db0581e68e72f2120,
+ISO 8bf580767bed138df47732b0db71a230da76bf2e2f8fd375d1fd78e10a2acc09
+(32,298→32,313 exactly one public JPEG receipt and 14 private identities,
+all old map identities, import names, original198 ctor relocations/order
+and stack extent unchanged). No native measurements on these new options
+yet. No proposed in-place JPEG transfer or Granny release until measured.
+
+### Native unloaded-cache fast-path comparison (Jan 1 01:10 ET)
+
+The actual single-owner fast-path E03 trial, with the independently
+verified source-owned encoded pressure profile, reached f1052 completed
+display (f1056 display close), genuine paired Right movement and
+confirmed original Quit636, disconnect639, save requests640/641, real
+display close and then a fresh entry. Module shutdown log not sampled
+for this particular fast candidate; no unexpected reset before Quit.
+76/76 original encoded retirements, 1,601,348 logical bytes, no pending
+or disabled, no GL error in final completed frame. The earlier baseline
+and Granny observer baseline captured full module unload separately.
+
+Source frame-clock and presentation windows before real motion are
+independently sampled, no user inputs in comparison windows. Draws/frame
+approximately120 in matched windows; frame intervals and actual wall
+time vary. Candidate observed 7.17 FPS f80–134 and 8.20 f145–237,
+versus earlier slow baseline 2.51 f80–138 and 2.26 f143–240.
+However repeat exact OFF baseline (same host, fresh blank HDD, same ISO)
+observed 5.39 f86–140 and 6.47 f148–238. In later neutral window the
+ON candidate f246–312 slowed to 3.12 FPS while OFF repeat f247–317
+was 6.26. Native >400ms clock interval counts: candidate 0,0,22;
+repeat OFF 3,1,0 on respective nearby source clock windows. Earlier
+baseline boot entry wall97s vs candidate37.7s vs repeat35.5s. This
+demonstrates large independent runtime variability, no repeatable
+overall speedup from this single small optimization. Keep default off
+until controlled repeatable performance result; actual original source
+correctness is already qualified. No change to visuals, inputs, audio,
+cache eligibility or reclamation.

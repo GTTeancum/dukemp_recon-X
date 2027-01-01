@@ -1,0 +1,74 @@
+{
+  "changes": [
+    {
+      "why": "Optional aggregate original JPEG component owner and existing cleanup measurements; no decoder math or allocation policy changes.",
+      "edits": [
+        [
+          "src/p3shared/jpeg.cpp",
+          "static JSAMPLE *range_mem = 0;\n\n",
+          "static JSAMPLE *range_mem = 0;\n\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n#include \"xbox_jpeg_owner_measure.inc\"\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "void free_components() {\n",
+          "void free_components() {\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_before_cleanup();\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "}\n\nvoid jpeg_free() {\n",
+          "#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_after_cleanup();\n#endif\n}\n\nvoid jpeg_free() {\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "bool decompress_jpeg(const unsigned char *data, int size, unsigned char *out) {\n",
+          "bool decompress_jpeg(const unsigned char *data, int size, unsigned char *out) {\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_begin();\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\tif (!decode_scan(data + pos))\n\t\tgoto failed;\n",
+          "\tif (!decode_scan(data + pos))\n\t\tgoto failed;\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_phase(1);\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\tif (!transform_blocks())\n\t\tgoto failed;\n",
+          "\tif (!transform_blocks())\n\t\tgoto failed;\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_phase(2);\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\tif (!convert_colors(out))\n\t\tgoto failed;\n",
+          "\tif (!convert_colors(out))\n\t\tgoto failed;\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_phase(3);\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\treturn true;\nfailed:\n\tfree_components();\n\treturn false;\n}\n\nunsigned short *build_table",
+          "#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_finish(true);\n#endif\n\treturn true;\nfailed:\n\tfree_components();\n\treturn false;\n}\n\nunsigned short *build_table"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\treturn false;\n}\n\nunsigned short *build_table",
+          "#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n    jpm_finish(false);\n#endif\n\treturn false;\n}\n\nunsigned short *build_table"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\t\tc->dc = build_table(jpeg_frame.dc[scan.dc[i]].bits, jpeg_frame.dc[scan.dc[i]].values);\n",
+          "\t\tc->dc = build_table(jpeg_frame.dc[scan.dc[i]].bits, jpeg_frame.dc[scan.dc[i]].values);\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n        jpm_alloc((unsigned)i,0,0x10000u*sizeof(unsigned short));\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\t\tc->ac = build_table(jpeg_frame.ac[scan.ac[i]].bits, jpeg_frame.ac[scan.ac[i]].values);\n",
+          "\t\tc->ac = build_table(jpeg_frame.ac[scan.ac[i]].bits, jpeg_frame.ac[scan.ac[i]].values);\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n        jpm_alloc((unsigned)i,1,0x10000u*sizeof(unsigned short));\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\t\tc->coef = (int *)mem_sys_alloc(c->h * c->v * mcu_count * DCTSIZE2 * sizeof(int));\n",
+          "\t\tc->coef = (int *)mem_sys_alloc(c->h * c->v * mcu_count * DCTSIZE2 * sizeof(int));\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n        jpm_alloc((unsigned)i,2,jpm_plane(*c,mcu_count));\n#endif\n"
+        ],
+        [
+          "src/p3shared/jpeg.cpp",
+          "\t\tc->pixels = (int *)mem_sys_alloc(c->h * c->v * mcu_count * DCTSIZE2 * sizeof(int));\n",
+          "\t\tc->pixels = (int *)mem_sys_alloc(c->h * c->v * mcu_count * DCTSIZE2 * sizeof(int));\n#if defined(DUKEMP_XBOX_JPEG_OWNER_MEASURE) && DUKEMP_XBOX_JPEG_OWNER_MEASURE\n        jpm_alloc((unsigned)i,3,jpm_plane(*c,mcu_count));\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,10 +1,102 @@
 // What src/granny asks of Windows: files that are only read, clocks, memory. The names belong to this module alone (port/tools/modules.py).
 #include <windows.h>
 #include "port.h"
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_HEAP_MEASURE) && DUKEMP_XBOX_GRANNY_HEAP_MEASURE
+#include <stdint.h>
+// Pinned NXDK processthreadsapi.h/thread.c uses C linkage, DWORD unsigned long.
+extern "C" unsigned long GetCurrentThreadId(void);
+// Only this module's completed allocation/deallocation events; not a heap scan.
+struct granny_heap_receipt_t {
+    uint32_t magic[4],version,size,sequence,status;
+    uint32_t invalid,owner_thread,events,alloc_ok,free_ok,alloc_fail,live_blocks,peak_blocks;
+    uint32_t live_lo,live_hi,peak_lo,peak_hi,allocated_lo,allocated_hi,freed_lo,freed_hi;
+    uint32_t requested_lo,requested_hi,max_requested,max_usable;
+};
+typedef char granny_heap_width[(sizeof(granny_heap_receipt_t)==112)?1:-1];
+extern "C" {
+__attribute__((aligned(16))) volatile granny_heap_receipt_t duke_granny_heap_receipt={
+    {0x454b5544u,0x4d414e47u,0x314c4758u,0x54504352u},1,112
+};
+}
+static volatile uint32_t granny_heap_busy;
+static uint64_t granny_heap_join(uint32_t lo,uint32_t hi) {
+    return ((uint64_t)hi<<32)|lo;
+}
+static void granny_heap_split(uint64_t n,volatile uint32_t &lo,volatile uint32_t &hi) {
+    lo=(uint32_t)n;hi=(uint32_t)(n>>32);
+}
+static void note_granny_heap(uint32_t kind,size_t requested,size_t usable,uint32_t tid) {
+    volatile granny_heap_receipt_t &r=duke_granny_heap_receipt;
+    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE))return;
+    if(__atomic_exchange_n(&granny_heap_busy,1u,__ATOMIC_ACQUIRE)){
+        __atomic_fetch_or(&r.invalid,1u,__ATOMIC_RELEASE);return;
+    }
+    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE)){
+        __atomic_store_n(&granny_heap_busy,0u,__ATOMIC_RELEASE);return;
+    }
+    const uint32_t seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);
+    const uint64_t max64=~(uint64_t)0;
+    uint64_t live=granny_heap_join(r.live_lo,r.live_hi);
+    uint64_t allocated=granny_heap_join(r.allocated_lo,r.allocated_hi);
+    uint64_t freed=granny_heap_join(r.freed_lo,r.freed_hi);
+    uint64_t requests=granny_heap_join(r.requested_lo,r.requested_hi);
+    uint32_t bad=0;
+    if(!tid||(r.owner_thread&&r.owner_thread!=tid))bad|=2u;
+    if(seq>=0xfffffffcu||r.events>=0x7ffffffeu)bad|=16u;
+    if(kind==1){
+        if(!requested||requested>0xffffffffu||usable<requested||usable>0xffffffffu)bad|=4u;
+        if(live>max64-usable||allocated>max64-usable||requests>max64-requested||
+            r.live_blocks==0xffffffffu)bad|=8u;
+    }else if(kind==2){
+        if(requested||!usable||usable>0xffffffffu)bad|=4u;
+        if(!r.live_blocks||live<usable||freed>max64-usable)bad|=8u;
+    }else if(kind==3){
+        if(!requested||usable)bad|=4u;
+    }else bad|=4u;
+    if(bad){
+        __atomic_fetch_or(&r.invalid,bad,__ATOMIC_RELEASE);
+        __atomic_store_n(&granny_heap_busy,0u,__ATOMIC_RELEASE);return;
+    }
+    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);
+    r.owner_thread=tid;++r.events;r.status=1;
+    if(kind==1){
+        ++r.alloc_ok;++r.live_blocks;
+        live+=usable;allocated+=usable;requests+=requested;
+        if(r.live_blocks>r.peak_blocks)r.peak_blocks=r.live_blocks;
+        if(live>granny_heap_join(r.peak_lo,r.peak_hi))granny_heap_split(live,r.peak_lo,r.peak_hi);
+        if(requested>r.max_requested)r.max_requested=(uint32_t)requested;
+        if(usable>r.max_usable)r.max_usable=(uint32_t)usable;
+    }else if(kind==2){
+        ++r.free_ok;--r.live_blocks;live-=usable;freed+=usable;
+    }else ++r.alloc_fail;
+    granny_heap_split(live,r.live_lo,r.live_hi);
+    granny_heap_split(allocated,r.allocated_lo,r.allocated_hi);
+    granny_heap_split(freed,r.freed_lo,r.freed_hi);
+    granny_heap_split(requests,r.requested_lo,r.requested_hi);
+    __atomic_store_n(&r.sequence,seq+2,__ATOMIC_RELEASE);
+    __atomic_store_n(&granny_heap_busy,0u,__ATOMIC_RELEASE);
+}
+#endif
 
 // In Visual C++ 6 operator new gives 0 when there is no memory, and Granny asks for that.
+#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_HEAP_MEASURE) && DUKEMP_XBOX_GRANNY_HEAP_MEASURE
+void *operator new(size_t size) {
+    const size_t requested=size?size:1;
+    void *p=malloc(requested);
+    const size_t usable=p?port_block_size(p):0;
+    note_granny_heap(p?1u:3u,requested,usable,(uint32_t)GetCurrentThreadId());
+    return p;
+}
+void operator delete(void *p) {
+    const bool had=p!=0;
+    const size_t usable=had?port_block_size(p):0;
+    free(p);
+    if(had)note_granny_heap(2u,0,usable,(uint32_t)GetCurrentThreadId());
+}
+#else
 void *operator new(size_t size) { return malloc(size ? size : 1); }
 void operator delete(void *p) { free(p); }
+#endif
 
 BOOL QueryPerformanceFrequency(LARGE_INTEGER *per_second)
 {
