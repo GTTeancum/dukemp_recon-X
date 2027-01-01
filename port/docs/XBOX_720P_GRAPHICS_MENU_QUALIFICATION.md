@@ -139,3 +139,17 @@ Real Normal selection and original E01 intro followed, not old-save
 restore or external configuration editing. Demos Off remains an
 ordinary prior test preference; the blank-profile attract case is still
 separate and unresolved.
+
+The direct cold 720p Normal retry reached original avatar 802, camera
+805, city-loop admission error 806, original HUD 818 and sky allocated
+824. First actual story frame 593 (paired genuine Return, natural TV
+hide at 687), no forced map. Last completed display 819/819, free122
+pages, GL error zero. Valid census f814 free746, CRT footprint
+21,520,384; f818 free321, CRT footprint24,461,312, used19,870,808 and
+free4,590,504 (top62,912). Later resource 702/701, texture161 128×64
+RGB8 base upload, available193 during work; a later independently sampled
+DXT owner ID161 mip7 succeeded with free193. Asynchronous samples cannot
+identify the last failed upload; no explicit returned GL/OOM or persisted
+abort. Unexpected fresh entry then bounded stop. No first-map completed
+controllable frame or sustained 30 FPS. This independently reproduces the
+similar A01 low-memory frontier even without in-session mode restarts.
