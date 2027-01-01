@@ -100,3 +100,58 @@ scene or a minimum-memory claim; it is consistent with actual near-zero
 720p startup margins. No additional independently measured disposable
 large owner has been established. Preserve current color format, depth
 qualification, fixed pool contract and original content fidelity.
+
+## Current ordinary A02 rim and recovery headroom (07:30 ET)
+
+The real rim checkpoint f3146 had 2231 free physical stock pages
+(8.715 MiB free/55.285 MiB occupied). Actual unoperated rim interval
+f3177–3373, t413.518–474.120, 196/60.602 host secs =3.2342
+completed per host second, existing coverage oracle BELOW_SAMPLED_30,
+min10s .82229, maxgap1.542. 44,296 draws/31,360 indexed,
+zero new logical uploads but 96 actual subimages; physical
+endpoint free2488→2671, minimum2231. Dynamic source, not identical
+work each frame. Separately observed source timer calls3179→3369
++19 >400ms/+16 >=500ms across190 intervals, prior16 block
+max1.320928s/current.272843s (descriptive single even snapshots).
+Separate sparse source inclusive frame f3200→3328 eight samples
+mean222.906ms, client132.498/UI45.908/present22.305/game13.378.
+
+In the actual same current 480 scene, earlier free2928 pages and
+rim low2231 would counterfactually leave944–247 pages after
+the independently qualified 1984-page 720p fixed-display increase,
+holding everything else fixed. This is not actual 720p gameplay
+or a guarantee. Post genuine jump/recovery ACK885, complete
+f3462–3710 t540.447–609.597 248/69.15s =3.5864/s, zero
+uploads/subimages, minfree1414 endpoints2111; current physical
+floors are nonmonotonic rather than a demonstrated leak. The
+same fixed-display counterfactual would be -570 pages at that
+minimum and 127 at latest2111; current occupied55.754MiB
+at latest2111, still 5.754MiB beyond ideal50. Actual stock
+720p continues to require independent headroom measures and
+new successful real play. No large independently demonstrated
+disposable owner or source timing/physics change justified.
+
+Detailed disjoint-owner reconciliation: actual rim census f2990
+free2488, CRT arena20,184,952/mapped4,083,848 footprint24,268,800;
+f3110 free2928, same arena/mapped2,285,704 footprint22,470,656.
+Mapped backing fell1,798,144B (439 pages) and observed free rose440.
+f3230/3350 same CRT footprint/free2928, used20,615,000→20,844,008,
+free1,855,656→1,626,648, top105,248→25,008. Nearby actual GPU
+cache live176/backing559 pages unchanged, existing strict eligible0.
+Actual normal A02 restore f3470 free2111: CRT arena+3,145,728B
+(768 pages), mapped unchanged, live used −391,152B versus f3350.
+f3533 mapped backing +1,052,672B (257 pages), free2111→1854
+exactly; CRT footprint26,669,056, used21,205,064/free5,463,992,
+top210,608 (non-top5,253,384 not proven physically releasable).
+Nearby named GPU170/592 pages (+33), strict eligible0.
+At f3773/3893 ordinary UI, footprint25,616,384/mapped2,285,704,
+free1981. Real Quit displayed close status5/f3935/free4206
+and mapped136/used12,081,992/free11,248,824 before next entry.
+This proves normal pressure and cleanup, not a persistent leak.
+Illustrative non-atomic separate-owner reconciliation f3110 used
+13,456 pages minus fixed display1238, named GPU559, CRT5486,
+original fixed pool4096 leaves2077 other; f3533 used14530 minus
+1238/592/6511/4096 leaves2093 other. Existing stack/image/cache/
+kernel owners leave approximately248/264 illustrative residual
+pages, not an independently measured disposable allocation. Avoid
+double-counting VM/CRT/pool, respect existing owner lifetimes.

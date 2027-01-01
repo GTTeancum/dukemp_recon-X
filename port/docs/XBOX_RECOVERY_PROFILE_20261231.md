@@ -586,3 +586,58 @@ Baseline cold replay ordinary Escape thumbnail1259 and real Quit1264
 saved A02/sky/stats1268–1270, valid close status5 3123/3123 with
 4,015 free pages, expected new stage7 and normal runner exit0.
 Private original A02 master remains unchanged.
+
+## 2027-01-01 07:20–07:31 ET ordinary A02 platform and rim checkpoint
+
+Fresh ordinary baseline copy from the independently verified A02
+entry save, Play ACK746 / actual f2724 same HP27/pistol123/pipe8/Nuke1.
+Prior warm source timer observed previous block249906µs and
+current324641µs. Genuine simultaneous Ctrl+Right, one complete
+observed frame, release Ctrl only one, fresh Ctrl one, release
+both reached visibly hanging left crane-platform edge f2840.
+Ordinary Up1500 then actual settled elevated platform f2884
+HP27. Normal F5 source748–754, actual f2907 PROGRESS SAVED.
+Short genuine Right100 collected observed **50 AMMO** f2925,
+pistol123→173, no health claim. Actual settled right rim f3142
+HP27/pistol173/pipe8/Nuke1, normal F5 source756–762 real
+A02/sky/stats writes and thumbnail, visible PROGRESS SAVED.
+
+Further ordinary combined fresh jump sequence at rim reached first
+sloped roof vent f3380, visibly lying/knocked pose, HUD still27.
+Subsequent original source764–768 restored A02, actual ACK885,
+same rim upright f3642 with HP27/pistol173/pipe8/Nuke1. Not a
+stable slope control pass or known damage source. Original ordinary
+landing plays contact and a hard-landing animation but does not
+deduct health by itself; original bottomless-pit area can kill
+regardless of HP, other damage separate. Previous R50 reached
+slope HP47, saved pre-damage, later lost40 and could subsequently
+traverse the vents at HP47. No demonstrated source physics defect.
+Potential ordinary grounded brake: release Right and hold Down only
+at real grounded landing, because original crouch can clear
+horizontal movement when not busy. It does not brake in air.
+Observe stable upright/grounded control after release before F5.
+
+Actual Esc original menu thumbnail889 and real Quit894,
+A02/stats/sky saves898–900, valid display close status5 3935/3935,
+4206 free pages, expected new stage7 and runner exit0. New separate
+private rim master is byte-identical copy of stopped disk; prior
+A02-entry master retained. Independent metadata/cold replay
+of new rim master is pending.
+
+Independent native read-only file metadata test on a fresh copy of
+the new rim master returned exactly two equal132-byte terminal
+records, seq2/status1/checks266/failure0, file3,552,758 bytes,
+869 read operations including EOF and verified close. Actual
+digest differs from the earlier entry checkpoint despite same file
+size; exact private master retained, diagnostic exit0. Cold ordinary
+rim restoration now a separate run.
+
+The narrower original grounded-brake analysis confirms that Down
+sets crouch on actual ground and clears normal movement when not
+busy (player_state_3:139–151, actor_player_e:603–615). It does not
+act as airborne braking. Original mover floor normal y<.7 is
+sliding regardless of apparent surface contact, and hard-landing
+animation may delay ordinary input; target broad vent/solid
+surface, release Down and confirm stable grounded HUD before F5.
+There is no original ordinary hard-landing HP deduction; the
+actual restore reason still unclassified, not presumed fall damage.
