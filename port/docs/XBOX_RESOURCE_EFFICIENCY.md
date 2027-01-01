@@ -2241,3 +2241,45 @@ source eligible; even 16 source-unref owners were excluded. Captured
 low-band strict eligibility is below a useful half-MiB target and is
 not proof of physical pages returned or per-owner worker-voice zero.
 No earlier retirement policy is activated from this evidence.
+
+A separate matched 1536 KiB primary-stack diagnostic (existing source
+guard plus actual PE/XBE stack reservation, not a change to 2 MiB
+default) has the same 32446 map identities, 198 constructors and
+89 imports. Actual kernel stack extent 1572864 bytes, entry available
+14255 pages. Original source progressed to 611 avatar spawned,
+614 camera script read, then 615 original DS8 sound admission error.
+Server completed 227/227 calls; nested exploder30/30, spawner12/12,
+outer player9/9; latest genuine source server physics return sampled
+**7 free physical pages**, player last sample167. All 14 previous
+presents completed, attempt15 is status6 in-flight, not a completed
+controllable scene. Sound census now at callback599/295 free pages
+finds 18 strict source eligible owners /556,390 logical bytes, not
+physical reclaim or per-owner worker quiescence. Music loading
+failed; audio parity and reliable 720p/30FPS are not established.
+Existing source staging uses engine memory-manager allocation and
+the public audio admission copies into separately owned storage;
+no directly compatible ownership transfer proven. Keep ordinary audio
+and current strict source/worker lifetime unchanged.
+
+Separately qualified default-off
+`DUKEMP_XBOX_GRANNY_TEXTURE_PIXELS_MEASURE`: real original
+texture constructors, ordinary Unload and destructor observe only
+the owned original byte-array base requested/usable size and matching
+numeric lifetime. Existing source teardown unchanged, no image
+contents read, no forced unload or eligibility claim. Pinned raw
+OFF/0 1288 bytes exact, ON3331; host O0/O2/Os OFF17129/ON124649
+checks, 1536 synthetic constructed objects, 308 defaults, 1408
+ordinary unloads including repeated empty returns, 1052 actual
+allocated arrays all freed (525 unload/527 destructor), ON2104
+actual own-base size queries. Actual retained Granny archive only
+045_texture changed, other85 members exactly retained. Linked
+native numeric census ready; no measured saving yet.
+
+Original PC default DX8 source genuinely supported 32-bit RGB with
+D16, stencil disabled; Xbox port currently D24S8. A separate
+original DX8-compatible 32-color/D16 candidate is being independently
+qualified, with native format/tile/clear/normalization/close and
+original no-stencil use required. Arithmetic gives 448 physical
+pages (~1.75 MiB) possible saving at 1280x720, not yet a measured
+native saving. Do not expose or promote without actual GPU depth
+readback tests, full mode lifetime, and original gameplay parity.
