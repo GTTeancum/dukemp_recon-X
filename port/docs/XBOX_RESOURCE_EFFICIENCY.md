@@ -1321,3 +1321,58 @@ inc/dec667, last sample before module unload, not terminal. Last
 Granny sampled10,829,788/110653, no terminal zero sample here; prior
 ordinary stage2 actual zero remains proven. No cold reboot claim.
 Separate actual value-scope E03 diagnostic started after sole guest stop.
+
+Native actual E03 full VALUE scope (02:30 ET): valid322 successful
+private controller Load scopes, no failed/outside/active at settled
+snapshot;10,901 motions each channel. P166 duplicate arrays,5,976
+requested/7,304 usable bytes; R317 duplicate15,216/19,020; S602
+duplicate43,344/45,752. Total **72,076 usable bytes**, only64,536
+requested, no collisions. Too small to justify new mutable shared
+value ownership. No value sharing/release or disk-lazy plan.
+Stage2 ~11.24MB heap reproduced. Real paired Right/jump/attack, actual
+normal source Quit637/disconnect640/save641/642 and display close
+f995 free2415 GL0, new entry and stopped. Typed factory410/133
+allocated=freed, both zero. Inactive13 same matched no exclusive.
+
+Actual original process phase valid settled attempts128→320 over
+host144.105→197.811, 12 sampled frames, before input. Total sampled
+3,732.907ms: client99 phase8 1,797.680 (48.16%), UI956.227 (25.62%),
+end/present458.549 (12.28%), source servers252.326 (6.76%), game
+228.047 (6.11%), residual21.944 and remainder18.13ms. Client+UI+end
+86.06% of sampled inclusive process time. Separate draw sample delta
+arrays12,726/795 samples: original checked wait457.452/550.896ms
+(83.04%); indexed10,314/645: wait663.398/826.721ms (80.24%).
+Do not add nested sampled clocks or extrapolate deterministic samples
+to total FPS. Source client99 world drawn via real hierarchy, original
+visibility stamp and render bucket/material/pass grouping already
+exist. No proven safe redundant draw removal. Further original
+normal New Game timing and controller route remain to verify.
+
+### Optional exact within-controller knot schedule equality
+
+`DUKEMP_XBOX_GRANNY_KNOT_SCOPE_MEASURE` default OFF, audited compact
+endpoints, separate from prior value/within-motion/constant/padding
+observations. Legitimate original controller Load private scope only:
+exact length and bitwise equality of actual live knot float rows;
+bounded transient table, no row data/pointers/hashes published,
+invalidates on nested/cross-thread/destruction/capacity. Cleared before
+publication. No share/free, no evaluator change. Independent host
+O0/O2/Os each184,910 checks,65 scopes/97,956 exact scalar checks,
+500 exact duplicates in synthetic ordinary owners. Constant fingerprint
+variant same exact outcomes (34,180 compares/33,680 unequal collisions).
+Separate benign guard cases 2,076/2,079/3,443 checks each optimization,
+all real owned rows cleared. Pinned stage2 raw absent/0 24878 exact,
+ON30244 normf83b61c6d4f4dfce140af411af4d792ace5c62f3cfac157f55a998a5a17d453b;
+controller absent/0 43530 exact, ON44159 norm
+adc70047d44e8d93b18e35a864f47c432aed4c5c4a4ab00f5ed9871be2e8f2d5.
+Fresh CMake exact scope two source TUs; archive only014/049 replaced
+against prior inactive stage2 source. Independently combined existing
+already-published Control/sequence and Third texture count owner064
+and heap bins owner085 from their separately verified archives, exactly
+two more replacements; 84 other knot archive members unchanged.
+Actual native link map32372→32378, separate value observation removed,
+new same-controller knot scope and existing named receipts only,
+198 original constructor entries/89 imports/2MiB stack unchanged.
+Private XBE6d018ce0e9be6b107f261d728e1768a25fea8e39463d9778c8fa31b9f7314225,
+ISO395b02557331856d65c4552bbb2c074b9cad9b9a53ed30ad87b00cc35c78bc62.
+Native E03 diagnostic running. No concrete saving or retirement claim.
