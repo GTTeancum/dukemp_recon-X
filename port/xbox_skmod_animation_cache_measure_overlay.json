@@ -1,0 +1,79 @@
+{
+  "changes": [
+    {
+      "why": "Optional incrementally observed genuine shared animation cache owner transitions and natural flush/shutdown counts, no ownership behavior changed.",
+      "edits": [
+        [
+          "src/skmod/skmod.cpp",
+          "#include \"plugins/p3_inl.h\"\n",
+          "#include \"plugins/p3_inl.h\"\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n#include <stdint.h>\n#include <stddef.h>\nextern \"C\" unsigned long GetCurrentThreadId(void);\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\tchar name[64];             // 0xd\n",
+          "\tchar name[64];             // 0xd\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\tunsigned char measure_opened, measure_played; // diagnostic use of original tail padding\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "static int open_level = 0;\n",
+          "static int open_level = 0;\n\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n// No new registry traversal: only successful original owner transitions\n// and natural flush/shutdown list counts. Flags never participate in gameplay.\ntypedef char skanim_layout[(sizeof(skmod_anim_t)==0x50&&offsetof(skmod_anim_t,name)==0x0d&&\n    offsetof(skmod_anim_t,measure_opened)==0x4d&&offsetof(skmod_anim_t,measure_played)==0x4e)?1:-1];\nenum skanim_metric_t {\n    SAM_ENTRIES,SAM_POSITIVE,SAM_ZERO,SAM_NEGATIVE,SAM_POSITIVE_REFS,SAM_NEGATIVE_REFS,\n    SAM_OPENED,SAM_UNOPENED,SAM_OPENED_PLAYED,SAM_OPENED_UNPLAYED,SAM_UNOPENED_PLAYED,\n    SAM_OPENED_POSITIVE,SAM_OPENED_ZERO,SAM_OPENED_NEGATIVE,\n    SAM_OPENED_POSITIVE_UNPLAYED,SAM_OPENED_ZERO_UNPLAYED,SAM_OPENED_NEGATIVE_UNPLAYED,\n    SAM_PLAYED,SAM_NUM\n};\nenum skanim_event_kind_t {\n    SAE_CREATE=1,SAE_OPEN,SAE_PLAY,SAE_REF_INC,SAE_REF_DEC,SAE_RETIRE,\n    SAE_FLUSH_BEGIN,SAE_FLUSH_END,SAE_SHUTDOWN_BEGIN,SAE_SHUTDOWN_END\n};\nstruct skanim_record_t { uint32_t present; int32_t refs; uint32_t opened,played; };\nstruct skmod_animation_cache_receipt_t {\n    uint32_t magic[4],version,size,sequence,status,invalid,owner_thread,events,\n        created,opened,play_success,ref_inc,ref_dec,retired,kind,\n        flush_started,flush_completed,shutdown_started,shutdown_completed;\n    uint32_t live[SAM_NUM],snapshot[4][SAM_NUM];\n};\ntypedef char skanim_receipt_layout[(sizeof(skmod_animation_cache_receipt_t)==448)?1:-1];\nextern \"C\" {\n__attribute__((aligned(16))) volatile skmod_animation_cache_receipt_t duke_skmod_animation_cache_receipt={\n    {0x454b5544u,0x43414d53u,0x314c4758u,0x54504352u},1,448\n};\n}\nstatic volatile uint32_t skanim_busy;\nstatic void skanim_invalid(uint32_t bit) {\n    __atomic_fetch_or(&duke_skmod_animation_cache_receipt.invalid,bit,__ATOMIC_RELEASE);\n}\nstatic bool skanim_enter(uint32_t tid,uint32_t &seq) {\n    volatile skmod_animation_cache_receipt_t &r=duke_skmod_animation_cache_receipt;\n    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE))return false;\n    if(__atomic_exchange_n(&skanim_busy,1u,__ATOMIC_ACQUIRE)){\n        skanim_invalid(1u);return false;\n    }\n    uint32_t bad=0;\n    seq=__atomic_load_n(&r.sequence,__ATOMIC_RELAXED);\n    if(!tid||(r.owner_thread&&r.owner_thread!=tid))bad|=2u;\n    if(seq>=0xfffffffcu||r.events>=0x7ffffffeu)bad|=8u;\n    if(bad)skanim_invalid(bad);\n    if(__atomic_load_n(&r.invalid,__ATOMIC_ACQUIRE)){\n        __atomic_store_n(&skanim_busy,0u,__ATOMIC_RELEASE);return false;\n    }\n    return true;\n}\nstatic void skanim_abort(uint32_t bad) {\n    skanim_invalid(bad);__atomic_store_n(&skanim_busy,0u,__ATOMIC_RELEASE);\n}\nstatic void skanim_commit(uint32_t seq,uint32_t kind,uint32_t tid) {\n    volatile skmod_animation_cache_receipt_t &r=duke_skmod_animation_cache_receipt;\n    __atomic_store_n(&r.sequence,seq+1,__ATOMIC_SEQ_CST);\n    ++r.events;r.kind=kind;r.owner_thread=tid;r.status=1;\n}\nstatic void skanim_finish(uint32_t seq) {\n    __atomic_store_n(&duke_skmod_animation_cache_receipt.sequence,seq+2,__ATOMIC_RELEASE);\n    __atomic_store_n(&skanim_busy,0u,__ATOMIC_RELEASE);\n}\nstatic skanim_record_t skanim_capture(const skmod_anim_t *a) {\n    skanim_record_t r={};\n    if(a){r.present=1;r.refs=a->refs;r.opened=__atomic_load_n(&a->measure_opened,__ATOMIC_RELAXED);\n        r.played=__atomic_load_n(&a->measure_played,__ATOMIC_RELAXED);}\n    return r;\n}\nstatic bool skanim_metrics(const skanim_record_t &a,uint32_t *m) {\n    if(!a.present)return !a.refs&&!a.opened&&!a.played;\n    if(a.present!=1||a.opened>1||a.played>1)return false;\n    m[SAM_ENTRIES]=1;\n    if(a.refs>0){m[SAM_POSITIVE]=1;m[SAM_POSITIVE_REFS]=(uint32_t)a.refs;}\n    else if(!a.refs)m[SAM_ZERO]=1;\n    else{m[SAM_NEGATIVE]=1;m[SAM_NEGATIVE_REFS]=(uint32_t)(-(int64_t)a.refs);}\n    m[SAM_PLAYED]=a.played;\n    if(a.opened){\n        m[SAM_OPENED]=1;\n        m[a.played?SAM_OPENED_PLAYED:SAM_OPENED_UNPLAYED]=1;\n        m[a.refs>0?SAM_OPENED_POSITIVE:a.refs==0?SAM_OPENED_ZERO:SAM_OPENED_NEGATIVE]=1;\n        if(!a.played)m[a.refs>0?SAM_OPENED_POSITIVE_UNPLAYED:a.refs==0?SAM_OPENED_ZERO_UNPLAYED:SAM_OPENED_NEGATIVE_UNPLAYED]=1;\n    }else{m[SAM_UNOPENED]=1;m[SAM_UNOPENED_PLAYED]=a.played;}\n    return true;\n}\nstatic void skanim_note(uint32_t kind,const skanim_record_t &before,const skanim_record_t &after,uint32_t tid) {\n    volatile skmod_animation_cache_receipt_t &r=duke_skmod_animation_cache_receipt;\n    uint32_t seq;\n    if(!skanim_enter(tid,seq))return;\n    uint32_t old[SAM_NUM]={},now[SAM_NUM]={},combined[SAM_NUM]={};\n    uint32_t bad=0;\n    if(!skanim_metrics(before,old)||!skanim_metrics(after,now))bad|=4u;\n    const bool both=before.present&&after.present;\n    volatile uint32_t *counter=0;\n    switch(kind){\n      case SAE_CREATE:\n        if(before.present||!after.present||after.refs||after.opened||after.played)bad|=4u;\n        counter=&r.created;break;\n      case SAE_OPEN:\n        if(!both||before.opened||after.opened!=1||before.refs!=after.refs||before.played!=after.played)bad|=4u;\n        counter=&r.opened;break;\n      case SAE_PLAY:\n        if(!both||after.played!=1||before.refs!=after.refs||before.opened!=after.opened)bad|=4u;\n        counter=&r.play_success;break;\n      case SAE_REF_INC: case SAE_REF_DEC:\n        if(!both||before.opened!=after.opened||before.played!=after.played||\n            (int64_t)after.refs-(int64_t)before.refs!=(kind==SAE_REF_INC?1:-1))bad|=4u;\n        counter=kind==SAE_REF_INC?&r.ref_inc:&r.ref_dec;break;\n      case SAE_RETIRE:\n        if(!before.present||after.present)bad|=4u;\n        counter=&r.retired;break;\n      default:bad|=4u;break;\n    }\n    for(uint32_t j=0;j<SAM_NUM;++j){\n        if(r.live[j]<old[j]||r.live[j]-old[j]>0xffffffffu-now[j])bad|=8u;\n        else combined[j]=r.live[j]-old[j]+now[j];\n    }\n    if(!counter||*counter==0xffffffffu)bad|=8u;\n    if(bad){skanim_abort(bad);return;}\n    skanim_commit(seq,kind,tid);\n    ++*counter;\n    for(uint32_t j=0;j<SAM_NUM;++j)r.live[j]=combined[j];\n    skanim_finish(seq);\n}\nstatic void skanim_mark(skmod_anim_t *a,uint32_t kind) {\n    if(__atomic_load_n(&duke_skmod_animation_cache_receipt.invalid,__ATOMIC_ACQUIRE))return;\n    const skanim_record_t before=skanim_capture(a);\n    if(kind==SAE_OPEN)__atomic_store_n(&a->measure_opened,1u,__ATOMIC_RELAXED);\n    else __atomic_store_n(&a->measure_played,1u,__ATOMIC_RELAXED);\n    skanim_note(kind,before,skanim_capture(a),(uint32_t)GetCurrentThreadId());\n}\nstatic skanim_record_t skanim_retiring(vptrlist_t::node_t *node,skmod_anim_t *a) {\n    if(!__atomic_load_n(&duke_skmod_animation_cache_receipt.invalid,__ATOMIC_ACQUIRE)){\n        // Original node and actual payload must match before deletion.\n        if(node&&a&&vptrlist_t::get_ptr(node)==a)return skanim_capture(a);\n        skanim_invalid(16u);\n    }\n    return skanim_capture(0);\n}\nstatic void skanim_snapshot(uint32_t kind,vptrlist_t *list,uint32_t tid) {\n    volatile skmod_animation_cache_receipt_t &r=duke_skmod_animation_cache_receipt;\n    uint32_t seq;\n    if(!skanim_enter(tid,seq))return;\n    uint32_t bad=0;\n    const uint32_t count=list?list->get_count():0;\n    if(r.created<r.retired||r.created-r.retired!=count||r.live[SAM_ENTRIES]!=count||\n        (kind==SAE_SHUTDOWN_END?list!=0:list==0))bad|=16u;\n    if((uint64_t)r.live[SAM_POSITIVE]+r.live[SAM_ZERO]+r.live[SAM_NEGATIVE]!=count||\n       (uint64_t)r.live[SAM_OPENED]+r.live[SAM_UNOPENED]!=count)bad|=16u;\n    volatile uint32_t *counter=0;\n    switch(kind){\n      case SAE_FLUSH_BEGIN:\n        if(r.flush_started!=r.flush_completed||r.shutdown_started!=r.shutdown_completed)bad|=32u;\n        counter=&r.flush_started;break;\n      case SAE_FLUSH_END:\n        if(r.flush_started!=r.flush_completed+1u)bad|=32u;\n        counter=&r.flush_completed;break;\n      case SAE_SHUTDOWN_BEGIN:\n        if(r.shutdown_started!=r.shutdown_completed||r.flush_started!=r.flush_completed)bad|=32u;\n        counter=&r.shutdown_started;break;\n      case SAE_SHUTDOWN_END:\n        if(r.shutdown_started!=r.shutdown_completed+1u||count)bad|=32u;\n        counter=&r.shutdown_completed;break;\n      default:bad|=32u;break;\n    }\n    if(!counter||*counter==0xffffffffu)bad|=8u;\n    if(bad){skanim_abort(bad);return;}\n    skanim_commit(seq,kind,tid);\n    ++*counter;\n    for(uint32_t j=0;j<SAM_NUM;++j)r.snapshot[kind-SAE_FLUSH_BEGIN][j]=r.live[j];\n    skanim_finish(seq);\n}\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "void skmod_shutdown()\n{\n",
+          "void skmod_shutdown()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\tskanim_snapshot(SAE_SHUTDOWN_BEGIN,skmod_anims,(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\t\tGrannyCloseAnimation(anim->anim);\n\t\tdelete anim;\n\t\tlist->remove_first();\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\tconst skanim_record_t removed=skanim_retiring(list->get_first(),anim);\n#endif\n\t\tGrannyCloseAnimation(anim->anim);\n\t\tdelete anim;\n\t\tlist->remove_first();\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\tskanim_note(SAE_RETIRE,removed,skanim_capture(0),(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\tGrannyClose(granny);\n}\n\nSKMOD_API void skmod_flush_models()\n{\n",
+          "\tGrannyClose(granny);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\tskanim_snapshot(SAE_SHUTDOWN_END,skmod_anims,(uint32_t)GetCurrentThreadId());\n#endif\n}\n\nSKMOD_API void skmod_flush_models()\n{\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\tskanim_snapshot(SAE_FLUSH_BEGIN,skmod_anims,(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\t\t\tGrannyCloseAnimation(anim->anim);\n\t\t\tdelete anim;\n\t\t\tskmod_anims->remove_pos(cur);\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tconst skanim_record_t removed=skanim_retiring(cur,anim);\n#endif\n\t\t\tGrannyCloseAnimation(anim->anim);\n\t\t\tdelete anim;\n\t\t\tskmod_anims->remove_pos(cur);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tskanim_note(SAE_RETIRE,removed,skanim_capture(0),(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\n}\n\nSKMOD_API bool skmod_base_transform(const matrix_t *m)",
+          "\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\tskanim_snapshot(SAE_FLUSH_END,skmod_anims,(uint32_t)GetCurrentThreadId());\n#endif\n}\n\nSKMOD_API bool skmod_base_transform(const matrix_t *m)"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\t\t\tmemset(anim, 0, sizeof(*anim));\n",
+          "\t\t\tmemset(anim, 0, sizeof(*anim));\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tskanim_note(SAE_CREATE,skanim_capture(0),skanim_capture(anim),(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\t\t\tGrannyTransformAnimation(anim->anim, base_origin, base_axes);\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tskanim_mark(anim,SAE_OPEN);\n#endif\n\t\t\tGrannyTransformAnimation(anim->anim, base_origin, base_axes);\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\t\t\tresult->refs++;\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tconst skanim_record_t prior=skanim_capture(result);\n#endif\n\t\t\tresult->refs++;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tskanim_note(SAE_REF_INC,prior,skanim_capture(result),(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\t\t\tfound->refs--;\n",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tconst skanim_record_t prior=skanim_capture(found);\n#endif\n\t\t\tfound->refs--;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tskanim_note(SAE_REF_DEC,prior,skanim_capture(found),(uint32_t)GetCurrentThreadId());\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\tint err = GrannyAddControlledAnimation(inst->sequence, anim->anim, &control);\n\tif (!err) {\n",
+          "\tint err = GrannyAddControlledAnimation(inst->sequence, anim->anim, &control);\n\tif (!err) {\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\tskanim_mark(anim,SAE_PLAY);\n#endif\n"
+        ],
+        [
+          "src/skmod/skmod.cpp",
+          "\t\tint err = GrannyAddControlledAnimation(inst->sequence, anim->anim, &control);\n\t\tif (!err) {\n",
+          "\t\tint err = GrannyAddControlledAnimation(inst->sequence, anim->anim, &control);\n\t\tif (!err) {\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE) && DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE\n\t\t\tskanim_mark(anim,SAE_PLAY);\n#endif\n"
+        ]
+      ]
+    }
+  ]
+}

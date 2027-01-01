@@ -1100,3 +1100,50 @@ ISO438cfe2907f5855405bffc3d147cf4a93003e564bd57860d9f4377d09f5120ec.
 Native E03 diagnostic underway, also observing prior existing named
 fixed-pool counters (no pool source or capacity change). The current
 user target remains 50MiB, original 16MiB pool unchanged.
+
+Actual combined E03 trial (02:07 ET): original avatar/HUD/stats,
+three paired ordinary Right/jump/attack USB edges and normal
+Escape, menu, Y confirmed Quit636, disconnect639, save640/641,
+module unload642/ordinary skmod shutdown643. Display stage5 close
+frame1229,2,698 pages available GL0, expected fresh entry and stop.
+Granny last sampled5,737,928 B/55,274 blocks, no terminal sample.
+Inactive Notify zero during sampled active stage, actual shutdown
+13 matched controlled Kind0 events, four count2/nine count>=3,
+sum38 references, all unlocked, zero count1/exclusive. Not a current
+unique owner count; no safe exclusive-reclamation opportunity shown.
+Existing fixed-pool first valid 25,020 used /16,751,652 free /544
+overhead at startup; later actual receipt valid0 retains prior values,
+so no usable active high-water statement or capacity change.
+
+Actual sparse draw final valid134,464 completed, 67,379 arrays/67,085
+indexed, sampled4212/4193, no inconsistent counts. Original wait
+sampled ticks995328869 +1498969900; total phase ticks1246763370 +
+1881285443, frequency733333333. Existing checked completion wait
+79.7% of sampled draw interval, copy/bind 2.88%, backing0.19%.
+This includes load/game/menu/quit and is not all frame time.
+In settled sample interval t79.655→87.197 additional6,144 actual
+draws/384 samples, 175.191ms measured wait of205.383ms sampled
+intervals (~85.3%). Deterministic sampling may alias workloads;
+no causal FPS or synchronization change, held lanes remain untouched.
+
+### Optional original animation registry observation (02:08 ET)
+
+`DUKEMP_XBOX_SKMOD_ANIMATION_CACHE_MEASURE` default OFF, only source
+skmod.cpp. Incremental exact numeric owner cohort at genuine create,
+successful open/play, ref inc/dec and actual retire transitions. Two
+flags consume two proven existing padding bytes, sizeof0x50 and
+name/opened/played offsets0x0d/0x4d/0x4e asserted. No change to source
+allocation/deletion/refcount behavior, no new registry traversal,
+list-count comparison only at actual original flush/shutdown
+boundaries. Original default flush and post-set collection unchanged.
+Fixture independent host O0/O2/Os each393,343 checks/4058 events,
+512 opened/retired ordinary synthetic owner pairs and 32 completed
+flush/16 shutdown. Actual target original/absent/0 all39686 norm
+16aa906b8f225267c417ae09a5f994131d14bc258d38c20d43ceee3d97c0abb1,
+ON44184 norm228a073824425add8b2f1fd0dea6e03d69edc3a116d948b027a76821665bf660.
+Fresh CMake generated exact configured source54595 SHA172b35af9b2a6bcdc781e0c206ad75a9e4f72616f007d4201d4535c281eb6d9e,
+macro only skmod.cpp. Only original archive001 replaced. Native link
+32321→32328, seven added identities same source owner and unchanged
+ctor198/import89/stack2MiB. Private XBEc8e21b5ac147b65b952cc0020a3d78b76c5493675a5e073884a550c5fac4bacf,
+ISOc76013c75eae210bf1d5c09766798498d2a9a8f7007ce6f0e30da806c4bc0c31.
+Actual original E03 diagnostic started after previous guest stopped.
