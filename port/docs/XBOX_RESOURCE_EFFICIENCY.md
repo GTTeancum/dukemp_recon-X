@@ -1799,3 +1799,66 @@ typed share game, identical map32389, original198 constructors,
 89 imports, 2MiB stack. Mode receipt must prove actual native
 720p; default production remains unchanged. This private build
 is a resolution-admission test, not a full true-wide solution.
+
+Actual standalone 720p mode admission (03:28 ET): after verified
+ordinary preferences and a genuine reboot of the same private
+test copy, encoder0x430104 reported HDTV/NTSC-M and enabled720p,
+genuine SDK mode list three modes including1280×720×32@60.
+Actual XVideoGetMode exactly1280×720×32@60, actual PBKit pitch5120,
+120 real completed blank-frame presents, zero GL error, clean
+close and runner exit0. Physical free before open16198, opened
+11532 (4666 pages=18.23MiB total backend open cost), closed
+15265 (separate ordinary HAL fallback retained). This is
+real native resolution and display lifecycle proof, not game
+rendering quality or a 30-FPS gameplay claim.
+
+First full-game 720 diagnostic (03:31 ET) did not select720p:
+original native engine read its ordinary packaged config.cfg
+`uset r_mode "640x480x32"`, overriding the test default cvar.
+Actual source renderer logged640×480×32 and later actual world
+loading. Stopped that wrong-mode private test without pretending
+720p. Prepared second private original E03 diagnostic with only
+ordinary config.cfg r_mode line changed to1280×720×32, all other
+27-file input identities unchanged (same original game and
+source test XBE), genuine private HDTV settings copy. Exact
+source mode remains independently reported. This changes only
+accepted original display configuration, not source gameplay
+or memory policy.
+
+Actual original E03 test with 720p configured (03:35 ET): source
+renderer selected1280×720×32, native pitch5120; 14 completed
+presents, 96 draws and28 uploads. Mode-open physical pages
+9144→4874 (4270 pages), versus 640×480 prior mode-open
+9147→8209 (938 pages). At present14 physical free444 versus
+3780 in the 640 test. Actual original player spawn request and
+player script read, but no avatar/HUD; one actual Granny
+allocation failure, no persisted abort, then bounded 120-second
+source/present inactivity. This is not a playable 720p result.
+
+Native dual720 standalone qualification (03:38 ET): corrected
+six-cycle ABBA fixture passed309 checks, including108 RGB/depth
+readbacks and12 native presents per cycle, prior-front retention
+and clean retirement. Stable720 triple backing used3670 pages
+(open11591/closed15261); dual used2770 (12491/15261), identical
+closed baselines. Exactly900 physical pages (3,686,400 bytes)
+saved with 32-bit color, depth and native 720p unchanged. Native
+720 push owner256KiB, 640 owner128KiB. This is isolated GPU
+lifecycle evidence, not sustained full-game timing. A private
+real E03 dual720 configuration diagnostic is running; no
+production default change is implied.
+
+Optional inactive Granny binding-array release (default OFF):
+after original matching controlled-state notification sets
+inactive and after existing observers, release only the original
+Bones and Offsets arrays via Resize(0,false), in original
+destructor order. No control, handle, duration, pose or
+reference changes; no generic reclamation change. Actual source
+fixture O0/O2/Os, OFF120202 and ON103923 checks each, 512
+cohorts; 2040 allocations/frees balanced in both arms and
+254 earlier array releases ON, original640 Affect calls
+unchanged. Full pinned target 86-object OFF archive byte-identical
+to the prior measured archive; only exact two original binding
+and affector owners differ ON. Private actual game candidate
+linked; native reload and sustained gameplay still pending.
+Prior measured actual E03 reload cohorts retained35,336 bytes
+per reload; this is a candidate, not a measured reduction.

@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "why": "Optional cleanup of only original independent private binding arrays after actual permanent controlled sequence-removal Notify; preserve affector/controller and all public handles and parameters",
+      "edits": [
+        [
+          "src/granny/bone_binding.h",
+          "\nprivate:\n",
+          "\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_RELEASE_INACTIVE_BINDING) && DUKEMP_XBOX_GRANNY_RELEASE_INACTIVE_BINDING\n\tvoid ReleaseInactiveArrays();\n#endif\n\nprivate:\n"
+        ],
+        [
+          "src/granny/bone_binding.cpp",
+          "bone_binding::~bone_binding() {}\n",
+          "bone_binding::~bone_binding() {}\n\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_RELEASE_INACTIVE_BINDING) && DUKEMP_XBOX_GRANNY_RELEASE_INACTIVE_BINDING\n// Release only independently owned scratch binding rows, in original destructor order.\nvoid bone_binding::ReleaseInactiveArrays()\n{\n\tBones.Resize(0, false);\n\tOffsets.Resize(0, false);\n}\n#endif\n"
+        ],
+        [
+          "src/granny/rst_affector.cpp",
+          "\t}\n}\n\nrst_affector::rst_affector(",
+          "#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_GRANNY_RELEASE_INACTIVE_BINDING) && DUKEMP_XBOX_GRANNY_RELEASE_INACTIVE_BINDING\n\t\tif (Kind == 0 && !GetUncontrolled())\n\t\t\tBinding.ReleaseInactiveArrays();\n#endif\n\t}\n}\n\nrst_affector::rst_affector("
+        ]
+      ]
+    }
+  ]
+}
