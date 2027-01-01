@@ -35,3 +35,25 @@ fixture; dirty refresh modeled in fixture only. Actual native timing
 pending, not part of normal game. Current actual 480p source scene
 257 draws/present and broad client renderer cost do not identify actual
 sphere-distance call frequency. No FPS or memory saving asserted.
+
+## Actual detached native timing: positive isolated CPU result
+
+Stable terminal native receipt 516 bytes, seq2/status1/checks24,039,
+hold0/rows5/boundary128, 3,375,000 Hz QPC. Each row verified 3072 exact
+finite predicate results, original modeled dirty refresh/state and FP
+controls; all four arms executed65,536 calls with exact same positive
+counts. Actual ABBA ticks (original/candidate/candidate/original):
+
+| Profile | A1 | B1 | B2 | A2 | Original/candidate mean tick ratio |
+|---|---:|---:|---:|---:|---:|
+| Distance early reject | 134134 | 58539 | 60561 | 185698 | 2.685 |
+| All visible | 457969 | 276286 | 256006 | 407563 | 1.626 |
+| Plane 0 reject | 188110 | 106990 | 103533 | 232495 | 1.998 |
+| Plane 4 reject | 363525 | 227976 | 224319 | 379177 | 1.642 |
+| Mixed | 296796 | 193139 | 156804 | 314586 | 1.747 |
+
+Each candidate arm was faster than both original arms in the same
+profile. This supports a narrow future ordinary game A/B trial, not an
+actual gameplay FPS improvement. Keep default OFF until real original
+scene visibility, state, input and repeated matched timings pass. Other
+source paths and the prior rejected projection cache remain unchanged.
