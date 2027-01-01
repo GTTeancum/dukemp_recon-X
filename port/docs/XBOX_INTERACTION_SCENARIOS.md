@@ -392,3 +392,51 @@ entry build checks. They are separate diagnostics, not synthetic
 checkpoints or natural campaign entry. Prioritize actual rescue,
 key/door interactions through these nearer authored scenarios
 rather than spending every scenario slot navigating one long room.
+
+### Standalone E06 rescue attempt and nearby alternatives
+
+Direct original Normal e06p01_a03 load source486, ACK583/584,
+avatar590 and HUD599. Actual fresh room catwalk (frame373) at
+HP100/pistol25; genuine Right Ctrl + Down shifted the camera
+to the lower floor (frame456), showing the authored captive
+capsule and a nearby Ratoid. The captive is physically below
+the starting catwalk, not readily reachable just because
+authored geometric distance is small. Ordinary Right verified
+the stacked container obstruction; real ladder approach and
+ascents (frames624, 994, 1067, 1170) reached the upper catwalk
+and actual combat with its guard (frame1228 HP68 and actual
+pistol fire). Multiple authentic source connection/spawn
+recoveries followed (686/687, 793/794, 896/897), and ordinary
+return to gameplay and controls was observed. Capsule opening,
+bomb indicator/popup, +20 rescue award, camera timeout, repeat
+and lock retention were NOT observed. No rescue pass. Original
+menu thumbnail succeeded source914–916 and genuine Quit
+921–929, then standard external stop after auto diagnostic
+startup.
+
+Independent source shows the actual authored captive activation
+triggers a .3 source-second timer and a four-second nonmanual
+security-camera focus followed by original control return. A
+valid rescue proof needs the real eligible capsule/Up input,
+opened container, released actor, new bomb indicator/popup,
+health award or +20 indication accounting for concurrent damage,
+original control return, and then no repeat award. HUD bomb
+icon is boolean, not an exact numeric count. Natural A03→A04
+yellow key→A03→original lock is a separate retention test.
+Do not use a fresh map to claim retained world.
+
+319 sampled valid completed presents before the E06 menu had
+minimum249 4 KiB available physical pages (0.973 MiB) at f1648,
+zero observed GL errors. This is a notably narrow observed
+scenario memory margin and merits further measurement; no
+memory allocation fault was established in the observed
+ordinary damage/death/restore sequences.
+
+Closer alternative actual authored scenarios were narrowed
+after seeing the vertical obstruction. e03p02_a02 uses a
+nearby original ladder toward an upper captive with lock/
+waypoint below; its isolated candidate has linked and is
+the next native attempt. e02p03_a01 has a long mostly level
+main-lane approach and authentic optional ammo branch, also
+an isolated candidate. Both are real original map starts,
+not injected checkpoints.
