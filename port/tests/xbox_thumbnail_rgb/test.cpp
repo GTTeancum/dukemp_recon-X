@@ -54,6 +54,7 @@ static void one(unsigned sw,unsigned sh,unsigned dw,unsigned dh){
 }
 int main(){
     one(640,480,128,64); one(640,480,640,480);
+    one(1280,720,128,64);
     one(12,17,5,7); one(4,1,19,9); one(20,4,1,15);
     one(20,4,20,4); one(8,13,31,1); one(2048,17,63,33);
     unsigned char source[4*4*3]={},row[12],out[48];
