@@ -186,3 +186,24 @@ Unrelated static owner mappings are unchanged.
 Diagnostic R2 XBE d4efe62b67676756339a2745edf2013d1ac917125467cafeef3c0d84ef4148f3.
 Normal-entry native verification pending; prior held lanes and baseline
 remain untouched.
+
+### Boundary observer R2 normal-entry native result, Jan 2 12:15 AM ET
+Exact diagnostic XBE above; private disc ISO
+83e4dd52534614dcc4ed3da5ca8f23c6a54cfdb940a77adebda37480ef5dc548.
+Ordinary 720p startup again gained 900 physical pages (6228→7128).
+Original A01 ACK745, f464 saved ledge with HP52/pistol107/Nuke1; actual
+Left movement f472 and F5 source746–751 original map+sky save and
+64-row callback, no F9. Escape752–757 returned menu with actual callback.
+Quit760, original both map saves, display close status5 f547 cum GL1,
+HAL terminal status3 close1/no borrow/adopted7,372,800 B/free3317.
+**This time normal full Quit passed:** source 766–774 includes GL, DS8,
+input and sys shutdown, followed by expected distinct new entry stage7.
+Actual stable 180-byte shutdown receipt seq96/status1/events48/last
+module0 phase8, each module 0–7 at phase8, GL enter1/return1. Fresh
+reopened 720p first present again gained 900 pages (6231→7131).
+Live completed-present minimum was 1512 pages; previous holds were
+688/701 and close free1998/1743 versus this run's3317. The observer and
+run timing/layout are different: this is a measured successful run, not
+a resolution or proof of the reason for earlier holds. Continue a repeat
+through actual loaded-world shutdown at comparable pressure without
+forcing allocation or source state.
