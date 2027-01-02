@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 10:41 ET)
+## Representative interaction matrix (updated Jan 2, 10:56 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -25,7 +25,7 @@ user-facing visual proofs are needed.
 | MOV-01 | Walk, turn, jump, gap, climb, mantle | e01p01_a01 | Distinct original control and physical traversal, settled pose | Observed, including actual later two roof mantles |
 | MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry, E05 vertical lift roundtrip and E03 perpendicular ladder grip/up/down/dismount observed; other variants pending |
 | COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol/kick combat, ordinary enemy defeats/drops, barrel destruction, Anti-Glopp Ray emission/ammo and empty fallback and assault rifle real discharge observed; weapon target hits/other variants pending |
-| PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb/Anti-Glopp Ray, assault rifle, temporary shield forcefield and secret pickups observed; actual keys and other variants pending |
+| PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb/Anti-Glopp Ray, assault rifle, temporary shield forcefield, Berserk/Double Damage and secret pickups observed; actual keys and other variants pending |
 | SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS; repeated 720p failure and 640p audio/teardown issues remain |
 | UI-01 | Menu, pause, Play/Replay, availability, quit | normal boot/menu | Original source/UI actions and authentic unlocked part state | Partial: normal Play/pause/quit and graphics mode changes observed; repeat-restore teardown and Replay pending |
 | SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Partial: E02 green-arrow switch/forcefield deactivation, room arrival, and E05 blue deck switch/vertical carry observed; specific A01/A02 route pending |
@@ -41,7 +41,7 @@ user-facing visual proofs are needed.
 | BOSS-03 | Roachoid | e03p03_a03_r01 | Same; enter normally from predecessor if needed | Partial: actual pistol/kick damage, defeat/exit pending |
 | BOSS-04 | Queenroach | e04p03_a02 | Same; chase/transition and actual final defeat where authored | Pending |
 | BOSS-05 | Ratoid | e05p03_a02 | Same | Pending |
-| BOSS-06 | Gloppoid | e06p03_a02 | Same | Pending |
+| BOSS-06 | Gloppoid | e06p03_a02 | Same | Partial: original boss activation, actual player/boss damage, cloak/decloak, lower arena health and Double Damage observed; defeat/exit pending |
 | BOSS-07 | Femech | e07p03_a02 | Same | Pending |
 | BOSS-08 | MechNukem | e08p03_a02 | Same; original final result | Pending |
 | BOSS-09 | Wozma | e08p03_a04 | Source includes separate boss; verify authored reachability/route and actual encounter independently | Pending |
@@ -1949,3 +1949,52 @@ Red key, shield damage protection and upper route remain pending.
 Deliberately stopped f131, 21 submitted native frames GL0 minimum
 2618 available pages (53.77 MiB occupied); last2650. This is
 isolated interaction evidence, not campaign or performance credit.
+
+
+### E06P03_A02 Gloppoid boss R1: activation, damage and original supply route
+
+Original-supported stock480 fresh-map diagnostic, XBE
+ef18e794195f5c2b59b53bac553c7d1d75f32399e7c994401de91538f45cd462,
+ISO cfc83ca530761cf8b9188c986fe48e2b5c51dd6f6653dcf4f6c212eb9266b2aa.
+Original map request486/world allocated531/ACK560–561/avatar565/
+camera568/HUD573–574/stats world575–580. f28 original elevator
+HP100/pistol25; actual Right f34–63 proceeds through upper corridor.
+f72–77 holds beneath the upper platform, fresh Up f83 visibly
+mantles up, Right f88 settles near three intact crates. Actual
+Space kick f95 removes first crate, second f105 releases visible
+ammo; Right f110 original 50 AMMO popup, ammo25→75. Third ordinary
+kick f117 destroys remaining crate and releases green health item;
+Right f122 +100, HP198. Actual Left/descend f129 HP194, then upright
+lower arena f133 with previously absent full boss bar. This is the
+original activated boss's health bar, not an assumed damage event.
+f133/f138 fully settled bar width460 green pixels (x90–549,
+rows15–22). f138 green projectiles/pool on arena floor. Actual Alt
+f144 ammo75→74 and bar456px; f148 stable456px after release.
+Fresh Alt f154 ammo74→73 and bar453px, actual incoming red -20,
+HP156. f161 continued Right across upper arena. f167–176 active
+boss visibly translucent/then visible, green attacks; fresh Up+Alt
+f174 actual upward muzzle and ammo73→72, bar453 unchanged. f183
+two red -20 popups HP96, f190 HP76. Genuine Left drops from deck
+to lower supply lane f197 HP255; f203 original two +100 popups,
+DOUBLE DAMAGE and 250 EGO HIGH, HP251, red pistol icon and power
+bar: original Berserk threshold, not proven modified attack damage
+or damage immunity. f212 HP224 after incoming damage, f221 HP178,
+actual Right+Alt f222 ammo72→71 HP177, boss bar453 unchanged.
+Host bounded frame wait released both keys when requested count
+did not arrive; a subsequent actual valid f222 was captured, no
+native crash claimed. No observed boss defeat or result/exit,
+no lower ammunition pickup or rising-water event verified. Source
+650 Normal HP, cloak visual state independent of defeated state,
+ordinary death triggers enable exit. No ordered campaign credit.
+
+35/35 private native valid status3 display captures GL0. f28 3774
+free physical pages (49.26 MiB occupied), f133 2751p, f190 2305p,
+f197 1079p, f203 1025p, f212 661p, f221 min630p (61.54 MiB
+occupied) and f222 658p. During pre-arena f110–122 cumulative
+draws increased 2303/12 completed frames (~192/frame), active
+arena f133–161 increased14023/28 (~501/frame), indexed 12103/28.
+These are observed workload counts and physical memory samples,
+not causal phase timings or leak attribution. Review holds are not
+FPS measurements. Host deliberately stopped f222. Original boss
+victory, timed hazard, actual damage multiplier and sustained
+performance remain open.
