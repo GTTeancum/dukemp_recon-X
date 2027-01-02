@@ -256,3 +256,19 @@ Canonical fresh full-core CMake configurations OFF and ON each generated
 one ID-system command adds this macro. Generated OFF/ON source hashes
 match the exact independently compiled pair above. No current default
 flags changed.
+
+Exact separate normal ID+ordinary heap owner link qualified using
+`port/tools/build_xbox_id_capacity_trial.py` and current pinned
+CMake ON core. Baseline actual XBE98c0a921... retains the previous
+ordinary heap observer and opt-in HAL transfer. Replace only
+p3shared original member043; all other95 members byte-identical;
+other link inputs immutable, all original public/static owners,
+198 ordered constructors, 89 import lines, 2MiB stack retained.
+Map adds exactly one public ID receipt and three private helpers.
+Actual independently linked XBE
+`8894abe8700847e16f76982ed50006ceac070dd2ae553c47299b5d5ebd5345d4`,
+private ISO
+`e312b37a86704273e93201832035c9c3d7e4a63dd6bb6aeca4c48bee3db1a984`.
+Shared builder separately replayed exact qualifying link, XBE
+`e103566fdf8ed22242843880f048d1839bb443c30be36933c7974fc032e7ac10`.
+No native ownership delta established by build verification alone.

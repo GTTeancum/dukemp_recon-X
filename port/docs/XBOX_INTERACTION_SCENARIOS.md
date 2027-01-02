@@ -575,3 +575,41 @@ and only one added map-literal owner; XBE
 `e98cee77d19e6825ca53f229bb8e0d4e6e088a0e09477bc0880cf14cbc0fdf6d`,
 ISO `75def7d16e37e824217188be48a25f33c5ee845ee4a8ca55fe0ae8b04cace77d`.
 Link alone is not a hinge-door result.
+
+### Actual E02P01_A03 track transfer and linked door-opening scenario
+
+Recovered3 stock480 original map diagnostic above, exact disposable
+earlier R62 HDD copy, ordinary spawn ACK704/705, avatar708 and HUD716/717.
+Actual f85 HP100/pistol25/Nuke0, genuine Right f104 and later Left/Right
+aligned original garage track-transfer markers. Fresh original Up,
+actual f330 auto-walking up the depth ramp, f403 settled upright on
+the raised rear lane, then distinct real Right f426 moved on that
+lane: **track transfer positively witnessed**, not a direct routine.
+
+Both red leaves visibly met in the middle, closed at f556/f607, no
+Pig present at the doorway. Genuine Left back through rear track
+toward start, f652, then source732–735 newly read Pig2, its bullet
+drop, pig and shadow scripts. Actual subsequent Right f669 shows the
+previously closed doorway with open black portion and newly present
+attacking Pig; HP100→88. In f697 the two red leaves visibly sit on
+opposite sides of a central black double-width opening, with that
+new Pig standing in the opening firing, HP40. This is independent
+visual and original source corroboration of **automatic trigger,
+linked enemy spawn and visible opening of the paired doors**,
+not merely a script read. Original type6 switch sends both ordinary
+open pins; original opposing hinged rotations are 170/175 degrees
+at500 degrees/sec and disable collision only on completed opened
+state. Exact internal angle/end-state and actual player traversal
+through the aperture remain unverified. Walking on the parallel
+rear track in front of the aperture is not through-door passage.
+No full door/collision acceptance or ordered campaign credit.
+
+Subsequent original damage/death restored the same map, original
+world/sky/stat loads845–853, HUD100. Actual Escape855–860 completed
+the 64 source thumbnail rows, Quit863 original world/sky/stats
+saves867–869; display terminal938/938, GL0/free4734, last source
+874 then observed fresh stage1/7. Host stopped exit0; not a
+full trailing shutdown source capture. Initial completed-display
+minimum1614 free physical pages (~6.305MiB), zero sampled GL errors.
+The original ordinary campaign master is untouched. No user-facing
+additional visual proof was needed.

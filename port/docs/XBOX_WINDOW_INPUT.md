@@ -30,3 +30,40 @@ XISO SHA256
 Rebuild via `port/tests/build_xbox_window_controller_smoke.sh NXDK PBGL LLVM_BIN NEW_OUT`
 with the pinned local SDK and PBGL checkouts. It builds real Xbox linked
 code; the coordinator executes the native diagnostic in Xemu.
+
+## Original keyboard-to-engine edge semantics, January 2
+
+New host-only source-extraction fixture
+`port/tests/xbox_keyboard_engine_edges.py LLVM_BIN` recognizes exact
+source anchors and existing published two-case port_key_tells overlay.
+It composes the actual original boot-report transition-to-PC-set1
+functions, original window-key conversion, source key event cases,
+original delayed-page swap, trigger impulse and release logic.
+Synthetic legal reports only; no real USB, source avatar/network,
+bind side effects, invalid reports or game state manipulation.
+Exact assembled 14,381 bytes SHA256
+`e41eb5d32c8a392201e2ac0dd3fe4245c89d9acb5a03e62284789c65804fe287`.
+Independent helper and root pinned LLVM20 stdin compile/lli at
+O0/O2/Os actual PASS52,523 checks each, 5,315 frames and 4,357
+synthetic edge events each. Held input persists across pumps, a
+same-pump press/release guarantees one original source press frame,
+two complete taps in the same pump do NOT make two independent
+frames; overlapping direction, fresh kick/fire/Up and release,
+opposite directions and Ctrl/Alt modifiers all verified. No native
+controller or campaign proof. No production input change.
+
+Actual door scenario f85→460 valid source clock calls88→462,
+273/374 intervals >400ms and 222/374 >=500ms, zero backward clock.
+At such observed slow source timing, one update can span original
+0.5-second game cap; host key wait/present counts cannot guarantee
+exact avatar timing or displacement. Current scenario runner logs
+genuine QMP events but does not include independent transport
+keyboard receipt, so don't equate accepted QMP edge with source
+consumption timing. Existing prior actual USB keyboard qualification
+is separate. No demonstrated keyboard defect.
+
+Current native controller differs: actual XID/SDL state poll, diff
+from prior sampled state, menus-only repeat, not the USB queued
+boot-report path. A full press/release between polls can be missed
+by that original port design; no actual native connected-controller
+loss observed, no physical controller acceptance or redesign claim.
