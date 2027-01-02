@@ -183,3 +183,66 @@ verified actual encoder0x430104 with three real SDK modes including
 raw EEPROM editing. The fresh ordinary combined-game test with that
 verified private console setting is separate; native 720p player
 control and sustained 30 FPS remain pending.
+
+## January 1 evening: genuine 720p saved-game control
+
+With the independently verified private HDTV preferences, the fresh
+combined D16/compact build entered the original Graphics menu. The
+first genuine 1280x720x32 selection and Accept normalized the old
+renderer name and reopened 640x480 (source616–620), as previously
+observed. One host runner attempt aborted on a transient invalid
+sample before the second Accept. That was a host harness exception,
+not a title failure. The next fresh working copy used bounded stable
+receipt polling and completed both ordinary UI selections. Actual
+source621–628 closed the 640 mode, initialized 1280x720x32 and returned
+to the original main menu. The third context had actual 1280x720,
+pitch5120 and successful GL0 completed submissions, with 3,590 free
+pages at f1189. No alternate game settings, script or manual entry.
+
+Genuine Load Game and My Game card (f1360), original Part 1 Play
+(f1476), and the ordinary saved-file load completed A01 avatar, camera,
+HUD, sky and connection ACK760. Actual native displayed frame1604
+was the known GraffitiRoof and matching HP52/pistol107/Nuke1 in the
+1280x720 mode. The scene shows the wider original world horizontally
+and centered authored HUD, not expanded 4:3 pixels. Distinct actual
+USB Right edge moved Duke off the saved roof at f1621 and he settled
+on the lower billboard ledge f1638, unchanged HUD. This is genuine
+first-level 720p input/control and visible scenery. It does not prove
+all campaign content or a sustained frame rate.
+
+No-input/later capture interval t443.407–593.793, actual completed
+f1650→1741, advanced 91 frames over 150.386 host seconds, min completed
+free pages579 (61.738 MiB occupied). Existing scope oracle HOLD due
+changed-receipt coverage gap6.996s. The descriptive mean0.605 completed
+per emulator-host second is not an accepted sustained FPS result or
+physical Xbox benchmark. No new texture uploads/subimages in that
+interval, but dynamic original enemy animation continued. Final
+f1743 was the same actual settled lower ledge and HUD. Memory headroom
+remains far below the desired approximately 50 MiB occupied, and 30
+FPS is not verified.
+
+Genuine F5 on this stable new location reached source763 quicksave
+and764 screenshot128x64. Actual last completed 720p screen1759/1759
+had 579 free physical pages. A genuine unexpected new source entry
+then returned to 640x480, before an observed completed thumbnail or
+map-state write. No new durable save, clean original Quit or causal
+fault receipt is claimed. The working guest was stopped normally at
+the host after the unexpected reboot; original earlier private master
+remains byte-identical. The root must diagnose this port-side save /
+thumbnail frontier before claiming usable 720p parity.
+
+Specific source candidate for the failure: the existing qualified
+named menu/checkpoint row capture is explicitly restricted to
+640x480/pitch2560. At 1280x720 that guard sends the request through the
+original full-frame `rend_do_screen_capture`, which requests
+`x*y*3` bytes = 2,764,800 bytes (675 whole physical pages before
+allocator overhead), exceeding the last completed observed 579 pages
+if it needed fresh physical commitment. This is a plausible concrete
+risk, not proof of the exact failing allocation or the fault-time
+available memory. Existing row sampler is dimension-parametric;
+qualify a separate explicit 1280x720/pitch5120 named thumbnail scope
+against exact full-image sampling and original callback lifecycle.
+Preserve the original callback and full capture for ineligible users;
+no fence/synchronization change, forced capture success, lower
+quality, artificial state or held diagnostic lane. Actual 720p save
+and independent cold replay must be established separately.
