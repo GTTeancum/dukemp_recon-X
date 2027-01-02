@@ -1241,3 +1241,53 @@ For a separate eventual defeat test, the original E02P03_A02 Gatoroid
 has authored ammo crates near the lower left wall and more ammo
 on the upper route; legitimate crate release and pickup must precede
 any claim of sufficient starting inventory.
+
+### Gatoroid boss supply route, damage and ordinary recovery
+
+A separate original-supported normal-difficulty E02P03_A02 isolated
+scenario used XBE e88e9e9b2437dea212c3b719fa71b693284104fc4fa41a05c6cbea216594b37b,
+disc f5ebbda056b3f027599b818db8961752f2c90565785c4c2ad6ce1e5db4d08c73.
+Native original world load531/alloc532, ACK561–562/avatar565/HUD573.
+f26/41 real letterboxed boss introduction; ordinary Space skip f50
+revealed the full boss bar and health100/pistol25. The normal 450-HP
+boss requires 90 five-point pistol hits; the starting inventory is
+insufficient without legitimate supplies.
+
+After genuine right ramp movement f66 and a series of original jump
+inputs across the boss f72/76/80, actual Left reached the three
+stacked lower-left crates f84. They were intact at f91. During
+ordinary close combat, four crouched pistol shots f108, all three
+crates were destroyed and three distinct ammunition items appeared.
+Original boss contact can also destroy crates; this is observed
+destruction during authentic combat, not sole causal attribution
+to the four bullets. Actual Left f112 gave **three visible 50 AMMO
+notifications, pistol21→171** and health78. f115 original Nuke
+pickup increased Nuke0→1. Original boss bar 460→450 pixels across
+this episode; no defeat. Original F5 at f137 explicitly refused
+CANNOT QUICK SAVE NOW. This map's authored recordable:false setting
+intends the refusal; do not modify it to preserve diagnostic ammo.
+
+The subsequent battle interval reached black f158 with HUD restored
+to health100/pistol25/Nuke0. Original source same-map reattachment,
+sky647/stats653 restored, ACK656 and saves657–659 confirmed actual
+in-game recovery; entry/frame sequence remained continuous. No
+machine reset or definite death pose was observed. Whole-memory
+sample f144: free1929p, 56.465 MiB occupied; no owner-level leak
+claim. f181 showed the same boss active again.
+
+Repeat in that restored encounter: ordinary jump across the boss
+f191/195 and Left f199 reached the same three intact crates. Genuine
+short crouch firing f208 two broken and f217 all broken, with three
+separate visible drops. Actual pickup f221 again gave three visible
+50 AMMO notifications and pistol21→171. Subsequent genuine firing
+from alternating sides used pistol171→160, left boss bar 429 pixels
+from original full460 at f199/f221. Actual original Nuke reward
+collected f253 (HUD1), HP24; f263 health8. These are positive
+repeated crate breaking, substantial ammunition acquisition and
+real boss damage/threshold reward in the original flow. Deliberate
+host stop while held f263, not game Quit, no defeat, exit or
+campaign credit. The original map permits neither manual midboss
+quicksave nor artificial inventory. Continue independent original
+control/health route tests rather than changing authored difficulty
+or damage behavior. All cited display captures were status3,
+presents=attempts, GL0. Review-held timing is not hardware FPS.
