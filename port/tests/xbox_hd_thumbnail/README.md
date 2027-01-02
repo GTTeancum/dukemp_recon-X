@@ -130,3 +130,20 @@ f1067 and retained the same HUD. This independently verifies durable
 Two ordinary run/kick trials remained at the AC obstruction; no new
 map transition or completion claim. This further confirms the save
 path, not full gameplay parity or sustained performance.
+
+On that same independent cold replay, a second ordinary F5 at the
+settled ledge also completed real state/sky saves and the original
+64-row callback (749–754), with visible PROGRESS SAVED f1212.
+Last sampled completed frame before input had 678 free pages;
+post-input completed f1204 reached 463 free pages (62.191 MiB
+occupied), below the full 720p RGB allocation's nominal 675-page
+requirement. This is not the exact sampled free memory at allocation
+or a counterfactual claim about the old renderer. Actual Escape
+755–760 completed the menu's same 64-row callback; normal Quit
+763–777 saved both worlds and shut down. Actual terminal display
+status5 f1305/1305, free4,080, expected new entry and native 720p
+frame1, host exit0. Cumulative GL error remained 1 throughout these
+captures and Quit. The independently verified earlier master was
+not modified. Thus save, reload and repeated save/menu/close are
+verified in a real stock-console 720p title run; memory and frame
+rate remain well short of the user's overall targets.
