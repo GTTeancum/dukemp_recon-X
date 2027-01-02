@@ -417,6 +417,15 @@ elif [[ -n "${DUKEMP_XBOX_PBKIT_PUSH_KIB:-}" ]]; then
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$O/src/pbkit_baseline.obj" "$NXDK_DIR/lib/pbkit/pbkit.c"
     nxdk-cc -I"$NXDK_DIR/lib/pbkit" -O0 -c -o "$pbkit_owner" "$O/src/pbkit_push_note.c"
 fi
+# Independent read-only HAL owner measurement after all checked display generators.
+case "${DUKEMP_XBOX_HAL_SURFACE_MEASURE:-0}" in
+    0) ;;
+    1) [[ -n "$d16_flag" && -n "$dual720_flag" && "$wrap_color" == 1 && "$slab_mode" == 1 ]] || { echo "HAL surface measurement requires the exact D16 display owner" >&2; exit 2; }
+       python3 -I "$R/tools/prepare_xbox_hal_surface_measure.py" "$O/src/xbox_pbgl_display.cpp" "$O/src/xbox_pbgl_display_measure.cpp"
+       mv "$O/src/xbox_pbgl_display_measure.cpp" "$O/src/xbox_pbgl_display.cpp"
+       cp "$R/platform/xbox_hal_surface_measure.inc" "$O/src/" ;;
+    *) echo "invalid HAL surface measurement opt-in" >&2; exit 2 ;;
+esac
 cp "$R/platform/xbox_float_body.c" "$O/src/"
 sources+=("$O/src/xbox_pdclib_print.c" "$O/src/xbox_float_body.c")
 # Optional exact public SDL atomic translation unit using upstream native x86
