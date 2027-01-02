@@ -2520,3 +2520,45 @@ captures, min1526p f63, final1608p. 18 ordinary status3
 sampled rows min2347p f25 (review holds excluded timing);
 sparse whole-memory sample only boot. Host deliberately
 stopped review f132. Not FPS or campaign acceptance.
+
+### E06P01_A04 combined 640 R1: genuine camera look reveals yellow card
+
+Exact combined 2 MiB 640 replay with all72 original link input
+identities and only original supported diagnostic map literal
+32303→32304. XBE
+95a83af35c23087bd69fe779110fb343f1646bfb7087bfe785e84fe9146c9626,
+ISO 1b69c12b5cd4537158bf29cdf919cb52684718a14df558cd4b910444663d31da.
+Blank independent profile, original ACK604/605 and avatar607.
+Initial f311 Duke upright upper grating beside red indicator,
+HP100/pistol25/Nuke0. Actual Right Ctrl look + Down at f408
+reveals floating yellow card just left of tall foreground
+container stack, above visible broad lower floor. Actual
+Right Ctrl + Right f431 reveals separate right lower grating,
+with Duke still on upper left grating. Right f433/436 actual
+upper actor at stack edge. Look Down f441 shows same card,
+separate right grating and lower floor. f447/453/459 actor
+occluded while changing camera view; not evidence of descent.
+X f464 actual zoom enlarges foreground stack, not proof of
+actor position. After release and Left f473/477 actual Duke
+reappears on same upper grating. This verifies ordinary
+camera look and zoom, but not access to lower deck. Right8
+and neutral f488/496 again occludes player behind original
+foreground container geometry, lower enemy on right visible,
+HP100/25 unchanged. No unsafe blind drop, no legitimate
+card contact, no yellow pickup popup or HUD icon, no key
+acceptance. Whether foreground opacity is original behavior
+requires independent source evidence.
+18 named completed GL0 captures, min2295p and final2295p.
+265 ordinary named display samples min2395p. Whole f120
+and240 stable CRT26,308,608; f36026,374,144, used26,330,520
+internal43,624. No substantial eligible owner demonstrated.
+Host deliberately stopped review f496.
+
+Authored alternate route exists: front track4 x518→3631,
+z−599, parallel rear track5 x460→3592,z−1500. Far-right
+auto_track2 x3532,y1488 and far-left auto_track1 x612,y1174
+link depths with ordinary manual type0 cue/Up. The latter
+exits near card x736,y1252,z−600. This suggests a longer
+front→rear→front route via actual cues, not a proven safe
+direct drop or completed journey. No near-start ladder or
+automatic connector confirmed.
