@@ -722,3 +722,32 @@ review pause and stopped the isolated guest, never interpreting
 that as original Quit. The user-visible game events are only those
 captured during genuine original running intervals, and the review
 time remains excluded from both timing and ordered campaign results.
+
+### E02P01_A03 independent review: jump/landing and first thumbnail order
+
+A separate fresh original-supported diagnostic with the hardened
+host review helper independently loaded the original map. At f231
+Duke stood on the safe lower lane by the lamp (HP100/pistol25).
+After explicit genuine resume, Ctrl down through two completed
+frames and release, f233 shows both feet visibly airborne above the
+same floor; the fixed lamp and wall pixel regions were independently
+identical across the two frames. After five neutral completed frames,
+f238 shows the ordinary grounded landing in the same area. All
+three submitted-frame receipts have matching completed attempts and
+zero GL errors. This is a real jump and landing, not an inferred
+keyboard action, timing result or ordered campaign credit.
+
+At the same ground location a genuine ordinary F5 first requested
+`state/game_cur.bmp` (source614–616), explicitly failed to create it,
+then wrote map/sky/stats state (617–619) and completed all 64 original
+thumbnail rows/callback620. After ordinary running time, a second
+real F5 source621/622 succeeded (`screen shot: state/game_cur.bmp`,
+623), then saved all three worlds and completed callback627. No
+host mkdir, path pre-seeding, or game-state edit was used. This
+reproduces and resolves the first-thumbnail distinction observed
+in the separate fresh E06 scenario: original thumbnail owner runs
+before the first `save_map_state` directory and map-file creation.
+The successful second source message is not independent file
+metadata or a named campaign save. The prior fresh normal New Game
+named-save file remains a separate verified result. No production
+path or filesystem policy change is justified by this diagnostic.
