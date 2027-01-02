@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 11:48 ET)
+## Representative interaction matrix (updated Jan 2, 11:56 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -23,7 +23,7 @@ user-facing visual proofs are needed.
 | ID | Behavior | Representative scenario | Native pass criteria | Status |
 |---|---|---|---|---|
 | MOV-01 | Walk, turn, jump, gap, climb, mantle | e01p01_a01 | Distinct original control and physical traversal, settled pose | Observed, including actual later two roof mantles |
-| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry, E05 vertical lift roundtrip and E03 perpendicular ladder grip/up/down/dismount observed; other variants pending |
+| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry, E05 vertical lift roundtrip and E03 perpendicular ladder grip/up/down/dismount and E03 combined upper-lane ladder ascent/dismount observed; other variants pending |
 | COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol/kick combat, ordinary enemy defeats/drops, barrel destruction, Anti-Glopp Ray emission/ammo and empty fallback and assault rifle real discharge observed; weapon target hits/other variants pending |
 | PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb/Anti-Glopp Ray, assault rifle, temporary shield forcefield, Berserk/Double Damage and secret pickups observed; actual keys and other variants pending |
 | SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS and E07 same-map manual/automatic recovery; repeated 720p failure and 640p audio/teardown issues remain |
@@ -2201,3 +2201,43 @@ rings196,608, logical overlapping CRT. Do not sum. Deliberate
 host stop f136 for severe physical memory pressure, not crash.
 This is further evidence that the original 50MiB budget remains
 unmet even in stock480. No user screenshot or performance credit.
+
+
+### E03P02_A02 combined 640 R1: actual upper ladder and captive visible
+
+Exact previously qualified combined HAL R3/guarded SDK23 profile,
+original supported -map literal only, same independent 72-input
+digest and baseline normalized PE/map replay as Gloppoid, unchanged
+198 constructor pointers/29 segments/imports/2MiB stack. XBE
+dae15950c27236b25152c14864578c25cc62020bf7e2abd96f546a5215cf1802,
+ISO4fe17f72e2084162324a36f8a37a636abba9d90fe516a3d869e18f0f1a918bf1.
+Actual 640×480/pitch2560, source578 allocated,607/608 ACK,
+611 avatar,614 camera,619/620 HUD,621–626 stats. First free
+8569p after mode8269, image1258/stack515. Whole f15 2033p,
+CRT29,200,384 used29,143,016/internal57,368, mapped3,117,160,
+stack611; f32 cache1724p,12 slabs3072/2719,108 live textures GPU
+1,286,144B and actual eligible19/245,760B at that early sample.
+Different build/history from older severely low stock E03, no
+causal improvement or guaranteed safe retirement inference.
+
+f60 actual subway brick corridor HP100/pistol25/Nuke0, free1724.
+Rightf67 to opaque lower partition with original red switch
+indicator and living red Femech on opposite room; f72 Right and
+f78 fresh Up do not pass, aim only. No actual keyhole cue or
+lock denial. Left f85 overshot lower ladder, Right f88 close,
+Up f94 drifted back to partition; Left then Down f99 corrected
+alignment. Genuine Up f105 grip with feet above floor, Upf115
+visible ascent above intermediate striped platform, f127→135
+higher actual rungs through upper tiled floor opening.
+Ctrl+Right f140 authentic dismount, f142 upright on distinct
+upper walkway near second ladder; original intact green captive
+pod visibly beyond right wall/barrels, not rescued. Actual upper
+Pig guard attacks f150/155 HP88→76, ordinary crouch and Alt
+f163 ammo25→24, HP64; no proven enemy hit. Left+Up f166 back
+at first upper ladder with guard, Space f172 actual return/fall
+to lower lane HP52/24. No second ladder climb or upper-room
+transfer/switch/lock/captive confirmation. 24/24 actual
+completed GL0 private frames, min1121p (59.62MiB occupied),
+f1721229p. Deliberate host stop, no unexpected reset. This
+qualifies first ladder ascent, dismount and upper-control
+scope but not full route, lock denial or campaign credit.
