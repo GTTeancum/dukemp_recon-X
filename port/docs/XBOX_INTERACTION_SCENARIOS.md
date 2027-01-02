@@ -2241,3 +2241,63 @@ completed GL0 private frames, min1121p (59.62MiB occupied),
 f1721229p. Deliberate host stop, no unexpected reset. This
 qualifies first ladder ascent, dismount and upper-control
 scope but not full route, lock denial or campaign credit.
+
+### Combined original 640 E02P02_A03 ↔ A02 R1: genuine roundtrip
+
+Exact same independently replay-verified combined HAL R3/guarded
+SDL23 profile as the preceding E03/Gloppoid diagnostics, with
+only original supported map literal changed. All72 ordered inputs
+digest9e3e1c27d150c1842d341ec7fe0e57e1d2b62b4b8618252c1e0ecef5d1ba47fe,
+32303→32304 sole added identity, same 29 constructor segments/198
+pointers/88 kernel imports/2MiB stack and 26 original non-XBE
+files identical. XBE43c8a7e83ec3ecf4bb334f7466125dc57f20c2b212545c9e39642e427ab5b611,
+ISO b0e76c0fb5928389b5aa7b502ca3d704e4acfc9d756748dfb33045dbeaf0d3a8.
+Fresh original config/4:3 settings. Actual mode 640×480/pitch2560
+before/after9208→8270, first complete8570 versus stock R2
+9152→8214/8214 (+356p; image1314→1258, +56 and remaining +300
+post-open). Exact start CRT3,670,016/used3,624,872, kernel pool5,
+stack515 both. No separately polled HAL owner receipt here.
+
+Prior stock R2 route reproduced with genuine controls, not
+forced frame/state: actual f34 initial indoor HP100/pistol25/
+Nuke0, free3602 vs stock f24 3294 (+308); Rightf40 under shelf
+HP100/25 free3552 vs stock3246 (+306); Right+Alt f44 actual
+ammo24, Right+Ctrl+Alt f48 still blocked; no enemy hit, HP100.
+Left f52/55 retreats, one visible -15 HP85, f59 Loading HUD
+85/24 free2421. Stock analogous f50 had 55/24,2088p, different
+damage history. Actual parent A02 outdoor original brick/paired
+red doorway f73 PROGRESS SAVED, retained HUD85/24/Nuke0/free676,
+f77 same. Source697–712 save original worlds and A02 sky
+allocated. Right f79 enters same door, dark fadef87, original
+Loading/PROGRESS SAVED f93, f101 actual returned original
+indoor A03 red-door and 85/24/Nuke0, free1573. Real Right f103
+movement on steps same retained HUD; later f123/146 actual
+shelf scene. Source stats restore785–787 real, but destination
+ACK not in bounded log. No lock interaction or defeat.
+17/17 actual submitted complete GL0 frames, minimum676p; 52
+independent valid named completed rows minimum634p f65
+(61.52MiB occupied) versus stock A03↔A02 R2 300p minimum
+(62.83MiB occupied with different damage/history) and unrelated
+stock R3 94p after F9 path. Postreturn f101/103 1573p versus
+stock same phase1028p (+545p), later f146 1508p. Positive
+scope, not an additive or guaranteed dynamic difference.
+
+Valid whole f62 free1660 footprint29,323,264B used29,106,744
+internal216,520; f70 free676 footprint32,731,136B used28,359,656
+internal4,371,480 top30,240, arena+458,752/mapped+2,949,120.
+Footprint rose3,407,872 while use fell747,088, overlapping
+active transition lifecycle; not evidence of a leak or entitlement
+to early free. Prior stock f59 364p CRT32,555,008 used30,551,336
+internal2,003,672, distinct samples. Postreturn actual cache
+f96 valid1575p, 29 slabs/7424 slots/2476 used/221 live textures
+GPU1,880,064B, actual cold7/90,112; stock exact population
+29/7424/2476/221 at1028p GPU2,002,944, cold9/106,496.
+Real retirements in both original routes, no accumulating
+slab capacity from this roundtrip. Combined f128 returned
+29/7424/2477 used/361 live GPU2,154,496, cold10/237,568,
+free1508p. No after-return whole CRT sample, no new safely
+disposable large backing. Original overlap is synchronous world
+load before deferred release (normal change_map path); source
+owner behavior preserved. Deliberately stopped f146 after
+genuine movement and valid framebuffer. Not a native crash,
+physical FPS, or full campaign result.
