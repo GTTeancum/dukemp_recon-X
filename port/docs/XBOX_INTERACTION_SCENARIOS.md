@@ -643,3 +643,49 @@ quicksave and the named thumbnail callback, but source737 explicitly
 failed to create state/game_cur.bmp on this fresh isolated diagnostic
 HDD. No durable save is claimed from this case; the separate original
 normal New Game save creation and verified file are independent.
+
+### January 2: initial pressure-room direct diagnostic
+
+The independently linked recovered3 `e02p02_a03_r01` diagnostic used
+the same verified one-literal entry change and original imports,
+constructor identities and stack. Actual normal HUD f60 shows Duke
+on the upper approach with 100 health/25 pistol rounds, facing the
+original guard. Separate real Alt inputs produced actual ammo24 at
+f83, then23 at f106 with HP68. The next crouch/fire attempt f123
+showed HP36; f146 was the genuine black death screen with HP0 and
+22 pistol rounds. No guard defeat, switch activation, bridge break,
+lower pressure trigger, blue key or vent passage is established.
+
+The original game then loaded/allocated the parent E02P02_A03 at
+628/629, disconnected the room630–632 and received the parent
+connection/spawn ACK639/640. Source644 immediately began restoring
+that parent; the second connection/spawn ACK673/674 and HUD681
+followed. This is an ordinary death/recovery lifecycle to the parent
+from the isolated entry, **not** an observed vent exit or ordered
+campaign transition. The host test stopped after that source progress.
+No user/media files or guest state manipulation are part of this
+source-only result.
+
+### Optional host review hold (isolated scenarios only)
+
+The previous ordinary frame capture already pauses a private emulator
+while reading its published submitted-frame owner and then resumes.
+The host-only `port/tests/xbox_review_hold.py` helper optionally
+retains such a pause for review, only with no key held, after a real
+running→stop→paused QMP lifecycle. A valid frame must be captured and
+the guest must remain paused to admit operator review; a failed
+capture returns through the ordinary checked resume if state is
+known. The operator then explicitly continues and the fresh QMP
+status must be running before any actual keyboard edge. Nested holds,
+held keys, unexpected states and uncertain stop/continue fail closed.
+An abandoned review is a host stop, never an original game Quit.
+
+Every interval is separately recorded as host time excluded from
+performance. This is a test-operator convenience to avoid losing
+health while reading private evidence, not an alteration to original
+simulation, a game-state edit, or a timing/campaign acceptance method.
+Only isolated original-supported scenarios use this optional path.
+No new guest memory or state observer is introduced. Eight synthetic
+host-state unit tests pass; independent synthetic design checks also
+covered stop/continue rejection and cleanup. Actual held native frame
+and resumed control must still be verified before counting a result.
