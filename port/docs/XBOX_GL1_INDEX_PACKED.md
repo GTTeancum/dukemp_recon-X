@@ -194,3 +194,34 @@ display/HAL close pass; complete restart not established.
 Not a default promotion, do not attribute failure to C
 numeric change without matched comparison. Exact delivered
 OFF arm starts separately from same unmodified master.
+
+### Exact matched ordinary OFF replay; no demonstrated speedup
+
+Separately cold-launched exact delivered original C scalar
+XBE45c57025... on same byte-identical named master/profile,
+same normal menu path and additional numeric polling runner.
+Actual HAL initial6283→7183 (+900p), same image1258/stack515
+and CRT3,670,016B; boot kernel pool2p difference not a
+candidate allocation effect. ACK745, actual f1037 and f1145
+same lower ledge HP52/pistol107/Nuke1 as ON, normal enemy
+animation differs. Exact 100 completed unpaused frames after
+initial uploads, f1038 t200.713→1138 t266.926, 66.213 host sec
+=662.13ms/completed, 1.51028/s. 88 covered windows,
+min sampled10s .68749, maxgap2.536s, 24,704 draws/18,500
+indexed, image506/sub1 unchanged, min1468p, GL0. Full
+pre-capture106 frames/71.49s=674.43ms. Compare exact ON
+100/72.986=729.86ms, 24,727 draws/18,500 indexed, same
+mode/HUD and upload totals, min1454p. ON mean 67.73ms
+higher (~10.23% slower), sampled minimum better; separate
+cold runs and host load/timing variation rule out causal
+speedup or regression claim. Do not activate packed C
+candidate: native positive normal restore/close compatibility
+did not demonstrate whole-scene performance improvement.
+
+OFF actual ordinary Escape746–751, Quit754, disconnect757/
+world saves758/759, unload760–764, terminal f1229 status5
+GL0/free3317, HAL close exact7,372,800B and borrow0. Fresh
+stage1/7 and real new 720p completed f93, HAL +900 returned.
+No F9 in OFF timing arm, so cannot attribute ON post-F9
+incomplete restart to numeric leaf. Deliberate host stop
+after fresh entry. Original scalar/default remains active.
