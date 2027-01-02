@@ -1396,3 +1396,73 @@ failure proved. All 18 retained actual captures completed with GL0,
 and all 17 review pauses were resumed before the host stop.
 The original capsule interaction remains unverified; keep
 unrelated work progressing and do not bypass original predicates.
+
+### E04P02_A02 second fresh approach: actual captive rescue, repeat and restore PASS
+
+Same exact original-supported isolated map XBE
+393cd46fbb9ef0e39dadcda69370d548b993e31216cfb716e126427e13dd95a3,
+ISO ef0970ef370454be9ea7a137964bfe82ebc111eba3f6966c8776517dfd76a201,
+separate fresh profile. Actual initial source ACK597–598, avatar600,
+HUD608–609, f21 normal control. Original middle Roachoid is absent
+after genuine crouched/standing shots, f64 HP100/ammo18; f71
+approaches second central stairs. After ordinary alignment and Up,
+f115 automatic approach, f125 actual climb, f135 landed; real
+Left f140 reached upper catwalk/upward side stairs. Original upper
+Roachoid advanced near pillar f143, real shots f153/163/173; f183
+enemy absent, green +10 popup, HP103/ammo9. Left along actual track
+f188–192, f193 original +50 ammo to59, health100.
+
+Earlier f192–208 approached the closed capsule but only produced
+upward gun aim: 2D apparent overlap does not establish eligibility.
+Read-only original track review accounts for the cubic control
+segments, not a straight endpoint. The closest authored horizontal
+locus is about48.17 units away, on the curved approach slightly
+before its end; strict original 3D distance squared <3600 and
+grounded avatar still govern activation. Actual source item
+interaction (player_state_3.cpp:365–374) intentionally accepts held
+Up without an old-input edge gate, unlike manual switches and
+teleports; no Look or Down. That behavior was used with genuine
+ordinary input, not an injected destination or state.
+
+Actual Up+Right f211 took Duke just to the right of the captive;
+Up+Left f214 approached, f216 **bright original green triangular
+hint**, separate from medical cross. Released lateral input and
+held only Up through f219; triangle remained, gun lowered,
+upright pose. Five neutral completed frames later f224 original
+close camera, woman physically released from her capsule, explicit
+**BOMB DEFUSED, green +20**, yellow bomb indicator active, actual
+HUD119 after original over-max health decay, pistol59/Nuke0
+unchanged. f234 camera back to ordinary view, independent standing
+released woman beside Duke, health112. Fresh Up f240 caused
+another genuine close-camera interaction f248; no second defuse or
++20 displayed, HP108→103→100 at f260, same active bomb indicator.
+Original babe_e rescue_state==0 guard controls reward, while
+subsequent interaction can still re-emit authored camera pin.
+This is independent observed no duplicate reward on that repeat;
+the HUD indicator is Boolean, not a numeric count assertion.
+
+Post-rescue F5 f264 original PROGRESS SAVED at settled pose.
+Actual Right f268 moved to adjacent catwalk; two-step F9 f272
+visible confirmation and f274 dismissed. f280 actual PROGRESS
+RESTORED black transitional frame; f288 actual original restored
+catwalk, woman remains free beside Duke, active bomb indication,
+HP100/pistol59. Genuine further Right f292–298 traversed around
+pillar with unchanged HUD. Actual original source after restore:
+connecting718, existing-avatar attachment720, camera721, HUD729,
+accept730 and ACK732. Earlier save/restore transient serials were
+not retained by the bounded source ring; actual UI and new
+connection independently establish same-session persistence.
+No named cold-resume or ordered campaign claim. Deliberate host
+stop at held f307, not ordinary Quit.
+
+All79 actual recorded frame sidecars valid status3/GL0 with
+completed=attempted; review waits not timing eligible. Actual
+completed free pages f224–268 1299, f272/274 1169, f280 536,
+f288 371 (62.551 MiB occupied of64 MiB), f298 411/f307 413.
+This is real serious post-restore RAM pressure in this isolated
+480p case, not an established allocation owner, leak or general
+minimum. Further independent census attribution needed, no
+lower-quality change or speculative memory release. Rescue,
+original authored camera, defuse, repeat and ordinary same-session
+restore/control are positively verified; other rescues, red-key
+locks and full campaign remain independent pending tests.
