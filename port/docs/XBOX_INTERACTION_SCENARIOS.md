@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 11:11 ET)
+## Representative interaction matrix (updated Jan 2, 11:48 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -2160,3 +2160,44 @@ completed submitted frames GL0, post-restored f9433469p vs initial
 4114p with changed lifecycle, not proven leak; final f9493463p.
 Deliberate host stop. No performance, physical FPS, boss victory
 or ordered campaign credit.
+
+
+### E02P02_A03 R3: original hazard and manual restore; lock still pending
+
+Same original stock480 direct-map image XBE59bb28379c54c64ae868743074536767f06b824f1ba1db4887a4545ce7873347,
+ISO61ea27cdcc8ac45217fbe09dd933e1c74c9797b5e662856439ad5d125fb1d147.
+Fresh f26 start doorway HP100/pistol25/Nuke0. Right f33 beneath
+shelf near green hazard, HP85; Alt f39 ammo24/HP70, Ctrl+Right
+f45 same obstacle HP40, Space f51 HP25, Ctrl+Left f56 actual
+retreat to stairs HP10. F9 confirmation f61 HP0 coincides with
+death, then actual second F9 f69 PROGRESS RESTORED, HP100/25
+and actual original start f74. This is manual restore with
+concurrent death, no separate automatic-response or ACK claim.
+Right f76 approaches stairs; Ctrl+Right f79–81 under original
+shelf, f85 Space+Right still blocked, actual Alt f91 and f101
+muzzle and sparks near tan crate, ammo25→24→22. HP100 during
+these observations; no protection or cause claim. Original
+dark Gatoroid remains, crate intact, no damage/defeat/drop,
+upper ladder or blue keyhole qualification. Left f107 actually
+retreats to door, HP85/ammo22; f110 Loading, genuine A02
+parent exterior at f129 with PROGRESS SAVED and retained HP85/22;
+ordinary Left f136 proves post-transition control. Original
+source776–785 saves/retains both worlds, sky787 checks A02,
+791 allocated; the bounded log does not contain destination ACK.
+No lock interaction or ordered campaign acceptance.
+
+20/20 completed GL0 private captures; minimum submitted99 free
+pages f136. Actual whole f118 separately reached94p (376KiB
+free,63.63MiB occupied) after parent transition. f111 whole
+1882p CRT26,353,664=used23,348,824+internal3,004,840, vs
+f11894p CRT33,013,760=used30,079,256+internal2,934,504.
+Different active world/transition phase, footprint +6,660,096B,
+arena +2,883,584/mapped +3,776,512B; actual free decline1788p.
+No direct cause or leak claim. f128 cache122p,29 slabs7424
+slots5466 used,155 live textures aggregate GPU2,768,896B,
+one cold4096B and actual releasable0. Existing audio metadata
+kept/referenced4,931,298B, eligible0, encoded4,968,668 and
+rings196,608, logical overlapping CRT. Do not sum. Deliberate
+host stop f136 for severe physical memory pressure, not crash.
+This is further evidence that the original 50MiB budget remains
+unmet even in stock480. No user screenshot or performance credit.
