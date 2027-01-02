@@ -659,3 +659,43 @@ count is initialized at original input open; Options may not reflect
 later hotplug. Verify real connected pad at boot first, then genuine
 hotplug count and release lifecycle separately; no unverified remap.
 User-facing visual proofs remain limited as requested.
+
+## January 2, 01:16 ET: cold A01 lower-ledge stock 480p route repeat
+
+Ordinary stock 640x480x32 build, same previously verified XBE and ISO,
+fresh disposable copy of the genuine lower-ledge save. Original Load
+Game/Play, source ACK745, actual completed f436 shows the original
+lower billboard ledge, HP52/pistol107/Nuke1. The durable checkpoint
+remained untouched. Genuine keyboard attempts, not direct game state
+or forced entry: Left retreat followed by Right4/Space2/Right4, a
+shorter Right2/Space2/Right6, and two earlier Space edges all remained
+on the near side of the AC. Two crouched shots hit metal, pistol107→105,
+HP52 unchanged. Actual later Right/Ctrl repeated jump, stationary
+Ctrl followed by fresh Ctrl/Right, and Up also did not establish a
+crossing. This is failed current navigation, not a located source
+collision defect; the earlier normal stock480 run crossed here.
+
+The existing numeric frame timer receipt, sampled during the same
+ordinary play epoch, had valid status1, zero backward samples and
+source interval counts 436→679, >400 ms count29→227 (+198/243),
+>=500 ms count26→192 (+166/243). The timer samples are nearby source
+clock observations, not proof of input-to-simulation ordering for any
+one key, or of physical-console performance. Original `player_state_3`
+checks the **fresh** kick input before it updates the wanted movement
+animation; slide state15 needs existing main animation3 and squared
+movement speed >100. The same original movement branch has a 0.11 s
+step-start window and needs forward clearance. A running pose must be
+established before the kick edge; current source timing and narrow
+geometry make repeated frame-count inputs a poor proxy. Keep original
+physics, animation, and key semantics unchanged. Further attempts must
+use genuine inputs with actual pose/timer evidence, not repeated blind
+sequences or source changes to bypass the obstacle.
+
+Original Escape source753–758 produced all 64 source thumbnail rows
+and ordinary menu. Real Down/Return selected Quit source759–760; real
+Y accepted source761, both world saves765–766, normal complete source
+module teardown767–775 including GL, DS8, input and sys shutdown.
+Actual display terminal status5 at f1039/1039, free4629 pages, GL0;
+expected fresh source stage7 then completed one new frame. Host
+explicitly stopped with exit0. This is ordinary clean teardown, not
+campaign advancement, sustained 30 FPS, or a newly validated interaction.
