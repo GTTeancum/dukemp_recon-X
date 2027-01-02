@@ -272,3 +272,35 @@ private ISO
 Shared builder separately replayed exact qualifying link, XBE
 `e103566fdf8ed22242843880f048d1839bb443c30be36933c7974fc032e7ac10`.
 No native ownership delta established by build verification alone.
+
+### Actual normal 720p matched ID-capacity test
+
+Exact linked ID + ordinary wrapper + HAL candidate above, fresh copy
+of genuine A01 ledge HDD. Original 720p first present recovered
+900 pages (6228→7128), actual original Load Game/Play ACK745,
+completed f1055 HP52/pistol107/Nuke1. Genuine Left f1068 to wall;
+F5 f1092 original source746–751 with both world files and 64-row
+thumbnail. Original F9 prompt, second genuine F9, source ACK888,
+completed f1189 shows same wall/HUD. No manual entry or state change.
+
+Independent stable valid owner receipts before and after reload:
+
+| Scope | Before F9 | After F9 |
+|---|---:|---:|
+| ID objects / live arrays | 4 / 3 | 4 / 3 |
+| ID requested B | 92,160 | 92,160 |
+| ID usable B | 92,196 | 92,196 |
+| ID 16–64 KiB arrays | 0 | 0 |
+| Ordinary live blocks / usable B | 56,629 / 7,934,780 | 56,739 / 8,213,444 |
+| Ordinary 16–64 KiB blocks / usable B | 23 / 649,060 | 33 / 874,460 |
+
+ID seq14/events7→seq26/events13, owner28, valid1/invalid0.
+Two original small ID arrays (5,132 usable B each), one 81,932
+usable B array, exact bin reconciliation and 64-bit added less
+retired requested/usable conservation. Cumulative live peak
+97,328 usable B after reload, 102,460 added−10,264 retired =
+92,196. Thus the matched repeated +10/+225,400 B ordinary class
+cohort is **not** this ID owner; growth and removal balanced.
+Ordinary wrapper independently again +110/+278,664 B; no
+physical sum or new retention/leak conclusion. ID observer
+remains default OFF, no allocation change or memory recovered.
