@@ -1649,3 +1649,36 @@ and crates ahead; actual lock near far end requires
 matching blue key and defused-bomb threshold. Genuine
 keyhole hint/explicit denial and unchanged active field
 required; no inference from mere source preload.
+
+### E02P03_A02 Gatoroid boss: next genuine defeat attempt
+
+Original source review: normal GatoroidB is subtype3,
+450 health, inherited ranged4/melee16, reward100,
+attack interval0.3. Dormant until original cinematic
+cmp3 activates it. `monst_gatoroid.cpp:856–865` passes
+positive ordinary damage to `monst_base_e:1320–1367`,
+and a hit interrupts airborne kick anim42–44 velocities.
+No independently authored invulnerable stage found.
+Original horizontal two-gun bursts and height-mismatch
+jump-kick behavior demand actual same-height aim, evade
+descending body rather than repeatedly tank its contact.
+Pistol base damage5 means up to 90 effective hits absent
+other weapons, not 90 attempted presses. Prior real bar
+decrease and threshold Nuke drop prove damage, not victory.
+Three original breakable crates supply +50 ammo apiece;
+two authored lower balcony health items +10 and upper
+landing +100, with five upper large-bullet pickups.
+Actual upper ladder traversal remains unverified. Source
+legitimate stationary Space kick15, swept airborne
+contact may double; incoming damage resets combo history.
+Any actual melee damage needs visible hit and bar delta.
+Prior player death reset arena/ACK; refused F5 while not
+recordable. Do not infer checkpoint or victory from death.
+Original defeat output runs script_entity2→cmp5, breaks
+previously nonbreakable right panel with gibs/explosion.
+After actual defeat and open panel, ordinary Right through
+ramp then lower area_switch_end triggers end_part1. Actual
+result screen, genuine Continue and original e03p01_a01
+load/ACK/avatar/control required for scoped part transition;
+bar removal alone is not sufficient. This is source guidance,
+not an additional actual victory or campaign receipt.
