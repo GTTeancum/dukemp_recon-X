@@ -1490,3 +1490,41 @@ invalid/stale; no attribution or held receipt change. None of
 these establish a new safely disposable >=0.5 MiB owner. Review
 held intervals exclude672.524 host seconds; neither render
 capture progress nor the census establishes physical 30 FPS.
+
+### E06P03_A01 initial independent access/interaction attempt
+
+Original-supported fresh isolated map candidate,
+XBE 19d4da81708134915a97df5b03104e626e10653731e8baf11ae7d83432e070e8,
+ISO 59af968ab5686fc1b86c0396c7901f63bff85d332548abe348ef5f4d9326e0b3.
+Exact original readonly map argument added; ordinary link
+inputs retained, original 88 kernel imports and 198 constructors.
+Source loaded553/alloc554, HUD599–600 and f21 actual gameplay
+HP100/ammo25 in lower lobby. Real Right f23 under elevated red
+key, Ctrl f25 and Ctrl+Left f27 genuine jump but key remains,
+f29 grounded near original lobby. No positive key or claim it is
+unreachable by the original jump.
+
+Real lower-lane movement f34/f38 visible ladder; f40 actual Pig2
+approach. Genuine crouch/standing weapons f50/60 reduced
+ammo25→20, HP88, f62 enemy down, green +6 HP94 and dropped ammo.
+Actual f89 explicit +50 AMMO and HUD70. Genuine f97/103/113
+shots ammo70→65, two normal barrels intact before, both absent at
+f113 with visible Nuke pickup and active Gloppoid projectiles.
+Actual Right f115/118 and Ctrl+Right f121 did not progress past
+pillar toward Nuke. Nuke remains uncollected. This isn't proof
+of a collision or authored door defect; source route remains
+to be independently checked. Genuine Left f125/128 returned
+toward ladder. Multiple actual Up approaches f62–82 did not
+show grip or rising feet; f67 close to right rail, then excess
+movement overshot. Original ladder predicate requires actual
+head overlap and accepts held Up. No ladder ascent yet.
+
+At f128 operator attempted review hold while a Right+Up key
+was still held. Host review helper explicitly rejected this
+unsafe review state (original guard requires unheld known
+running guest), released both keys and ended host run. This
+was an operator harness error, not a game-side failure or
+normal game Quit; no guard change. Last valid actual gameplay
+HP94/pistol65/Nuke0. No red key, lock, captive, forcefield
+crossing or ordered campaign claim. Next source-route and
+genuine controlled access tests remain independent.
