@@ -2370,3 +2370,64 @@ used/GPU3,739,648B/releasable294,912, capacity unchanged.
 No newer whole after restore or independent large reclaimable
 owner. Deliberate host stop f368, not native crash, timing,
 physical FPS, or full campaign acceptance.
+
+### E05P01_A02_R01 combined 640 R1: room roundtrip and lower combat
+
+Exact existing combined HAL R3/guarded SDK23 replay, all72 pinned
+inputs and baseline PE/map equality, sole supported map literal
+32303→32304 and same 198 constructors/29 segments/88 imports/
+2MiB stack. XBE268f38d4591ed85ae626ee11a0db07a26ce1b01b9269c2cfecc38ce18751ea73,
+ISO88af9b9aaecf7e45b6fc7faf49b7c440184af5fe08205c47dfee01601090f728.
+Original config 640, mode9208→8270, first complete8570. Source
+initial ACK652/653, avatar655, HUD663/664. f31 automatic normal
+depth walk towards central steel bridge, f43 settled on front pad
+and rear green arrow. Actual fresh Up f49/61 walks rear tunnel
+without visible teleport effect; f71 actual LOADING, f81 distinct
+parent industrial tunnel PROGRESS SAVED, original saves808–810
+and stats817–821; HP100/pistol25/Nuke0. f93 parent auto approach
+and f103 genuine parent green doorway cue. Fresh Up f117 enters
+the rear tunnel HP90 (incoming damage during parent visit), real
+R01 ACK976/avatar977 and saves981–986/HUD991. f152 original
+room tunnel, f162 front pad and exit cue, retained HP90/25.
+Actual lateral Left f164 shows directional footprint by original
+center pad, then Right f171 reaches right-hand catwalk/ladder.
+Thus room→parent→room ordinary roundtrip and renewed lateral
+control PASS, not reciprocal teleport. Original manual normal
+teleporter and earlier auto-track share endpoint x832,z−448;
+observed fresh Up selected normal room connector, no assertion
+of broken portal or exact overlap search order.
+
+Actual Up f176 near red-indicator control, f182 green indicator
+and different catwalk gap by f190; only observed color/platform
+change, not an exact causal switch owner claim. Ctrl+Left/neutral
+f190→196/202/209 descends into dark lower alcove, original actor
+visible silhouette HP90; Right f215 dark geometry, f221
+PROGRESS SAVED; f229 actual visible lower steel walkway, chain,
+green +5 popup, HP90→95 and living Ratoid to right. Original
+authored drop portal and lower secret lane give plausible
+automatic relocation hypothesis; no captured effect or exact
+portal overlap, and both ordinary waypoint and portal save
+checkpoint so save message alone is not proof. Real standing
+Alt f237/247 ammo25→20, enemy still living. Left f253/258 reaches
+lit square round-symbol pad. Actual movement around pad f260–265
+shows top-down field/camera but not a confirmed point-only green
+hint. At f265 living rat close, actual two fresh Space kick
+presses; f275 same lamp/pad/lower floor, foe absent, blood,
+visible green +16 and HP91 (net damage/reward), ammo20 unchanged.
+This corroborates real defeat after ordinary combat, not
+attributed to exact hit. Repeated lateral/Up f277–283 moves
+around both sides of pad but does not establish actual
+eligible overlap, optical transfer or destination. Manual
+paired portal return remains unverified. No forced state.
+
+42/42 actual completed GL0 private captures, minimum586 free
+pages f275 (61.71MiB occupied), final665p. Named whole f70
+1941p CRT27,947,008 (used25,685,352/internal2,261,656)→f86
+1013p CRT31,498,240 used26,655,736/internal4,842,504 while
+parent/room allocation histories differ (not causal leak).
+Cache return overlap f128 39 slabs/9984 slots/9704 used,
+GPU1,662,976B, actual eligible32,768 at that time; no new
+settled owner conclusion. Host deliberate stop f283. Original
+room roundtrip/health/combat passed, actual same-map teleporter
+proof, lock, boss and campaign remain pending. Not FPS or
+a native failure.
