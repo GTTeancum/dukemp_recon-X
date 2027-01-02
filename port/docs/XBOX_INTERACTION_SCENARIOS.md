@@ -2485,3 +2485,38 @@ smaller stack caused the difference. Later genuine roundtrip
 completed, but critical peak disproves a universal headroom
 guarantee. No campaign-wide stack safety or sustained FPS
 claim. Default2MiB stack unchanged pending wider qualification.
+
+### E03P03_A02_R01 combined 640 R1: hazard and recovery, lock denial unverified
+
+Exact existing combined profile 2 MiB stack, 72 pinned inputs,
+baseline PE/map replay, only original supported map literal
+32303→32304, 198 constructor pointers and 88 kernel imports.
+XBE b14ce5fe18b3106b375bce5d0e9ceeecb4c4f65c4f32cd944d270821e99b6796,
+ISO fb1f2d40728e5d6672b26aa15e0aee8e8ee7686f70cbe379b8be7236288d64f2.
+Blank profile, source ACK606/607 and avatar609. Initial native
+f25 automatic forward/depth exit tunnel walk, f30 settled
+side-on, HUD100/25/Nuke0. Genuine Right f34 to green pool
+edge and Ctrl+Right f37 across green pool onto upper deck
+near living Roachoid, HP83 and visible −17. Lower Gatoroid
+remains on separate lower lane. Actual Alt f41 ammo24,
+repeated knockback into pool and another −17 HP66, Ctrl+Right
+f44 back close to upper foe. Space kicks f50; foe remains
+alive, HP49 and projectile. Right/Alt/Ctrl f56 HP32 and
+ammo23; attempt retreat left f63 HP15 but foreground-box
+approach blocks retreat. Fresh Left+Ctrl f69, HP0, visible
+damage/defeated pose. Original automatic recovery f77 black
+with restored HUD100/25, actual f86/91 same exit tunnel
+walk, f95 upright/side-on again. No manual state changes,
+death and ordinary recovery witnessed. After recovery, short
+Right followed by standing Alt from dry side f104 ammo24
+and HP100, f116 unchanged. Genuine Ctrl+Right f118 airborne
+above green hazard with fixed foreground reference, f121
+landing near right edge and another −17 to HP83. Subsequent
+ordinary Right and jump/Right f126/132 still contested by
+living Roachoid, HP66/ammo24 at f132. No confirmed enemy
+defeat, red keypad reach, red lock denial message or field
+passage; not claimed. 25 named valid completed GL0
+captures, min1526p f63, final1608p. 18 ordinary status3
+sampled rows min2347p f25 (review holds excluded timing);
+sparse whole-memory sample only boot. Host deliberately
+stopped review f132. Not FPS or campaign acceptance.
