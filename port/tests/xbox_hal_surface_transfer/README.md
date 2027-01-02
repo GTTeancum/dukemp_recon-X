@@ -103,3 +103,32 @@ eight exact extra exported ownership/receipt symbols. Unchanged static owners
 match exactly. XBE 77fc932530935f1939404511fcc55ca93456fd8e912996a4c79530624feb115e;
 ordinary game launch testing is separate and must establish actual allocation
 savings, gameplay stability and correct close/reopen.
+
+### Normal-entry R3 actual gameplay, Jan 1 11:50–11:56 PM ET
+Private disc ISO SHA-256 fb2b780da68b6c7bfc4eadef812d29a3fdc43d3814a50e87f4e022918250293f.
+All 26 original asset-file hashes matched. Actual ordinary game start reached
+source 595 resolution 1280x720x32. The first real completed present published
+an 88-byte stable ownership receipt: seq2/status1, mode1, one attempt/success,
+3,686,400 B original owner to zero, 6,227 to 7,127 physical free pages
+(+900, 3.516 MiB), borrow active, close count zero. Actual original menu,
+Load Game, original Play and A01 connection ACK745 reached the saved ledge
+at frame 602 (HP52/pistol107/Nuke1); genuine Left input moved to the wall at
+frame616. Real F5 source747–752 performed original screenshot, map+sky saves
+and 64-row callback. Two F9 inputs followed original confirmation, restored
+map+sky and ACK888 with the saved ledge and HP/ammo/Nuke intact at frame701.
+Escape source889–894 generated original menu thumbnail and callback.
+
+Physical completed-present samples f598–690: 1,416 minimum free pages;
+reload f698: 688 free pages (~2.69 MiB, ~61.31 MiB occupied). This is not
+the 50 MiB target. No sustained 30 FPS or new campaign checkpoint established.
+Actual Quit accepted at source897, both worlds saved at901–902; display
+close status5 f794 with cumulative GL errors2. HAL terminal seq4/status3,
+borrowed0, one close, complete 7,372,800 B color allocation adopted, free
+1,998 pages. **Full normal Quit remains held:** after source907 (duke_base
+unloaded), no source908–911 or new entry receipt was seen in the following
+bounded ~70 host seconds. Host stopped the run explicitly; no normal-exit
+or clean-reopen claim. Default owner remains unchanged, trial not promoted.
+The precise cause of the stalled source teardown is not established.
+Next: independently verify saved-file metadata on a private copy; compare
+ordinary source shutdown and the retained-close ownership obligation before
+any change. Keep existing retirement/DMA and previous held lanes untouched.
