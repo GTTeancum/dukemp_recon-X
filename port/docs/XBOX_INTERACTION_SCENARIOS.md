@@ -1998,3 +1998,19 @@ not causal phase timings or leak attribution. Review holds are not
 FPS measurements. Host deliberately stopped f222. Original boss
 victory, timed hazard, actual damage multiplier and sustained
 performance remain open.
+
+Final named non-atomic memory/caches (late publication t592): actual
+whole f200, valid seq8/status1, free998 before/after, CRT footprint
+25,100,288B = arena21,036,920 + mapped4,063,368; used24,920,728,
+internal179,560 including top29,744; process committed47,472,640,
+image1314p and stack611p. CRT startup baseline3,670,016B, so growth
+includes original world and live activity; not isolated to the
+later decline. Cache f221 seq48/status1: 13 slabs, 3328 slots
+3156 used, 1229 matching textures, aggregate GPU6,496,256B,
+72 strict referenced at1,093,632GPU/3,490,528 source bytes; four
+cold total12,288GPU/2,272 source and actual releasable0. Existing
+audio receipt separately shows decoded referenced/kept6,672,652B,
+eligible0, encoded4,401,478B and rings196,608; earlier decoded
+1,559,910B. The 5,112,742-byte logical decoded growth is referenced
+and not proof of physical cause or safe retirement. These samples
+and aggregates overlap the CRT and differ in time; do not sum them.
