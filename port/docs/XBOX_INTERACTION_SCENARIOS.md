@@ -1555,3 +1555,45 @@ blue key. Actual guard death, switch response, bridge, lower
 contact/timed spawn, enemy defeat, key collection and vent
 exit each require separate evidence. Authored exit destination
 e02p02_a03:vent; not an observed parent transition yet.
+
+#### Third original pressure-room attempt: guard and timed chain PASS
+
+Exact same original stock480 E02P02_A03_R01 diagnostic,
+XBE 791b35a72f6eadecaeeb2c7114d57abc7839c66f4f3cd04095037e58f9609d09,
+ISO 862c0952fc2ce93a6cf0ff68625298ae79768fc457b904cc323fa5d238a5c88b,
+fresh legitimate profile. f21 upper original start HP100/25.
+Early genuine crouch/Alt f29 pistol22, f37 pistol20, actual
+guard leap over Duke; f40 HP80. Genuine Right/Space/Alt,
+f46 pistol19; f50–58 guard repeatedly airborne but Duke
+HP80. Waited for actual same-floor guard f61, standing
+real repeated Alt f69 actual ammo16. f71 guard down on
+ground, its original bullet item airborne, actual HP72
+after separate damage and green reward. f74 guard corpse
+and blue linked flash on left, genuine Right toward drop;
+f76 original car/new linked Pig appeared left. f80 actual
+explosive aftermath, Pig no longer standing and front
+raised edge/parapet broken; actual **+50 AMMO** pistol16→66,
+HP72 throughout f76–94. This is genuine first guard
+defeat, auto-trigger and linked car/Pig/destructible-edge
+chain via original behavior. The exact timer state values
+were source-reviewed, not sampled in actual execution.
+The actual source script lbullet609 corroborates drop.
+The visible broken edge is not proof the entire floor fell.
+
+The original active upper damage volume has no authored
+deactivation signal (timer2 emits 1, timer's own auto stop
+does not send 0), so waiting cannot be assumed to disable
+the hazard. Attempted real Left f89–94 along upper route
+toward the aftermath, HP72 through f94; f95 Duke no longer
+visible, f99 vivid HP0 and debris. No independently visible
+lower support. This is actual death, consistent with the
+authored lethal danger but exact responsible source damage
+owner not measured. Same-map original reload655/656,
+disconnect657/658, spawn/connection ACK674/675, avatar677,
+HUD682 and restored sky686/687. f135 actual original spawn
+again with HP100/ammo25 and living original guard, not
+a successful room exit. Deliberate host stop held f135;
+all26 actual captures complete GL0, observed completed
+minimum1435 free pages. Lower pressure spawn, blue key and
+vent passage remain open; don't replay blind advance through
+the active hazard or infer completion from script preload.
