@@ -2601,3 +2601,51 @@ assume safe geometry or force state.
 ordinary display rows min2119p f129. Whole f120 free2142p,
 CRT26,304,512 used24,869,416/internal1,435,096. Deliberate
 host stop f135; no forced progression or FPS claim.
+
+### E04P03_A02 combined 640 R1: Queenroach intro and active attack response
+
+Exact existing combined640 2 MiB stack with 72 ordered pins
+and ordinary baseline replay, original supported diagnostic
+map literal only (32303→32304). XBE
+497a8745b8f8803e2f92e37a9528ee27a321dd7c638845a314f5ff37a28379e6,
+ISO 9a9c29852c5bc577a257e6709727a7a76d9ee82a36f7c56f46a7981fbf597df6.
+Blank profile. Original ACK556/557/avatar559, stats576.
+Actual f27 and37 original letterboxed boss intro (no controls
+sent), distinct Queenroach animation, then f49 naturally
+nonletterboxed original active first boss bar, player
+HP100/pistol25/Nuke0, Queenroach visible right. This verifies
+original automatic intro→active boss encounter (not a kill).
+
+Genuine Right/Up+Alt f55 muzzle flash, HP100, ammo24,
+original PROGRESS SAVED. f63/69 boss arm attack poses, no
+new shot accepted by ammo. Real Left f72 retreats, Right+Alt
+f77 accepted second shot ammo23 with visible bright effect;
+f81 neutral bar unchanged, green attack particles left.
+Standing Alt f88 ammo22. Right+Space f92 HP100→97 with
+visible −3 near boss leg. Up+Alt f99 ammo21, Space f104
+no verified hit. Genuine Left f107 actual 25 GLOPP popup and
+HUD25 for that ammo class; Ctrl f109 actual additional
+25 GLOPP popups and HUD75, HP97→82; f111/115 normal
+jump/movement and actual return near boss. Boss acid attack
+can spawn this ammo, but exact drop owner/contact damage
+cause not directly measured. No new weapon granted. Actual
+standing Alt f123 ammo20 and visible horizontal weapon pose.
+Boss arm/projectile response, player damage, real ammo use
+and pickup PASS; outgoing boss damage remains unverified.
+
+Independently inspect all 16 actual captured active bars
+f49–123: exact 460 green pixels each in x90..549 at y22
+using G>80,G>2R,G>2B. No visible bar reduction. Original
+boss take_damage rejects own qr_ sources, dead or
+nonvulnerable state but has no first-phase weapon filter or
+explicit weak point; same authored depth. Observed test
+does not establish why projectiles did not reduce bar:
+aim/elevation/model collision or other source behavior
+unresolved. Fresh 25 pistol shots at 5 damage max cannot
+complete 500-health first phase even with all accepted.
+No weapon state injection, boss phase change or victory.
+
+20 completed GL0 named captures min2584p f99, final2748p.
+18 ordinary status3 samples min3516p f17; sparse whole memory
+boot only. Host deliberate review stop f123. Not full
+campaign acceptance or sustained FPS.
