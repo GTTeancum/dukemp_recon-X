@@ -699,3 +699,55 @@ Actual display terminal status5 at f1039/1039, free4629 pages, GL0;
 expected fresh source stage7 then completed one new frame. Host
 explicitly stopped with exit0. This is ordinary clean teardown, not
 campaign advancement, sustained 30 FPS, or a newly validated interaction.
+
+### Prospective first-row evidence workflow (January 2)
+
+Formal ordered acceptance is still 0/80: the existing collector
+intentionally emits a held first fresh USB segment and does not
+promote later transitions. Prior actual normal A01→A02 ACK892,
+HUD and completed f3451/f3507 prove functional movement to the next
+map but not a reviewed complete ordered manifest. Do not
+retrospectively invent artifact provenance. Standard source logs
+expose actual New Game menu command (prior observed `new 0` Easy),
+world load/alloc, connection, avatar/camera, HUD, but successful
+map-change's exact destination checkpoint name is not exposed by
+these standard logs or generic PROGRESS SAVED popup. Hold any
+later formal row whose exact required identity is unverified.
+
+For next genuine fresh normal start use a new private journal and
+actual normal entry/difficulty/logical HDD identity; never call a
+copied named save "fresh". Resolve only existing known public named
+keyboard80B, source log4136B, pool72B, display120B, entry96B from
+selected actual map (no new guest observer). Acquire independently
+twice, require byte-equal width/full magic/stable even sequence,
+retain both actual results and source ring without interpolating
+missing serials. Use existing CaptureLog append-only raw journal.
+Preserve exact full actual QMP reply with matching request identity;
+do not synthesize it from unwrapped return. Confirm genuine USB
+down+up exactly one each, same owner, last release PC code, zero
+drops/malformed/USB errors before next independent ordinary single
+tap. Timeout or ambiguous input holds collection; do not infer
+source consumption from host acknowledgement. For submitted display
+capture preserve exact existing owning buffer, before/after equal
+actual display pairs, raw BGRA and lossless PNG digests (private
+only), real separate source/pool receipt boundaries and actual
+settled visible control. Never count a screenshot or host tap as
+checkpoint by itself.
+
+Host-only helper `port/tests/xbox_campaign_capture_preflight.py`
+accepts two separately acquired caller-supplied receipt byte arrays
+and actual QMP reply; it does not acquire data, issue input or create
+accepted journal records. Independent helper and root
+`test_xbox_campaign_capture_preflight.py` synthetic positive/negative
+PASS569, all five existing ABIs and all 34 existing accepted key
+codes, stale/odd/unstable receipt, wrong owner/response/release or
+error rejection. The synthetic records are not native evidence.
+No validator or guest instrumentation change.
+
+Reviewed first-row acceptance should bind actual new_game menu
+selection/source event, real intro load/alloc, actual natural
+intro→A01 exit/arrival ACK/avatar/HUD, then distinct later genuine
+movement and stable positive display/pool. Keep unique input
+ranges; the arrival-control tap cannot be reused as later row
+action. Preserve raw journal and held collector output separately.
+Only the existing validator may accept a genuinely reviewed record.
