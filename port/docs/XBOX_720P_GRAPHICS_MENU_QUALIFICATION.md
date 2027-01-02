@@ -296,3 +296,35 @@ material is not established by tracked source; it would be incorrect
 to claim the bars reach both screen edges simply from the mathematical
 test. Native appearance remains pending; no asset/material change is
 justified by this host-only test.
+
+### Minimum physical 30 FPS acceptance (not yet measured)
+
+After the third ordinary 720p restore, the settled A01 wall window
+f2436–2509 measured 73 returned presents over 62.071 host seconds
+(1.176/s), with no upload/subimage change or GL error. The covered
+10-second minimum was 0.679/s. This is a descriptive Xemu host
+observation, not a prediction of stock physical Xbox speed. Neither
+the nominal guest refresh count nor the original smoothed process FPS
+value is an independent calibrated physical elapsed-time measurement.
+
+For stock 64 MiB hardware, select the real 1280x720 mode in the
+original menu, verify persistence after ordinary cold start, and
+confirm 16:9 geometry without stretching. Repeat with unchanged
+quality and the same exact build. After normal Load Game/Play and
+at least 60 completed warmup frames, take separate measured active
+movement and active rooftop-combat windows of at least 60 physical
+seconds, excluding menus, loading, death, saves and pauses. Repeat
+independently with a heavier map and a boss before campaign-wide
+acceptance. A calibrated physical elapsed clock and legitimate actual
+completed-presentation acquisition are required; use the existing
+stable display receipt's exact mode, distinct submitted/next buffers,
+consistent lifecycle, zero GL errors, and completed attempts only if
+such a reader is actually available. A real display measurement must
+also distinguish submitted frames from distinct scanouts. Require
+at least 30.0 completed presents per physical second overall and in
+each covered interval of at least ten seconds, with a maximum sample
+gap of 3.5 seconds (prefer a noninterfering shorter acquisition).
+Do not infer per-frame 33.33 ms pacing from sparse records, count
+in-flight presents as completed, or use Xemu host throughput as a
+physical rate. This physical test remains outstanding; there is no
+current physical-console timing acquisition in the cloud environment.
