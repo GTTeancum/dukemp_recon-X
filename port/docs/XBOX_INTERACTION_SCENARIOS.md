@@ -912,3 +912,47 @@ ISO `bd47e07537960a94089acafeda1d041a7460863ff7f0d4ca5b9ceaff85d96333`.
 The shared recovered3 scenario builder passed same strict
 entry/constructor/import/data isolation checks. Link evidence only;
 no native play or rescue claim yet.
+
+### Actual E07P01_A03: repeated mantle, pipebomb deployment/use
+
+Native original isolated entry on the separately linked E07 build
+above reached connection ACK610/611 and avatar615. Actual f26
+emerged from the original entry in motion, settled by f32 near the
+doorway. Genuine Right f35→37 collected `10 PIPEBOMBS`, HP100,
+pistol25, pipe10. The right wall blocked ordinary movement; returned
+left to nearby stacked containers. Fresh Ctrl from grounded
+f51 yielded actual supported hands/feet hanging from the small
+container lip at f53; fresh Up and neutral original running yielded
+mantle f59 and settled upright top f63. Genuine Right+Ctrl through
+f66 briefly reached the higher catwalk beside a live Pig. Subsequent
+ordinary pistol fire (ammo25→24) and fall back to lower lane f68/70
+showed the upper footing had not been retained. Original enemy fire
+reduced HP100→88. Repeated genuine mantle f77→87 and f162→172
+proved the distinct container ascent again. Another actual jump
+reached the upper rail edge but Up/neutral did not establish a
+stable climb; the original foe remained alive and continued firing.
+A taller container approach likewise did not establish further route
+progress. The captive was not reached in this separate trial.
+
+On genuinely settled lower floor f143 (HP76, pistol23, pipe10),
+fresh ordinary Z through two completed frames, then neutral, caused
+pipe count10→9. Actual f151 showed deployed small pipebomb on the
+floor well to the right of Duke. Another genuine fresh Z from the
+same stable location produced f153 with the visible bomb absent
+and a bright transient light on Duke and the room; f154 returned
+to ordinary pistol display with pipe9, HP76 and no visible bomb.
+Original `actor_player_e` and `actor_weap_pbomb_e` distinguish
+this ordinary deployed-bomb/detonation action from a second throw.
+This is corroborated actual deploy and detonate action, not a
+captured full explosion sprite or verified enemy/destructible impact.
+No further ammo was consumed on the second Z. The test used the
+existing pickup, no inventory injection or later routine entry.
+
+Subsequent ordinary mantle and catwalk attempts did not establish
+safe upper route, so the test was ended at lower floor f198 rather
+than repeating indefinitely. No kick impact, captive, key, or
+campaign result inferred. 54 retained actual completed frame
+receipts had minimum820 pages free; 16 passive completed samples
+minimum1379, all sampled GL0. The host-review diagnostic was
+stopped while held, not original Quit; excluded from timing and
+ordered campaign acceptance.
