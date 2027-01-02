@@ -60,9 +60,10 @@ full=prefix+window+bitmap+viewport+ui+'\nstatic void project(rect_t*rect,float n
 with tempfile.TemporaryDirectory() as t:
     f=Path(t)/"fixture.cpp";f.write_text(full)
     for opt in ("-O0","-O2"):
-        for value in (0,1):
+        for value in (None,0,1):
             exe=Path(t)/"test"
-            subprocess.run([compiler,"-std=c++17",opt,"-fsanitize=address,undefined","-fno-omit-frame-pointer",f"-DDUKEMP_XBOX_TRUE_WIDESCREEN={value}",str(f),"-o",str(exe)],check=True)
+            defines=[] if value is None else [f"-DDUKEMP_XBOX_TRUE_WIDESCREEN={value}"]
+            subprocess.run([compiler,"-std=c++17",opt,"-fsanitize=address,undefined","-fno-omit-frame-pointer",*defines,str(f),"-o",str(exe)],check=True)
             # This stack-only numeric test runs under traced CI; LSAN cannot.
             env=dict(os.environ,ASAN_OPTIONS="detect_leaks=0")
             subprocess.run([str(exe)],check=True,env=env)

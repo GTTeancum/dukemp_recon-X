@@ -269,3 +269,30 @@ file manually, not a new gameplay checkpoint. The independently retained
 original GraffitiRoof master remains byte-identical; a private stopped copy
 of the new settings-bearing HDD is available for the candidate's normal
 cold-start test. No game content or private artifacts are included here.
+
+## January 2: nested preview and conditional cinema geometry
+
+The exact optional geometry host fixture now exercises six authored
+nested viewports, including off-center/asymmetric rectangles and repeated
+push/pop restoration, at 640x480, 800x600 and 1280x720. It checks the
+unchanged stored rectangle and independently expected centered viewport,
+workspace, and redundant-update status. It also checks both bar positions
+at five original authored animation heights against the original vertical
+fraction, with the explicit named black material and ordinary art.
+All six builds (feature absent/zero/one, O0/O2, ASan/UBSan) independently
+pass 672 checks each. No production geometry or allocation policy changes.
+
+Original model preview code uses the fixed 45-degree projection and
+one nested viewport. The optional nested workspace is 960x720 at
+1280x720, preserving the original projection aspect while mapping the
+authored rectangle into the central image. Root world remains 16:9.
+The source audit finds no duplicate aspect transform. Actual nested preview
+rendering has not yet been independently compared in native mode.
+
+The original animated cinema bars retain their authored 0–60 height
+out of 480 (0–90 at 720); a full-width black or repeating bitmap meets
+the existing conditional expansion rule. The particular authored cinema
+material is not established by tracked source; it would be incorrect
+to claim the bars reach both screen edges simply from the mathematical
+test. Native appearance remains pending; no asset/material change is
+justified by this host-only test.
