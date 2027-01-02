@@ -168,3 +168,29 @@ qualification yet; not a default promotion. Baseline exact
 private image and master copied for future matched replay.
 The user's locally reported ~18FPS is separate host
 feedback (resolution, scene and counter not yet confirmed).
+
+### Single ordinary F9 and Quit scope
+
+After the genuine f818 F5, original F9 modal source752–754
+and f1040 visible confirmation; second F9 source757/758
+named My Game q, original load847/848, existing avatar
+872, sky884–886, actual ACK888. f1139 true saved wall
+position/HUD HP52/pistol107/Nuke1. Real Right f1157
+changes position with identical HUD, all complete GL0.
+Whole f1078 available938p, CRT25,841,664B (used24,250,248,
+internal1,591,416). Original Escape889→892 generated
+64-row thumbnail, f1175 main menu, f1213 Quit dialog.
+Actual Y source897 quit, world disconnect900/saves901/902,
+ordinary unload903–907. Terminal f1257/status5 GL0 zero
+dimensions/backing, HAL seq4/status3 close1/borrow0,
+adopted7,372,800B, 1498p free. Whole f1212 low359p
+(62.60MiB occupied) CRT28,098,560, used28,072,184,
+internal26,376. Close same footprint used24,404,152/internal
+3,694,408. No causal memory attribution or repeated F9.
+No new entry or later source during bounded ~60 seconds
+after actual display close, deliberately host stopped.
+Thus normal one F9/returned movement and ordinary Quit
+display/HAL close pass; complete restart not established.
+Not a default promotion, do not attribute failure to C
+numeric change without matched comparison. Exact delivered
+OFF arm starts separately from same unmodified master.
