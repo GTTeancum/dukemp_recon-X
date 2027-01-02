@@ -147,3 +147,22 @@ captures and Quit. The independently verified earlier master was
 not modified. Thus save, reload and repeated save/menu/close are
 verified in a real stock-console 720p title run; memory and frame
 rate remain well short of the user's overall targets.
+
+Separate cross-profile trial: exact stopped 720p ledge master copied
+into the earlier independently verified 640×480 stock build with
+original 4:3 console settings. Ordinary original menu f120, saved
+thumbnail f280, Play f351, A01 + sky ACK745, actual f427 same ledge
+and HUD HP52/pistol107/Nuke1 in genuine 640×480/pitch2560. Genuine
+Left moved to the left edge f442. Two ordinary running-kick trials
+and a jump trial remained at the AC, not a source-state or collision
+fault diagnosis. Same ledge/HUD at f536 and f712. No input or captures
+within the selected neutral f536–700 interval t327.427–508.943:
+164 completed presents over181.516 emulator-host seconds (0.9035/s
+only descriptive), free min2,129 pages. Existing scope oracle HOLD
+because largest changed-receipt sample gap4.276s. No physical Xbox
+FPS assertion. Actual normal Escape with original menu callback
+749–754 then Quit757–771, map and sky saved, terminal display
+status5/f846, free4892, expected new entry and genuine 640 frame1;
+runner exit0. Cumulative GL count1, unchanged through exit. Original
+720p checkpoint master exact unchanged. This proves compatible
+ordinary stock 480p load of the native 720p save, not campaign advance.
