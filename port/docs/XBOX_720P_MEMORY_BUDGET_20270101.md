@@ -155,3 +155,69 @@ original fixed pool4096 leaves2077 other; f3533 used14530 minus
 kernel owners leave approximately248/264 illustrative residual
 pages, not an independently measured disposable allocation. Avoid
 double-counting VM/CRT/pool, respect existing owner lifetimes.
+
+## January 1, 22:55 ET: actual 720p ledge, repeated cold replay
+
+Same verified HD-thumbnail 720p XBE and genuine earlier saved A01
+ledge on a fresh exact private copy. No new source flags or state edits.
+A separate host observer samples existing published numeric receipts
+(memory, pool, source texture totals, audio cache split, frame timer)
+with two equal bytes, exact named linker symbols, full identity/version/
+width and even sequence. Host polling can affect throughput; do not
+compare its timing causally to the ordinary runner. Original menu,
+Load Game, My Game/Play and A01/sky ACK745; actual completed f672
+matches HP52/pistol107/Nuke1 and same settled lower ledge. Actual f754
+retains same pose/HUD. No input or capture in selected f674–750
+(t183.527–267.664): 76 completed presents in84.137 host seconds,
+0.9033/s descriptive, min549 free pages. Existing scope oracle HOLD
+largest changed-receipt gap6.004s. No actual Xbox FPS result.
+
+All following whole-memory samples are valid heap=1, matching arena
+plus mapped, used plus free, before/after footprint, and same
+available before/after. These are non-atomic distinct owner APIs,
+not additive logical traffic and resident memory:
+
+| Frame | Free pages | CRT footprint B | Used B | Free B | Mapped B | Top B |
+|---:|---:|---:|---:|---:|---:|---:|
+| 663 | 1626 | 19,136,512 | 17,158,344 | 1,978,168 | 104 | 52,864 |
+| 671 | 686 | 23,064,576 | 21,102,744 | 1,961,832 | 3,403,912 | 29,600 |
+| 770 | 419 | 23,744,512 | 20,526,136 | 3,218,376 | 4,083,848 | 29,600 |
+| 837 close | 4403 | 19,660,800 | 12,632,264 | 7,028,536 | 136 | 64,992 |
+
+f663→671: actual physical free −940p, CRT footprint +959p. Nearby
+source texture metadata f664→671 decreases 2,363,392→2,277,376B
+(−21p); these separate scope snapshots nearly reconcile physical
+change but are not atomic. Actual audio metadata near those samples
+shared decoded 18,706→2,157,308B, encoded2,987,212→2,947,249B,
+private rings0→196,608B. The audio logical allocation is inside CRT,
+not an additional independent physical charge; the specific owner
+of the remaining CRT increase is not established. Later f671→770
+CRT footprint +166p even though live used declines; mapped backing
+increases679,936B (664KiB) and internal free increases. No demonstrated monotonic
+leak. At true f770 low-sample free419p (~62.363MiB occupied). The
+sampled source pool receipt was invalid in this gameplay window;
+retained old numbers must not be called current pool usage. Keep its
+original 16 MiB contract. Actual ordinary Escape completed named HD
+row callback 746–749 despite this pressure; true normal Quit754–768,
+map and sky save, terminal display status5/f837 free4403, mapped CRT
+4,083,848→136B, expected new entry and first native 720p frame,
+runner exit0. Cumulative GL1 unchanged from loading. Private master
+remains intact. No new campaign progress from this neutral scope.
+
+Source timer/caching within the selected actual play interval: exact
+valid frame timer calls675→750, +60 intervals >400ms and +50 intervals
+>=500ms out of75, zero backwards. Previous block max near end5,837,794
+us (guest frame clock, not physical Xbox frame rate). Original source
+cache valid f673→748, samples30→105: **75 actual aggregate scans**
+across75 source frames. Matching items2647→2648, unloaded2530→2531
+(95.6%), live117, eligible0. Existing default-off exact unloaded
+numeric branch `DUKEMP_XBOX_SOURCE_CACHE_FAST_UNLOADED` (see
+`port/tests/xbox_source_cache_fast_unloaded`) avoids general ledger
+construction for zero-id slots after the same validated owner checks.
+No change to cache cadence, eviction eligibility, resource lifetime,
+pixel/geometry ownership or ordering. This workload supports testing
+that existing isolated optimization for CPU overhead. A micro-test
+or previously linked build is not evidence it improves whole game
+frame time; matched actual source and native same-save diagnostic
+comparison is required. No use of changed audio retention or
+synchronization policy is justified by these observations.
