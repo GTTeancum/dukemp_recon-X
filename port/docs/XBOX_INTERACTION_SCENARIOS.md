@@ -1528,3 +1528,30 @@ normal game Quit; no guard change. Last valid actual gameplay
 HP94/pistol65/Nuke0. No red key, lock, captive, forcefield
 crossing or ordered campaign claim. Next source-route and
 genuine controlled access tests remain independent.
+
+### E02P02_A03_R01 source route clarification before fresh retry
+
+Read-only authored metadata and original shared class review:
+the initial upper-track normal Gatoroid2 has 25HP and original
+pistol damage5/hit, so five actual effective hits required
+(not five attempted trigger pulls). Start red doors at right,
+ordinary Left toward guard is the advancing direction. Original
+grounded crouch can prevent one enemy jump-kick eligibility
+path but not all ranged damage. If the enemy changes sides,
+turn after visually confirmed landing. Prior R2 f79 airborne
+actor was the guard, not established airborne Duke; f114
+player death. Do not relabel that prior run.
+
+The initially inactive switch1 is original type6 automatic-once,
+activated by the guard's actual dead output. It then accepts
+ordinary eligible contact on upper lane, not a mandatory manual
+Up. Original timers 1.3,1.8,2.2 source seconds drive car/obstacle,
+upper Pig/hazard activation, bridge breaking respectively.
+Authored area_damage1 has damage_type1, damage1000 and pulse0.05
+when active, so stay out until actual safe passage, not an
+assumed harmless obstacle. Lower switch7 is also type6 auto once,
+timer4 2.0 seconds requests Gatoroid3 with two Nuke drops and
+blue key. Actual guard death, switch response, bridge, lower
+contact/timed spawn, enemy defeat, key collection and vent
+exit each require separate evidence. Authored exit destination
+e02p02_a03:vent; not an observed parent transition yet.
