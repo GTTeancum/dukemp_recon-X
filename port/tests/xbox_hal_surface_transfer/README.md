@@ -155,3 +155,34 @@ post-reload full game shutdown hold remains separate and unresolved.
 Next repeat from the reopened instance: actual saved-level Play, normal Quit
 without F9, to distinguish a general loaded-world teardown issue from the
 reload path. Neither default promotion nor campaign progress is implied.
+
+The reopened instance's genuine Load Game/Play then reached original
+A01 ACK745 and frame560, same HP52/pistol107/Nuke1 ledge. Left movement
+and real F5 source746–751 passed; no F9 was invoked. Escape752–757 menu
+thumbnail callback, Quit760 and original world saves764–765. Actual
+display close status5 f669, GL1, free1743; HAL seq4/status3, full adopted
+7,372,800 B owner, borrow0, close1. Full shutdown again stopped logging
+after source770 (duke_base unloaded): no GL/DS8/input/sys shutdown or
+new entry in the following bounded ~75 host seconds. Host stopped the
+run explicitly. Minimum live completed-present sample701 physical pages.
+Thus F9 is not necessary to reproduce the loaded-world teardown hold;
+menu-only normal shutdown/reopen passes, loaded-world shutdown remains
+held. The precise reason is not yet known.
+
+A separate opt-in shutdown-only observer was prepared using
+`prepare_xbox_library_shutdown_measure.py` and
+`build_xbox_library_shutdown_measure.py`. It records numeric boundary
+markers before/after ordinary module unlock, DLL shutdown callback,
+message, and normal proc clear; GL's existing DLL shutdown wrapper
+records entry/return. It does not change any source decisions, source
+loggers, game state, renderer, allocator, or retirement.
+The generator pins the exact already-applied sys source and original
+GL DLL source. Two real units are compiled with the exact normal core
+recipe and namespaced through its existing module isolation; baseline
+raw and isolated COFF replay passes, original constructor records are
+identical, every other archive member byte-identical, and the actual
+link public map adds exactly two numeric receipt/marker symbols.
+Unrelated static owner mappings are unchanged.
+Diagnostic R2 XBE d4efe62b67676756339a2745edf2013d1ac917125467cafeef3c0d84ef4148f3.
+Normal-entry native verification pending; prior held lanes and baseline
+remain untouched.
