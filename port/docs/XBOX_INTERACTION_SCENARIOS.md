@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 08:49 ET)
+## Representative interaction matrix (updated Jan 2, 09:32 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -23,19 +23,19 @@ user-facing visual proofs are needed.
 | ID | Behavior | Representative scenario | Native pass criteria | Status |
 |---|---|---|---|---|
 | MOV-01 | Walk, turn, jump, gap, climb, mantle | e01p01_a01 | Distinct original control and physical traversal, settled pose | Observed, including actual later two roof mantles |
-| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 platform mantle/horizontal carry observed; ladders/other variants pending |
+| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry and E05 switch-driven vertical lift down/up/return observed; ladders/other variants pending |
 | COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol and kick combat, ordinary enemy defeats/drops, barrel destruction observed; other variants pending |
 | PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb pickups observed; actual keys and other variants pending |
 | SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS; repeated 720p failure and 640p audio/teardown issues remain |
 | UI-01 | Menu, pause, Play/Replay, availability, quit | normal boot/menu | Original source/UI actions and authentic unlocked part state | Partial: normal Play/pause/quit and graphics mode changes observed; repeat-restore teardown and Replay pending |
-| SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Partial: original E02 green-arrow switch/forcefield deactivation and room arrival observed; specific A01/A02 route pending |
+| SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Partial: E02 green-arrow switch/forcefield deactivation, room arrival, and E05 blue deck switch/vertical carry observed; specific A01/A02 route pending |
 | KEY-01 | Key pickup and lock denial/unlock | A02_r01 then A02 | Actual yellow key contact, visible inventory/object removal, ordinary room return; denied before prerequisites if naturally reachable, then genuine unlock/passability | Pending |
 | RES-01 | Captive rescue/defuse | e04p02_a02; e01p01_a02 | Ordinary Up at eligible grounded captive, opened container, bomb credit +1 and health +20 unless capped, no duplicate rescue | E04 isolated original rescue, repeated interaction and same-session restored objective observed PASS; other rescues pending |
-| DOOR-01 | Hinged/sliding/powered door, use/touch, lock | E02 paired doors/elevator; other authored examples | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Partial: E02 upper pair actual passage and elevator descent/return; lower pair, key locks and other variants pending |
+| DOOR-01 | Hinged/sliding/powered door, use/touch, lock | E02 paired doors/elevator; other authored examples | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Partial: E02 upper pair actual passage/elevator descent and return and A03→A02→A03 ordinary doorway traversal; lower pair, key locks and other variants pending |
 | DROP-01 | Key-of enemy | e01p02_a02 | Defeat real enemy, original key drop, pickup, original lock/rescue and result | Pending |
 | PRESS-01 | Step-in trigger/pressure | e02p02_a03_r01; e08p02_a06 | Natural eligible contact followed by authored response | Partial: E02 first guard death/upper automatic trigger/car/Pig/parapet opening PASS; lower pressure/key and safe passage pending |
 | TIME-01 | Timed use switch | E02 upper chain; e06p02_a01; e08p01_a01 | Trigger through real input; wait original elapsed time; genuine exit | Partial: original E02 linked timed events observed; E06 gate passage and complete timed route pending |
-| TRN-01 | Normal map transition, retained room revisit, part result | A01/A02 and authored later route | Actual original transition/ACK, new controllable view, retained relevant state; separate ordered campaign result | Partial: genuine A01→A02 and A02 play documented on prior build; current latest still A01 |
+| TRN-01 | Normal map transition, retained room revisit, part result | A01/A02 and authored later route | Actual original transition/ACK, new controllable view, retained relevant state; separate ordered campaign result | Partial: genuine A01→A02 and A02 play on prior build; latest isolated E02 A03↔A02 roundtrip preserves HUD/control. No ordered campaign credit. |
 | BOSS-01 | Porkchopper | e01p03_a02 | Actual boss combat using ordinary attack, authentic damage/progress phases, defeat and original result/allowed exit | Partial: actual attack/damage/recovery; defeat/exit pending |
 | BOSS-02 | Gatoroid | e02p03_a02 | Same; record distinct authored phase(s) | Partial: actual native damage/Nuke threshold, 720p cinematic and control; defeat/exit pending |
 | BOSS-03 | Roachoid | e03p03_a03_r01 | Same; enter normally from predecessor if needed | Partial: actual pistol/kick damage, defeat/exit pending |
@@ -1775,3 +1775,24 @@ yellow door contact, or key pickup. Deliberate host
 stop f111; all24 complete native captures GL0, min1429
 free pages. Independent interaction acceptance only,
 not formal ordered campaign or performance evidence.
+
+### E06P01_A04 loose yellow key: entry and upper walkway only
+
+Fresh stock480 original-supported scenario:
+XBE 93d697a7b8e6605a56ad142a702dac9d9a236d9607e6dadff3776cdee53d61fb,
+ISO dc322bcbde28a06a4744b376cc5f3d2f2d7995df6201b62348948bf6810a5ae2.
+Original source604/605 ACK,607 avatar,615/616 HUD.
+f31 original upper grating/return red door, HP100/25.
+Right f33–35 moves camera to tall gray container stack;
+Duke occluded f35–42. Actual lower guard is distinct.
+Left f44–49 returns visible Duke to upper deck, not
+lower arrival. Right+Ctrl f52 and Right f55 again
+occluded; fresh Down f60 did not establish any lower
+arrival, popup or HUD key change. Source original loose
+yellow key x736/y1252/z−600 is just forward and below
+initial x622/y1489/z−600; no authored nearby breakable
+or switch requirement. Actual safe geometry/clearance
+still unverified; stationary camera is not collision proof.
+No blind firing at metal stack. Deliberate host stop
+f60, all15 completed GL0, min2174 pages. HP100/25/Nuke0
+and no keys throughout. No key acceptance or game fault.
