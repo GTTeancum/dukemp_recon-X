@@ -132,3 +132,10 @@ The precise cause of the stalled source teardown is not established.
 Next: independently verify saved-file metadata on a private copy; compare
 ordinary source shutdown and the retained-close ownership obligation before
 any change. Keep existing retirement/DMA and previous held lanes untouched.
+
+After stopping the held game run, the existing independent native save
+metadata verifier on a separate copy of its HDD returned stable terminal
+seq2/status1, 266 checks, zero hold, 3,408,359 bytes across 834 reads,
+complete quicksave SHA-256 d50ae0922e4e05d36e0bd7cf4745fb7379af3fe00f5e7aaef4e9adce1ecb288d,
+host exit0. This independently verifies persistence despite the later
+shutdown hold; it does not establish clean shutdown or reopen.
