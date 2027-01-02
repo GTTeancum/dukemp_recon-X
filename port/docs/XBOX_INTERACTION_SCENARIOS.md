@@ -1736,3 +1736,42 @@ same retained capacity; 221 live textures/2,002,944 GPU,
 of substantial retirement, not monotonic leak proof or
 permission to discard live source. No new default memory
 policy from these sparse receipts.
+
+### E05P01_A02 manual switch and vertical platform roundtrip PASS
+
+Fresh original-supported stock480 diagnostic:
+XBE 84c8939fce4e1dc83c02256bc8a98ac32e79e28af757e9aa885c8c3c2a57bb17,
+ISO 8b52c8369788ddceadb217fc6ea70f97362de1af98cf17a8734e9dfe6fe892db.
+Exact source604/605 load/allocate,627–637 connection,
+ACK/avatar,640 camera,648/649 HUD,650–655 stats.
+f23 original high OBEY walkway HP100/pistol25/Nuke0.
+Genuine Right f25–28, blue button near deck; actual
+fresh Up f35 green eligibility, Duke centered on deck;
+second genuine Up f36 then neutral f38 lift moves
+down relative fixed OBEY wall/player carried; f44/48
+actual lower deck and original "FOLLOW THE LITTLE BLUE
+LIGHTS." HP100. Genuine Right f49–51 off lower deck,
+Left f53/57 back at blue deck with green hint. Fresh
+Up f57–67 and neutral f72 actual ascent and return to
+high OBEY walkway. −12 observed during ascent HP88,
+not attributed to exact damage owner. Genuine Right
+f74–77 advances off returned lift. Independent visual
+and source review confirms original manual switch,
+moving platform carry, lowered arrival, returned high
+arrival, and post-return control. No forced movement.
+
+Second adjacent upper red lever is distinct from blue
+platform switch. Fresh Up f77–83 produced explicit
+original help "THIS PLATFORM TAKES YOU TO THE YELLOW
+EXIT DOOR" with Duke on angled deck before huge slatted
+wall. Source mover_adv3 child area_switch3 (manual)
+activates its original mover/voice output; separate
+red area_switch18 not independently activated. Actual
+change from earlier high blue deck to angled deck is
+observed. f108 similar slatted wall/deck, guard left,
+HP64; genuine Alt f111 ammo25→24 and HP52, no proven
+guard hit. No confirmed final horizontal endpoint,
+yellow door contact, or key pickup. Deliberate host
+stop f111; all24 complete native captures GL0, min1429
+free pages. Independent interaction acceptance only,
+not formal ordered campaign or performance evidence.
