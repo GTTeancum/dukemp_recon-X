@@ -55,3 +55,59 @@ unresolved. No default promotion, 50 MiB target, sustained FPS or
 campaign completion claimed.
 
 The checked source wrapper was subsequently replayed from its repository path; all exact compiler, namespace, archive and link checks passed again. Native evidence above corresponds to the first cited XBE.
+
+## Existing startup 128 KiB mmap threshold, matched 720p trial
+
+`port/tools/build_xbox_mmap_sizeclass_trial.py NXDK LLVM PBGL BASELINE HAL_TRIAL HEAP_TRIAL NEW_OUT`
+reuses the exact first measured heap trial above and adds only the
+existing source-defined startup DUKEMP_XBOX_ALLOC_MMAP_128K=1 in the
+ordinary native main owner. No new allocator implementation, granularity,
+pool, renderer, asset or audio policy. Original main COFF replay
+matched; existing public mallopt, footprint and physical-statistics
+imports plus its typed receipt are the exact new owner scope. Original
+link inputs/constructors and public and unaffected static owners matched;
+only the known additional error string COMDAT literal and receipt.
+Actual XBE c71f2de21bf1db04035f494e0365b7e24c27562c34d2990724991616be58cc87,
+private ISO d7187c4100d05b110eaaa32e0c63ddbb62125e457e9d9001143104e33f723f67.
+
+Ordinary startup selector actual seq2/status1 result1 threshold131072,
+CRT footprint65536 and physical14431 unchanged across the call. Existing
+HAL transfer +900 pages. Original 720p saved Play ACK745, actual visible
+first-level ledge/avatar, Left movement, normal F5 source746–751, F9
+prompt and second F9 ACK888 restored real saved ledge f536 with
+HP52/pistol107/Nuke1. The earlier R43 pre-HAL run failed before selecting
+a save; this new entry actually played and reloaded.
+
+| Ordinary matched route | Default 256 KiB | Optional 128 KiB |
+|---|---:|---:|
+| Before Play wrapper live blocks / usable B | 49,121 / 4,773,932 | 49,121 / 4,783,928 |
+| First-level nearby CRT footprint B | 21,749,760 | 21,889,024 |
+| First-level nearby free pages | 1,885 | 1,851 |
+| Same-map F9 wrapper live block increase | 110 | 110 |
+| Same-map F9 wrapper usable increase | 278,664 | 278,664 |
+| 150 completed post-reload frames (151 samples) | f365–515 | f536–686 |
+| Lowest sampled free physical pages | 365 | 946 |
+| Nearby physical low CRT footprint B | 28,073,984 | 25,559,040 |
+| Nearby physical low CRT used B | 22,371,496 | 21,028,936 |
+| Nearby physical low CRT free B | 5,702,488 | 4,530,104 |
+| Descriptive host wall time over 150 real presents | 117.148 s | 179.981 s |
+
+Candidate observed +581 pages (2,379,776 B / 2.27 MiB) at the
+respective low samples, and nearby CRT footprint 2,514,944 B smaller.
+It did not improve first-load peak headroom; same-map source wrapper
+retention is equal. Independent, non-atomic aggregate measurements
+must not be used as exact exclusive owner accounting. Both windows
+have every completed frame sampled and no actual movement after the
+visible restored state, but menu dwell, input timing, allocator histories
+and emulator host speed differ. The candidate took longer over that
+host window; no physical Xbox FPS claim. One paired run only, not proof
+of a universal saving or default promotion.
+
+Actual Escape thumbnail callback and both Quit world saves, display close
+f727 status5 GL2/free3139, HAL adopted 7,372,800 B/borrow0/close1.
+Source log last sampled907; expected fresh entry followed, fresh 720p
+first present again +900. Full final source log not sampled, but this
+is not the earlier bounded loaded-world shutdown hold. Explicit host
+stop after fresh startup; no second full shutdown assertion. Continue
+controlled repeat A/B and source owners; 50 MiB and sustained 30 FPS
+remain unmet.
