@@ -361,3 +361,46 @@ This is an original lifecycle with possible overlap; the exact
 source-observed live slot count is not synonymous with physical
 heap footprint. Compare second and third real reloads before
 proposing any source/lifecycle change.
+
+### Three actual restores: retained high-water reuse confirmed
+
+Normal 720 A01 level-view diagnostic above (separate original startup,
+same HAL/ordinary heap observer) performed genuine Left/F5 and three
+original F9 restores, actual matching ACK888/1024/1160, visible same
+wall/HUD f2006/2139/2435 and no movement/save between. Existing
+source cache and ordinary heap observers were not changed.
+
+| Matched phase | Slabs / slots | Settled used slots | Ordinary 16–64KiB blocks / usable B | Class cumulative in/out |
+|---|---:|---:|---:|---:|
+| Before first confirmation | 14 / 3584 | near3070 | 23 / 649,060 | 122/99 |
+| After first | 24 / 6144 | 2953 | 33 / 874,460 | 214/181 |
+| After second | 24 / 6144 | 3063 | 33 / 874,460 | 296/263 |
+| After third | 24 / 6144 | 2953 | 33 / 874,460 | 378/345 |
+
+First +10 slabs/+225,400 B; second and third each +82 class
+in/+82 out, zero net blocks/bytes and zero additional slabs.
+Actual pre-confirm t279.933 heap class unchanged from earlier
+F5/saved-wall phase; adjacent source cache f1952 near prompt.
+First post-neutral source cache f2016 t361.459 and f2048
+t398.108 both same count/used; 23 bracketed heap publications
+same class, chosen t394.646, 33.187s after first source sample
+and3.462s before second. Second bracket f2144 t496.973/f2176
+t530.077 same24/used3063; 21 bracketed heap publications,
+chosen t530.023 offsets33.050/.054s. Third post-neutral
+19 valid cache samples f2436/t706.792 through f2471/t745.083,
+same24/used2953; 25 actual heap publications, chosen t743.917
+between f2470/t742.776 and f2471/t745.083 (offsets1.141/1.166s).
+These are explicitly separate non-atomic observations, not
+simultaneous exclusive memory accounting. Overall ordinary totals
+56,739/8,213,444 after first→56,744/8,307,200 second→
+56,747/8,213,732 third. Other owners vary; not a universal
+no-leak proof.
+
+The recurring 220 KiB ordinary class increase exhibits actual
+stable high-water reuse for all three observed restores.
+Do not free/index-remap the slab, force premature world release or
+otherwise change original lifecycle on this evidence. No new
+reclaim or physical memory saving established. The separate
+level-view owner actually reached terminal zero at genuine full
+normal Quit source1175–1183, display close2684/2684 GL0/free2959,
+expected new original entry, host stop0.

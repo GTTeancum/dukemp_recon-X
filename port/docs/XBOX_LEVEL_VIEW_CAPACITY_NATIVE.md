@@ -66,3 +66,39 @@ f305891292fa12acad9e4f8ad3702e49281315852e2f9bff8ec64434239c08cd,
 same 26 original-data file identities as the prior 720 baseline;
 shared reproducible port/tools/build_xbox_level_view_capacity_trial.py
 retains exact source and link checks. Native run pending.
+
+## Actual ordinary 720p matched A01, three same-session restores
+
+Original saved profile with genuine Load Game/Play ACK745, visible
+f1884 HP52/pistol107/Nuke1, real Left f1892 and F5 source746–751
+including world/sky saves and all64 thumbnail rows. The actual
+completed first scene level-view owner receipt seq4/status1/invalid0,
+thread28, two live views/two sphere arrays/three sectors, 562
+used vs 1,120 capacity records. Metadata144 requested/152 usable;
+sphere89,600 requested/89,624 usable. Total89,744 requested and
+89,776 usable; actual requested excess44,640 B, not physical pages.
+This is far below the 0.5 MiB screening target; no trim enabled.
+
+Three original F9 prompts and genuine second F9 confirmations,
+no movement or new save between restores, source ACK888/1024/1160
+and genuine visible resumed same wall/HUD frames2006/2139/2435.
+Both prior views actually drop to zero during each restore (valid
+seq8/16/24), then exact same two owners recreated seq12/20/28.
+No change in live totals or peak asked/usable/slack after any
+restore. Report of whole-machine memory is separate: actual
+minimum637 free4KiB pages (f2227), no sampled GL errors; this
+does not prove a leak-free game or physical performance.
+
+Original Escape1161–1166 with 64 source thumbnail rows, actual
+Quit1169 and world saves1173–1174, full source module/sys
+shutdown1175–1183. Valid actual completed display close status5
+at f2684/2684 free2959 GL0. Actual level-view terminal seq32,
+created8 dropped8, zero live views/arrays/requests/usable bytes,
+before observed reset and expected fresh entry. Host explicitly
+stopped exit0. This is direct native repeated ordinary lifecycle
+proof for this owner. No code allocation policy or physical page
+recovery claimed. Keep inactive. Other maps may differ; this is
+the observed A01 profile only.
+
+Independent shared exact link builder reproduced qualifying new
+XBE 5e0e78fd199ca96c63dcf81bf89beff17f153b07340797b387ceaf71623d2df1.
