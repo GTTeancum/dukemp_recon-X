@@ -751,3 +751,25 @@ The successful second source message is not independent file
 metadata or a named campaign save. The prior fresh normal New Game
 named-save file remains a separate verified result. No production
 path or filesystem policy change is justified by this diagnostic.
+
+The same E02P01_A03 review run also repeated genuine automatic
+rear-track transfer: lower approach f283–297, ramp traversal
+f298/303/308, upright rear-shelf f311. Ordinary rightward movement
+showed the closed opposing red hatch leaves at f318; returning left
+then yielded actual linked Pig2 source628–631 and visible rear-shelf
+Pig at f334. The player separately descended the ramp. This is
+positive repeated transfer and linked spawn, not a confirmed opened
+pair in this new run or player passage through its aperture. The
+previous isolated run independently observed both open leaves.
+
+The operator then invoked original F9 twice. Actual f367 displayed
+"Load last saved point?", source632–634 original confirmation,
+source635–643 confirmed `quickload 1` and the map's saved-file
+restore; source736/737 and742/743 established actual sky and stats
+restoration, followed by connection ACK746. Actual f385 returned
+Duke to the original lamp checkpoint with full health and 25 pistol
+rounds. A new, distinct Right input produced f388 beside the yellow
+shutter, still HP100/pistol25. Thus this unnamed isolated internal
+checkpoint restores genuine original controllable state. No named
+campaign save or formal route completion is inferred. The operator
+then stopped the held diagnostic and did not claim original Quit.

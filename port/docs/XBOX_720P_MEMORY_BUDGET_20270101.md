@@ -330,3 +330,17 @@ pages, frame rate or gameplay parity. The ordinary default remains
 unchanged, and actual normal native comparison and physical console
 qualification are pending. This modest candidate does not solve the
 multi-MiB target deficit.
+
+A separate read-only final artifact audit also decoded the actual PE
+constructor sections: all 198 ordered pointer target name/owner
+identities and zero sentinels match baseline in both candidate links.
+Actual module table audit confirms twelve rows, 3,111 linked dynamic
+API identities and 27 ordinary named writable receipt roots. The two
+candidate PEs are byte-identical after timestamp normalization;
+their private XBE digests differ in normal link packaging time.
+Only selected SDL locals differ in the link map. The current native
+comparison will use two independently copied matching, previously
+verified stock-480 named-save test HDDs and the exact same asset disc
+content, changing only the optional candidate XBE. Direct kernel
+image-page measurement must be distinguished from free physical
+pages and overall dynamic memory pressure.
