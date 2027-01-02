@@ -698,3 +698,23 @@ saving, this later dynamic low-water was worse than the earlier
 2 MiB run. It is not a demonstrated leak or source parity defect.
 The 50 MiB target and sustained hardware frame rate remain open;
 no new production default is selected.
+
+### Remaining SDK code-size scope, read-only follow-up
+
+The exact native HAL R3 map links 68 SDL2 archive members.
+Excluding video/render/audio leaves34 linked members with
+107,521 raw code bytes, including input/event/controller,
+thread, allocator and timer owners whose behavior must not
+be casually changed. Eight generic utilities total20,063
+raw code bytes before any feasible optimization. Other
+surveyed actual linked nonvideo/nonaudio SDK groups remain
+small (pdclib33,314 raw code, winapi27,314, nxdk513,
+automount248, remaining HAL3,563, xboxrt2,911). Even gross
+aggregate including sensitive members is only175,384 raw
+code B, not independently recoverable pages. No material
+>=0.5 MiB candidate. Existing detached video/render
+allowlist and original assertion/owner/constructor/import
+guards remain unchanged. Do not expand that verified
+profile indiscriminately or claim these gross sizes as
+possible live RAM release; current memory deficit is
+multi-MiB and this is not the priority.
