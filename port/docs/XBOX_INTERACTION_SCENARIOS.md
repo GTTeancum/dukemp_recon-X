@@ -2431,3 +2431,57 @@ settled owner conclusion. Host deliberate stop f283. Original
 room roundtrip/health/combat passed, actual same-map teleporter
 proof, lock, boss and campaign remain pending. Not FPS or
 a native failure.
+
+### E02P02_A03 1536 KiB stack diagnostic: actual room roundtrip, critical transient headroom
+
+Exact combined HAL/guarded SDK video-size 640 replay with only
+the primary stack reserved at 1536 KiB (rather than 2 MiB)
+and the original supported diagnostic map selection. 72 pinned
+input positions checked, only stack-owning entry object differed
+from normal combined baseline; source map literal changed one
+byte (32303 to 32304), 198 constructors/29 XBE segments/88
+imports, mapped PE 5,156,864 bytes. XBE
+a36d07cee846258bcfe758b2c3e5c8784db7d2496b72ec3051fb9238a57ee68f,
+ISO e48917c7b596a6faf2ab90c8e0099acf9aed117b6848814819e34e57cb6b231a.
+Normal source entry, blank independent profile. Stage7 reserved
+1,572,864 bytes; physical stack pages 387 versus 515, exactly
+128 pages (512 KiB) saved; image1258 and CRT3,670,016 both
+identical, kernel pool7 versus5. Boot available8396 vs8270
+and first completed frame8696 vs8570; HAL transfer +300 each.
+
+Actual f43 A03 original room HP100/pistol25/Nuke0, free3776
+vs combined 2MiB f34 3602. Cache f32 (same 10 slabs/2560 slots/
+2430 used, 1970 items/225 live, GPU1,384,448) free differs
+174p; initial lateral f49 3732 vs3552. Genuine combat f53
+HP85/ammo24, f57 HP70, actual retreat f61 HP55 and entered
+same red door, f65 LOADING with same HUD. Bounded wait
+expired during source load; no further control until capture.
+Source original parent saves698–700, sky711. Extended ordinary
+parent idle then actual f184 outdoor doorway, HP55/pistol24/
+Nuke0, free345. Genuine Right f186 entered same doorway,
+f192 fade and f196 LOADING, actual return f208 original
+indoor red door with PROGRESS SAVED, same HUD and source
+ACK766/avatar767/stats785, free1608 vs previous combined
+2MiB f1011573 (+35p, unlike dynamics). Right f209/212
+ordinary renewed movement to stairs/shelf, HP55/24 and
+free1544. 14 valid submitted GL0 private captures incl
+menu; captured minimum345p. Deliberate host review stop f212.
+
+**Critical independent whole-memory observation:** ordinary
+parent idle f152 had exactly 14 free physical pages (56 KiB)
+out of 16,384, independently corroborated by valid completed
+display f152 GL0 as well as whole-memory sample. This is not
+a screenshot or a measured causal effect of stack reduction.
+Stacks remained483 vs previous combined611 (exact 128p)
+after worker creation. Whole f70 free1682 / CRT footprint
+29,782,016, used29,101,800/internal680,216; f78 free945 /
+CRT32,161,792, used30,046,664/internal2,115,128; f152 free14 /
+CRT36,102,144, used34,053,240/internal2,048,904. f78→152
+live usage increases4,006,576, footprint+3,940,352, arena
++786,432, mapped+3,153,920. This does not establish a
+specific leak. Parent idle duration and combat history differ
+from previous 2MiB trial, and lower free pages are not evidence
+smaller stack caused the difference. Later genuine roundtrip
+completed, but critical peak disproves a universal headroom
+guarantee. No campaign-wide stack safety or sustained FPS
+claim. Default2MiB stack unchanged pending wider qualification.
