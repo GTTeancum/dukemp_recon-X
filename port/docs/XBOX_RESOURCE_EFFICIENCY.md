@@ -2533,3 +2533,77 @@ pool change or speculative early free is justified. Continue
 matched existing whole-heap/caches samples through ordinary
 restores rather than treating requested sizes as live physical
 reclamation.
+
+### Ordinary 720p repeated named checkpoint restore, HAL R3
+
+Exact prior qualified HAL R3 XBE
+77fc932530935f1939404511fcc55ca93456fd8e912996a4c79530624feb115e,
+ISO fb2b780da68b6c7bfc4eadef812d29a3fdc43d3814a50e87f4e022918250293f.
+Copied original named lower-ledged A01 master
+914d9066b1144c7cb14d01d6db5ed426fbcd802f52beff7a82caa1e42283ec86
+and exact ordinary HDTV EEPROM. Actual original 1280×720
+mode, HAL free6226→7126 +900, borrow1. Original Load Game/
+My Game/Play ACK745, f481 lower AC ledge HP52/pistol107/Nuke1.
+Ordinary F5 source746–751 genuine map/sky save, actual original
+64-row thumbnail callback and f518 PROGRESS SAVED. No movement
+or other saves during comparison; no review-held intervals.
+
+Existing validated physical/CRT aggregate snapshots (not
+atomic between different owners). All entries here have
+matching before/after heap footprint, exact sum checks, valid
+heap flag and available-page endpoints matching.
+
+| Completed frame | Phase | Free pages | CRT footprint B | CRT used B | Internal free B |
+|---:|---|---:|---:|---:|---:|
+| 598 | pre-restore neutral | 1835 | 21,946,368 | 18,971,704 | 2,974,664 |
+| 718 | pre-restore neutral | 1577 | 22,999,040 | 20,138,808 | 2,860,232 |
+| 838 | first post-ACK neutral | 1313 | 24,084,480 | 20,735,528 | 3,348,952 |
+| 926 | first post-ACK pressure | 616 | 26,935,296 | 24,961,448 | 1,973,848 |
+| 1046 | first post-ACK neutral | 649 | 26,935,296 | 24,961,240 | 1,974,056 |
+| 1166 | first post-ACK neutral | 649 | 26,935,296 | 24,961,384 | 1,973,912 |
+| 1286 | first post-ACK neutral | 649 | 26,935,296 | 24,961,384 | 1,973,912 |
+| 1329 | second prompt | 487 | 26,935,296 | 25,075,928 | 1,859,368 |
+
+Actual first F9 source752, f772 genuine confirmation, second
+F9 source757/758 named Load My Game q. Original restored map
+847–848, existing avatar872/camera873/HUD881, sky886, ACK888;
+f799 transitional black, f804 same actual ledge/HP52/107/Nuke1.
+First F9 observed completed loading min1265p f773 (29 samples
+including f804), whereas the post-ACK neutral interval reached
+616p at f926. Before prompt min1138p. Matched settled
+f718→f1046 CRT +3,936,256 B (arena +1,835,008 B /448p,
+mapped +2,101,248 B /513p); used +4,822,432 and internal
+free −886,176. Cache samples around f718 14 slabs/3584 slots/
+3063 used, actual GPU backing2,371,584 B; after f800
+24/6144/2951, near f928 24/6144/2952, GPU2,236,416 (−33p),
+strict eligible0. The +10 known metadata slabs are retained
+high-water, not all CRT growth. Existing independent audio
+logical receipt pre f718 kept1,704,442 B (eligible1,433,586,
+referenced270,856), encoded3,388,465/ring196,608; post
+f926 onward kept3,801,082 B all referenced/eligible0,
+encoded and ring unchanged, 20 actual current voices
+(18 shared/2 ring). The +2,096,640 B decoded logical increase
+is near the mapped-owner difference, but receipts are not
+atomic and allocation identity/page causality is unproved.
+No safe audio reclamation or policy change.
+
+Actual f1305 still exact same pose/HUD. Second real F9
+prompt source889–890 f1331 and confirmed, ordinary source
+continued through same-map sky restore1022. Last completed
+old display f1374 free471p (62.160 MiB occupied, 34 observed
+completed samples in second prompt/restore, GL0). No
+second connection ACK or actual restored gameplay arrived.
+Instead a distinct genuine entry stage1/7 followed, receipt
+sequences reset, fresh 1280×720 mode and HAL6231→7131 +900.
+No original Quit or HAL close receipt. **Second ordinary
+restore failed by actual unexpected new entry.** Last valid
+whole was f1329, 487p free, not fault-time measurement; no
+specific allocation failure, owner, emulator fault or other
+cause demonstrated. Host then deliberately stopped new
+entry. No third restore or misleading success. This confirms
+serious runtime/reload memory pressure and the incomplete
+720p lifecycle, not a proven leak, physical FPS or ordered
+campaign acceptance. Next compare same ordinary checkpoint
+and mode-specific ledge with preserved known profiles and
+normal 640p mode, while keeping original data and source
+lifetimes unchanged.
