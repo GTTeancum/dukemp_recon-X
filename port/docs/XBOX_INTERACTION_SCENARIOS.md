@@ -773,3 +773,49 @@ shutter, still HP100/pistol25. Thus this unnamed isolated internal
 checkpoint restores genuine original controllable state. No named
 campaign save or formal route completion is inferred. The operator
 then stopped the held diagnostic and did not claim original Quit.
+
+### E01P02_A02 isolated enemy drop diagnostic, January 2 04:15–04:24 ET
+
+The separately linked original-entry E01P02_A02 diagnostic above
+was exercised using a disposable clean profile and real native
+USB keyboard edges. Actual source map load/ACK, avatar and HUD
+produced f35 at HP100/pistol25. The player crossed the first rooftop,
+reached the ladder-side edge (f43), jumped near the descending
+ladder (f46) and reached its lower balcony (f52). A later attempted
+crossing from the crate stack missed the far balcony (f63–69).
+Original spawn ACK706/707 and actual f86 at the original spawn with
+HP100/pistol25 establish ordinary recovery; no explicit HP0 was
+captured in that fall. Actual ladder-contact animation and complete
+climb were not proven by these nearby movements.
+
+A second real traversal returned to the lower balcony. Fresh Up
+produced the visible upward pistol pose (f104); real Up+Alt reduced
+pistol25→24 (f106), and an actual small muzzle flash was visible
+at f109. The player walked off the balcony to the mesh platform
+(f111–114) and genuine horizontal attack reduced pistol24→23 with
+visible muzzle flash at f116–117. Two pigs were then near Duke.
+Real close combat and damage followed, including genuine Space,
+Ctrl-direction, and Down+Alt edges. At f130 the HUD showed
+HP70/pistol22; f136 showed HP60/pistol32 and the actual `10 AMMO`
+popup with a downed pig. Frame f137 independently showed the
+corpse beside Duke, the same ammo increase/popup and another
+living pig. This is positive ordinary enemy defeat and ammunition
+reward evidence. It does not isolate the killing attack to kick,
+pistol or other individual damage, and does not identify the
+particular authored enemy by name. The authored blue key carrier
+is farther along the route; no key, rescue, lock, or part result
+was reached.
+
+Further authentic inputs reached the right crate top (f140),
+then the attempted far balcony crossing failed again; the player
+reached the lower lip but did not establish a route over the gap.
+The f162→168 fall was followed by genuine original recovery,
+source sky/stats restore844–852 and actual f206 original starting
+pose with HP100/pistol25. No retained reward across death is
+claimed. The operator stopped the isolated host review, not a
+normal game Quit. Host review holds are excluded from any timing
+or ordered campaign claim. No game state was injected or altered.
+In this isolated run, 49 retained requested frame receipts had
+minimum 1123 available physical pages; 74 passive completed-display
+samples had minimum 1424 pages. All those display records were
+GL0. These are scope-limited samples, not a memory peak guarantee.
