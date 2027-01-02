@@ -312,3 +312,37 @@ color surfaces during close and retained larger CRT capacity;
 actual fresh first-present and new ownership receipt re-established
 the same direct saving. This confirms this ordinary 640 lifecycle,
 not a full-game worst-case qualification.
+
+### Same-process original Graphics menu cycle, Jan 2 07:30 AM ET
+
+Exact same B candidate, unchanged HDTV profile and same named-save
+starting disk. One genuine entry stage7 (t86.989, retained14133,
+2 MiB stack span); no reboot between these four original mode opens.
+Actual Graphics menu resolution/Accept controls caused the initial
+640 normalization, then 1280×720, then 640×480 again. Original
+source shutdown/init pairs 616/617, 621/622, 630/631; actual 720
+pitch5120 and returned 640 pitch2560. All completed displays GL0.
+
+| Actual open | HAL sequence | Free before → after | Retired independent backing | Close sequence / adopted bytes |
+|---|---:|---:|---:|---:|
+| 640 initial | 2 | 8212 → 8512 (+300p) | 1,228,800 | 4 / 2,457,600 |
+| 640 normalized | 6 | 5868 → 6168 (+300p) | 1,228,800 | 8 / 2,457,600 |
+| 1280×720 | 10 | 3884 → 4784 (+900p) | 3,686,400 | 12 / 7,372,800 |
+| 640 returned | 14 | 5868 → 6168 (+300p) | 1,228,800 | 16 / 2,457,600 |
+
+Retired backing zero after each; each actual close status3, borrow0.
+Attempt/success counts 4/4 and close count4 at terminal. Mode2/3/4
+initial CRT footprint exactly12,316,672 B, stack611/image1315 pages.
+Settled menu free floor 6034 during normalized640, 4616 at720,
+6003 after returned640. The 900 and 300 page gains are independent
+live-mode savings, not additive memory. Menu-only occupancy is not
+gameplay budget or a general leak qualification.
+
+Actual ordinary Quit selected at f5356, confirmation f5467; Y
+source640, original unload643–647. Final display status5 seq22160
+f5534 completed=attempted, dimensions/pointers/vblank zero, GL0,
+free7056; HAL seq16/status3 close4 adopted2,457,600 B free7056.
+Distinct new actual entry stage7 t600, retained14137, 2 MiB span,
+first mode640 free8215→8515 and HAL seq2/status1 again +300p.
+Actual new completed frame f1 GL0. Host stopped only after normal
+restart. No default promotion, hardware FPS or campaign claim.
