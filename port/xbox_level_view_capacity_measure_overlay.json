@@ -1,0 +1,24 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric completed level-view owning capacity observation; no geometry or visibility changes.",
+      "edits": [
+        [
+          "src/duke_base/classes/map_e.cpp",
+          "static level_view_t *level_views;\n",
+          "static level_view_t *level_views;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE) && DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE\n#include \"xbox_level_view_capacity_measure.inc\"\ntypedef char lvc_view_abi[(sizeof(level_view_t)==36&&sizeof(sector_view_t)==24&&sizeof(spheres_t)==80&&__alignof__(spheres_t)==16)?1:-1];\n#endif\n"
+        ],
+        [
+          "src/duke_base/classes/map_e.cpp",
+          "\tlevel_views = view;\n\treturn view;",
+          "\tlevel_views = view;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE) && DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE\n\tlvc_new(view,view->spheres,tree->count,used,room);\n#endif\n\treturn view;"
+        ],
+        [
+          "src/duke_base/classes/map_e.cpp",
+          "\t\t\t*p = view->next;\n\t\t\tfree(view->spheres);\n\t\t\tfree(view);",
+          "\t\t\t*p = view->next;\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE) && DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE\n\t\t\tuint32_t lvc_token=lvc_before_drop(view,view->spheres);\n#endif\n\t\t\tfree(view->spheres);\n\t\t\tfree(view);\n#if defined(DUKEMP_XBOX) && defined(DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE) && DUKEMP_XBOX_LEVEL_VIEW_CAPACITY_MEASURE\n\t\t\tlvc_drop_done(lvc_token);\n#endif"
+        ]
+      ]
+    }
+  ]
+}

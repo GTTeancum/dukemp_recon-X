@@ -304,3 +304,60 @@ cohort is **not** this ID owner; growth and removal balanced.
 Ordinary wrapper independently again +110/+278,664 B; no
 physical sum or new retention/leak conclusion. ID observer
 remains default OFF, no allocation change or memory recovered.
+
+ID run after restore: genuine Escape source889–894, real Quit897,
+world saves901–902, complete original module/sys unload903–911.
+Display terminal1656/1656, GL0, free2840; HAL receipt status3 adopted
+7,372,800 B, then expected new entry and exact fresh +900p gain.
+No terminal zero-ID sample from the first epoch; the next valid
+2/6 sequences belong to the fresh entry and are not proof of
+prior terminal ownership. Explicit host stop0 after fresh startup.
+
+### Source-backed anonymous metadata slab high-water attribution
+
+The repeated ordinary 16–64KiB-class delta is now strongly explained
+by the original shared memory manager anonymous metadata slab
+owner. All five independent actual matched A01 F9 trials (two normal
+sizeclass, optional threshold, Granny, ID) have nearby valid existing
+source cache samples showing 14→24 slabs (3,584→6,144 slots), and the
+same ordinary wrapper +10 blocks/+225,400 usable B. In the current
+ID run, samples f1088/1120/1152 remain 14 slabs with approximately
+3,065–3,070 used slots; after F9 f1184 shows 24 slabs/2,953 used,
+and 24 persists through f1536. Equivalent observations across the
+other four runs corroborate this deterministic change.
+
+Original `memory_manager::get_new_anitem` allocates one 256-slot
+metadata slab with actual 88B anonymous stride, request22,528 B.
+Pinned aligned16 ordinary CRT yields 22,540 usable B, so ten such
+slabs =225,400 B exactly. Named slab uses distinct 152B stride,
+request38,912/usable38,924. Existing received snapshots are
+non-atomic and do not directly classify every slab kind; nevertheless
+the exact count and usable byte agreement in five independently
+matched trials strongly identifies this owner. No claim that the
+entire ordinary-wrapper delta or broad CRT footprint is this owner.
+
+Original anonymous release recycles items onto free list; slab
+base and index mapping deliberately retain capacity until manager
+destruction. Lightmap and model source owners preserve references,
+and slot index identity matters. This is a direct CRT metadata
+capacity high-water, not a demonstrated monotonic leak, not the
+16MiB payload pool, and not a reason to compact/free slabs or
+alter free-list/index semantics. Next actual same-session repeated
+F9 windows should compare stable count/live occupancy before and
+after each genuine reload, without changing this owner. Slabs
+could be reused after real teardown; no new physical reclaim claimed.
+
+Original source teardown ordering makes simultaneous old/new capacity
+plausible: load_game calls release_maps then synchronous spawn_map;
+world_free signals termination and spawner deallocation does not
+immediately destroy the old server. The priority10 server processing
+phase already ran before priority98 game callback, so ordinary
+replacement restore/client_init runs before the old server's next
+ordinary system teardown. Map client_init intentionally uses a
+different source lightmap hash; its child references persist to
+original client_destroy and parent destruction, then ci_remove_child
+and release_item return the anonymous metadata slots to f_anunused.
+This is an original lifecycle with possible overlap; the exact
+source-observed live slot count is not synonymous with physical
+heap footprint. Compare second and third real reloads before
+proposing any source/lifecycle change.
