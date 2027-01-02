@@ -1,0 +1,14 @@
+{
+  "changes": [
+    {
+      "why": "Optional terminal reverse UI ID miss; retain actual child search order and exact linked-list semantics",
+      "edits": [
+        [
+          "src/duke_base/classes/ui_group_e.cpp",
+          "ui_view_e *ui_group_e::find_view_by_id(int view_id)\n{\n\tui_view_e *found = ui_view_e::find_view_by_id(view_id);\n\tif (!found) {\n\t\tui_view_e *last = get_last_child();\n\t\tui_view_e *view = last;\n\t\twhile (view) {\n\t\t\tfound = view->find_view_by_id(view_id);\n\t\t\tif (found)\n\t\t\t\tbreak;\n\t\t\tview = get_prev_child(view);\n\t\t\tif (view == last)\n\t\t\t\treturn 0;\n\t\t}\n\t}\n\treturn found;\n}\n",
+          "ui_view_e *ui_group_e::find_view_by_id(int view_id)\n{\n\tui_view_e *found = ui_view_e::find_view_by_id(view_id);\n\tif (!found) {\n\t\tui_view_e *last = get_last_child();\n\t\tui_view_e *view = last;\n\t\twhile (view) {\n\t\t\tfound = view->find_view_by_id(view_id);\n\t\t\tif (found)\n\t\t\t\tbreak;\n#if defined(DUKEMP_XBOX_UI_ID_REVERSE_MISS) && DUKEMP_XBOX_UI_ID_REVERSE_MISS\n\t\t\tif (!view->prev_in_context && view == get_first_child())\n\t\t\t\treturn 0;\n#endif\n\t\t\tview = get_prev_child(view);\n\t\t\tif (view == last)\n\t\t\t\treturn 0;\n\t\t}\n\t}\n\treturn found;\n}\n"
+        ]
+      ]
+    }
+  ]
+}
