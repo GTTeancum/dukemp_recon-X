@@ -2728,3 +2728,45 @@ cause remains unresolved, not proof of rendering hang.
 named samples min4359p, sparse whole boot only. Host
 deliberate review stop f64. Do not endlessly replay same route;
 independent source/normal-PC behavior comparison needed.
+
+### E01P02_A01_R01 combined 640 R1: upper gap and death/recovery, security camera unverified
+
+Exact existing combined 640/2 MiB profile, 72 ordered link
+input pins and ordinary baseline replay, original supported
+diagnostic map literal only (32303→32304).
+XBE 73dfcac169c143a99f9d4fecc73bf939632fcead51f389e4d5ea86d9c84d8095,
+ISO 36d7e6f1cb1502d3e61ac8c9caa16a68db648ed72294f42be6b876baef225329.
+Fresh blank profile. Original source ACK601/602/avatar604.
+Original security camera overlay preload and hide are not
+activation evidence. Initial f40 actual upright front balcony
+with return cue, HP100/pistol25. Genuine Right f42 reaches
+right side of pillar, still on tiled balcony, further Right
+f44 already airborne in gap between two green edge markers.
+Neutral f47 actual falling below upper circular rail and f52
+visible red HUD0; actual death, exact contact not identified.
+Original same-room source ACK691/692/avatar694, actual f58
+black HUD restored100/25 and f64/69/74 genuine auto-depth walk
+out of same door, f77 settled front balcony. Original
+automatic recovery PASS.
+
+Distinct retry from settled f77: fresh Right2 f79 reaches
+tiled ledge before gap, fresh Ctrl+Right2 f81 genuine
+airborne above first lip with visible destination ledge/control
+panel. Release and fresh Ctrl+Right2 f83 actual character
+falls below opposing lip, neutral f88 red HUD0 and visible
+blood below. No actual landed upper destination, security
+switch cue, alternate camera overlay, release or resumed
+same-balcony control from camera. No proven source physics,
+collision or exact input-rate defect from these cloud-reviewed
+frames. Gap approach/jump not safely completed on either
+route. Do not repeat blind inputs or change original physics.
+Original switch is manual type3 x192,y333,z472 on upper
+curved track, solely linked security_camera1.active; original
+camera overlays, suppresses control and manual ordinary input
+dismisses. Requires actual point cue and consequent camera
+change before claiming switch acceptance.
+
+15 completed named GL0 captures, min2774p f64 and final2786p
+f88. 39 ordinary sampled display rows min2925p f54;
+whole boot sample only. Host deliberately stopped after
+second actual death. No frame timing or campaign acceptance.
