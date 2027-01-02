@@ -296,3 +296,37 @@ There were no concurrent per-owner CRT/GPU samples in these capture
 journals. Nothing here authorizes shrinking the original fixed pool,
 forcing reclamation, or treating the invalid diagnostic as valid.
 The 50 MiB target remains unachieved at these observed peaks.
+
+### Detached SDK video/render code-size trial (not yet native)
+
+The exact current hybrid original core already uses Os on 397
+constructor-free source units and O0 on 198 constructor owners.
+Reducing the remaining constructors indiscriminately had previously
+removed required pointers. A separate read-only SDK owner audit found
+that the pinned SDL video/render C objects were still unoptimized.
+Bare Os/Oz was rejected because SDL's header would reduce the ordinary
+assertion level when `__OPTIMIZE__` is defined. The detached builder
+instead pins the verified original `SDL_ASSERT_LEVEL=2`, replays the
+actual O0 source bytes (normalizing only the COFF timestamp), then
+qualifies 23 explicitly enumerated video/render objects at Oz.
+The five objects that failed conservative identity checks and the
+video event stub are unchanged. All 83 other actual original SDK
+archive payloads are byte-identical in the original 106-member order;
+no input, audio, decoder, application object, or runtime source changed.
+
+`port/tools/build_xbox_sdl_video_size_trial.py` is explicit, detached,
+stock-profile only and never stages game data. It requires the exact
+pinned baseline SDK archive, compiler and ordinary link, first
+reconstructs the entire original archive byte-for-byte then the
+original PE timestamp-only identity, and rejects an actual owner,
+nonselected symbol, public symbol, constructor or import mismatch.
+The actual candidate retains original CRT entry, stack, 198 constructor
+pointers and 88 kernel imports. Two independent strict link builds
+completed. Selected raw code decreased by 234,773 bytes. Actual
+mapped PE image decreased 5,386,240→5,152,768 bytes (233,472 bytes,
+57 pages by static size) and actual XBE file 4,714,496→4,481,024 bytes.
+These are measured linked sizes, **not** measured available physical
+pages, frame rate or gameplay parity. The ordinary default remains
+unchanged, and actual normal native comparison and physical console
+qualification are pending. This modest candidate does not solve the
+multi-MiB target deficit.
