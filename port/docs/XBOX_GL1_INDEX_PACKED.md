@@ -142,3 +142,29 @@ private ISO34eec459f03437d815dda81b209154ef37770c73995426c9fb93853c29118f2a,
 or default activation, no held state/UV/sync alternatives.
 Native ordinary same-save trial now separate. Prior detached
 numeric and GPU qualification does not prove game or FPS.
+
+### Initial actual normal 720p candidate PASS at tested scope
+
+Exact C-only candidate on fresh copy of original named
+720 ledge master, unchanged HDTV profile, ordinary
+Load Game→My Game→Play. HAL seq2 mode transfer
+6285→7185 pages (+900, exact prior owner behavior).
+Actual 720p menu, source745 A01 connection ACK, f676
+lower ledge HP52/pistol107/Nuke1. Uninterrupted true
+720p settled window f681 t136.419→f781 t209.405:
+100 presents/72.986 host seconds = 1.37013/s,
+729.86ms/completed; existing oracle BELOW_SAMPLED_30,
+95 covered windows, min sampled10s .842933/s,
+maximum gap2.203s; 24,727 draws, 18,500 indexed,
+506 image/1 subimage constant, GL0, min1454 pages.
+Actual f782 same ledge/HUD after window. These are cloud
+VM wall-clock figures, not physical Xbox measurements.
+Exact delivered OFF run lacks a comparable ≥60s no-input
+no-capture same-scene window; no causal timing comparison.
+Normal Left f807 actual same-map movement, HP52/107/1.
+Genuine F5 source746–751 original thumbnail/64 rows,
+f818 actual PROGRESS SAVED. No ordinary F9/Quit/return
+qualification yet; not a default promotion. Baseline exact
+private image and master copied for future matched replay.
+The user's locally reported ~18FPS is separate host
+feedback (resolution, scene and counter not yet confirmed).
