@@ -1162,3 +1162,61 @@ All independently reviewed captures through f576 were status3,
 completed=attempts and GL0. Sampled free physical minimum was 914p at
 f433 (3.570 MiB headroom); resource counts and review-held timing do
 not qualify FPS, prove leak, or establish the memory target.
+
+### Roachoid boss encounter and real damage
+
+A separate fresh original-supported `-map e03p03_a03_r01` stock480
+diagnostic was generated against the pinned recovered3 link. XBE
+079430b6629d57472c6fae2b343d5b47ed83b5224644b9d60956383c6eae1a09;
+disc 72783c2bd1d56e2b42b2c6c333535b56cdca5fdb668ac2705673886830147805.
+Independent static review matched all 68 original link inputs, 198
+constructor pointers, 12 modules and 27 receipt owners. The only
+added map identity is the original supported diagnostic literal.
+No campaign prerequisite or game state was injected.
+
+Actual map ACK554–555, avatar557, HUD565–566 and e02_sky allocation572
+preceded f26 full green boss bar and original player on train roof
+(health100/pistol25). Genuine Right led into the train car. f40
+visible raised Roachoid on the adjacent roof, f43 airborne green
+projectile, f48 and f54 bright green splash in the train interior;
+player HUD unchanged in this initial exchange. This independently
+establishes activation and an original boss attack, not a damaging
+hit or victory.
+
+Actual F9 f57 asked LOAD LAST SAVED POINT, original second F9
+source583–588 initiated quickload, reloaded the same map594/609/610,
+ACK642–643, avatar645, HUD653, and restored original sky657 and
+stats663. f65 PROGRESS RESTORED and f73 returned Duke to the initial
+roof with health100/pistol25. This is original same-session automatic
+checkpoint restoration, not named campaign cold restore.
+
+Fresh Ctrl+Right twice crossed the roof gap f76/f80. At f80 actual
+airborne Duke was right of the boss with health85 and the red -15
+indicator; f83 Duke settled on the roof. Actual Left+Alt then
+independent fresh Alt cycles f86/f89/f93/f101/f113 used ammunition
+25→20. Same encounter, no further restore or map change: green
+boss-bar scan length (maximum continuous green span within the
+known HUD region) measured 460 pixels f86, 455 f89, 451 f93,
+446 f103 and 442 f113. Actual target remained visible, crouched then
+raised; the original defensive duck can reject damage. This is
+positive **native boss damage** evidence, not exact per-shot HP
+reconstruction, no death/drop/result or destination reached.
+Independent all 26 captures through f117 status3, presents=attempts,
+GL0. Minimum sampled free physical pages3185 (12.441 MiB headroom,
+51.559 MiB occupied); the earlier whole-memory census is not a
+combat-phase owner attribution, and review-held time is not FPS.
+
+At f119/120 Duke reached the same roof immediately adjacent to the
+boss with health85/pistol20. A subsequent host command mistakenly
+used an unsupported key label and the strict host runner terminated
+before sending that key edge. This is an operator-side input error,
+not game failure, and does not establish a kick, Quit, defeat or
+cold save. The correct documented QMP USB keyboard key is `spc`.
+A fresh isolated test can exercise the genuine kick route; the
+original normal encounter has 500 HP and the pistol projectile
+causes five damage; the 25 fresh rounds can remove at most 125 HP.
+The only authored map pickup is a large health item inside the
+carriage. Genuine accumulated campaign equipment or ordinary kicks
+are needed for defeat; standing kick has base 15 damage and limited
+reach, with original defensive immunity retained. No artificial
+ammunition or progression is permitted.
