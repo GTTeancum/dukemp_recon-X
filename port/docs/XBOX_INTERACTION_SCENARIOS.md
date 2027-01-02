@@ -1829,3 +1829,27 @@ entered; yellow key is farther along opposite upper
 corridor. No lower passage, key or return credit.
 Deliberate host stop f82; all22 completed native captures
 GL0, minimum1458 free pages.
+
+### E04P01_A03 yellow lock denial: water-step and fence approach
+
+Fresh original-supported stock480 direct map:
+XBE ef3675f318ced995b1b0d68149a6993850e15abab24ca10f4f8f590242c0e5bd,
+ISO 15bcc4f9d2d1d6f02cebc1520307980b7b383fedef2c535197706c3b56bba8ef.
+Actual source599/600 loaded/allocated, ACK629/630,
+avatar632, HUD640, stats649. f24 actual flooded tunnel
+HP100/pistol25/Nuke0. Left f28–35 at rim; Ctrl+Left
+f38 and neutral f41 visibly steps/crosses onto foreground
+pavement. Yellow field/lock visible on separate rear
+lane. Actual Left f47 brings green footprints and arrow
+into view at fence opening, living Pig beside Duke.
+Fresh Alt f52 actual muzzle and pistol25→24.
+Subsequent repeated ordinary fire/crouch attempts no
+further ammo decrement; actual −12 hits HP100→88→76→64→52.
+No verified player hit or defeat. Ctrl+Left f83/85
+airborne near green cue, f87 same foreground pavement.
+Left f89 and fresh Up f95 still foreground, HP40,
+ammo24, enemy alive. No depth transfer or actual keyhole
+denial, no claim input or geometry defect. Deliberate
+host stop f95; 19 actual completed frames GL0, minimum
+1581 available pages. Original rear-lane route and
+keyhole denial conditions source-reviewed but not executed.
