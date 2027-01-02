@@ -265,3 +265,50 @@ unchanged-receipt-owner checks were not relaxed. Ordinary B
 gameplay, save, restore, close/reopen and sustained timing remain
 separate pending steps at this checkpoint. No production default
 promotion or universal memory/FPS claim.
+
+### Ordinary 640×480 R3 complete paired lifecycle, Jan 2 07:02 AM ET
+
+Same B exact candidate and unchanged data/profile above. Through the
+original Load Game/My Game/Play UI, source ACK745 and actual f484
+loaded the same 4:3 upper rooftop, health52/pistol107/Nuke1. Genuine
+Right movement f491 reached the matching lower billboard/AC ledge.
+F5 source748/751–753 original map/sky and 64-row callback, f505
+PROGRESS SAVED. Genuine F9 prompt f512, second F9 original quickload
+759–760, restored sky886 and connection ACK889; f626 actual same
+lower ledge/HUD, further actual Right f638. Original Esc menu
+thumbnail callback893 and ordinary Quit898, original disconnect901
+and map/sky saves902–903, module shutdown through908.
+
+**Actual terminal HAL and new entry pass:** display f731/status5
+sequence2930, dimensions and pointers zero, completed=attempted,
+GL0, free3911. Stable HAL seq4/status3, borrowed0, close1,
+adopted full 2,457,600 B, free3911. Genuine subsequent distinct
+entry stage7 with stack span2 MiB and retained14137, actual new
+mode-open free8215→8515 and stable HAL seq2/status1 borrow1,
+again exact **+300 physical pages / 1.172 MiB**. New 640 completed
+present(s) GL0. Host stopped after actual normal restart, not
+an interrupted game Quit. No later named-save metadata claim.
+
+For comparable actual captures A→B free pages at initial roof
+f715/f484 were 2730→2972, lower ledge f730/f491 2685→2819,
+F5 f750/f505 2680→2814 and F9 prompt f764/f512 2749→3124;
+these vary with original activity and allocation history. Around
+initial loaded roof, the same CRT arena size19,529,592 had
+237,568 B more mapped B capacity (58 pages), so dynamic net
+headroom is not the exact 300-page owner saving. Both original
+mode costs and stack/image/CRT startup ownership matched,
+apart from one initial kernel page. No new release policy,
+default promotion, FPS, 50 MiB worst-case or campaign claim.
+
+Independent native review found 390 valid B completed display samples
+in the first epoch, minimum2357 pages (54.793 MiB occupied)
+versus A2207 (55.379 MiB occupied). At the matched restored ledge
+(A f795/f807, B f626/f638, same 945 images+2 subuploads)
+free2337→2487 (+150), and late menu free2207→2357. The later matched
+whole census shows B CRT mapped capacity +151 pages (618,496 B)
+at equal stack/image owners, consistent with most of the variation.
+Terminal free A4362 vs B3911 is not a leak: B has adopted both
+color surfaces during close and retained larger CRT capacity;
+actual fresh first-present and new ownership receipt re-established
+the same direct saving. This confirms this ordinary 640 lifecycle,
+not a full-game worst-case qualification.
