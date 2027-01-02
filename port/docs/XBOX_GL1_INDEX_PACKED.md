@@ -119,3 +119,26 @@ ISO5bf6bfafffb51820ca45d9957eafe57423df150582a5a26c616e2a9e6d0a3271;
 all 27 private disc identities except XBE unchanged. No runtime or FPS
 claim from isolated link. Ordinary new-catwalk checkpoint trial pending.
 This does not activate the previously held state/UV alternatives.
+
+## January 2: exact current combined 720 HAL/SDL numeric-only trial
+
+Replayed the delivered private ordinary 720 HAL R3 +
+guarded SDL size link without source or asset changes.
+Reference XBE45c5702531a742a48e7cfb48c6ae2e3cb8276aa342e0174f82acd240ccd2f536.
+Current generated array_range.c and compact VFS match
+prior validated C owner; OFF7168 norm0a90c3442646c2400d1c1a75562a3b791ed05c03ea01e904b42cbad13152655a,
+ON7573 norm281c11c7901e2074951555073011f450bc4f6fb4d023dc7554fb9345aef2758f.
+Exact same public definitions/imports; no C++ selector or
+global flag. Replayed 79-argument link with 72 input
+files, sole C object changed, exact ordinary baseline PE
+timestamp-normalized and complete map symbol/ctor identity,
+new sole static _duke_gl1_index_span_packed4. All other input
+bytes unchanged; 29 constructor segments/198 pointers,
+89 import lines, 2MiB stack, mapped image unchanged
+5,156,864B. Existing owner verifier passed. Candidate XBE
+7f9612eec54de96f2f880d9783f7c65bdd9d4dd9acdb700272b123b999afda69,
+private ISO34eec459f03437d815dda81b209154ef37770c73995426c9fb93853c29118f2a,
+26 data files byte-exact/sole XBE replaced. No new source
+or default activation, no held state/UV/sync alternatives.
+Native ordinary same-save trial now separate. Prior detached
+numeric and GPU qualification does not prove game or FPS.

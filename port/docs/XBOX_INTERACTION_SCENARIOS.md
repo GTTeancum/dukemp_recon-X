@@ -1853,3 +1853,27 @@ denial, no claim input or geometry defect. Deliberate
 host stop f95; 19 actual completed frames GL0, minimum
 1581 available pages. Original rear-lane route and
 keyhole denial conditions source-reviewed but not executed.
+
+### E08P01_A02_R01 R1: actual electric corridor and health pickup
+
+Fresh original-supported stock480 normal diagnostic:
+XBE e236677f484f2ba4ca4c4b5174026939692eac9398cbf2b1f88fe39025f52631,
+ISO 6d2825d8e873d20b6126d505df80ca8efb9194355243354c31d5dad7f9a766c4.
+Source569 map allocation,598/599 ACK,601 avatar,609 HUD.
+f36 original blue chamber HP100/pistol25/Nuke0. Ordinary
+Right f38/41/43/46 nearer ramp, then genuine Ctrl+Right
+f50 camera passes wall; f54–60 occluded actor. Fresh Up
+f66 actually visible Duke on green-lit lower walkway;
+Right f69/f72 normal onward control HP100. This proves
+genuine passage into electric corridor, not independent
+door leaf opening/closing or teleport activation. Genuine
+Ctrl+Right f75 actual low-gravity jump below upper deck,
+f79 below edge, f82 observed bright effect and −5 HP95;
+no exact damage owner attribution. f85 upper enemy and
+two green health items on lower shelf. f90 two actual +10
+popups and HP113, pistol25/Nuke0 unchanged. Original health
+reward and over-cap decay observed; no weapon acquisition
+or upper-deck/teleport passage. Host deliberately stopped
+f90, 18/18 complete native captures GL0, min1314 pages.
+Original five-gun row is beyond high teleporter, separate
+diagnostic pending. No full campaign or physical FPS.
