@@ -111,3 +111,35 @@ is not the earlier bounded loaded-world shutdown hold. Explicit host
 stop after fresh startup; no second full shutdown assertion. Continue
 controlled repeat A/B and source owners; 50 MiB and sustained 30 FPS
 remain unmet.
+
+### Repeat default threshold on identical saved start
+
+Same exact default XBE98c0... and ISO4367... with the byte-identical
+durable starting HDD. Actual original 720p menu/Play, ACK745, visible
+ledge f278, left movement f290, original F5 source746–751, F9 prompt
+and confirmation, ACK888 and restored wall/HUD f351. Before-to-after
+reload ordinary wrapper again +110 blocks/+278,664 usable B, valid
+owner/accounting. Neutral f351–501 was 150 completed intervals with
+149 unique sampled completed frames (two missed); first and last
+observed, elapsed226.301 host seconds. Lowest sampled free was 910
+physical pages at f428, versus first default365 and 128 KiB946.
+Nearby CRT at f409/free986 footprint25,399,296 B, used20,651,128,
+free4,748,168. Thus repeat default's observed low is within 36 pages
+of the optional threshold sample. The apparent 581-page advantage
+over the first default run was **not repeatable**; no reliable overall
+memory or speed advantage can be attributed to the threshold.
+Source timer nearest samples over the three neutral windows: first
+default 150 intervals, >400ms122, >=500ms96; candidate 150/135/123;
+repeat default 150/134/120. Host present wall time varied substantially
+even for the identical default executable; these are not physical Xbox
+FPS measurements.
+
+Escape actual callback, Quit original both worlds saved901–902,
+display close f548/status5 cumulative GL2/free2549; HAL terminal
+seq4/status3 adopted7,372,800 B/borrow0/close1. Last observed source907,
+expected fresh stage1 and7 followed ~4.9 host seconds after HAL close,
+fresh first 720p present recovered +900. Host stopped after fresh
+startup. This is not the prior bounded hold, but final shutdown logs
+were not all sampled. Retain default threshold: optional 128KiB
+remains unpromoted. Next separate direct Granny heap/bin census in
+combination with existing ordinary wrapper, not an allocator policy.
