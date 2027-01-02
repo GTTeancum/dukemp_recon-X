@@ -1682,3 +1682,25 @@ result screen, genuine Continue and original e03p01_a01
 load/ACK/avatar/control required for scoped part transition;
 bar removal alone is not sufficient. This is source guidance,
 not an additional actual victory or campaign receipt.
+
+#### Fresh R2 ordinary reverse door traversal
+
+Same exact XBE and original blank profile. f24 native start
+HP100/pistol25, Right f30 under shelf; genuine right+Alt
+f34 ammo24/HP85, Ctrl+Right+Alt f38 HP70, no additional
+shot observed; Left retreat f42 HP55 and original doorway;
+f45 behind open red door. f50 actual LOADING with HUD55/24,
+f58/62/66 visible outdoor brick building and truck at same
+open red leaves, preserved HUD55/24/Nuke0. Source697–700
+actual saves e02_stats/e02p02_a02/e02p02_a03, HUD705,
+e02_sky alloc706–711 checking current e02p02_a02.
+Independently reviewed, genuine reverse ordinary door/
+world traversal. Intermediate ring serial577–696 was not
+retained; no exact destination ACK claim. f68 actual
+fresh Right movement and f76 camera pans beside building;
+actual return to A03 not established. Captured available
+pages f24 3294, f50 2088, f58 364, f62/66 300 (1.17MiB
+free), f68 332; so even this transition has serious dynamic
+headroom cost, owner/cause not established. No keyhole/
+crate pickup or guard defeat in this attempt; no campaign
+receipt or performance claim.
