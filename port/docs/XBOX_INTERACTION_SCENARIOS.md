@@ -1330,3 +1330,31 @@ a fresh original entry with a different legitimate movement route.
 At f35 sampled free2446 pages, no settled whole census attribution;
 GL0 completed, review-held non-timing evidence. No lift boarding,
 upper arrival, captive opening or bomb credit claimed yet.
+
+#### E08 fresh second approach: lower-floor arrival and save
+
+Same exact original-supported E08 build, separate fresh profile.
+At f25 full health100/pistol25 on the initial cyan platform;
+immediate genuine Ctrl+Left f28 visibly airborne past the hovering
+enemy, health70. Additional ordinary movement and one shot f31
+landed near the left platform edge, HP70/pistol24. A further actual
+jump while the lift was not aligned f35–42 missed the moving decks
+and fell between them. **f48 genuine distinct lower-floor arrival**
+with health70 and pistol24; real Right f50 and stable footing f54.
+Actual F5 and neutral f59 visibly PROGRESS SAVED. This is internal
+isolated original save evidence; transient source-ring save
+receipt was not independently retained due batched capture.
+No cold named save or successful F9 claimed for this new epoch.
+
+Original lower geometry has a separate central vertical platform
+and horizontal moving decks; the currently visible overhead deck
+appeared above the lower floor and is not established as the
+ascending lift. Genuine Left f63 encountered a lower enemy.
+Actual short crouch shots f73/f83 reduced pistol24→19; health40
+after a real −30 indicator, opposing actors remain present.
+No positive lift boarding/ascending support, upper floor,
+captive opening or bomb-defuse reward yet. The initial miss was
+not a demonstrated geometry defect. Next use actual visibly
+aligned platform timing, not a blind jump, or try the source
+supported alternative lower platform route. Preserve the original
+authored gravity, collision and interaction checks.
