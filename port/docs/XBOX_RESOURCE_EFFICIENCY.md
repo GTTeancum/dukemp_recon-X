@@ -2744,3 +2744,51 @@ large scratch changes are already linked. Existing actual
 whole image pages1314 stock/1315 HAL R3 do not isolate
 physical BSS savings. Avoid original capacity cuts or
 further low-yield static size trials; no new policy.
+
+## Isolated ordinary profiling arm: three optional observers OFF
+
+User reported ~18 FPS from the private normal-entry XISO
+in local Xemu; mode, scene and counter identity not yet
+confirmed. At 18 distinct completed frames/s, 55.56 ms
+would need 40% less frame time to reach 30 FPS. Cloud
+host/KPC and real console frames are not interchangeable.
+
+The delivered ordinary combined 720 HAL R3 + guarded SDL
+size build has independent optional pure source observations
+FRAME_PHASE_MEASURE, FRAME_TIMER_MEASURE, MEMORY_CENSUS
+(with LOW512). Other cache/texture/HAL/display/input/audio
+owners and contracts are not optional profiling changes in
+this trial. Replayed exact ordinary phase TU (original final
+O0 and all other options), OFF raw norm
+015dabe25e4ceadfd21b61f683f8a0f57709200f3f0952686a56ea49872a0c07.
+Exact process archive isolation, sole copied receipt-name
+mapping removed, 62 other ordered prism3d members unchanged.
+Frame timer system OFF norm
+adc92481dd6cde5518f7e99dfc2a5674a5796a5ea590a486d644cf7931ff7afb.
+Actual existing HAL transfer display ON byte-exact normalized
+replay; optional whole-census OFF norm
+5a9ff59861eff70a9f8155c554ae71cb56440be84d110dcd8a547f58728278d5.
+All three current owners retain same real behavior; external
+diff only those receipts and now-unused QPC/thread/mallinfo
+calls, no new external definitions. Exact delivered baseline
+PE timestamp-only and all prior map identities, new link
+diff removes precisely three pure observer receipts and 27
+private observer helper/variable identities. No additions,
+89 imports and 29 original ctor segments/198 pointers
+unchanged, same 2MiB original stack; mapped image5,156,864
+→5,152,768B (one page theoretical). Other link input files
+unchanged, original HAL transfer and normal display receipt
+remain present. No source/capacity/lifecycle/held lane changes.
+
+Private candidate XBE
+21144eeab943fee448031029cc74de39b69f89df6d2c812c2773a7c6aae19bae,
+ISO f03385337c17c30aee8d5ff2deb5ec9b30b1f3688179a888f5e0988e80cb5ebb,
+all26 original data files equal, sole XBE changed.
+Separate ON/OFF ordinary same copied master and HDTV
+profile prepared, not native-qualified. For timing compare
+both with the same existing basic normal-entry/display-only
+runner rather than requiring absent optional diagnostics;
+no change to acceptance or receipt criteria, no campaign
+claim. This separates observable profiling overhead only;
+no promise of substantial frame-rate gain or new production
+default. Source original behavior remains unchanged.
