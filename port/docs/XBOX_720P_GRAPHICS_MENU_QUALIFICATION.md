@@ -358,3 +358,46 @@ An actual HD scenario must use previously persisted legitimate
 original 720p preference disk and HDTV EEPROM, and show actual
 1280×720 completed-mode evidence. An isolated original map never
 counts as ordered campaign progress.
+
+### Actual matched Gatoroid cinematic, widescreen and control
+
+The new pinned E02P03_A02 HD isolated original-map build,
+XBE fa96fbb2fff7bc9fae57c2bf716c207db3989680f419bc60680d089798abd681,
+ISO 8c38ee0f09ec839de40560b7d4428ccc8bb1a98053b85c7f861eba67958ddc5f.
+A copied original persisted 720p preference disk and legitimate
+HDTV EEPROM; no altered game setting or saved state. Original
+map allocated650, connection ACK679–681, camera683/686, HUD691–692,
+sky698. Actual display1280×720 pitch5120, distinct submissions,
+completed=attempted and GL0. Existing stock480 E02P03_A02
+original diagnostic f26/41 reference is the same authored intro.
+
+Both actual HD f26 and f41: every RGB pixel is black in y0–89
+and y630–719 across all1280 columns; first/last nonblack rows
+90 and629. Both 480 reference frames: exact black y0–59 and
+420–479 and active y60–419. There are no exposed side patches
+within bars. HD active side columns x0–159 and x1120–1279
+outside the centered960-wide world crop are actual new scene:
+f26 85,939/86,400 and 86,400/86,400 nonblack pixels, f41
+85,937/86,400 and 86,400/86,400. Independent numeric resize
+comparison, HD centered960×540→640×360 uniform versus entire
+1280×540→640×360 anisotropic, measured RGB mean absolute error
+to original active480 scene f26 4.6387 versus12.4062 (on255),
+Pearson0.926103 versus0.559300; f41 2.4226 versus12.3856,
+Pearson0.967892 versus0.557834. This is genuine wider world
+framing rather than horizontal stretch, not a bit-identical
+camera/animation claim.
+
+Real Space input f41→50 removed bars and restored ordinary
+centered HUD/boss bar. Actual Alt f54 consumes one pistol
+round (25→24), visible muzzle; real Right f58 reaches the
+right ramp, player health100→76 with incoming red damage
+indicators. Actual green boss bar f50/54 spans690 pixels then
+f58 spans682, consistent with one original 5HP hit of450.
+No boss defeat or natural exit. Seven valid actual completed
+frame receipts GL0. Scene free1039 pages in cinematic f26/41,
+876 f50, 871 f54, 820 f58 (60.797 MiB occupied); this is an
+actual sampled heavy 720 scene, not full-game worst case,
+physical FPS or campaign acceptance. Host stopped deliberately
+at held f58 after control/damage proof, not normal Quit.
+Nested model previews remain normal-source unused; no
+scripted activation or further scope claim.
