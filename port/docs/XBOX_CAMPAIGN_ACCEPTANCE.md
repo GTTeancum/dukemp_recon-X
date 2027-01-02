@@ -151,3 +151,29 @@ Each added key has a held synthetic positive and wrong-key negative
 collector case. A simultaneously held combination is not supported
 by this single-key make/break evidence contract. Actual new controls
 must still be demonstrated in a subsequently launched normal run.
+
+The first fresh run completed 26 actual independently matched USB key
+releases with zero input issues and 25 pixel-exact retained submitted
+frame pairs. The original Control Setup displayed the PC defaults
+(left Ctrl jump, left Alt attack, Space kick, Z pipe, X zoom, right Ctrl
+look, numeric-pad weapon selection); there was no observed rebind.
+Ordinary Quit prompted for the current game's name, displayed My Game
+and Save, and a matched Return confirmed the dialog. Source 864–866
+records disconnect and both world saves; source 867–875 records all
+module unloads and system shutdown. The independently reviewed final
+source-owned display receipt reports close status 5, 1672 completed of
+1672 attempts, zero GL errors, no retained display backing and 3,374
+free physical pages. The next observed source-log sequence reset stops
+the capture segment as designed; it is after the genuine shutdown and
+is not a captured independent new-entry proof.
+
+The previously qualified detached read-only save metadata fixture
+ran on a separate exact copy of this stopped test disk, verified
+3,350,398 bytes from the actual named file in 819 reads, 266 hash
+checks, EOF and unchanged metadata, close and unmount, host exit 0.
+This proves the file exists and was read completely, not that it
+contains an exact route checkpoint or can be cold-restored. Original
+private capture, disk and file contents remain outside the repository.
+The latest valid pool snapshot remains in the intro; normal play and
+normal storage/shutdown are positive functional evidence, but formal
+campaign acceptance remains held at 0/80.
