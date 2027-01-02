@@ -1086,3 +1086,33 @@ an original game Quit. The actual modified disposable HDD was
 preserved; original room/parent saves had already completed. The
 paired red leaves' movement and traversal remain pending, distinct
 from the positively proven barrier removal and room↔parent passage.
+
+#### Independent fresh route repeat: explicit original forcefield message
+
+A second fresh original-supported room run (same stock480 isolated XBE
+and disc) avoided relying on the unnamed prior diagnostic checkpoint.
+At f121, health100 and pistol25, actual Up entered the first dark
+doorway (f128), revealing a distinct parent platform with two flanking
+enemies at f158/162. A fresh Up returned through the same doorway
+(f168); f198 showed the original room and its automatic progress-save
+message, with unchanged health and ammunition. The visible geometry
+and authored platform connector corroborate this first round trip; the
+host input batch did not preserve its transient source-ring ACKs.
+The original direct-map startup clears unnamed scratch checkpoints on
+cold entry, so neither old HDD mutation nor manual restoration was used.
+
+Actual Right reached the second corridor at f209 with pistol75.
+Following genuine crouched combat, f258 showed the enemy absent, its
+ammo drop and health82/pistol67. Actual pickup by f264 gave the visible
+50 AMMO message and pistol117. Ordinary Up at the aligned second
+doorway f269 led to the original depth passage f275. Source ACK871,
+avatar873 and the room/parent saves874–875 independently confirm the
+parent connection; f323 showed the distinct DJ booth and hostile
+Gatoroid. Actual crouched pistol cycles reduced ammo117→109; f357
+showed the enemy absent and health58 (+8 from f344). The switch was
+red at f362. Following fresh Up, f373 showed the same indicator green
+and the game's explicit **FORCEFIELDS DEACTIVATED** message. This is a
+repeatable native event, not an inference from an indicator alone.
+Room return and paired red-door traversal remain separate acceptance
+steps. All cited captures used actual completed GL0 display receipts;
+review holds remain non-timing isolation, not campaign credit.
