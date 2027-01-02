@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Initial representative matrix
+## Representative interaction matrix (updated Jan 2, 08:49 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -23,22 +23,22 @@ user-facing visual proofs are needed.
 | ID | Behavior | Representative scenario | Native pass criteria | Status |
 |---|---|---|---|---|
 | MOV-01 | Walk, turn, jump, gap, climb, mantle | e01p01_a01 | Distinct original control and physical traversal, settled pose | Observed, including actual later two roof mantles |
-| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial; individual variants pending |
-| COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: ordinary pistol combat and defeat observed |
-| PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke observed; other variants pending |
-| SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed at multiple stable normal checkpoints; full campaign coverage pending |
-| UI-01 | Menu, pause, Play/Replay, availability, quit | normal boot/menu | Original source/UI actions and authentic unlocked part state | Partial: normal Play/pause/quit observed; Replay pending |
-| SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Pending current targeted run |
+| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 platform mantle/horizontal carry observed; ladders/other variants pending |
+| COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol and kick combat, ordinary enemy defeats/drops, barrel destruction observed; other variants pending |
+| PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb pickups observed; actual keys and other variants pending |
+| SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS; repeated 720p failure and 640p audio/teardown issues remain |
+| UI-01 | Menu, pause, Play/Replay, availability, quit | normal boot/menu | Original source/UI actions and authentic unlocked part state | Partial: normal Play/pause/quit and graphics mode changes observed; repeat-restore teardown and Replay pending |
+| SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Partial: original E02 green-arrow switch/forcefield deactivation and room arrival observed; specific A01/A02 route pending |
 | KEY-01 | Key pickup and lock denial/unlock | A02_r01 then A02 | Actual yellow key contact, visible inventory/object removal, ordinary room return; denied before prerequisites if naturally reachable, then genuine unlock/passability | Pending |
-| RES-01 | Captive rescue/defuse | e01p01_a02 | Ordinary fresh Up at eligible captive, opened container, bomb credit +1 and health +20 unless capped, no duplicate rescue | Pending |
-| DOOR-01 | Hinged/sliding/powered door, use/touch, lock | authored examples to enumerate | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Pending |
+| RES-01 | Captive rescue/defuse | e04p02_a02; e01p01_a02 | Ordinary Up at eligible grounded captive, opened container, bomb credit +1 and health +20 unless capped, no duplicate rescue | E04 isolated original rescue, repeated interaction and same-session restored objective observed PASS; other rescues pending |
+| DOOR-01 | Hinged/sliding/powered door, use/touch, lock | E02 paired doors/elevator; other authored examples | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Partial: E02 upper pair actual passage and elevator descent/return; lower pair, key locks and other variants pending |
 | DROP-01 | Key-of enemy | e01p02_a02 | Defeat real enemy, original key drop, pickup, original lock/rescue and result | Pending |
-| PRESS-01 | Step-in trigger/pressure | e02p02_a03_r01; e08p02_a06 | Natural eligible contact followed by authored response | Pending |
-| TIME-01 | Timed use switch | e06p02_a01; e08p01_a01 | Trigger through real input; wait original elapsed time; genuine exit | Pending |
+| PRESS-01 | Step-in trigger/pressure | e02p02_a03_r01; e08p02_a06 | Natural eligible contact followed by authored response | Partial: E02 first guard death/upper automatic trigger/car/Pig/parapet opening PASS; lower pressure/key and safe passage pending |
+| TIME-01 | Timed use switch | E02 upper chain; e06p02_a01; e08p01_a01 | Trigger through real input; wait original elapsed time; genuine exit | Partial: original E02 linked timed events observed; E06 gate passage and complete timed route pending |
 | TRN-01 | Normal map transition, retained room revisit, part result | A01/A02 and authored later route | Actual original transition/ACK, new controllable view, retained relevant state; separate ordered campaign result | Partial: genuine A01→A02 and A02 play documented on prior build; current latest still A01 |
-| BOSS-01 | Porkchopper | e01p03_a02 | Actual boss combat using ordinary attack, authentic damage/progress phases, defeat and original result/allowed exit | Pending |
-| BOSS-02 | Gatoroid | e02p03_a02 | Same; record distinct authored phase(s) | Pending |
-| BOSS-03 | Roachoid | e03p03_a03_r01 | Same; enter normally from predecessor if needed | Pending |
+| BOSS-01 | Porkchopper | e01p03_a02 | Actual boss combat using ordinary attack, authentic damage/progress phases, defeat and original result/allowed exit | Partial: actual attack/damage/recovery; defeat/exit pending |
+| BOSS-02 | Gatoroid | e02p03_a02 | Same; record distinct authored phase(s) | Partial: actual native damage/Nuke threshold, 720p cinematic and control; defeat/exit pending |
+| BOSS-03 | Roachoid | e03p03_a03_r01 | Same; enter normally from predecessor if needed | Partial: actual pistol/kick damage, defeat/exit pending |
 | BOSS-04 | Queenroach | e04p03_a02 | Same; chase/transition and actual final defeat where authored | Pending |
 | BOSS-05 | Ratoid | e05p03_a02 | Same | Pending |
 | BOSS-06 | Gloppoid | e06p03_a02 | Same | Pending |
