@@ -2701,3 +2701,30 @@ one completed Right frame at a time; do not steer in blind
 shaft. Positive proof requires the actual original activation
 and visible distinct same-map arena/control, not a camera
 change or manually forced relocation.
+
+#### R2 careful ordinary approach, unchanged exact XBE/ISO
+
+Fresh blank independent profile, same exact R1 ISO and XBE;
+source ACK578/579/avatar581. R2 f26 dark starting corridor,
+ordinary Right sequences f29/31/33 again reveal first glowing
+arch. f35 shows two separately luminous blue arches and
+floor pools behind avatar, then neutral f38 actual upright
+on tiled approach beside yellow support and distinctly lit
+nearest arch. This corroborates multiple sequential original
+light/pressure responses, not all five identity receipts.
+Fresh Right one completed frame with release and neutral
+f40 advances toward visible square aperture while still
+upright/tiled left of edge. Fresh single-frame Right then
+release and fresh Down one frame f42 already airborne in
+opening near central column; no captured letterbox or raised
+mover. Actual brief Left+Ctrl f43 attempts retreat while
+shaft still visible, then neutral f47/54/64 persistent shaft
+rim/obstructed view, avatar no longer clearly visible, HP100/
+pistol25 unchanged. No boss bar, destination or checkpoint,
+no claim of successful transfer. This distinct slower approach
+also failed to establish activation; exact trigger/physical
+cause remains unresolved, not proof of rendering hang.
+13 actual GL0 captures min4105p and final4105p, 21 ordinary
+named samples min4359p, sparse whole boot only. Host
+deliberate review stop f64. Do not endlessly replay same route;
+independent source/normal-PC behavior comparison needed.
