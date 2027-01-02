@@ -1597,3 +1597,33 @@ all26 actual captures complete GL0, observed completed
 minimum1435 free pages. Lower pressure spawn, blue key and
 vent passage remain open; don't replay blind advance through
 the active hazard or infer completion from script preload.
+
+### E07P03_A01 ordinary Nuke/ammo pickup and red-key route
+
+Fresh original-supported stock480 scenario, exact XBE
+3b68f0c50f51f400589abb80f9c7ed3f8f244714c1924d2ef91902677690dd94,
+ISO 4c55d350a1b0b99e6721fcc4671c65772cba13070a15c216aaaac31df5a97697.
+Source load611/612, ACK642–644, avatar/camera645–648,
+HUD653/654 and sky660. Actual f21 upper walkway HP100/25.
+Genuine Right f24/27/29, actual NUKE popup f29 and HUD1.
+Crouch pistol f39/49/59/69, standing pistol f79; first
+Pig disappears, f81 +7 health from80 to87, f83 actual
++50 AMMO pistol14→64. Independent receipt review confirms
+live original popup and completed native frames. Later pistol61,
+HP87, Nuke1. Genuine later motion descends to lower rear
+walkway; red card physically visible beyond diagonal stairs
+(f101/104/108/140), distinct from round foreground lever.
+Repeated Left and Left+Space slide did not reach it.
+Visible green footprints and arrow f93/95 and f166
+did not establish automatic depth transfer: f166 Duke
+already right of ramp center, f183 with fresh Up and
+neutral remains behind foreground pipe. Source ordinary
+auto-type0 requires actual eligibility/grounded overlap and
+fresh Up (fresh Down only for camera-facing route), not
+merely a still-fading hint. State4 auto travel must complete
+before lateral inputs. Source-supported alternate
+track_cranetrans rear→foreground, lever switch6, stop-at-
+waypoint lift and adjacent auto_track2 remain unverified.
+Neither transfer, lever/mover activation nor red card contact
+is claimed. Deliberate host stop from held f183, not normal
+Quit. This diagnostic is not ordered campaign acceptance.
