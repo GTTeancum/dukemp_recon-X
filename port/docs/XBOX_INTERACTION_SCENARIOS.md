@@ -1627,3 +1627,25 @@ waypoint lift and adjacent auto_track2 remain unverified.
 Neither transfer, lever/mover activation nor red card contact
 is claimed. Deliberate host stop from held f183, not normal
 Quit. This diagnostic is not ordered campaign acceptance.
+
+### E02P02_A03 parent blue-keyhole denial test (entry only)
+
+Independent original-supported stock480 direct map build:
+XBE 59bb28379c54c64ae868743074536767f06b824f1ba1db4887a4545ce7873347,
+ISO 61ea27cdcc8ac45217fbe09dd933e1c74c9797b5e662856439ad5d125fb1d147.
+Same exact baseline links and original map selection only.
+Fresh profile actual map source506–526, all seven volume
+paths report data present. Request/connection548–553,
+ACK556–558, avatar/camera561, HUD569/570. f24 genuine
+start door HP100 pistol25 Nuke0/keys empty. Right f27–30
+descends into crate shelving, one living armed Gatoroid
+visible to right. Alt f37 actual pistol25→24, HP100;
+no proven effective hit or crate pickup. Host diagnostic
+operator provided invalid multi-key delimiter and runner
+correctly rejected it before input, terminating R1.
+Not a game crash or gameplay failure. No lock denial yet.
+Original authored track1 advances Right, first guard
+and crates ahead; actual lock near far end requires
+matching blue key and defused-bomb threshold. Genuine
+keyhole hint/explicit denial and unchanged active field
+required; no inference from mere source preload.
