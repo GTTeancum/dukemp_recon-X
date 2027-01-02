@@ -221,3 +221,38 @@ or previously linked build is not evidence it improves whole game
 frame time; matched actual source and native same-save diagnostic
 comparison is required. No use of changed audio retention or
 synchronization policy is justified by these observations.
+
+## January 2: static-data owner triage
+
+For the exact recovered ordinary stock 480p link, the linker map has
+`.data` length 0x6696c (420,204 bytes) and `.bss` length 0xa3ca4
+(670,884 bytes). Together these are only 1,091,088 bytes of virtual
+section content; this is not a measured physical reclaim amount.
+Ranking adjacent distinct data symbols in that specific map yields the
+following large address spans (upper bounds on named objects; padding,
+aliases or anonymous contents can share a span):
+
+| Named owner | Adjacent address span |
+|---|---:|
+| Original prism3d input trigger array | 225,216 B |
+| Original RGB add/sub/mul tables | 3 × 65,536 B |
+| Original bind array | 43,008 B |
+| Original light-set temporary array | 32,784 B |
+| Existing knot-sharing scope scratch arrays | 32,768 + 24,576 B |
+
+The trigger array is not safely replaceable with a sparse pointer map:
+original `inp_trigger`, `inp_trigger_ptr2code`, `inp_trigger_impulsealias`
+and `inp_trigger_command` use array element identity and subtraction;
+`game_module.cpp` also subtracts the exported base. Both original API
+header views expose the existing trigger layout. Preserving those
+identities and normal keyboard/controller use is more important than a
+speculative sub-225KB change. RGB arrays are original exported objects;
+add/mul consumers remain in ordinary map/RGB operations, and even the
+apparently consumer-free sub table is exported and initialized. Removing
+an export, reducing ABI-visible layout, or substituting arithmetic without
+a full parity/owner audit is not an acceptable shortcut. Knot sharing
+scratch is bounded to the controller-load scope logically but its static
+space has no physical release today; all of it is only 56 KiB.
+No static object in this exact map is independently a multi-MiB saving.
+Prioritize measured dynamic resource lifetimes instead; no source policy
+change or physical recovery is claimed by this static triage.

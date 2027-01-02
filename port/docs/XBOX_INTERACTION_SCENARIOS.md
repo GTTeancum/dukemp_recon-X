@@ -495,3 +495,34 @@ Next positive original route gates remain the actual ladder/pipebomb and
 A01 exit, then A02 real use-hint/room entry, key, rescue/defuse and
 unlock. No source shortcut, expected-data assertion, or single
 diagnostic should be counted as campaign completion.
+
+## January 2: recover current isolated scenario build profile
+
+The shared `port/tests/build_recovered_scenario.py` now selects an
+explicit `--profile recovered3` for the current exact stock480 normal
+entry; the old recovered2 default and all its original pins remain.
+The recovered3 makefile, PE, map and XBE are independently pinned;
+replay of the exact existing main owner still matches normalized COFF
+`dcfd588cbe2d87151ca6193c81ec420a276e304e398f4be6202166229f97a026`.
+Only the existing supported `-map` startup argument is enabled, one
+readonly diagnostic literal is added, owner identities 32,311→32,312;
+29 constructor sections and 198 ordered pointers, 88 kernel imports,
+original CRT entry, 2 MiB stack and all other input hashes unchanged.
+All 27 private disc files except the diagnostic XBE match byte-for-byte
+with the corresponding normal original-data staging.
+
+Two independently verified linked map diagnostics from the recovered
+ordinary 480p build:
+
+- `e02p03_a01` (authored level route toward rescue): XBE
+  `39c29efe2c91ea345ae8e170e9db6aaf922968d35b670289e165a88900c41fb7`;
+  ISO `e2d6bd7f5737f575e0d57c782db2e50785b3ca318055e500626e6592df1cf60a`.
+- `e01p02_a02` (authored enemy key drop): XBE
+  `671de61565ea0642be0529217e14eb076b85f28f5d0e2f86a132ee9f6ba3f322`;
+  ISO `4a7fce6b3a91854b6a22a17001a162e8c56abb1ac4229fed9da6dddcee047c7c`.
+
+These are strictly separate original-entry compatibility/interaction
+builds. No actual control, rescue, key drop, lock, or completion is
+claimed by linking them. The ordinary campaign executable and saved
+master are untouched. Do not credit direct map arrival as ordered
+campaign progression.

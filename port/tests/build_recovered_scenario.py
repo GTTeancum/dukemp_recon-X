@@ -5,15 +5,32 @@ if not __debug__:
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("map")
 parser.add_argument("--workspace",type=pathlib.Path,default=pathlib.Path.cwd())
+parser.add_argument("--profile",choices=("recovered2","recovered3"),default="recovered2")
 options=parser.parse_args()
 root=options.workspace.resolve(strict=True)
-O=root/'duke-private/recovered2-game-pinned-display'
+# Two independently qualified ordinary entry baselines; strict exact pins
+# are separate and the existing recovered2 behavior remains the default.
+profiles={
+ 'recovered2':('duke-private/recovered2-game-pinned-display','duke-private/recovered2-game-pinned-display/disc',
+ '0bcaa75ec269902c0bed1798c354aa0c0590140b86f20fa61c0269202703c69c',
+ '1eeb4b70daf9b64fba0c8c04e621d9ff6f9d6c583ca11db9b363a6e9443bdc12',
+ '601382438ed435d65ac3bc452d4a40f768aa4df5c9be1d9e1121138d6df0a55d',
+ 'ecbd7d00978ca6de195681124d0e219b2c8009abacc321d5429e018f0c6ee783',32248),
+ 'recovered3':('duke-work/recovered3-game-480','duke-private/xemu/recovered3-normal-graffiti/disc',
+ '28d75a38179988ac1bb7edc27a73d892237bcbd3b7d270947d2e805cf8541521',
+ '54371361d5322a2ed02ee736d74c77dfc9c9d5fe107727b8bfb4dbcac06d5ff2',
+ 'ade82fc70fc7b05285367dcdf26db1ae6e909d103a59c793f8381eee4141c61e',
+ '2d626d027ba17d323c84353e951c5b2833b2bfa3925358055b0a2e5986ed7076',32311),
+}
+base_path,disc_path,make_sha,pe_sha,xbe_sha,map_sha,symbol_count=profiles[options.profile]
+O=root/base_path;D=root/disc_path
 N=root/'lij-private/toolchain/nxdk-112f0f4a'
 L=root/'lij-private/toolchain/llvm/LLVM-20.1.8-Linux-X64/bin'
 name=options.map; assert re.fullmatch(r'[a-z0-9_]{1,64}',name)
-d=root/'duke-private'/('recovered2-scenario-'+name)
+d=root/'duke-private'/(options.profile+'-scenario-'+name)
 assert not d.exists(); (d/'src').mkdir(parents=True); (d/'bin').mkdir()
 env=dict(os.environ,NXDK_DIR=str(N),PATH=str(L)+':'+str(N/'bin')+':'+os.environ['PATH'])
+if options.profile=='recovered3':env['PBGL_DIR']=str(root/'duke-private/deps/pbgl')
 def run(args, **kw):return subprocess.run(args,cwd=O,env=env,check=True,**kw)
 def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 def norm(p):
@@ -38,11 +55,11 @@ def mapids(p):
 src=O/'src/xbox_main.cpp'; orig=O/'src/xbox_main.obj'
 assert run(['git','-C',str(N),'rev-parse','HEAD'],capture_output=True,text=True).stdout.strip()=='112f0f4a52076a6db1f8f67c6ca7b118cc9341e9'
 assert run([str(L/'clang'),'--version'],capture_output=True,text=True).stdout.splitlines()[0]=='clang version 20.1.8 (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)'
-assert sha(O/'Makefile')=='0bcaa75ec269902c0bed1798c354aa0c0590140b86f20fa61c0269202703c69c'
-assert sha(O/'main.exe')=='1eeb4b70daf9b64fba0c8c04e621d9ff6f9d6c583ca11db9b363a6e9443bdc12'
+assert sha(O/'Makefile')==make_sha
+assert sha(O/'main.exe')==pe_sha
 assert sha(src)=='a82c8fd6938f10ced16e41803e6f5908c7b1e27b7eebd46e51f3e3685a2207e6'
-assert sha(O/'bin/default.xbe')=='601382438ed435d65ac3bc452d4a40f768aa4df5c9be1d9e1121138d6df0a55d'
-assert sha(O/'main.map')=='ecbd7d00978ca6de195681124d0e219b2c8009abacc321d5429e018f0c6ee783'
+assert sha(O/'bin/default.xbe')==xbe_sha
+assert sha(O/'main.map')==map_sha
 args=dry(orig,src,'nxdk-cxx'); assert args[-1]==str(src)
 base=[];i=0
 while i<len(args):
@@ -75,7 +92,7 @@ assert [(i,x) for i,x in enumerate(link) if x!=newlink[i]]==[(30,link[30]),(31,l
 run(newlink)
 assert hashed_inputs(link)==pre
 oldids,oldctors=mapids(O/'main.map');newids,newctors=mapids(d/'main.map')
-assert len(oldids)==32248 and oldctors==newctors and len(oldctors)==29
+assert len(oldids)==symbol_count and oldctors==newctors and len(oldctors)==29
 assert sum(int(x[1][:-1],16)//4 for x in oldctors if x[2].endswith('$m'))==198
 assert newids-oldids==collections.Counter({('public','0002',literal,'xbox_main.obj'):1}) and not oldids-newids,(newids-oldids,oldids-newids)
 assert any(x[2]=='_WinMainCRTStartup' and x[-1]=='pdclib:crt0.obj' for x in oldids)
@@ -101,12 +118,12 @@ b=(d/'bin/default.xbe').read_bytes()
 assert b[:4]==b'XBEH' and struct.unpack_from('<I',b,0x104)[0]==0x10000 and struct.unpack_from('<I',b,0x11c)[0]==16 and struct.unpack_from('<I',b,0x130)[0]==2097152
 # Make a private exact disc copy. The user-provided data remains private,
 # never staged in a source checkout. Only change the candidate XBE.
-shutil.copytree(O/'disc',d/'disc',copy_function=shutil.copy2)
-assert sha(d/'disc/default.xbe')==sha(O/'disc/default.xbe')==sha(O/'bin/default.xbe')
+shutil.copytree(D,d/'disc',copy_function=shutil.copy2)
+assert sha(d/'disc/default.xbe')==sha(D/'default.xbe')==sha(O/'bin/default.xbe')
 (d/'disc/default.xbe').unlink();shutil.copy2(d/'bin/default.xbe',d/'disc/default.xbe')
-origfiles=sorted(p.relative_to(O/'disc') for p in (O/'disc').rglob('*') if p.is_file())
+origfiles=sorted(p.relative_to(D) for p in (D).rglob('*') if p.is_file())
 newfiles=sorted(p.relative_to(d/'disc') for p in (d/'disc').rglob('*') if p.is_file())
-assert origfiles==newfiles and all(sha(O/'disc'/p)==sha(d/'disc'/p) for p in origfiles if str(p)!='default.xbe')
+assert origfiles==newfiles and all(sha(D/p)==sha(d/'disc'/p) for p in origfiles if str(p)!='default.xbe')
 run([str(N/'tools/extract-xiso/build/extract-xiso'),'-c',str(d/'disc'),str(d/'game.iso')])
 manifest={'kind':'original supported -map fresh diagnostic; never campaign continuity','map':name,'normal_entry_source_sha':sha(src),'normal_obj_norm':norm(orig),'candidate_obj_norm':norm(newobj),'original_link_inputs':pre,'original_symbol_identities':len(oldids),'candidate_symbol_identities':len(newids),'ctor_segments':len(oldctors),'stack_reserve':2097152,'game_xbe_sha256':sha(d/'bin/default.xbe'),'iso_sha256':sha(d/'game.iso'),'disc_files':len(origfiles)}
 (d/'scenario-build.json').write_text(json.dumps(manifest,indent=2)+'\n')

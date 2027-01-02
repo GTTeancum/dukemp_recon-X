@@ -115,3 +115,34 @@ Ctrl, one observed frame, then release. Do not pause or capture
 midair. Frame waits after HID edges are lower bounds, not exact
 source action times. No forced dt, no camera/physics alteration and
 no claim that this procedure guarantees a successful crossing.
+
+## January 2, 01:25 ET: host observer cadence comparison
+
+Exact same ordinary stock 480p XBE, original Load Game/Play ACK745,
+fresh copied genuine ledge checkpoint, completed f779 HP52/pistol107/
+Nuke1. No input, guest pause or framebuffer capture in three adjacent
+settled host windows. Only the **host-side** cadence changed: normal
+reads display/entry/log/source on every loop, five extra named numeric
+receipts each one second; light reads display each loop, other owners
+and extras each two seconds. All actual reads retain the existing
+named-symbol, duplicate-byte, identity/version and stable-even checks.
+Same .2-second loop sleep, unchanged native source/clock/renderer.
+Five-second guard intervals after host cadence switches were excluded.
+
+| Cadence | Completed presents | Host seconds | Descriptive presents/s | Source intervals >400ms / >=500ms |
+|---|---:|---:|---:|---:|
+| Normal | 90 (813→903) | 69.742 | 1.290 | 57 / 50 of 89 |
+| Light | 75 (905→980) | 70.886 | 1.058 | 61 / 48 of 74 |
+| Normal repeat | 119 (984→1103) | 70.460 | 1.689 | 54 / 44 of 118 |
+
+All three actual display scopes have GL0 and unchanged upload count.
+The strict existing sampled performance oracle returns HOLD in all
+three (largest changed-receipt gap 6.139/5.254/4.140 s), so the above
+are explicitly descriptive deltas, not even full coverage of the
+emulator threshold, much less physical Xbox FPS. Source timer paired
+stable samples are nearby, independent of display endpoints. Final
+actual completed f1114 shows the same position/HUD. The changed host
+polling schedule did not improve the observed rate; retain the ordinary
+observation cadence, no source/physics/timing change. This is not a
+claim that emulator overhead explains the port's performance or that
+physical 30 FPS has been demonstrated.
