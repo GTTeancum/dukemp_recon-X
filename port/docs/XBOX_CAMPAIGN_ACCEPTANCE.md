@@ -111,3 +111,30 @@ normal Play, use the real F9 confirmation to restore the saved slot 2
 checkpoint, and verify actual source route, the expected state, and
 distinct control. A same-file digest, updated screenshot, or successful
 ordinary Play is not proof of restoring the intended quicksave.
+
+### Fresh normal New Game, first rooftop (2027-01-02)
+
+A clean test HDD, genuine normal-entry stock-480 build, and original
+menu reached Easy New Game with independently correlated real USB HID
+input. The standard source log records `new 0` (626), intro successful
+load/allocation (651/652), story dismissal (699), first-area successful
+load/allocation (779/780), intro disconnect (781–783), first-area
+connection and spawn ACK (803–812), avatar/camera attachment (815),
+HUD activation (830) and sky allocation (836). The source ring lost
+46 messages (710–755) during the load; those missing messages are not
+reconstructed. The successful transition records themselves are present.
+
+Private verified completed frames 540 and 565 show the living first-area
+player and HUD (100 health, 25 pistol ammo). The intervening Right press
+and release are independently matched to the real QMP reply and USB HID
+receipt. The camera/player moved from the shed to the crate/graffiti
+area. Both frames have genuine display status 3, zero accumulated GL
+errors and 1,224/1,024 available physical pages respectively. This is
+normal first-level play, not a diagnostic map entry.
+
+Formal acceptance remains **0/80**: stable gameplay pool publications
+had current source-pool validity zero despite a valid independent
+physical-page query. Previously valid intro pool counts are stale for
+this area and must not be promoted. No validator rule is weakened,
+no raw private artifacts are published, and the original game continues
+through genuine controls while this missing proof is investigated.
