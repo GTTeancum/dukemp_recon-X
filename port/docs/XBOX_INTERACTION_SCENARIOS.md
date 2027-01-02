@@ -1358,3 +1358,41 @@ not a demonstrated geometry defect. Next use actual visibly
 aligned platform timing, not a blind jump, or try the source
 supported alternative lower platform route. Preserve the original
 authored gravity, collision and interaction checks.
+
+#### E08 fresh third approach: moving-platform mantle, ride and restore frontier
+
+Same exact original fresh E08 diagnostic. Actual f25 spawn, real
+Ctrl+Left f28 passed over hover enemy, HP70/pistol25. Subsequent
+genuine Space and Ctrl+Left+Alt f32 moved to airborne left approach,
+HP70/ammo24; Left f34 missed the high deck and player fell below it.
+At f42 an actual dangling pose appeared under a green moving deck.
+Fresh ordinary Up make/break, then f46 showed the player climbing
+above that same deck, f49 standing upright on its top. Neutral
+f57/f65 and f71 retained Duke upright on the same green deck as it
+moved left and back right relative to fixed wall/window landmarks,
+with HP70/ammo24 unchanged. Independent review corroborated
+**authentic platform boarding, mantle and horizontal transport**.
+The route is not an established vertical lift or upper-floor landing.
+
+Ordinary F5 produced f74 PROGRESS SAVED; source600 quicksave,
+601 screenshot request, explicit 602 could not create
+state/game_cur.bmp, actual map and sky saves603–604 and original
+64-row callback605. This is a genuine internal checkpoint request
+and execution through original source, with a named-thumbnail
+file creation error; no named durable save claim. Fresh Left f75
+stepped off the moving deck, Ctrl+Right f76 fell below it. Ordinary
+F9 f78 displayed the actual original confirmation modal; a second
+real F9 source613–615 accepted the dialog and 617–620 entered
+same-map restoration from the actual saved file. Original volumes
+621–642 loaded and projectile scripts through649. The last
+completed frame f80 was GL0 and 1326p available. No subsequent
+restored-world allocation receipt, connection ACK or completed
+frame was observed during a bounded active wait; deliberate host
+stop, no normal Quit, no successful reload. This is a later
+restore frontier than the earlier unrendered F9 modal, not proof
+of a particular allocator, shader or other source defect. Last
+whole/cache observations are stale for the restore; no allocation
+failure proved. All 18 retained actual captures completed with GL0,
+and all 17 review pauses were resumed before the host stop.
+The original capsule interaction remains unverified; keep
+unrelated work progressing and do not bypass original predicates.
