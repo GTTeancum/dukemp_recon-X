@@ -163,3 +163,23 @@ closed display status5, 1489/1489 presents, 6444 free pages, and the
 runner stopped after the expected new entry. No alternate BIOS or
 configuration inside the original data was attempted. Stock 64 MiB
 remains the only accepted target.
+
+## January 1 evening reconstructed profile: actual preference prerequisite
+
+The freshly linked combined D16/compact-mip profile returned to actual
+normal 640x480 main menu and Graphics options. The original widescreen
+control EEPROM copy initially still offered 640x480 after genuine
+resolution selection. Ordinary Escape and Quit source621, real display
+close status5 2997/2997 with 7,226 free pages, expected new entry and
+normal runner exit0. No 720p mode was activated by this attempt.
+
+The detached ordinary public `XC_VIDEO` test (now reproducible at
+`port/tests/xbox_video_preference`) independently identified the missing
+console flag, not a game-menu assertion or source change. The initial
+video setting was 0x10000 (widescreen only); the explicit private-test
+write and readback succeeded at 0x30000, and rebooting the same copy
+verified actual encoder0x430104 with three real SDK modes including
+1280x720x32@60. Original EEPROM unchanged. No hidden game config or
+raw EEPROM editing. The fresh ordinary combined-game test with that
+verified private console setting is separate; native 720p player
+control and sustained 30 FPS remain pending.
