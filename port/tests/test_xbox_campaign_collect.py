@@ -55,6 +55,29 @@ class CollectorFixtureTest(unittest.TestCase):
         self.assertEqual(len(obs),1);self.assertEqual(obs[0]['ordinal'],1);self.assertTrue(obs[0]['source']['loaded']);self.assertTrue(obs[0]['source']['new_game_origin_unproven'])
         self.assertEqual(obs[0]['input_seq_end'],1);self.assertEqual(out[-1]['raw_facts']['hud_script_read']['serial'],5)
         with self.assertRaises(ValueError):collect(self.plan,self.read(),self.root)
+    def test_original_modifier_and_function_key_receipts(self):
+        # Isolated segments avoid reusing a previous key's cumulative counters.
+        expected={'ctrl':0x1d,'alt':0x38,'ctrl_r':0x9d,'f1':0x3b,
+                  'f5':0x3f,'f9':0x43,'f10':0x44,'backspace':0x0e}
+        for qcode,pc in expected.items():
+            with self.subTest(qcode=qcode):
+                self.assertEqual(PC[qcode],pc)
+                for observed,accepted in ((pc,True),(28,False)):
+                    with tempfile.TemporaryDirectory() as d:
+                        root=Path(d)
+                        writer=CaptureLog(root,self.header)
+                        try:
+                            writer.record('keyboard',same(keyboard()))
+                            writer.record('qmp_key',{'qcode':qcode,'hold_time':160,'response':{'return':{},'id':'fixture'}})
+                            writer.record('keyboard',same(keyboard(8,4,1,1,observed,1)))
+                        finally:writer.close()
+                        out=collect(self.plan,[json.loads(x) for x in (root/'capture.jsonl').read_text().splitlines()],root,fixture=True)
+                        result=validate(self.plan,out,root,fixture=True)
+                        self.assertEqual(result['passed'],0);self.assertFalse(result['accepted'])
+                        inputs=[x for x in out if x['type']=='input']
+                        self.assertEqual(len(inputs),int(accepted))
+                        if accepted:self.assertEqual((inputs[0]['code'],inputs[0]['actual_counter_delta']),(pc,[1,1]))
+                        else:self.assertTrue(out[-1]['raw_facts']['input_issues'])
     def test_wrong_route_no_advance(self):
         self.tap();self.loaded('e01p01_a01');out=self.result();self.assert_held(out);self.assertFalse(any(x['type']=='observation' for x in out))
     def test_ambiguous_guest_key(self):

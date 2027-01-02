@@ -138,3 +138,16 @@ physical-page query. Previously valid intro pool counts are stale for
 this area and must not be promoted. No validator rule is weakened,
 no raw private artifacts are published, and the original game continues
 through genuine controls while this missing proof is investigated.
+
+The shared host capture key map now explicitly includes the original
+left Ctrl (jump, QMP `ctrl`), left Alt (attack, `alt`), right Ctrl
+(look, `ctrl_r`), F1, F5, F9, F10 and Backspace. Their PC set-1 codes
+come from the existing USB HID translator and their QMP spellings
+from the existing QMP allowlist. No new guest instrumentation or
+validator rule is introduced. Existing immutable captures remain
+unchanged. The host preflight now passes 697 synthetic payload checks;
+the collector's 14 and the campaign validator's 52 tests also pass.
+Each added key has a held synthetic positive and wrong-key negative
+collector case. A simultaneously held combination is not supported
+by this single-key make/break evidence contract. Actual new controls
+must still be demonstrated in a subsequently launched normal run.

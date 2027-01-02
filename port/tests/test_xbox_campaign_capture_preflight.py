@@ -34,5 +34,5 @@ def synthetic_tests():
    x=b.copy();x[index]=value
    ck(not check_release(pre,kb(x,x),qcode,17,ack))
  print('PASS host-only prospective capture payload checks',checks)
- assert checks==569
+ assert checks==697
 if __name__=='__main__': synthetic_tests()
