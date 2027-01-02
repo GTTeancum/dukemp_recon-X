@@ -2058,3 +2058,55 @@ capacity; 149 live textures aggregate GPU2,039,808B vs earlier
 1,458,176B, four strict cold12,288GPU bytes, current actual
 releasable0. No safe new owner retirement established. Deliberate
 host stop f557. No campaign or timing credit.
+
+### Gloppoid combined HAL R3 + guarded SDK23 at original 640: partial matched route
+
+Separate original-supported fresh-map diagnostic from the exact combined
+ordinary 720-capable profile, with the original config and disposable
+4:3 HDD/EEPROM selecting actual 640×480×32. Existing HAL R3 and guarded
+SDL23 owners unchanged; no runtime policy promotion. Exact original
+HD Makefile7615844e... and all72 ordered link identity digest
+9e3e1c27d150c1842d341ec7fe0e57e1d2b62b4b8618252c1e0ecef5d1ba47fe,
+combined normal PE/map verified via timestamp-only normalized replay
+against existing candidate. Original single supported -map literal only;
+map identities32303→32304, same 29 segments/198 constructor pointers,
+88 kernel imports, CRT entry, 2MiB stack, mapped image5,156,864B.
+Original source a82c8fd6938f10ced16e41803e6f5908c7b1e27b7eebd46e51f3e3685a2207e6
+unchanged. Build XBE02effe392af048c3cc06b3d69e7dfb9138ac9e590c638483cfec2f7a8b574870,
+ISO aa3085a6921fdcc7667a834450573d87c7ebfd483e15b9b6980bae190ea556ec;
+26 other private data files identical to previously qualified combined disc.
+Replay existing build_recovered_scenario.py HD dry link with exact
+previously qualified HAL R3 substitution as in
+build_xbox_sdl_video_size_trial.py (PBKit/index5 and display/index43,
+insert HAL at5; then SDL archive index72), compare baseline replay
+against previously linked combined candidate, then only change original
+entry object with supported map literal and output redirects. Never
+weaken exact pins, ctor/import/identity or disc checks.
+
+Actual initial native same mode source477, whole f0 free8270 vs original
+stock8213 (+57), image1314→1258 (56 pages) plus kernel pool6→5
+(one page); unchanged CRT3,670,016 and stack515. First completed
+mode frame actual8570 versus8213 (+357 pages), consistent with
+previously measured +300 HAL transfer, but no separate HAL ownership
+receipt in this runner. f28 matched elevator HP100/pistol25/Nuke0
+combined4085 vs stock3774 (+311p); private pixel comparison
+305,060/307,200 exact pixels, mean per-channel difference0.1196,
+fixed wall/shaft/HUD equal. Only scoped visual parity.
+
+Actual Right through corridor f48–91, hangs under deck f98 and Up
+mantles f104, real crate approach f109. Genuine Space f116/126/138
+destroys three crates, 50 AMMO popup f131 HP100/pistol75 and +100
+f144 HP198/pistol75. Matched phase headroom f109 3350 vs stock
+f88 3114 (+236p); f131 3335 vs f1103098 (+237p); f144 3330
+vs f1223094 (+236p). Different route timing and render history,
+not universal or causal additive gain. Left f151–158 reached aperture
+and held below edge; Down f165 released to right side of cargo arena,
+HP189/pistol75, no boss bar. Real Left/Right traversal f171–223
+and normal Up/crouch near chain, visibly dormant boss above,
+no health bar or genuine boss hits. No activation trigger proven;
+no forced activation or claim of regression from this route.
+Previous stock encounter had full boss bar after different direct
+descent; this arm therefore cannot qualify the heavy active scene
+memory or throughput. 31 actual native completed GL0 captures,
+minimum2594p (53.87MiB occupied) in this non-active encounter;
+deliberate host stop f237. No physical or campaign credit.
