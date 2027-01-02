@@ -535,3 +535,40 @@ metadata and source lifecycle audits do not establish an additional
 quality-neutral, safely disposable half-MiB owner. Do not sum
 non-atomic or overlapping owner receipts, shrink the original pool,
 or treat a transient allocator high-water as a proven leak.
+
+### Isolated combined 1536 KiB primary-stack candidate (static)
+
+The separately qualified existing 1536 KiB diagnostic guard can be
+linked with the exact successful combined 720p HAL/SDK-size image
+without altering original source or the normal 2 MiB default. Use:
+
+```
+python -B port/tools/build_xbox_combined_stack_trial.py \
+  --workspace EXISTING_EXACT_WORKSPACE --out NEW_PRIVATE_OUTPUT
+```
+
+The build pins the original SDK, baseline combined archive/PE/map/XBE,
+entry source/object and all three qualified HAL owners. It exactly
+replays the ordinary entry object (timestamp-normalized) and the
+combined 2 MiB PE, then compiles the existing entry with only
+`DUKEMP_XBOX_PRIMARY_STACK_1536_DIAG=1` and pairs it with
+`-stack:1572864`. The verifier finds the precise diagnostic guard
+literal in read-only COFF data; its decorated symbol is the sole
+entry object and link-map identity change. No new entry or removed
+assertion is introduced. The remaining link inputs stay byte-identical,
+with 198 ordered constructor pointers, 29 constructor sections and
+88 kernel imports. The independent existing module/receipt static
+verification also passed (12 modules, 198 constructor pointers,
+explicit HAL receipt). The linked mapped image is unchanged at
+5,156,864 bytes. PE reserve/commit are 1572864/4096; actual XBE
+stack extent is 1572864. Exact linked XBE SHA-256:
+`89f3e2f8813f7ea0d5cae393bf8ce8eb55985f20bea754c56f1f2f4707208c7d`.
+
+The earlier detached source-shaped fixture measured 512 versus 384
+actual stack RW pages and 545,444 bytes of nested observed depth,
+leaving 1,027,420 bytes of lower margin with the 1.5 MiB reservation.
+This suggests an independent additional 128-page owner reduction,
+not an actual new native free-memory measurement. Entire campaign
+maximum stack use has not been proven. Native game A/B, shutdown and
+source-fidelity checks must occur before considering this candidate;
+production sizing and all previously held paths stay unchanged.
