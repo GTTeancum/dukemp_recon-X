@@ -2562,3 +2562,42 @@ exits near card x736,y1252,z−600. This suggests a longer
 front→rear→front route via actual cues, not a proven safe
 direct drop or completed journey. No near-start ladder or
 automatic connector confirmed.
+
+### E05P01_A01 combined 640 R1: actual ladder descent and recovery
+
+Exact combined 640/2 MiB profile 72 ordered input pins and
+normal baseline replay, only original supported map literal
+32303→32304. XBE
+a645cc5ec7751e078d9551638b9594e6f7196149e85b02233e4701e63467f912,
+ISO 7787ab626fe46b64a1f31590374469f1b2706931b0642d855da3bef2cb4753ea.
+Blank profile. Source ACK602/603 avatar606. f55 original
+upper platform HP100/pistol25/Nuke0, Right f58/61 narrow
+upper grate and actual vertical ladder. Left f63/67, f70
+overshot; tiny fresh Right steps f71–74 and Left/Down f77.
+Genuine Up+Left f78 moved closer, fresh Up f80 actual Duke
+centered in rung grip, Down f83 lower relative same ladder.
+Further Down f89 genuine 1 PIPEBOMB pickup and HUD pipe1,
+visible blue debris and −40 HP100→60, exact damage source
+and pickup owner not identified. Neutral f93/97 below upper
+beam on same ladder; Down f101/107 progressively lower;
+f115 actual upright dismount next to bottom rung on broad
+lower deck, HP60/pistol25/pipe1. Genuine ordinary ladder
+attachment, descent and dismount PASS, plus actual pickup.
+
+Visible overhead thin bar enters from right of ladder. Right
+f119 camera moves to sloping lower route, actor partly visible
+low right; f122 black with same HUD. Original same map reload
+ACK720/721 avatar724 HUD732, f135 genuine original upper
+start HUD100/pistol25/pipe0. Original automatic recovery
+witnessed, cause not established (authored lethal pit exists
+but no exact contact/damage evidence at this instant). No
+monkey-bar catch, hang, traversal or release verified. Next
+legitimate approach would jump from safe left lower segment
+before slope, enter actual bar projection while descending,
+observe suspended neutral and real horizontal swing. Do not
+assume safe geometry or force state.
+
+24 valid named GL0 captures, min2119p f135, 60 valid
+ordinary display rows min2119p f129. Whole f120 free2142p,
+CRT26,304,512 used24,869,416/internal1,435,096. Deliberate
+host stop f135; no forced progression or FPS claim.
