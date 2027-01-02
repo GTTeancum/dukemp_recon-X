@@ -572,3 +572,65 @@ not an actual new native free-memory measurement. Entire campaign
 maximum stack use has not been proven. Native game A/B, shutdown and
 source-fidelity checks must occur before considering this candidate;
 production sizing and all previously held paths stay unchanged.
+
+### Native 1536 KiB boot comparison (same exact 720 saved profile)
+
+Independent static review of all 43 actual entry-object COFF sections
+found only the `.text` threshold byte (offset0x238, 0x20→0x18,
+actual cmp $0x200000→$0x180000) and exact diagnostic read-only
+literal data/its two symbol relocations changed. The earlier real
+current-thread base/local/limit comparisons, branch and remaining
+41 sections are byte/relocation-identical. The independent ordered
+COFF audit read all 595 archive members and their exact original
+198 constructor targets, 3,111 dynamic API identities, 12 modules
+and 28 receipt roots including HAL; both real PEs passed. No
+constructor or original guard was removed.
+
+Only the new linked XBE was substituted in a private exact disc
+copy; all 26 other input files were byte-identical. Native test
+used the same immutable private saved-ledged HDD master and HDTV
+EEPROM as the previous combined 2 MiB candidate. The original
+normal entry genuinely ran and published a current kernel stack
+span of 1,572,864 bytes with in-range real local address. Initial
+native comparison of the two combined builds:
+
+| Actual startup owner | Combined 2 MiB | Combined 1.5 MiB |
+|---|---:|---:|
+| Initial native retained available pages | 14,189 | 14,317 |
+| Available before 720 display mode | 9,206 | 9,334 |
+| Available immediately after 720 mode | 6,284 | 6,412 |
+| Direct forced f0 kernel stack pages (all stack owners) | 515 | 387 |
+| Native image pages | 1,258 | 1,258 |
+| CRT physical footprint bytes | 3,670,016 | 3,670,016 |
+| After the same HAL first-present transfer | 7,184 | 7,312 |
+
+The actual native stack-owner delta is precisely 128 pages / 512 KiB;
+image, CRT and display-mode cost remain equal at this matched initial
+frontier. Both HAL receipts returned 900 pages and actual modes were
+1280x720, 32-bit color, pitch5120, GL0. Later f240/f360 samples retained
+128 more available pages and 128 fewer aggregate kernel stack pages;
+f120 transient total availability was 128 fewer despite the smaller
+stack and equal CRT footprint. Do not attribute all dynamic availability
+to the changed stack owner. Original menu and the saved slot were
+visible on the candidate. Live 720p saved gameplay and later shutdown
+need their own checks; full campaign stack safety, production promotion,
+50 MiB and sustained 30 FPS remain unverified.
+
+At normal saved Play the 1.5 MiB candidate reached the same source
+existing avatar, camera/HUD and sky setup, ACK745 and actual native
+f647 at the lower AC/billboard ledge, HP52/pistol107/Nuke1. At the
+closely comparable 499 completed upload frontier, A f5430 free1915
+(2 MiB) versus B f616 free1953 (1.5 MiB), image1258 in both, stack
+611→483 and CRT mapped bytes2,732,136→3,100,776. Thus the observed
+38-page net gain is consistent with the 128 stack page change and
+90-page mapped CRT difference; do not count both as gain. Later
+completed display frontier at 499 uploads A1616→B1760 free, then
+506 uploads A1614→B1758, GL0. Matched dynamic gains of 144 pages at
+those narrower points are not entirely attributable to the stack.
+Actual Left400 reached the same wall f660 and genuine F5 succeeded
+source746–751 map/sky and thumbnail rows; f696 showed PROGRESS
+SAVED. Original F9 prompt f726 was genuinely shown. The second
+F9 confirmation restored original sky from saved file (884–885),
+with connection ACK888 and actual completed f771 at the same wall
+with HP52/pistol107/Nuke1. Normal later shutdown and cold named
+file verification remain separate.
