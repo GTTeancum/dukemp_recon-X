@@ -16,6 +16,8 @@ class ReviewHold:
         self.clock = clock
         self.held_since = None
         self.last_stamp = None
+        self.verified_pause_since = None
+        self.verified_pause_seconds = 0.0
         self.used = False
         self.failed = False
 
@@ -66,6 +68,7 @@ class ReviewHold:
         try:
             self.qmp.command('stop')
             self._expect(False, 'paused')
+            self.verified_pause_since = self._stamp()
         except Exception:
             # An uncertain stop cannot be treated as either state. No input,
             # implicit continue, or retry; the owning runner must stop.
@@ -83,6 +86,7 @@ class ReviewHold:
         start = self.held_since
         try:
             self.require_paused()
+            paused_end = self._stamp()
             self.qmp.command('cont')
             self._expect(True, 'running')
             end = self._stamp()
@@ -92,7 +96,45 @@ class ReviewHold:
         except Exception:
             self.failed = True
             raise
+        self.verified_pause_seconds += paused_end - self.verified_pause_since
+        self.verified_pause_since = None
         self.held_since = None
+
+    def deadline_reason(self, started, active_limit=1800.0,
+                        wall_limit=7200.0, review_limit=5400.0):
+        """Host-only diagnostic limits; never a guest or FPS clock.
+
+        Deduct only explicitly owned, verified review time. Both wall and
+        review caps remain finite, even if the operator never resumes.
+        A failed/unknown review cannot earn extra run time.
+        """
+        if self.failed:
+            raise RuntimeError('failed review has no valid deadline')
+        values = (started, active_limit, wall_limit, review_limit)
+        if (any(type(x) not in (int, float) or not math.isfinite(x) for x in values)
+                or not 0 < active_limit <= wall_limit
+                or not 0 <= review_limit < wall_limit):
+            raise ValueError('invalid host review budget')
+        if self.held_since is not None:
+            self.require_paused()
+        now = self._stamp()
+        wall = now - started
+        excluded = self.verified_pause_seconds
+        if self.held_since is not None:
+            if self.verified_pause_since is None or self.verified_pause_since < started:
+                self.failed = True
+                raise RuntimeError('invalid owned review interval')
+            excluded += now - self.verified_pause_since
+        if wall < 0 or excluded < 0 or excluded > wall:
+            self.failed = True
+            raise RuntimeError('invalid elapsed host review budget')
+        if wall >= wall_limit:
+            return 'hard-wall'
+        if excluded >= review_limit and self.used:
+            return 'review-budget'
+        if wall - excluded >= active_limit:
+            return 'active-budget'
+        return None
 
     def terminal(self):
         """Mark a stopped/abandoned hold; never resume just to shut down."""
@@ -100,5 +142,6 @@ class ReviewHold:
             start = self.held_since
             self.failed = True
             self.held_since = None
+            self.verified_pause_since = None
             self._record({'kind':'review_abandoned','start_host_monotonic':start,
                           'end_host_monotonic':self._stamp(),'timing_eligible':False})

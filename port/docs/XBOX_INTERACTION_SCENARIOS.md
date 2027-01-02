@@ -690,6 +690,22 @@ host-state unit tests pass; independent synthetic design checks also
 covered stop/continue rejection and cleanup. Actual held native frame
 and resumed control must still be verified before counting a result.
 
+The isolated review driver originally used a 1,800-second wall deadline.
+E02P03_A01_R01 reached the actual blocked-door approach but expired
+during explicit operator review before the following input could run.
+The shared host deadline now retains a 1,800-second active-time cap,
+a 5,400-second cumulative verified-review cap and a 7,200-second
+hard wall cap. Only time after confirmed QMP pause and before explicit
+checked continue is deducted; QMP transition latency and unowned
+pauses cannot extend it. Unknown/failed state and nonmonotonic clocks
+fail closed. The owning driver checks at its outer loop and before
+each input command, then records a host deadline and terminates
+without implicit resume. Individual existing bounded QMP operations
+remain bounded separately. Eighteen synthetic host tests pass, including
+repeated holds, exact boundaries, latency deduction, unknown state,
+bad clock and terminal abandonment. This budget is not a performance
+clock or ordered campaign evidence and does not modify the game.
+
 The first actual isolated review run independently observed QMP-held
 f47, then an explicit verified resume after 41.295 host seconds
 excluded, real Alt down/up through completed frames, and held f51

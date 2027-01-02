@@ -103,4 +103,59 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):self.h.resume()
         self.assertEqual(self.q.calls,[])
 
+    def test_active_limit_without_pause(self):
+        self.assertIsNone(self.h.deadline_reason(100))
+        self.t=1899.9
+        self.assertIsNone(self.h.deadline_reason(100))
+        self.t=1900
+        self.assertEqual(self.h.deadline_reason(100),'active-budget')
+    def test_review_only_deduction_across_two_holds(self):
+        self.t=110;self.h.begin(set())
+        self.t=1900;self.assertIsNone(self.h.deadline_reason(100))
+        self.h.resume()
+        self.t=1910;self.h.begin(set())
+        self.t=2000;self.h.resume()
+        self.assertEqual(self.h.verified_pause_seconds,1880)
+        self.t=3779.9;self.assertIsNone(self.h.deadline_reason(100))
+        self.t=3780;self.assertEqual(self.h.deadline_reason(100),'active-budget')
+    def test_review_and_wall_caps_even_while_paused(self):
+        self.t=200;self.h.begin(set())
+        self.t=5599.9;self.assertIsNone(self.h.deadline_reason(100))
+        self.t=5600;self.assertEqual(self.h.deadline_reason(100),'review-budget')
+        self.t=7300;self.assertEqual(self.h.deadline_reason(100),'hard-wall')
+        self.assertNotIn('cont',self.q.calls)
+    def test_only_confirmed_stop_to_pre_continue_is_excluded(self):
+        q=self.q
+        original=q.command
+        def delayed(name):
+            result=original(name)
+            if name=='stop':self.t+=2
+            if name=='cont':self.t+=3
+            return result
+        q.command=delayed
+        self.t=110;self.h.begin(set())
+        self.t=122;self.h.resume()
+        self.assertEqual(self.h.verified_pause_seconds,10)
+        self.assertEqual(self.events[-1]['excluded_host_seconds'],15)
+        self.t=1910
+        self.assertEqual(self.h.deadline_reason(100),'active-budget')
+    def test_unknown_paused_state_cannot_extend_deadline(self):
+        self.h.begin(set());self.q.status='running'
+        self.t=1901
+        with self.assertRaises(RuntimeError):self.h.deadline_reason(100)
+        self.assertTrue(self.h.failed)
+        with self.assertRaises(RuntimeError):self.h.deadline_reason(100)
+    def test_bad_deadline_clock_and_limits(self):
+        with self.assertRaises(ValueError):self.h.deadline_reason(100,1800,float('inf'))
+        with self.assertRaises(ValueError):self.h.deadline_reason(100,7201)
+        with self.assertRaises(ValueError):self.h.deadline_reason(100,1800,7200,7200)
+        self.h.deadline_reason(100)
+        self.t=99
+        with self.assertRaises(RuntimeError):self.h.deadline_reason(100)
+        self.assertTrue(self.h.failed)
+    def test_pause_abandonment_cannot_extend_deadline(self):
+        self.h.begin(set());self.t=105;self.h.terminal()
+        with self.assertRaises(RuntimeError):self.h.deadline_reason(100)
+        self.assertNotIn('cont',self.q.calls)
+
 if __name__=='__main__':unittest.main()
