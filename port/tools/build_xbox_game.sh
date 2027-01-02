@@ -483,14 +483,16 @@ case "${DUKEMP_XBOX_GL1_WC_COPY:-0}" in
     *) echo 'invalid packed WC stage copy opt-in' >&2; exit 2 ;;
 esac
 mip_sig=""
+mip_verify_profile=()
+if [[ -n "$d16_flag" ]]; then mip_verify_profile=(--d16); fi
 if [[ "$mip_mode" == 1 ]]; then
     [[ "$dual_color" == 1 && "$wrap_color" == 1 && -n "$index_range_owner" ]] || { echo 'compact mip owner requires qualified selected recipients' >&2; exit 2; }
     make -C "$O" -j4 "$PBGL_DIR//libpbgl.lib"
-    mip_sig=$(python3 -I "$R/tools/verify_xbox_pbgl_compact_consumers.py" "$LLVM_BIN" "$PBGL_DIR" "$R" "$O")
+    mip_sig=$(python3 -I "$R/tools/verify_xbox_pbgl_compact_consumers.py" "$LLVM_BIN" "$PBGL_DIR" "$R" "$O" "${mip_verify_profile[@]}")
 fi
 make -C "$O" -j4
 if [[ "$mip_mode" == 1 ]]; then
-    python3 -I "$R/tools/verify_xbox_pbgl_compact_consumers.py" "$LLVM_BIN" "$PBGL_DIR" "$R" "$O" "$mip_sig"
+    python3 -I "$R/tools/verify_xbox_pbgl_compact_consumers.py" "$LLVM_BIN" "$PBGL_DIR" "$R" "$O" "$mip_sig" "${mip_verify_profile[@]}"
 fi
 if [[ "${DUKEMP_XBOX_GL1_WC_COPY:-0}" == 1 ]]; then
     python3 -I - "$LLVM_BIN/llvm-nm" "$O/src/xbox_pbgl_compat.obj" "$O/main.map" <<'PYWC'

@@ -722,3 +722,51 @@ My Game card f407; ordinary Down/Down and Return reached original
 Episode menu616–619, visible Play f733. Genuine Return started the
 original A01 saved-file load at source629–630. Matching restored
 player state and ordinary gameplay are separate pending checks.
+
+The fresh independent stock 480p native guest restored the original
+A01 save via connection ACK745. Actual frame812 matched the saved
+graffiti rooftop and HP52/pistol107/Nuke1. Paired genuine Right input
+moved down to the lower billboard ledge (f838), and several ordinary
+run/kick attempts did not pass the air-conditioner in this trial.
+Original F9 dialog f1026, confirmation source757–758, and reconnect
+ACK887 restored the same rooftop and HUD at f1054. Actual Escape
+thumbnail source889–891 followed by original Quit896, original A01
+and sky writes901–902, module shutdown903–907, terminal display status5
+1188/1188 with 4,230 physical pages free, and a new ordinary stage7
+entry. The controlled guest stopped normally with exit0. Earlier
+private GraffitiRoof master remains byte-identical. This is regained
+cold playback, original controls and cleanup; not a new route pass or
+proof of 720p gameplay.
+
+### Explicit compact-mip verifier composition for D16
+
+The failed combined build exposed a verifier ownership mismatch:
+its old replay always compiled generated non-D16 `pbgl.c` while the
+actual D16 link selected generated `pbgl_d16.c`, `state.c`, `info.c`
+and `misc.c` owners. The verifier was extended with an explicit
+`--d16` profile tied to the actual build flag, not an automatic
+fallback. It retains the original complete archive comparisons and
+compact-header/actual-object identity checks. It additionally requires
+exact generated-source hashes for all four D16 units, replays each
+with the exact D16 compile flags with and without the compact header,
+binds the actual replacements into the pre/post-link signature, and
+checks that the three displaced original archive owners cannot be
+linked. The non-D16 path and its checks remain unchanged.
+
+Independent replay of the four actual failed-build objects showed
+byte-identical timestamp-normalized i386 COFF using the full versus
+compact headers, exactly matching the actual objects. The earlier
+stock 480p actual link requalified the unchanged 13 archive/two
+replacement owner profile. The default verifier still rejects the
+D16 objects; explicit D16 rejects the legacy outputs, and a copied
+D16 generated state source with one extra byte is rejected by its
+source identity guard. The fresh full D16 executable then passed
+preflight and post-link with exactly 10 selected archive plus five
+replacement C owners, no private C++ header dependencies; the
+existing independent D16 checks proved 49 PBKit, 10 core PBGL, 32
+state, five info and four misc exclusive exports, with real depth
+query imports. All other original owner checks passed as well.
+Fresh XBE SHA256 `e1785ce06f3c844f065a10a2c7fde65496cf7f1e009a4e480c8d4b1047e48487`.
+No runtime allocation, rendering, source-game or fixed-pool change
+was made by this verifier correction. Actual native 720p gameplay and
+30 FPS qualification remain separate and pending.
