@@ -689,3 +689,22 @@ No new guest memory or state observer is introduced. Eight synthetic
 host-state unit tests pass; independent synthetic design checks also
 covered stop/continue rejection and cleanup. Actual held native frame
 and resumed control must still be verified before counting a result.
+
+The first actual isolated review run independently observed QMP-held
+f47, then an explicit verified resume after 41.295 host seconds
+excluded, real Alt down/up through completed frames, and held f51
+with actual pistol ammo25→24 and HP100. A second verified resume
+excluded 29.102 seconds; real Alt produced held f55 with ammo23 and
+HP100. A third real Alt sequence produced f61 ammo22 and HP100;
+no guard defeat inferred from these three shots. This is the actual
+host review lifecycle, not uninterrupted gameplay performance.
+
+Independent source review identified audit-failure edge cases in the
+initial helper. The hardened helper now latches unknown initial QMP
+status, invalid/nonmonotonic host clock and audit write failure;
+resume clears the hold only after a valid record. Terminal abandonment
+latches and clears even if recording fails, with the owning runner's
+actual process cleanup independently guaranteed. Eleven synthetic
+host-state tests pass including all new edge cases. The existing
+successful native run predates this hardening; no failure-path native
+experiment is needed or claimed.

@@ -5,6 +5,7 @@ any key held. Never changes source game state, emulation speed, or guest
 memory. A successful hold forbids input until explicit verified resume.
 Every used interval disqualifies the run for unpaused performance claims.
 """
+import math
 import time
 
 
@@ -14,13 +15,31 @@ class ReviewHold:
         self.emit = emit
         self.clock = clock
         self.held_since = None
+        self.last_stamp = None
         self.used = False
         self.failed = False
 
     def _expect(self, running, status):
         value = self.qmp.command('query-status')
-        if value.get('running') is not running or value.get('status') != status:
+        if not isinstance(value, dict) or value.get('running') is not running or value.get('status') != status:
             raise RuntimeError('unexpected QMP review state')
+
+    def _stamp(self):
+        try:
+            value = self.clock()
+            if type(value) not in (int,float) or not math.isfinite(value) or (self.last_stamp is not None and value < self.last_stamp):
+                raise RuntimeError('invalid or nonmonotonic review clock')
+            self.last_stamp = value
+            return value
+        except Exception:
+            self.failed = True
+            raise
+
+    def _record(self, event):
+        try:self.emit(event)
+        except Exception:
+            self.failed = True
+            raise
 
     def require_running(self):
         if self.failed or self.held_since is not None:
@@ -41,9 +60,9 @@ class ReviewHold:
     def begin(self, keys_held):
         if keys_held or self.held_since is not None or self.failed:
             raise RuntimeError('review hold requires an unheld and known running guest')
-        self._expect(True, 'running')
+        self.require_running()
+        start = self._stamp()
         self.used = True
-        start = self.clock()
         try:
             self.qmp.command('stop')
             self._expect(False, 'paused')
@@ -51,38 +70,35 @@ class ReviewHold:
             # An uncertain stop cannot be treated as either state. No input,
             # implicit continue, or retry; the owning runner must stop.
             self.failed = True
-            self.emit({'kind':'review_uncertain','start_host_monotonic':start,
-                       'end_host_monotonic':self.clock(),'timing_eligible':False})
+            self._record({'kind':'review_uncertain','start_host_monotonic':start,
+                          'end_host_monotonic':self._stamp(),'timing_eligible':False})
             raise
         self.held_since = start
-        self.emit({'kind':'review_hold','start_host_monotonic':self.held_since,
-                   'timing_eligible':False})
+        self._record({'kind':'review_hold','start_host_monotonic':start,
+                      'timing_eligible':False})
 
     def resume(self):
         if self.failed or self.held_since is None:
             raise RuntimeError('no verified operator review hold')
         start = self.held_since
         try:
-            self._expect(False, 'paused')
+            self.require_paused()
             self.qmp.command('cont')
             self._expect(True, 'running')
+            end = self._stamp()
+            self._record({'kind':'review_resume','start_host_monotonic':start,
+                          'end_host_monotonic':end,'excluded_host_seconds':end-start,
+                          'timing_eligible':False})
         except Exception:
             self.failed = True
             raise
-        end = self.clock()
-        if end < start:
-            self.failed = True
-            raise RuntimeError('review clock regressed')
         self.held_since = None
-        self.emit({'kind':'review_resume','start_host_monotonic':start,
-                   'end_host_monotonic':end,'excluded_host_seconds':end-start,
-                   'timing_eligible':False})
 
     def terminal(self):
         """Mark a stopped/abandoned hold; never resume just to shut down."""
         if self.held_since is not None:
-            start, end = self.held_since, self.clock()
-            self.emit({'kind':'review_abandoned','start_host_monotonic':start,
-                       'end_host_monotonic':end,'timing_eligible':False})
+            start = self.held_since
             self.failed = True
             self.held_since = None
+            self._record({'kind':'review_abandoned','start_host_monotonic':start,
+                          'end_host_monotonic':self._stamp(),'timing_eligible':False})

@@ -64,6 +64,41 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):self.h.require_paused()
         with self.assertRaises(RuntimeError):self.h.require_running()
         self.assertTrue(self.h.failed)
+    def test_bad_initial_state_latches(self):
+        self.q.status='paused'
+        with self.assertRaises(RuntimeError):self.h.begin(set())
+        self.q.status='running'
+        with self.assertRaises(RuntimeError):self.h.require_running()
+        with self.assertRaises(RuntimeError):self.h.begin(set())
+        self.assertNotIn('stop',self.q.calls)
+    def test_emit_failure_at_each_boundary(self):
+        for boundary in ('review_hold','review_resume','review_abandoned'):
+            with self.subTest(boundary=boundary):
+                q=FakeQMP()
+                def emit(event):
+                    if event['kind']==boundary:raise OSError('synthetic audit failure')
+                h=ReviewHold(q,emit,lambda:self.t)
+                if boundary=='review_hold':
+                    with self.assertRaises(OSError):h.begin(set())
+                else:
+                    h.begin(set())
+                    if boundary=='review_resume':
+                        with self.assertRaises(OSError):h.resume()
+                    else:
+                        with self.assertRaises(OSError):h.terminal()
+                        h.terminal() # latch persists and no second emission
+                self.assertTrue(h.failed)
+                with self.assertRaises(RuntimeError):h.require_running()
+                if boundary!='review_resume':self.assertNotIn('cont',q.calls)
+    def test_invalid_clock_before_stop_and_after_cont(self):
+        self.t=float('nan')
+        with self.assertRaises(RuntimeError):self.h.begin(set())
+        self.assertNotIn('stop',self.q.calls);self.assertTrue(self.h.failed)
+        self.t=100; q=FakeQMP(); h=ReviewHold(q,self.events.append,lambda:self.t)
+        h.begin(set());self.t=99
+        with self.assertRaises(RuntimeError):h.resume()
+        self.assertTrue(h.failed)
+        with self.assertRaises(RuntimeError):h.require_running()
     def test_no_implicit_resume(self):
         with self.assertRaises(RuntimeError):self.h.resume()
         self.assertEqual(self.q.calls,[])
