@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 09:32 ET)
+## Representative interaction matrix (updated Jan 2, 09:37 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -23,7 +23,7 @@ user-facing visual proofs are needed.
 | ID | Behavior | Representative scenario | Native pass criteria | Status |
 |---|---|---|---|---|
 | MOV-01 | Walk, turn, jump, gap, climb, mantle | e01p01_a01 | Distinct original control and physical traversal, settled pose | Observed, including actual later two roof mantles |
-| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry and E05 switch-driven vertical lift down/up/return observed; ladders/other variants pending |
+| MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry, E05 vertical lift roundtrip and E03 perpendicular ladder grip/up/down/dismount observed; other variants pending |
 | COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol and kick combat, ordinary enemy defeats/drops, barrel destruction observed; other variants pending |
 | PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb pickups observed; actual keys and other variants pending |
 | SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS; repeated 720p failure and 640p audio/teardown issues remain |
@@ -1796,3 +1796,36 @@ still unverified; stationary camera is not collision proof.
 No blind firing at metal stack. Deliberate host stop
 f60, all15 completed GL0, min2174 pages. HP100/25/Nuke0
 and no keys throughout. No key acceptance or game fault.
+
+### E03P01_A03_R01 gap jump, ammunition and perpendicular ladder PASS
+
+Fresh original stock480 direct-map scenario:
+XBE 8d3cfc6afb56ecc7b006fe1ab6a4d11432479886e23b4dba5b988b2b93ca813c,
+ISO aa89846c3524038411394fbe20d4bb2b80aba3fd167c683c3d345fec5ff977fc.
+f24 original lower brick corridor beside green return
+door, HP100/pistol25/Nuke0; Femech overhead. Genuine
+Left f26/29 reaches near ladder shaft rim, then Ctrl+Left
+f31 actual airborne crossing to opposite ledge.
+f33 real 50 AMMO popup pistol25→75, HP100 unchanged.
+f34/36/38 upright behind arch post with +100 health ahead;
+sustained Left f42 running but no confirmed clearance,
+Space+Left f44/47 low slide-like pose no passage.
+No health collection or key proof.
+f53 genuine movement across ledge to top shaft;
+held Up f55 falling/aim pose, subsequent Up f58 actual
+hands and feet aligned to perpendicular ladder. Up
+f62 higher rung, Down f65/67 controlled lower rung
+followed by stable neutral grip, Up f75 upward return
+near top. Exact original ladder12 type0 perpendicular,
+top_type0 Stop; source state5 alignment→state6 held
+Up/Down original movement, no forced state. Genuine
+Ctrl+Left f79 leaves ladder to left upper landing,
+f82 upright grounded at same shelf HP100/pistol75.
+Independent review confirms actual gap jump, ammo
+pickup, grip, climb, short descend/ascend and dismount.
+Not a complete ladder variant suite. Lower authored
+moving hazard at y−448 and area hazard y−528 not
+entered; yellow key is farther along opposite upper
+corridor. No lower passage, key or return credit.
+Deliberate host stop f82; all22 completed native captures
+GL0, minimum1458 free pages.
