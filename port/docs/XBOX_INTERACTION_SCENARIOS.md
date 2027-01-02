@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 10:56 ET)
+## Representative interaction matrix (updated Jan 2, 11:11 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -26,10 +26,10 @@ user-facing visual proofs are needed.
 | MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry, E05 vertical lift roundtrip and E03 perpendicular ladder grip/up/down/dismount observed; other variants pending |
 | COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol/kick combat, ordinary enemy defeats/drops, barrel destruction, Anti-Glopp Ray emission/ammo and empty fallback and assault rifle real discharge observed; weapon target hits/other variants pending |
 | PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb/Anti-Glopp Ray, assault rifle, temporary shield forcefield, Berserk/Double Damage and secret pickups observed; actual keys and other variants pending |
-| SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS; repeated 720p failure and 640p audio/teardown issues remain |
+| SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS and E07 same-map manual/automatic recovery; repeated 720p failure and 640p audio/teardown issues remain |
 | UI-01 | Menu, pause, Play/Replay, availability, quit | normal boot/menu | Original source/UI actions and authentic unlocked part state | Partial: normal Play/pause/quit and graphics mode changes observed; repeat-restore teardown and Replay pending |
 | SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Partial: E02 green-arrow switch/forcefield deactivation, room arrival, and E05 blue deck switch/vertical carry observed; specific A01/A02 route pending |
-| KEY-01 | Key pickup and lock denial/unlock | A02_r01 then A02 | Actual yellow key contact, visible inventory/object removal, ordinary room return; denied before prerequisites if naturally reachable, then genuine unlock/passability | Pending |
+| KEY-01 | Key pickup and lock denial/unlock | A02_r01 then A02 | Actual yellow key contact, visible inventory/object removal, ordinary room return; denied before prerequisites if naturally reachable, then genuine unlock/passability | Pending: E07 blue key visibly identified but upper route/contact not achieved |
 | RES-01 | Captive rescue/defuse | e04p02_a02; e01p01_a02 | Ordinary Up at eligible grounded captive, opened container, bomb credit +1 and health +20 unless capped, no duplicate rescue | E04 isolated original rescue, repeated interaction and same-session restored objective observed PASS; other rescues pending |
 | DOOR-01 | Hinged/sliding/powered door, use/touch, lock | E02 paired doors/elevator; other authored examples | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Partial: E02 upper pair actual passage/elevator descent and return and A03→A02→A03 ordinary doorway traversal and E03 destructible gate passage and E01 rifle secret breakable-wall passage; lower pair, key locks and other variants pending |
 | DROP-01 | Key-of enemy | e01p02_a02 | Defeat real enemy, original key drop, pickup, original lock/rescue and result | Pending |
@@ -2014,3 +2014,47 @@ eligible0, encoded4,401,478B and rings196,608; earlier decoded
 1,559,910B. The 5,112,742-byte logical decoded growth is referenced
 and not proof of physical cause or safe retirement. These samples
 and aggregates overlap the CRT and differ in time; do not sum them.
+
+
+### E07P02_A01 R1: blue key seen; native recovery PASS
+
+Original-supported stock480 fresh-map diagnostic XBE
+f41234030daea556c6cb5192cd46d33ccd8a8973b5804fc6ddd6787df4385be1,
+ISO ab85dfc3ff74f866f129c780ac5b82f1dfdde4cd086195f9ad226400c9303662.
+Source map486/allocated576/ACK605–606/avatar608/camera611/HUD616–617.
+f340 original steel walkway HP100/pistol25/Nuke0; f343–355 actual
+Left toward left red feature, Up f349 aim only. Ctrl f363 visibly
+airborne, f368 grounded. Ctrl+Left then fresh Up f376/f384
+elevated wall-side pose, consistent with ladder contact but no
+independently visible rung or ascent. f396–409 opaque foreground
+tower occludes actor. Ordinary RCtrl+Right f414/416 genuine camera
+look, neutral f421 returns, X zoom f426/429 remains occluded.
+Ctrl+Right f433–436 and Right f445–453 do not prove dismount.
+No key, track transfer or keyhole response. Original two-step F9
+f458 confirmation, f464 PROGRESS RESTORED fade, f470 same original
+walkway and HUD, followed by actual Right f477. Actual elevated
+blue key visibly spinning on upper rear alcove, independently
+confirmed f483–501, no inventory icon/pickup. Original source
+only auto_track1 near left ladder leads to rear track4; foreground
+jump f492/495 did not reach key. Actual hostile effect f495,
+red -20 f501 HP80 and f509 HP60; Left retreat and Ctrl+Left/Up
+f519 elevated wall-side pose, no confirmed ascent. f534 actual
+HP0 and black fade; original same-map ACK869–870/avatar872/
+camera875/HUD880/stats restored886. f552 actual old walkway and
+HP100/pistol25/Nuke0/keys blank restored, genuine Right f557
+post-death traversal. Separate manual and natural recovery scoped
+PASS; no key/lock/parent route success or fault attribution.
+
+37/37 actual completed native display captures GL0; f340 1946
+free pages, f470 1317p, f495 1197p, f509 1194p, f552 min970p
+(60.21 MiB occupied) and f557 1108p. Whole f535 named valid905p
+(60.46 MiB occupied), CRT29,773,824 = used25,754,216 +
+internal4,019,608, mapped2,576,520 and top51,712. Pre-recovery f258
+CRT26,890,240 used25,862,936/internal1,027,304; retained footprint
+increased while use decreased, different lifecycle/samples, not
+a demonstrated leak. Cache f551 25 slabs/6400 slots/3775 used
+vs f320 16 slabs/4096 slots/3793 used, retained high-water
+capacity; 149 live textures aggregate GPU2,039,808B vs earlier
+1,458,176B, four strict cold12,288GPU bytes, current actual
+releasable0. No safe new owner retirement established. Deliberate
+host stop f557. No campaign or timing credit.
