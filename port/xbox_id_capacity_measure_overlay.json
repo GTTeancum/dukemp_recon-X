@@ -1,0 +1,34 @@
+{
+  "changes": [
+    {
+      "why": "Optional numeric original ID array owner capacity, no identity, content or allocation policy change.",
+      "edits": [
+        [
+          "src/p3shared/id_sys.cpp",
+          "#include <stddef.h>\n",
+          "#include <stddef.h>\n#if defined(DUKEMP_XBOX_ID_CAPACITY_MEASURE) && DUKEMP_XBOX_ID_CAPACITY_MEASURE\n#include \"xbox_id_capacity_measure.inc\"\n#endif\n"
+        ],
+        [
+          "src/p3shared/id_sys.cpp",
+          "\tfifo = false;\n}",
+          "\tfifo = false;\n#if defined(DUKEMP_XBOX_ID_CAPACITY_MEASURE) && DUKEMP_XBOX_ID_CAPACITY_MEASURE\n    idcap_note(1,0,false,0,0,false,0,sizeof(node_t));\n#endif\n}"
+        ],
+        [
+          "src/p3shared/id_sys.cpp",
+          "id_sys_t::~id_sys_t()\n{\n\tmem_sys_free(nodes);\n}",
+          "id_sys_t::~id_sys_t()\n{\n#if defined(DUKEMP_XBOX_ID_CAPACITY_MEASURE) && DUKEMP_XBOX_ID_CAPACITY_MEASURE\n    const int idcap_old_count=count;\n    const bool idcap_old_live=nodes!=NULL;\n    const size_t idcap_old_size=idcap_old_live?port_block_size(nodes):0;\n#endif\n\tmem_sys_free(nodes);\n#if defined(DUKEMP_XBOX_ID_CAPACITY_MEASURE) && DUKEMP_XBOX_ID_CAPACITY_MEASURE\n    idcap_note(3,idcap_old_count,idcap_old_live,idcap_old_size,0,false,0,sizeof(node_t));\n#endif\n}"
+        ],
+        [
+          "src/p3shared/id_sys.cpp",
+          "void id_sys_t::grow(int n)\n{\n",
+          "void id_sys_t::grow(int n)\n{\n#if defined(DUKEMP_XBOX_ID_CAPACITY_MEASURE) && DUKEMP_XBOX_ID_CAPACITY_MEASURE\n    const int idcap_old_count=count;\n    const bool idcap_old_live=nodes!=NULL;\n    const size_t idcap_old_size=idcap_old_live?port_block_size(nodes):0;\n#endif\n"
+        ],
+        [
+          "src/p3shared/id_sys.cpp",
+          "\tcount = n;\n}",
+          "\tcount = n;\n#if defined(DUKEMP_XBOX_ID_CAPACITY_MEASURE) && DUKEMP_XBOX_ID_CAPACITY_MEASURE\n    idcap_note(2,idcap_old_count,idcap_old_live,idcap_old_size,count,nodes!=NULL,\n               nodes?port_block_size(nodes):0,sizeof(node_t));\n#endif\n}"
+        ]
+      ]
+    }
+  ]
+}

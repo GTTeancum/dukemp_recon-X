@@ -526,3 +526,52 @@ builds. No actual control, rescue, key drop, lock, or completion is
 claimed by linking them. The ordinary campaign executable and saved
 master are untouched. Do not credit direct map arrival as ordered
 campaign progression.
+
+### Actual E02P03_A01 ordinary-entry diagnostic, January 2 01:38 ET
+
+Same verified recovered3 link as above, on a disposable copy of the
+earlier genuine generated R62 HDD (contains an A01 profile; not a blank
+disk; no saved-state modifications or campaign credit). Actual source
+611 explicitly requests the original map, 718/719 connection and spawn
+ACK, 722 original avatar/camera creation, 733 HUD. Actual submitted
+frame172 HP100/pistol25/Nuke0 at the original club entrance. Genuine
+Right/Alt moved the player, pistol25→24, then real enemy damage
+HP100→60 and original automatic respawn (831). Later real Right/Ctrl
+traversal into the dark club floor and pillars (f261 HP20); additional
+fresh jump/kick and movement attempts encountered ordinary death and
+respawn source916/996/1097/1182. On a later fresh spawn, genuine crouch
+and repeated distinct Alt edges gave actual muzzle fire and ammo21
+(f350), HP100. Actual transfer-arrow landmark on elevated ramp f423
+HP40 was reached, but no positive transfer, ammo pickup, rescue, key
+or lock was established before another original recovery. Do not
+treat a visible arrow or loaded script as completion.
+
+Original source route review: early background track transfer (fresh
+Up at grounded actual arrow overlap) offers original +50 bullets;
+held Alt is semiautomatic and consumes only one shot until release.
+The actual captive is on a farther branch, near DJ-side Nuke landmark;
+the Nuke is not bomb credit. The manual area transition and red-key
+room require genuine arrival and separate rescue/key/lock tests.
+Do not keep repeating blind traversal when the original encounter
+kills the player. Distinct nearer native scenarios identified by
+source review: door-pair auto-open on E02P01_A03 (automatic-once
+`area_switch_doors` with both real hinge pins and enemy spawner);
+E02P02_A03_R01 lower-lane step-in7→original 2-second timer→Gatoroid
+spawner carrying two Nukes and blue-key drop; E04P02_A02 mid-to-upper
+transfer then return toward captive beside authored ammo/health.
+These authored route findings do not establish native pass.
+
+Actual initial-epoch completed-display minimum 1279 available pages
+(~4.996 MiB), zero sampled GL errors. Normal Escape source1192–1197
+completed the original 64-row thumbnail, real Quit1200, original map
+save1204, source last1211 followed by actual display close status5,
+711/711 completed/free3128/GL0 and expected new stage7. Full trailing
+source shutdown ring was not captured; host explicitly stopped exit0.
+The ordinary campaign master remains intact.
+
+E02P01_A03 recovered3 direct diagnostic separately linked from the same
+exact normal baseline, same original entry/198 constructors/88 imports
+and only one added map-literal owner; XBE
+`e98cee77d19e6825ca53f229bb8e0d4e6e088a0e09477bc0880cf14cbc0fdf6d`,
+ISO `75def7d16e37e824217188be48a25f33c5ee845ee4a8ca55fe0ae8b04cace77d`.
+Link alone is not a hinge-door result.

@@ -202,3 +202,57 @@ was interrupted by a host key-name validation error (QEMU accepts
 `spc`, not `space`); the runner released the real Right key and shut
 down the host process. This was not a guest crash or actual clean Quit;
 no source game shutdown claim for this run.
+
+## Independent ID-array owner attribution, source qualification
+
+All four actual ordinary 720p save/reload trials in this document had
+exactly 23 ordinary wrapper blocks / 649,060 usable B in the 16,385–
+65,536 B size class before F9 and 33 / 874,460 afterwards (+10 /
+225,400 B, 92 in/82 out). These are repeated actual source-wrapper
+events, not yet specific owner attribution.
+
+Optional default-OFF `DUKEMP_XBOX_ID_CAPACITY_MEASURE` observes only the
+original shared `id_sys_t` capacity at completed constructor, completed
+successful grow and destructor. Original private node width20, grows
+in 256-node/5,120B requested increments; original `get` and `reserve`
+are sole grow callers. Entity-process UID allocator and net-process
+port allocator retain normal identity, lookup, FIFO/LIFO, reuse and
+release rules. Only live array *base* before ordinary realloc/free and
+after successful original grow is passed to existing `port_block_size`
+(same public usable-size query as original ordinary heap owner).
+No ID values, node contents, pointers in the receipt, pointer walk,
+new ownership or allocation/release rule. Reissued old/new byte totals
+are logical allocation events, not physical memory recovered.
+A numeric congruence between 225,400 and a multiple of5,120 plus
+allocator rounding is not proof those ten blocks are ID tables; only
+the actual measured scope can falsify it.
+
+Typed 200-byte receipt, DUKE/IDCP/XGL1/RCPT, v1, even sequence2×events,
+valid status1/invalid0 and stable owner thread. Six usable classes
+<=16KiB, <=64KiB, <=256KiB, <=1MiB, <=4MiB, remainder. Live arrays,
+requested/usable sums match six bins and 64-bit added less retired
+counters; invalid ownership, extent or overflow latches observation.
+Scope is inside ordinary CRT wrapper. Do not add its bytes again
+as independent physical memory.
+
+Actual helper and root host numeric positive/negative fixture
+`port/tests/xbox_id_capacity_measure/smoke.cpp` O0/O2/Os UBSan PASS50
+each root; test data synthetic, not real guest allocator distribution.
+Exact current original generated owner d4e5a4bf...; guarded merged
+source 3745B SHA00d98398cb1fdad651d36c7945ccf66d7f415e8facf3d3c15b5f4983b45c3745.
+Root reproduced pinned i386 target absent/explicit0 raw1628 normalized
+f54058da874612e8f6e7cbb9fb1cb16b35c6b3723c54d79c9226e0b703db6010,
+exact original; ON5709 normalized
+702be880b65d80b98a865496277938daf46f8f289b332d07f94cd5d3e4e24ffc.
+Original namespace isolation absent/0 1629 normalized
+a30277bd29007a07df6a6e19104ab3e8c79ed26627d018f7d8580c15433211b2,
+ON5718 normalized
+5a266afd7a25dfbcbf32a902f1bf8f2e29eb4dde8e2a44153b4dcaeb0646f4ab.
+Only one original p3shared member043 is intended for a future
+diagnostic link; no existing archive was changed. No native
+measurement or savings yet. No source memory policy change.
+Canonical fresh full-core CMake configurations OFF and ON each generated
+599 compile commands; after normalizing only build directory, exactly
+one ID-system command adds this macro. Generated OFF/ON source hashes
+match the exact independently compiled pair above. No current default
+flags changed.
