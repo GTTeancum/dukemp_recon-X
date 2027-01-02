@@ -14,7 +14,8 @@ PC.update(dict(zip('abcdefghijklmnopqrstuvwxyz',(0x1e,0x30,0x2e,0x20,0x12,0x21,0
 # Original USB HID translator's set-1 modifiers and function keys.
 # QMP spellings, not the game's trigger aliases; each is a single key.
 PC.update({'ctrl':0x1d,'alt':0x38,'ctrl_r':0x9d,'f1':0x3b,
-           'f5':0x3f,'f9':0x43,'f10':0x44,'backspace':0x0e})
+           'f5':0x3f,'f9':0x43,'f10':0x44,'backspace':0x0e,
+           'kp_1':0x4f,'kp_0':0x52})
 KINDS={'source_log','keyboard','display','pool','qmp_key','frame','reset','stop','audio','entry','source_startup'}
 
 class CaptureLog:

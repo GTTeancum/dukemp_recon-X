@@ -177,3 +177,9 @@ private capture, disk and file contents remain outside the repository.
 The latest valid pool snapshot remains in the intro; normal play and
 normal storage/shutdown are positive functional evidence, but formal
 campaign acceptance remains held at 0/80.
+
+The two visible original numeric-pad weapon-selection defaults are also
+covered by the shared host map (`kp_1`/`kp_0`, set-1 0x4F/0x52). The same
+positive and wrong-key fixture cases pass; the preflight total is now
+729 checks. This is host-only, not observed weapon selection in a live
+run.

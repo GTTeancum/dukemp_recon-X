@@ -58,7 +58,8 @@ class CollectorFixtureTest(unittest.TestCase):
     def test_original_modifier_and_function_key_receipts(self):
         # Isolated segments avoid reusing a previous key's cumulative counters.
         expected={'ctrl':0x1d,'alt':0x38,'ctrl_r':0x9d,'f1':0x3b,
-                  'f5':0x3f,'f9':0x43,'f10':0x44,'backspace':0x0e}
+                  'f5':0x3f,'f9':0x43,'f10':0x44,'backspace':0x0e,
+                  'kp_1':0x4f,'kp_0':0x52}
         for qcode,pc in expected.items():
             with self.subTest(qcode=qcode):
                 self.assertEqual(PC[qcode],pc)
