@@ -207,3 +207,19 @@ run timing/layout are different: this is a measured successful run, not
 a resolution or proof of the reason for earlier holds. Continue a repeat
 through actual loaded-world shutdown at comparable pressure without
 forcing allocation or source state.
+
+Same observer guest reopened, loaded the just-saved wall/ledge through
+original menus, and reached ACK745 (frame931) with same HP52/pistol107/Nuke1.
+Real Right movement, F5 (source746–751 from typed log ring), two real F9
+confirmation inputs, restored ACK888 and visible frame1006 at the saved
+ledge, HP/ammo/Nuke matched. Actual Escape thumbnail source889–894,
+Quit897 and two world saves901–902. Display close status5 f1103 GL2,
+HAL adopted 7,372,800 B and borrow0/close1, free2623.
+Actual expected fresh stage1/stage7 entry followed ~4.3 host seconds
+after display close; new 720p first present again +900 pages. Final
+library boundary receipt and source908–911 were not sampled before this
+restart, so do not claim that exact full shutdown marker a second time.
+This differs from the prior held runs (no new entry over 70–75 seconds).
+The diagnostic run had more free memory at close than both held
+non-observer runs; no causal attribution or production promotion.
+Host stopped after observing the fresh entry/actual 720p startup.
