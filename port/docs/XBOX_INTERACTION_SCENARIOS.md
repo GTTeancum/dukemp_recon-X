@@ -819,3 +819,63 @@ In this isolated run, 49 retained requested frame receipts had
 minimum 1123 available physical pages; 74 passive completed-display
 samples had minimum 1424 pages. All those display records were
 GL0. These are scope-limited samples, not a memory peak guarantee.
+
+### E04P02_A02: native transfer, upper captive arrival, ammo and checkpoint
+
+The exact recovered3 original-supported `-map e04p02_a02` diagnostic
+was separately linked with the strict shared build tool, unchanged
+26 original private data files, 32311→32312 map identities, all
+29 original constructor sections and 198 ordered constructors,
+88 kernel imports and original 2 MiB entry guard. Exact private
+XBE `393cd46fbb9ef0e39dadcda69370d548b993e31216cfb716e126427e13dd95a3`,
+ISO `ef0970ef370454be9ea7a137964bfe82ebc111eba3f6966c8776517dfd76a201`.
+Fresh disposable disk, ordinary original source map entry, ACK597/598,
+avatar600/HUD609 and live f21 HP100/pistol25. No campaign continuity.
+
+The first green staircase cue is the original middle→lower connector,
+not the captive route. Actual ordinary Right moved along the middle
+walkway, encountered the first real Roachoid and acid projectile
+(f49). Genuine individual pistol edges consumed ammunition 25→16;
+f53 showed actual horizontal fire and HP90, f55 showed the foe
+reacting and red damage, f97 showed the foe gone and HP99. This
+strongly corroborates an original kill reward, but no explicit
+corpse/kill marker or exact entity identity is inferred.
+
+Genuine movement farther right reached the original middle→upper
+stairs (f103). After aligning with the actual f123 green footsteps,
+fresh Up produced the approach (f124/f127), stairs f131/f139, and
+upper landing f151. A second Up reversed that transfer; confirmed
+ordinary descent f156/f168 and return to the original green cue
+f177. Another genuine Up and neutral running reached upper landing
+f204; Left f207 ascended the actual side staircase, then f210–213
+entered the higher catwalk. This is a repeated authentic auto-track
+transition and return, not a forced route or free-camera view.
+
+The upper enemy was visible in f213/f219, ordinary projectile damage
+and genuine shots consumed rounds16→12 (f237). Actual side movement,
+Space and further combat yielded a green +20 popup and incoming
+−12 damage (f253 HP83); the enemy was absent at f256, HP71 after
+another acid hit. The positive health indication plus disappearance
+strongly corroborates defeat; no corpse/death marker or specific
+killing attack is claimed. Real Left crossed the upper walkway and
+f259 showed the actual captive inside its intact green container;
+source619 saved the original map at the nearby waypoint. Actual
+f261 showed `50 AMMO`, ammunition12→62 and HP71. The visible
+capsule remained intact through repeated fresh Up, settled endpoint,
+and ordinary movement+Up attempts (f261–312); no bomb-defused popup,
+health20 rescue award, released actor, or subsequent lock was
+observed. This is genuine captive arrival/resupply and an unproven
+rescue interaction, not evidence of a completed rescue or established
+port-side defect. The authored route's grounded, <60-unit interaction
+condition remains the next diagnostic question. Do not bypass it.
+
+At the settled genuine capsule-side position f312, ordinary F5
+produced f317 PROGRESS SAVED with HP71/ammo62 and intact capsule;
+source620–624 confirms quicksave, successful original thumbnail,
+map state save, and all 64 original thumbnail rows/callback.
+The file has not undergone independent named-save or cold-reload
+acceptance. Operator stopped the isolated guest after the ordinary
+save; no normal Quit claim. The 81 retained genuine frame receipts
+and 39 passive completed-display samples both reached minimum1356
+available physical pages and all sampled GL0. Bounded host review
+pauses are excluded from timing and ordered campaign acceptance.
