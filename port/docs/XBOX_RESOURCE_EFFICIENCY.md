@@ -2812,3 +2812,36 @@ stop. Stable scene and actual rendered output positive,
 observer performance not established. Separate exact
 observer-OFF ordinary run may establish functionality,
 not causal speed comparison without a valid matched scope.
+
+### Observer-OFF actual ordinary menu / gameplay / save / restore / restart
+
+Exact private three-pure-observers OFF candidate from same
+unmodified copied master/HDTV profile, same existing basic
+runner. Original stage7 retained14191p vs ON14190; actual
+720p pitch5120 GL0, entry mode9208→6286 (same −2922 pages).
+Ordinary menu f115; named Load Game thumbnail f402 after
+initial incomplete render, original Play/ACK745, f771 and
+f842 same lower ledge/HUD52/107/Nuke1. Predeclared stable
+f772 t177.952→841 t243.258 69/65.306s descriptive946.46ms,
+17067 draws/12765 indexed, image506/sub1 constant GL0.
+Strict existing timing oracle HOLD (f840 t237.633→f841
+t243.258 gap5.625s). Both exact observer arms held; no
+causal overhead, speedup or regression conclusion.
+
+Actual Left f858 same wall/genuine movement, F5 f878
+PROGRESS SAVED and source746–751 original thumbnail64
+rows/callback. F9 f893 valid modal, second genuine F9
+original named quickload, restored A01/sky and actual
+ACK888. f943 same saved graffiti wall/HUD52/107/1.
+Actual fresh Right f956 changes position, same HUD;
+Escape f968 original menu/thumbnail source889–894.
+Ordinary Quit f993 real dialog, Y source897, disconnect900,
+world/sky saves901–902; native terminal f1023/status5 zero
+dimensions/pointers GL0, free2975 pages. Actual subsequent
+new entry stages1/7, fresh 1280×720 f1 GL0/free7189.
+Deliberate host stop after fresh entry, no second restore.
+Thus current pure-observer OFF normal-entry and single
+restore/ordinary restart tested positively, no HAL/CRT
+numerical claim (basic runner doesn't poll those).
+No default activation or distribution, neither timing
+arm supports a performance conclusion.
