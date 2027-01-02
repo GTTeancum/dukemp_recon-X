@@ -2649,3 +2649,55 @@ No weapon state injection, boss phase change or victory.
 18 ordinary status3 samples min3516p f17; sparse whole memory
 boot only. Host deliberate review stop f123. Not full
 campaign acceptance or sustained FPS.
+
+### E05P03_A02 combined 640 R1: automatic light interaction; boss entrance unverified
+
+Exact combined 640/2 MiB profile, existing 72 ordered link
+pins and ordinary baseline PE/map replay, original supported
+diagnostic map literal only (32303→32304). XBE
+bf625952aa54c1127e9f31ce9dfc67ebd56d724e717ef215d88af2a518307389,
+ISO 1c7f1d2a8a94e19dcf0920de7ff9311006fc8c258ba5b7ce704795165005f4b8.
+Blank profile, actual ACK578/579/avatar581. f25 dark original
+trapezoidal entrance and PROGRESS SAVED, HP100/pistol25/Nuke0.
+Genuine Right f27/29 progresses away from entrance (initial
+axial camera). f32 distinctly blue/violet light on previously
+dark entrance arch and floor behind advancing Duke, consistent
+with authored controlled-light pair activated by first auto
+floor switch (no exact trigger identity or all-five claim).
+Original camera swings side-on f35, actual Duke advances
+toward yellow cross-braced support. Right three further
+completed frames f38 shows airborne Duke over square shaft
+with center column. Neutral f43/48/57/72 persist obstructed
+rock-wall viewport, a small moving silhouette, same HUD100/25.
+No captured letterbox, completed mover, fade, distinct cage
+geometry, boss bar, or established normal arrival. Source
+receipt still original initial connection. Not identified cause
+or proved engine hang, premature overlap or exact pit death.
+Actual Escape f75 ordinary original menu overlays rock view,
+Return f78 original Load slots all empty (no named manual save
+in this blank diagnostic). Thus normal UI still responds.
+Host review deliberately stopped f78.
+
+13 actual completed GL0 named captures, min3967p f78. 18
+valid ordinary status3 rows min4361p f18; sparse whole
+measurement boot only. No source-state shortcut, no FPS or
+campaign acceptance.
+
+Authored intended chain: five auto-once type6 switches with
+dark→blue controlled-light pairs, center trigger x1016 starts
+original cinematic and mover, raises center from y−376 to−56
+at100 authored speed, point output starts timer1, +2 original
+seconds enables previously inactive stage0 automatic area at
+x1268,y−160,z292. Once actual opening and cinematic have
+settled, fresh overlap invokes original effect and 3-second
+transfer to distinct cage at x5436,y3840,z140, sets checkpoint;
+timer3 separately activates dormant Ratoid boss. Original
+area records users even inactive, so overlap too early can
+require genuine physical exit/reentry. R1 does not establish
+that overlap happened or that this is the cause of the
+obstructed view. Independent repeat should stop at initial
+yellow support/last arch, settle and approach center trigger
+one completed Right frame at a time; do not steer in blind
+shaft. Positive proof requires the actual original activation
+and visible distinct same-map arena/control, not a camera
+change or manually forced relocation.
