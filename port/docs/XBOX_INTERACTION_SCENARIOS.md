@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 09:37 ET)
+## Representative interaction matrix (updated Jan 2, 10:28 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -24,14 +24,14 @@ user-facing visual proofs are needed.
 |---|---|---|---|---|
 | MOV-01 | Walk, turn, jump, gap, climb, mantle | e01p01_a01 | Distinct original control and physical traversal, settled pose | Observed, including actual later two roof mantles |
 | MOV-02 | Crouch, look, kick/slide, ladder/rope/monkey bar, moving platform | authored examples to enumerate | Actual control, traversal/animation and collision outcomes for each individual behavior | Partial: ordinary crouch, kick, jump/landing and E08 mantle/horizontal carry, E05 vertical lift roundtrip and E03 perpendicular ladder grip/up/down/dismount observed; other variants pending |
-| COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol and kick combat, ordinary enemy defeats/drops, barrel destruction observed; other variants pending |
-| PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb pickups observed; actual keys and other variants pending |
+| COM-01 | Weapon attack, enemy damage/defeat, drops | e01p01_a01 and e01p02_a02 | Real shots, attack responses, enemy defeat and actual drop/contact; weapons and enemy variants separate | Partial: pistol/kick combat, ordinary enemy defeats/drops, barrel destruction, Anti-Glopp Ray emission/ammo and empty fallback observed; beam target/other variants pending |
+| PICK-01 | Health, ammunition, Nuke, key, weapons, other powerups | A01/A02 and authored examples | Actual item contact, removal and expected original HUD/state change | Partial: health/ammo/Nuke/pipebomb/Anti-Glopp Ray and secret pickup observed; actual keys and other variants pending |
 | SAVE-01 | F5, F9, automatic death recovery, cold restore | normal named save | Actual file/thumbnail, verified stable metadata, real restore, distinct input afterward | Observed normal and isolated restore; E04 rescue persistence PASS; repeated 720p failure and 640p audio/teardown issues remain |
 | UI-01 | Menu, pause, Play/Replay, availability, quit | normal boot/menu | Original source/UI actions and authentic unlocked part state | Partial: normal Play/pause/quit and graphics mode changes observed; repeat-restore teardown and Replay pending |
 | SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Partial: E02 green-arrow switch/forcefield deactivation, room arrival, and E05 blue deck switch/vertical carry observed; specific A01/A02 route pending |
 | KEY-01 | Key pickup and lock denial/unlock | A02_r01 then A02 | Actual yellow key contact, visible inventory/object removal, ordinary room return; denied before prerequisites if naturally reachable, then genuine unlock/passability | Pending |
 | RES-01 | Captive rescue/defuse | e04p02_a02; e01p01_a02 | Ordinary Up at eligible grounded captive, opened container, bomb credit +1 and health +20 unless capped, no duplicate rescue | E04 isolated original rescue, repeated interaction and same-session restored objective observed PASS; other rescues pending |
-| DOOR-01 | Hinged/sliding/powered door, use/touch, lock | E02 paired doors/elevator; other authored examples | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Partial: E02 upper pair actual passage/elevator descent and return and A03→A02→A03 ordinary doorway traversal; lower pair, key locks and other variants pending |
+| DOOR-01 | Hinged/sliding/powered door, use/touch, lock | E02 paired doors/elevator; other authored examples | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Partial: E02 upper pair actual passage/elevator descent and return and A03→A02→A03 ordinary doorway traversal and E03 destructible gate passage; lower pair, key locks and other variants pending |
 | DROP-01 | Key-of enemy | e01p02_a02 | Defeat real enemy, original key drop, pickup, original lock/rescue and result | Pending |
 | PRESS-01 | Step-in trigger/pressure | e02p02_a03_r01; e08p02_a06 | Natural eligible contact followed by authored response | Partial: E02 first guard death/upper automatic trigger/car/Pig/parapet opening PASS; lower pressure/key and safe passage pending |
 | TIME-01 | Timed use switch | E02 upper chain; e06p02_a01; e08p01_a01 | Trigger through real input; wait original elapsed time; genuine exit | Partial: original E02 linked timed events observed; E06 gate passage and complete timed route pending |
@@ -1877,3 +1877,41 @@ or upper-deck/teleport passage. Host deliberately stopped
 f90, 18/18 complete native captures GL0, min1314 pages.
 Original five-gun row is beyond high teleporter, separate
 diagnostic pending. No full campaign or physical FPS.
+
+### E03P01_A01 original secret gate and Anti-Glopp Ray PASS
+
+Fresh original stock480 direct-map XBE
+cf37f1bb627680e4d2553d99ef0c62843cb28e3d2ddcccdbefae5f41deacbf09,
+ISO fdde7e7fa738741ee0eb003caa4875c11f14b34372b8093c1cbe655276900f4f.
+Original ACK634/635/avatar637/HUD645/646. f24 original
+tiled station HP100/pistol25/Nuke0. Genuine top-row key5
+before acquisition f29: HUD ROI byte-identical, pistol
+selected, unavailable slot remains gray. Source actual
+missing-owned weapon rejects request; no popup expected.
+Left f32/34 actual +1 PIPEBOMB, now slot2/pipe1; accordion
+gate TRANSIT WORKERS ONLY blocks approach. Real Alt f39
+pistol25→24, Space f44 then Alt f52 pistol24→23;
+gate absent and visible debris after attack. Original
+breakable_adv12 active, health24, damage_type1 Any.
+Exact final causal hit not separately established.
+Actual Left f55/57 traverses prior gate, original
+ANTI-GLOPP RAY and YOU FOUND A SECRET AREA! popups,
++5 health text, HP104; slot5 gained, pistol23/pipe1.
+Original separate area_secret3. Genuine key5 f63 actual
+selected green-canister weapon/model/icon and 50 GLOPP
+popup/ammo50. Key1 f69 actual pistol then key5 f75
+actual selected Anti-Glopp Ray, ammo50 retained.
+Real held Alt f79 non-held shot shows green environmental
+illumination/particles, ammo50→5, f83 following release
+green effect gone, ammo0. No enemy hit or actual beam
+geometry claim; this proves ordinary emission effect,
+ammunition consumption and cease. Fresh Alt with empty
+Glopp ammo f89 automatically returns to pistol and
+pistol23→22, Glopp0; no fake weapon grant. HP100.
+Real Right f92/95 exits secret via original destroyed
+gate; Left f101 actual same secret room, no repeated
+pickup or reward/banner observed, HP100/22/pipe1/Glopp0.
+Deliberate host stop f101, all19 actual completed frames
+GL0 minimum1357 free pages. Actual new weapon/secret/
+destructible gate and selection behavior scope; no enemy
+hit/weapon damage, lock/key or ordered campaign claim.
