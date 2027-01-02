@@ -13,6 +13,7 @@
 #include "xbox_pbgl_display.h"
 extern "C" uint32_t duke_pbkit_color_count(void),duke_pbkit_color_allocation_bytes(void),duke_pbkit_depth_allocation_bytes(void),duke_pbkit_dual_state(unsigned);
 extern "C" bool port_xbox_gl1_dual_can_close(void);
+extern "C" int duke_pbkit_dual_finish_wait(void);
 extern "C" int duke_pbgl_context_retained(void),duke_pbkit_hal_detach(void),duke_pbkit_hal_is_borrowed(void);
 extern "C" int duke_hal_surface_borrow(void*,void*,uint32_t),duke_hal_surface_adopt(void*,uint32_t);
 extern "C" uint32_t duke_hal_surface_owned_bytes(void);
@@ -51,6 +52,17 @@ static bool cycle(unsigned index,unsigned w,unsigned h){
     if(!ck(m.width==(int)w&&m.height==(int)h&&m.bpp==32&&m.refresh==60&&c.hal_before_bytes==n&&MmQueryAllocationSize(old)==n&&c.color_bytes==2*n&&duke_pbkit_color_count()==2&&!duke_pbkit_hal_is_borrowed()))return false;
     if(!ck(duke_pbkit_dual_state(0)==0&&duke_pbkit_dual_state(1)>0&&duke_pbkit_dual_state(1)==duke_pbkit_dual_state(3)))return false;
     ++r.negative; // number of verified actual initialization retirements
+    // Use the existing public present path to issue one not-yet-consumed
+    // retirement. Even if vblank arrives immediately, the checked owner
+    // remains non-idle until the normal finish waiter consumes it.
+    const uint32_t sent=duke_pbkit_dual_state(1);
+    if(!ck(pb_finished()!=0&&duke_pbkit_dual_state(0)!=0&&
+           duke_pbkit_dual_state(1)==sent+1&&!port_xbox_gl1_dual_can_close()))return false;
+    if(!ck(!duke_pbkit_hal_detach()&&XVideoGetFB()==old&&
+           duke_hal_surface_owned_bytes()==n&&!duke_pbkit_hal_is_borrowed()))return false;
+    ++c.rejects;
+    if(!ck(duke_pbkit_dual_finish_wait()&&port_xbox_gl1_dual_can_close()&&
+           duke_pbkit_dual_state(0)==0&&duke_pbkit_dual_state(3)==sent+1))return false;
     port_xbox_gl1_buffer_t back={};if(!ck(port_xbox_gl1_backbuffer(&back)&&back.width==w&&back.height==h&&back.pitch==w*4u&&back.address))return false;
     uintptr_t submitted_address=back.address;uint32_t submitted=phys(submitted_address),vb=pb_get_vbl_counter();
     glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);

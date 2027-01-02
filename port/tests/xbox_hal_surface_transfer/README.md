@@ -58,3 +58,18 @@ Next qualification: a separate pending-retirement rejection test and normal
 game integration/close/reopen from the original source sequence, with
 independent checked owner and baseline verification and no weakening of any
 existing guards.
+
+## Trial 3: unconsumed retirement rejection
+XBE 1fb0ef99ea284d69a2099176bee5c0997ace340ee2863b100b9d12b3d942d24e.
+ISO c8011e831cc4f068f421b78d2d5576a932db42453fda11cbe1e7b19ac09b2df8.
+Actual native PASS: stable 496-byte terminal receipt, seq2/status1,
+297 checks, hold0, 4 cycles; host exit0. Each cycle used the existing
+public present/finish path to issue one unconsumed retirement, verified
+the original checked-close predicate returned false and the detach was
+rejected without altering HAL ownership, then consumed the retirement using
+the original checked finish path. The existing synchronization source was
+unchanged. All four repeated modes subsequently retained the exact Trial 2
+300/900/900/300-page reductions, unchanged scanout at detach, 52 checked
+presents, 96 correct RGB readbacks, 28 rejected ownership operations,
+4 clean closes and guarded debug redraws. This qualifies the isolated
+negative ownership case only, not normal gameplay.
