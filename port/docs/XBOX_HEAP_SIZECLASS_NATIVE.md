@@ -143,3 +143,62 @@ startup. This is not the prior bounded hold, but final shutdown logs
 were not all sampled. Retain default threshold: optional 128KiB
 remains unpromoted. Next separate direct Granny heap/bin census in
 combination with existing ordinary wrapper, not an allocator policy.
+
+## Direct Granny allocation owner alongside ordinary source wrapper
+
+`port/tools/build_xbox_dual_heap_trial.py NXDK LLVM PBGL BASELINE HAL_TRIAL HEAP_TRIAL CORE NEW_OUT`
+builds the existing optional GRANNY_HEAP_MEASURE and GRANNY_HEAP_BINS
+on the exact original Granny win32 translation-unit recipe, alongside
+the existing ordinary wrapper observer. No allocator or original source
+changes. Original raw and isolated COFF replay matched, constructor
+records unchanged, only 085_win32.cpp.obj in the 86-member original
+Granny archive replaced; all 85 other members byte-identical.
+The two actual numeric receipts and defined imports are the only new
+public owner scope. Unchanged static map ownership proved. Repository
+wrapper replay also passed all exact checks before publication.
+
+Native diagnostic XBE5439c8cfdae1f847a0ee85782a094176923c0e22d3f83607989ffee964986bf1,
+private disc ISOb168b2bd5f069f4f679dc9b91b1ce299e211ad53b21626f6cdca196d7968e752.
+Actual same durable checkpoint normal 720p title, original Play, ACK745,
+actual visible ledge f572 with HP52/pistol107/Nuke1. Genuine Left f588,
+original F5 source746–751 map/sky save and thumbnail, two F9 inputs
+restored ACK888/f641 same ledge/HUD. Each measured parent/bin pair
+has matching even sequence, status1/invalid0 and owner28, all live bin
+counts/usable and alloc minus free exactly reconciled.
+
+| Actual cohort | Granny live blocks / usable B | Ordinary mem_sys blocks / usable B |
+|---|---:|---:|
+| Visible first-level | 47,045 / 5,246,316 | 56,622 / 7,930,648 |
+| Immediately before F9 | 47,045 / 5,246,316 | 56,630 / 7,934,872 |
+| Visible after F9 | 47,359 / 5,267,124 | 56,740 / 8,213,536 |
+| Later neutral | 47,359 / 5,267,268 | 56,739 / 8,213,444 |
+
+The Granny module retains only 20,808 additional usable B and 314
+additional live allocations in the actual save/reload; the ordinary
+wrapper again +278,664 B and 110 blocks. Granny live bytes were
+5,267,268 in the later stable sample, with 130,409 successful allocations,
+83,050 releases, no failure. Its allocation classes after reload:
+
+| Usable upper bound | Live count | Usable B |
+|---:|---:|---:|
+| 32 | 17,398 | 296,424 |
+| 64 | 9,424 | 464,416 |
+| 128 | 14,601 | 1,172,060 |
+| 256 | 2,117 | 387,884 |
+| 512 | 2,033 | 721,772 |
+| 1024 | 1,288 | 920,576 |
+| 4096 | 434 | 762,008 |
+| 16384 | 61 | 429,628 |
+| 65536 | 2 | 46,808 |
+| >65536 | 1 | 65,548 |
+
+Nearby physical/census sample f628 free2018 with CRT footprint23,293,952
+and used21,073,688. These independent owner samples are not synchronized
+exclusive physical accounting. Both measured owner groups retain far
+less across one reload than the earlier aggregate heap-footprint jump.
+No broad leak claim or new reclamation policy. Native postreload sampled
+free low1183, no new campaign progression. The subsequent route attempt
+was interrupted by a host key-name validation error (QEMU accepts
+`spc`, not `space`); the runner released the real Right key and shut
+down the host process. This was not a guest crash or actual clean Quit;
+no source game shutdown claim for this run.
