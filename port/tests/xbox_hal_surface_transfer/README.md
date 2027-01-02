@@ -73,3 +73,33 @@ unchanged. All four repeated modes subsequently retained the exact Trial 2
 presents, 96 correct RGB readbacks, 28 rejected ownership operations,
 4 clean closes and guarded debug redraws. This qualifies the isolated
 negative ownership case only, not normal gameplay.
+
+## Optional normal-entry trial build
+`port/tools/build_xbox_hal_surface_transfer_trial.py NXDK LLVM PBGL VERIFIED_D16_BUILD NEW_OUT`
+is an explicit private test build, not part of the ordinary builder or a
+default runtime setting. It requires both ordinary baseline verification and
+the separate detached lifecycle qualification above. It regenerates and
+compiles the same two ownership sources, plus a narrowly generated display
+owner that tries detachment once after the first successful ordinary present
+in each supported mode. On rejection that mode retains its original HAL
+allocation; the numeric receipt does not claim a recovered allocation.
+Successful normal shutdown records the adopted allocation through the original
+checked close. The original default build and all original game sources remain
+unchanged.
+
+The original compact verifier and checked dual verifier run before relinking.
+The exact original SDK HAL, checked PBKit, and display COFF are replayed and
+compared apart from their timestamp. The ordinary link recipe is used without
+changing any other input, and every original linker-input hash is checked
+before/after. The first map audit caught a format mismatch (16-digit Rva+Base);
+a second identified the two compiler-generated assert __FILE__ string symbols
+and the equivalent "0" assertion string coalesced between the two replaced
+objects. The corrected audit identifies those precise COMDAT literals from
+their actual object bytes; all original public code/data ownership and
+unrelated static ownership must match. No original guard is disabled.
+
+Trial build R3: original public map 26,995 symbols, candidate 27,003,
+eight exact extra exported ownership/receipt symbols. Unchanged static owners
+match exactly. XBE 77fc932530935f1939404511fcc55ca93456fd8e912996a4c79530624feb115e;
+ordinary game launch testing is separate and must establish actual allocation
+savings, gameplay stability and correct close/reopen.
