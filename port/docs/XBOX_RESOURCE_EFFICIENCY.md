@@ -2633,3 +2633,89 @@ worker, and shared/stream owners differ; aggregate referenced
 decoded growth does not establish duplicate sound identity
 or a missing ordinary release. No safe current decoded
 release, no held path or conjectural disposal.
+
+### Matched ordinary 640p comparison, same named ledge and HAL R3
+
+Same exact XBE/ISO and original named saved-ledged master as
+720 repeat trial. No configuration file edit: actual original
+Graphics menu selected640 at f587, accepted f692, original
+shutdown/init616–617, HAL720 close then640 +300p. Actual normal
+menu Quit626–633, valid close/adoption, new actual640 epoch.
+A host-stopped copy of that resulting ordinary preference disk
+was used for a clean cold 640 comparison (new collector epoch).
+No gameplay state or data modification. Cold actual free
+8212→8512 +300p; prior7206226→7126 +900p. Difference1386p,
+mode/transfer net1384p plus two initial kernel pages. Same
+CRT3,670,016/image1315/stack515. Actual ordinary saved
+Play ACK745/f394 same lower ledge/HP52/pistol107/Nuke1;
+genuine F5 source746–751 map/sky and original thumbnail64
+rows, f404 PROGRESS SAVED. No later movement/save until Quit.
+
+| Completed frame | Phase | Free pages | CRT footprint B | CRT used B | Internal free B |
+|---:|---|---:|---:|---:|---:|
+| 480 | pre-neutral | 2515 | 25,059,328 | 22,791,496 | 2,267,832 |
+| 600 | pre-neutral | 2515 | 25,059,328 | 24,144,216 | 915,112 |
+| 700 | first loading | 1948 | 29,253,632 | 29,191,688 | 61,944 |
+| 820 | first post-neutral | 1443 | 29,450,240 | 29,391,336 | 58,904 |
+| 940 | first post-neutral | 1363 | 29,777,920 | 29,726,152 | 51,768 |
+| 1035 | second loading | 699 | 34,365,440 | 34,356,056 | 9,384 |
+| 1041 | second loading | 244 | 34,365,440 | 32,679,272 | 1,686,168 |
+| 1155 | second post-ACK | 1539 | 29,229,056 | 22,526,024 | 6,703,032 |
+| 1222 | second post-neutral | 842 | 32,079,872 | 26,813,640 | 5,266,232 |
+| 1342 | second post-neutral | 874 | 32,079,872 | 26,813,752 | 5,266,120 |
+
+All these are valid existing whole/heap snapshots (exact sums
+and footprint/available endpoint agreement). Actual two-step
+F9 f663 and restored ACK888/f715 same visible HUD/ledge.
+Settled f961 same pose. Second prompt f1002, genuine
+confirmation893, restored same map and sky1022, source1023
+connection request, **source1024 actual port sound admission
+error for city_loop.ogg**, then ACK1025 and actual f1072,
+f1456 same ledge/HP52/107/Nuke1. This is two completed gameplay
+restores, not full audio parity. The exact current source
+sound loader prints this message after a successful file read
+when port_sound_new returns null; it frees its original
+temporary buffer. Neither missing file, exact allocation
+failure nor root cause proved. No music extraction or change.
+
+Pre-F9 audio logical kept3,407,610→3,801,082 all referenced,
+encoded3,388,465/ring196,608, independently timed. This is
+residency growth even without F9, not exclusively reload.
+Pre f600→f940 CRT +4,718,592 B (1,152 pages, all arena; mapped
+5,136,520 unchanged), used +5,581,936 B, internal −863,344.
+Cache14→24 slabs, nearby GPU2,150,400→2,146,304, no
+material proven reclaimable owner. Audio near f940 logical
+kept5,389,184 all referenced/encoded3,422,718/ring262,144.
+Second f1035→1041 cache GPU274,432→2,052,096 (+434 pages),
+sampled cache free699→265; whole f1041 free244 separately.
+Second loading audio near f1041 kept1,588,102/encoded602,653/
+ring65,536, only5 voices; ordinary real retirement occurred.
+Post2 f1155 mapped fell5,136,520→136, later f1222
+mapped2,850,952 and audio kept5,389,184 all referenced,
+encoded1,117,073/ring65,536; no eligible decoded reclaim.
+f940→f1342 footprint +2,301,952, live used −2,912,400,
+internal free +5,214,352, arena+4,587,520/mapped−2,285,568.
+No additional metadata slabs beyond24. These independent
+non-atomic observations establish significant residency and
+high-water capacity with actual frees, not monotonically
+growing live bytes or a unique cause. At 640 the severe
+sample244p = 63.047 MiB occupied; lowest completed old
+frame265p, actual physical low not fault-time worst bound.
+
+After second neutral stable phase, genuine Escape
+source1026–1031, original thumbnail callback1029,
+actual Quit prompt f1596, confirmed Y/source1034.
+Original world disconnect1037, map/sky saves1038–1039,
+module unload through1044. Terminal display actual status5
+f1632 completed=attempted, GL0, free1669, dimensions/pointers
+zero. HAL stable seq4/status3 borrow0 close1 adopted
+2,457,600 B and free1669; whole valid CRT32,079,872
+used24,238,008/internal7,841,864. **No fresh actual entry
+or later unload receipt** for approximately one minute
+after close; last audio and whole receipt remain stale
+as of prior close, not final owner proof. Deliberate host
+stop after bounded wait. No normal full restart success
+on this repeated-restore epoch, no third F9 due low
+headroom and audio error. Original order, settings beyond
+mode, audio and game data retained. The 50 MiB target
+and complete lifecycle/audio parity remain unmet.
