@@ -2792,3 +2792,23 @@ no change to acceptance or receipt criteria, no campaign
 claim. This separates observable profiling overhead only;
 no promise of substantial frame-rate gain or new production
 default. Source original behavior remains unchanged.
+
+### Observer-ON ordinary reference, strict timing HOLD
+
+With identical basic normal display/source runner, exact
+delivered observer-ON image and original named master:
+normal Play ACK745, actual f386 and f512 same lower AC/
+billboard ledge HP52/pistol107/Nuke1, true1280×720 GL0.
+Predeclared neutral f394 t222.552 onward, stable506/1
+image/subimage. First scope f394→500 106/77.514 host
+sec (descriptive731.26ms), but strict existing coverage
+oracle HOLD due f459 t255.820→460 t260.171 gap4.351s.
+After genuine f512 endpoint capture, independent second
+neutral start f513 t310.587: gaps f529 t329.995→530
+t335.349 (5.354s), then f530→531 t339.858 (4.509s).
+Second scope invalid before60s, no third cherry-picked
+interval, no altered coverage criteria. Deliberate host
+stop. Stable scene and actual rendered output positive,
+observer performance not established. Separate exact
+observer-OFF ordinary run may establish functionality,
+not causal speed comparison without a valid matched scope.
