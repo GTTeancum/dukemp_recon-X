@@ -81,6 +81,52 @@ only output-path local symbol/assertion-string differences, with
 identical path-normalized disassembly and external symbols. Game
 candidate SHA256 `0d940e09f2454547a34e9f7364e2570a7258b33bee28856141a68eda2a56d350`.
 
-Native ordinary 720p F5, saved-file identity, normal Quit, and independent
-cold replay must still be proven on this game candidate. Prior D16
-play and control are separate evidence, not a pass for this candidate.
+## Actual ordinary 720p gameplay save, January 1 evening
+
+The exact above candidate cold-started from the separately verified
+normal persisted 720p menu profile. Actual main menu f77, normal
+My Game/Play f248/f363, ordinary A01 load ACK745 and f444 real
+GraffitiRoof (HP52, pistol107, Nuke1). Actual USB Right edge f454
+moved Duke from the original saved roof; f457 showed settled lower
+billboard ledge with unchanged HUD. These are native 1280×720,
+pitch5120 completed frames, not a manually entered level.
+
+The genuine F5 source sequence was 748 quicksave, 749 screenshot
+128×64, 750 bitmap completion, 751 A01 state save, 752 sky state
+save, 753 `Xbox checkpoint thumbnail: completed 64 original source
+row reads and callback`. Actual completed f469 displayed PROGRESS
+SAVED at the new ledge. Ordinary Escape also performed the original
+menu thumbnail bitmap and real callback (754–757), then actual main
+menu f488. Normal Quit via original dialog and Y (762–776) disconnected,
+saved both worlds and unloaded original libraries; completed display
+close status5 f528, 4,456 free physical pages, expected new stage7 and
+first completed 720p frame. Runner exited 0. The cumulative display GL
+error counter was 1 during initial level loading and remained 1 through
+both captures and Quit; no zero-error gameplay claim. Sampled complete
+f444–528 minimum free821 pages (60.793 MiB occupied), and f465/f469
+free1,025. This is a successful real 720p save, not a matched memory
+pressure experiment or a demonstrated 30 FPS/50 MiB result.
+
+The actual stopped HDD's separate byte-equal copy was tested by the
+existing detached exact saved-file metadata fixture: two stable
+132-byte records, seq2/status1, 266 hash self-checks, actual 3,408,359
+bytes/834 reads including EOF, stable same-handle metadata, successful
+close and owned-volume unmount, normal emulator exit0. Exact digest
+was distinct from the earlier GraffitiRoof save; the private unchanged
+master and verified durable checkpoint archive are retained outside
+Git. No game assets, saved bytes or screenshots are published.
+
+Independent ordinary cold replay is a separate required test; no
+full-campaign acceptance is implied by this save.
+
+Separate fresh cold replay from an exact copy of that stopped master
+started normally in native 1280×720, original menu f88 and Load Game
+f911 with the new ledge thumbnail. Original My Game/Play f1000,
+A01 and sky initialization and connection ACK745, actual completed
+f1049 at the settled lower billboard ledge with HP52/pistol107/Nuke1.
+Genuine Left down/up moved Duke back to the ledge's left edge in
+f1067 and retained the same HUD. This independently verifies durable
+720p original save and normal load followed by genuine control.
+Two ordinary run/kick trials remained at the AC obstruction; no new
+map transition or completion claim. This further confirms the save
+path, not full gameplay parity or sustained performance.
