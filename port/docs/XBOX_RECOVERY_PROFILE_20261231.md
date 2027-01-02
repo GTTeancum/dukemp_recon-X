@@ -662,3 +662,63 @@ with the same HUD, subsequently original A02 restore ACK1144. Neither
 attempt proves stable grounded control on the slope. No confirmed damage
 cause or demonstrated physics defect; no artificial movement/state change.
 The independently verified stopped rim master is retained unchanged.
+
+## 2027-01-01 evening workspace recovery
+
+The temporary cloud workspace was reset after the morning A02 rim
+verification. The source checkpoint `aada29850f7d8c7582e0ee63d0e654e7f55dd0d5`
+(tree `322a96728ff1c5481b7e7c3a8275fde190a1b7bb`) was intact.
+The newer private A02 rim HDD and earlier native binaries/receipts
+were not retained across the reset. An earlier independently verified
+private GraffitiRoof HDD was restored byte-identically from its durable
+backup. Its previous real cold replay is documented above; no later
+A02 state is fabricated. Original user-provided disc and firmware
+were restored privately, with the disc checksum verified and the 26
+original installed data files retained as exact bytes. No installer
+or patch executable was run; no original content is in Git.
+
+Fresh public dependencies independently matched the original pinned
+NXDK plus all eleven recursive gitlinks, LLVM 20.1.8, PBGL, FFC, Ogg
+and Vorbis source identities. Ordinary host SDK tools and the SDL/HID
+SDK libraries were rebuilt. The two fresh core configurations use the
+original recovery-profile options listed above, plus the separately
+qualified Granny compact endpoints, compact rotations, immutable
+knot sharing and frame-phase measurement. For the attempted 720p
+configuration only, add D16 depth, true widescreen and Graphics-menu
+720p switches. Both fresh O0/hybrid combinations independently
+compiled 595 original source units into 12 archives. All 198 actual
+constructor-bearing COFF objects and the generated original module
+registration object matched their own O0 reference after normalizing
+only the COFF timestamp. The prior optional yaw/scalar/projection
+candidates and held diagnostic options remain disabled.
+
+The fresh combined 720p/D16 and compact-mip platform build stopped at
+its existing explicit compact-mip ABI preflight on
+`xbox_pbgl_color_owner.obj`. The generated D16 core differs from the
+replay target in the compact verifier. The check remains intact; no
+qualified 720p executable or new 720p result is claimed. This is a
+repository build-verification hold, not a runtime diagnosis.
+
+The independent stock legacy 480p profile instead omits the three
+720p/widescreen core switches and the 720p dual-color option, while
+retaining the documented ordinary compact-mip, wrapped 128 KiB
+PBKit, source reclaim and existing memory-census options. Normal
+2 MiB primary stack, 16 MiB source pool, 32-bit color, analog-only
+audio and original data remain. All actual link owner checks passed,
+including the explicit compact-mip 13 archive plus two replacement
+owners, allocator21, texture35, indexed11, PBKit48, PBGL10, SDL audio30,
+HAL6, atomics9, and 18 HID/OHCI exports. Fresh linked XBE SHA256
+`ade82fc70fc7b05285367dcdf26db1ae6e909d103a59c793f8381eee4141c61e`;
+private 27-file disc image (26 exact inputs plus only that XBE)
+SHA256 `597cd4e9397dc6e52b71a0ff484ed6b96535e4c3a79893b9cd7900c5a48ab43b`.
+This is not a byte-identical recovery of the earlier ordinary build.
+
+Actual Xemu 0.8.141 stock64 native entry stage7 recorded 16,384
+physical pages, 14,135 free pages, 640x480x32, 60 Hz mode and 2,097,152
+bytes of actual primary stack. Original normal intro source607 and
+main-menu script613 loaded, frame131 showed the original main menu.
+Actual USB keyboard Return selected Load Game, source615, visible
+My Game card f407; ordinary Down/Down and Return reached original
+Episode menu616–619, visible Play f733. Genuine Return started the
+original A01 saved-file load at source629–630. Matching restored
+player state and ordinary gameplay are separate pending checks.
