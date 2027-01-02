@@ -2502,3 +2502,34 @@ sample gaps <=3.5 seconds and checks overall plus every sampled
 completed submits/host second only; physical Xbox hardware and
 entire campaign need separate proof. A synthetic PASS does not
 establish game30.
+
+### Follow-up: map loader scratch is not dynamic CRT pressure
+
+The actual E04P02_A02 post-rescue restore low-water sample was
+64 available physical pages (63.750 MiB occupied), CRT footprint
+31,072,256 B with 30,987,864 used and only 84,392 internal free.
+The original source signals retiring world ownership before
+synchronous replacement allocation; actual old-server scheduled
+teardown occurs later. The exact measured owner attribution is
+still missing. Prior source-specific raw-loader measurements
+cannot be subtracted from that CRT number.
+
+Source `mm_alloc_mem` delegates to the original
+`core->mm.alloc_mem(size,0)`; every raw map loader temporary
+(mesh, visible tree, box, lightmap), and final item storage,
+belongs to the existing fixed source payload pool. Those buffer
+sizes are requested in-pool overlap, not additional committed CRT
+pages. All48 previously measured raw scratch scopes released
+their input through the original owner. A01 mesh raw462,014 and
+typed778,304 B, intro lightmap raw887,254 and typed1,191,648 B
+were exact prior distinct-map cases; not current E04 sizes.
+The original gdata/mbio paths use in-memory pointer/size passes
+and the enabled ZIP read path already decodes directly into
+caller storage. No drop-in streaming implementation established
+with identical parser/file/owner semantics. Eliminating these
+raw requests under the unchanged fixed-pool contract has
+zero demonstrated external physical-page benefit. No source
+pool change or speculative early free is justified. Continue
+matched existing whole-heap/caches samples through ordinary
+restores rather than treating requested sizes as live physical
+reclamation.
