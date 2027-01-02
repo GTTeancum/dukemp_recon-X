@@ -613,3 +613,33 @@ full trailing shutdown source capture. Initial completed-display
 minimum1614 free physical pages (~6.305MiB), zero sampled GL errors.
 The original ordinary campaign master is untouched. No user-facing
 additional visual proof was needed.
+
+### January 2: actual E06P02_A01 isolated hinge-route approach
+
+The recovered3 original-supported -map diagnostic linked the exact
+ordinary entry with its one map-option literal, identical 88 original
+kernel imports and 198 constructor pointers. Native normal source
+loaded/allocated the selected map, connected and spawned at 598/599,
+attached camera604 and HUD612. The first real visible lower lane f52
+showed HP100, pistol25 and pipe ammunition0. Ordinary Right inputs
+advanced through the lane to f135 with HP100 and two original
++1 PIPEBOMB messages. The later live HUD at f151 confirms pipe ammo2;
+a real crouch/fire input by f159 consumed one pistol round (25→24),
+HP20. The original opposing enemy remained present; no defeat or
+hinge activation claimed. Actual f166 showed HP0, followed by original
+same-map connection/spawn ACK718/719, avatar724/HUD732 and visible
+f197 HP100 on the original lower-lane start. Real combat and recovery
+are positive, not ordered-campaign evidence. The timed lever and
+physical passage between both hinge leaves remain to be exercised.
+
+The actual completed display samples were GL0, 640x480, one mode.
+Entry f17–52 low1648 physical pages free, genuine approach f52–135
+low1370, combat f136–158 low1356. The later original death/restore
+f166 had1420 pages; the observed restore rebounded to2094 then
+fell to933 before f197 settled at1019. These samples do not attribute
+the death to memory exhaustion, nor prove a leak or fault-time bound.
+The original F5 on the respawned diagnostic route reached source735
+quicksave and the named thumbnail callback, but source737 explicitly
+failed to create state/game_cur.bmp on this fresh isolated diagnostic
+HDD. No durable save is claimed from this case; the separate original
+normal New Game save creation and verified file are independent.
