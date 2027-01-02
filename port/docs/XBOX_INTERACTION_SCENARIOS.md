@@ -2110,3 +2110,53 @@ descent; this arm therefore cannot qualify the heavy active scene
 memory or throughput. 31 actual native completed GL0 captures,
 minimum2594p (53.87MiB occupied) in this non-active encounter;
 deliberate host stop f237. No physical or campaign credit.
+
+### Combined original 640 Gloppoid R2: active boss scope passes
+
+Fresh same exact combined diagnostic XBE/ISO and 640 mode; independent
+f0 8270p, image1258/stack515/CRT3,670,016 and first complete f1
+8570p replicate R1. Initial long neutral elevator at f693
+HP100/pistol25/Nuke0 and 4114 free pages (vs stock f28 3774 and
+combined R1 f28 4085, different elapsed history). Named whole
+f360/480/600 stable4114p, CRT19,431,424, used18,256,296/internal
+1,175,128, mapped1,867,880 and top40,288. Existing cache f640/672
+stable 13 slabs3328 slots/3151 used, 166 live textures GPU1,507,328B,
+actual eligible18/360,448B, not a general reclaimable guarantee.
+
+Actual Right f715→796 upper corridor; one attempted capture was
+rejected by the completed-frame oracle and immediately resumed,
+no game-crash inference. f803 Up mantle, f810 three intact crates
+3446p; actual kicks f817/827/844, +50 ammo f832 HP100/pistol75,
++100 f844 HP199/75. Actual phase headroom values are not fixed:
+first crate break f817 3298p vs stock3110 (+188), +50 f832 3286p
+vs stock3098 (+188), +100 f844 3281 vs stock3094 (+187).
+R1 corresponding gains236/237p, showing within same binary
+dynamic history variation. Actual ordinary Left overshoots
+aperture f850/855. Right f858/860/862 crosses back, Left f863
+then Down f865 visible drop into shaft, f871 on central chain.
+Actual Ctrl+Left f873 detaches there; f877 left-side arena
+landing, f882 full green boss bar460px (x90–549, rows15–22),
+HP179/75. This validates original automatic activation with genuine
+input on the combined profile. f886 real green attacks and -20,
+HP156. First Alt f890 actual shot ammo74, f893 settled bar456,
+HP130. Second Alt f898 ammo73 and later f905 bar453, HP66.
+Original damage/activation parity with prior stock. f912 HP46,
+f920 HP6, f927 HP0, boss bar still453, defeat not claimed;
+lower health supplies not reached. f937 black fade with restored
+HP100/pistol25, f943 actual initial elevator, f949 genuine
+Right control through same corridor. Visual original automatic
+recovery scope, separate new ACK not present in sampled log.
+
+Actual active-boss full-bar headroom f882 2815p vs stock f133
+2751p (+64p, different player health/position); first reduced bar
+f893 2602p vs stock f144 2745p (−143p); second reduced bar f905
+2559p vs stock f154 2569p (−10p). Not exact matched workload or
+causal improvement, and no guaranteed dynamic margin despite
+earlier mode/image and pre-arena gains. f905–927 all2559p,
+lowest submitted sample (54.00 MiB occupied), prior stock active
+lower supply route reached630p, never reached in combined R2.
+No valid combined lower supply memory comparison. 34/34 actual
+completed submitted frames GL0, post-restored f9433469p vs initial
+4114p with changed lifecycle, not proven leak; final f9493463p.
+Deliberate host stop. No performance, physical FPS, boss victory
+or ordered campaign credit.
