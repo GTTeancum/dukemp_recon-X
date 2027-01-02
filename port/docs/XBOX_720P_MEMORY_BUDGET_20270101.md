@@ -256,3 +256,43 @@ space has no physical release today; all of it is only 56 KiB.
 No static object in this exact map is independently a multi-MiB saving.
 Prioritize measured dynamic resource lifetimes instead; no source policy
 change or physical recovery is claimed by this static triage.
+
+## January 2: fresh ordinary starts and same-map restore pressure
+
+An independent audit of the two fresh normal-entry stock-480 private
+journals verified each retained stable source-owned receipt, exact raw
+artifact digest and source-log ring geometry. Both started normally
+from independent fresh test disks. No new memory observation or game
+state was injected. Samples are completed status-3 display records,
+not guaranteed fault-time minima; source and display acquisitions are
+not simultaneous.
+
+| Actual scope | Lowest sampled free physical pages |
+|---|---:|
+| R1 first A01 post-ACK, no same-map restore | 455 |
+| R2 first A01 post-ACK | 526 |
+| R2 first restored A01 post-ACK | 623 |
+| R2 second restored A01 post-ACK | 500 |
+| R2 third restoration through ACK (no settled post-ACK sample) | 632 |
+
+R1's highest sampled occupied physical RAM was therefore not a
+restoration requirement: at 455 pages free it occupied 62.22 MiB.
+R2's overall 500-page low corresponds to 62.05 MiB occupied.
+During the restore sequence free-page samples rebounded from 1428 to
+1851, then 1038 to 1715, then 632 to 1396. This establishes variable
+pressure, not a monotonic leak or a restoration-specific memory fault.
+Original reload removes the old registered world and signals deferred
+termination, allocates the replacement, and later disconnects the old
+connected world. Actual source sequences 895–896, 1028–1029 and
+1156–1157 establish allocation before disconnect, a possible
+lifetime overlap, not its physical size or a safe forced-free policy.
+
+The logical source-pool classifier invalidated before A01 during the
+intro for both independent fresh runs. R1 last valid publication was
+seq22, first invalid24; R2 last valid16, first invalid18. Subsequent
+logical values are cached stale numbers, not live map or restore
+accounting. The independent physical-page status remains valid.
+There were no concurrent per-owner CRT/GPU samples in these capture
+journals. Nothing here authorizes shrinking the original fixed pool,
+forcing reclamation, or treating the invalid diagnostic as valid.
+The 50 MiB target remains unachieved at these observed peaks.
