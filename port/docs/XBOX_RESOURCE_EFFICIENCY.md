@@ -2719,3 +2719,28 @@ on this repeated-restore epoch, no third F9 due low
 headroom and audio error. Original order, settings beyond
 mode, audio and game data retained. The 50 MiB target
 and complete lifecycle/audio parity remain unmet.
+
+## Static-storage bound (2027-01-02, independent linked-map review)
+
+Ordinary stock480 .bss 670,884B, HD-thumbnail 670,900B,
+HD HAL R3 670,916B, merged into PE .data virtual
+1,091,088 / 1,091,104 / 1,091,216 vs raw420,352
+(zero tails670,736 /670,752 /670,864). Entire theoretical
+BSS approximately164 pages plus alignment; these are
+linked extents, not measured owner-specific physical
+residency. Three exported original RGB lookup arrays
+(rgb_{add,sub,mul}_table, src/p3shared/rgb.cpp:11–22,
+src/include/p3/p3_image.h:111–119) exactly65,536B each
+preserve original public array ABI and live map_patch
+consumers. Even the impossible removal of *every other*
+BSS byte leaves at most474,308B, below0.5MiB. Other map
+span upper bounds: binds43,008 (original MAX_BINDS256
+and returned pointers); light set32,784; qualified Granny
+knot-share scratch32,768+24,576; impulses21,420; original
+material table18,432 (256×72); send/receive16,384 each,
+input events13,316, command buffer12,800. None qualifies
+as a large measured safely disposable owner. Earlier
+large scratch changes are already linked. Existing actual
+whole image pages1314 stock/1315 HAL R3 do not isolate
+physical BSS savings. Avoid original capacity cuts or
+further low-yield static size trials; no new policy.
