@@ -1704,3 +1704,35 @@ free), f68 332; so even this transition has serious dynamic
 headroom cost, owner/cause not established. No keyhole/
 crate pickup or guard defeat in this attempt; no campaign
 receipt or performance claim.
+
+#### R2 genuine return completes ordinary two-way traversal
+
+After f76 fade, ordinary neutral release (no additional
+movement/inputs) produced source713–738 original A03
+restored from saved file,739–741 A02 disconnect,
+761–766 original A03 connection(existing avatar) and ACK,
+767–770 camera,771–775 original save,780 HUD,781–785
+e02_stats restored. f84 black PROGRESS SAVED/HUD, f111
+actual original indoor doorway with preserved HP55/pistol24/
+Nuke0. Fresh paired Right f113 visibly moves onto stairs.
+Thus original A03→A02→A03 actual door roundtrip and
+returned player control passed. Isolated scenario scoped
+only, not formal ordered campaign credit. Guard defeat,
+keyhole denial, crate pickup not achieved. Held host stop
+f113, no normal Quit; all16 completed captures GL0,
+minimum300 available pages, f111/113 1028p free.
+
+Actual whole-memory f59 on A02: 364/16384 free,
+CRT32,555,008 = used30,551,336 + internal free2,003,672
+(arena25,952,120/mapped6,602,888). No matched whole
+sample before/after the roundtrip. Display available
+f62/66 300→f111/113 1028 (+728 pages returned), still
+59.98MiB occupied, above 50MiB target. Source cache f65
+29 slabs/7424 cap, 5456 used,153 textures/2,248,704 GPU.
+During actual return f78/80 used6706/6817 with same cap;
+f96 2476 used (4341 slots retired from observed peak),
+same retained capacity; 221 live textures/2,002,944 GPU,
+9 presently eligible cold textures106,496 bytes. Evidence
+of substantial retirement, not monotonic leak proof or
+permission to discard live source. No new default memory
+policy from these sparse receipts.
