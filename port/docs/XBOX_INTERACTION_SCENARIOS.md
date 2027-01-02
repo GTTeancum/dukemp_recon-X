@@ -1220,3 +1220,24 @@ carriage. Genuine accumulated campaign equipment or ordinary kicks
 are needed for defeat; standing kick has base 15 damage and limited
 reach, with original defensive immunity retained. No artificial
 ammunition or progression is permitted.
+
+#### Fresh repeat: actual no-ammo boss kick damage
+
+A fresh second native encounter from identical original diagnostic
+build again showed the full 460-pixel boss bar at f26 and roof start
+health100/pistol25. Genuine Ctrl+Right traversed the roof gap at
+f29/f33, player health85 and full boss bar, then landed f36.
+Original Ctrl+Left/Left and correctly encoded ordinary `spc` HID
+edges were delivered in subsequent close-range trials. Not every
+kick or attempt hit; full bar retained through f67. At f67 Duke
+stood in close proximity facing the boss. An independent fresh
+Space press/release followed by neutral produced f72: green boss
+bar **446 pixels vs 460**, consistent with original 15-point
+kick damage, while pistol ammunition remained25 and health85.
+No Alt/fire edge occurred in this fresh run. This proves native
+no-ammo boss melee damage at this observation, not a full victory.
+The run ended by deliberate host stop while held, not normal Quit.
+For a separate eventual defeat test, the original E02P03_A02 Gatoroid
+has authored ammo crates near the lower left wall and more ammo
+on the upper route; legitimate crate release and pickup must precede
+any claim of sufficient starting inventory.
