@@ -1466,3 +1466,27 @@ lower-quality change or speculative memory release. Rescue,
 original authored camera, defuse, repeat and ordinary same-session
 restore/control are positively verified; other rescues, red-key
 locks and full campaign remain independent pending tests.
+
+Independent post-restore census adds a more severe transient:
+valid whole seq10/sample5 f275, before=after64 available pages,
+**63.750 MiB occupied / 256 KiB free**, during actual original
+same-map restore. CRT footprint31,072,256 B (arena29,097,848,
+mapped1,974,408), used30,987,864, free84,392 (top17,792),
+126 free chunks, VM committed53,305,344; stack611/image1314.
+This valid sampled heap is predominantly allocator-used, not
+multi-MiB interior free fragmentation. There is no matched
+pre-restore census (only f0, f275), so exact live old/new owner
+overlap versus retained capacity remains unproved. Completed
+f288 and f307 subsequently recovered to371/413 pages free.
+
+Valid late cache (f297/299/304) shows37 slabs, 9472 slots,
+4631 used, named GPU physical2,686,976→2,678,784 B; strict
+eligible0 and tiny cold/releasable sets only. Audio late valid
+worker split logical shared referenced1,918,364→2,154,908 B,
+encoded2,498,105→2,539,407 B, ring196,608 unchanged, eligible0;
+these overlap allocator accounting, not separate physical deltas.
+The late pool page counter is live but logical owner receipt
+invalid/stale; no attribution or held receipt change. None of
+these establish a new safely disposable >=0.5 MiB owner. Review
+held intervals exclude672.524 host seconds; neither render
+capture progress nor the census establishes physical 30 FPS.
