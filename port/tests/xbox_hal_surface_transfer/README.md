@@ -223,3 +223,45 @@ This differs from the prior held runs (no new entry over 70–75 seconds).
 The diagnostic run had more free memory at close than both held
 non-observer runs; no causal attribution or production promotion.
 Host stopped after observing the fresh entry/actual 720p startup.
+
+### Ordinary 640×480 paired-profile comparison, Jan 2 06:57 AM ET
+
+A and B use the already existing exact normal HD baseline
+XBE 0d940e09f2454547a34e9f7364e2570a7258b33bee28856141a68eda2a56d350
+and dedicated three-owner R3 HAL candidate XBE
+77fc932530935f1939404511fcc55ca93456fd8e912996a4c79530624feb115e.
+The private discs have 26 identical original data files; both start
+from copies of the same genuine 4:3 graffiti checkpoint HDD
+f4b0d95a379e9c3fac1e0d0350e39aeb96c3ef84c46ed43ed7948875b200d96f
+and matching 640 profile. No relink, new overlay, or guard change.
+640 mode retains D24S8; both actual displays are 640×480x32/pitch2560.
+
+A actual mode before9148→8210, first complete f1 free8210,
+GL0; f0 whole physical census stack515/image1315, CRT3,670,016.
+Original named My Game → Play ACK746, f715 rooftop health52/pistol107/
+Nuke1. Genuine Right movement f730 down to billboard ledge and F5
+source749–754 (64 row callback) f750 PROGRESS SAVED. Genuine two-step
+F9 prompt f764/restore ACK890 f795 same position and HUD. Subsequent
+movement f807, Escape thumbnail894, ordinary Quit899, disconnect902,
+original saves903–904 and module shutdown. Actual terminal display
+status5 f907 dimensions/pointers zero, GL0/free4362, then distinct
+fresh entry and re-opened 640 first-present free8215. The first
+epoch minimum sampled free2207; whole-memory f840 also2207.
+Baseline host stopped after fresh entry, not an interrupted Quit.
+
+B actual stage7 retained14132 vs A14131 (one page of unrelated
+kernel pool variation); mode before9149→8211 same 938-page
+mode cost; whole f0 before transfer stack515/image1315 and CRT
+3,670,016 identical. **B actual first completed present f1 8511p,
+GL0; HAL stable seq2/status1 mode1 attempt/success1, width640
+height480 surface1,228,800 B, physical free8211→8511
+(+300 pages = exactly 1,228,800 B / 1.172 MiB), separate HAL
+backing1,228,800→0, borrowed1/close0.** This is direct owner
+evidence, not a dynamic gameplay delta. The first-present A→B
+difference is301 pages, of which300 are the recorded HAL transfer
+and one the pre-existing initial difference. Dedicated B receipt
+address/owner is independently map verified; strict generic
+unchanged-receipt-owner checks were not relaxed. Ordinary B
+gameplay, save, restore, close/reopen and sustained timing remain
+separate pending steps at this checkpoint. No production default
+promotion or universal memory/FPS claim.
