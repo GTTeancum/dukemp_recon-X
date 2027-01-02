@@ -344,3 +344,38 @@ verified stock-480 named-save test HDDs and the exact same asset disc
 content, changing only the optional candidate XBE. Direct kernel
 image-page measurement must be distinguished from free physical
 pages and overall dynamic memory pressure.
+
+### Actual matched stock-480 native image reduction
+
+The baseline and the independent 23-member candidate each booted
+ordinary entry from an exact independent copy of the verified
+GraffitiRoof test HDD and the same stock 4:3 EEPROM and 26 original
+data files. Their only executable difference is the guarded SDK
+video/render trial. The prior source-only mapped reduction is now
+independently demonstrated in the existing native kernel memory
+census, without a new observer.
+
+| Actual first mode-open scope | Baseline | Candidate |
+|---|---:|---:|
+| Initial retained physical pages available | 14,135 | 14,190 |
+| Physical pages immediately before mode | 9,152 | 9,207 |
+| Physical pages at mode complete | 8,214 | 8,269 |
+| Kernel image pages committed (forced f0 census) | 1,314 | 1,257 |
+| Kernel pool pages | 5 | 7 |
+| Kernel stack pages | 515 | 515 |
+| Kernel cache pages | 16 | 16 |
+| CRT arena plus mapped footprint | 3,670,016 B | 3,670,016 B |
+
+Both actual entry scopes have the same 2 MiB primary stack, same
+16 MiB original game pool and same display-mode physical cost of
+938 pages; both genuinely opened 640x480/pitch2560 with zero GL errors.
+Actual committed image reduction is **57 pages / 233,472 bytes**, exactly
+the mapped-image difference. Total measured available physical pages
+increased by 55 in this particular matched early scope; the separate
+kernel pool query differed by two pages. Both independent physical
+query endpoints agree within each valid whole-memory census; the
+separate categories are not an atomic allocation-attribution proof.
+Do not generalize the 55-page free increase to every map or restore.
+No boot-time host throughput, physical 30 FPS, 720p or full campaign
+claim follows. Normal candidate gameplay and save/reload qualification
+continue; the original production defaults remain unchanged.
