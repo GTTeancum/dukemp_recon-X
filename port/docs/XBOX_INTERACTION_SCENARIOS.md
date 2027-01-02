@@ -1116,3 +1116,49 @@ repeatable native event, not an inference from an indicator alone.
 Room return and paired red-door traversal remain separate acceptance
 steps. All cited captures used actual completed GL0 display receipts;
 review holds remain non-timing isolation, not campaign credit.
+
+#### Upper sliding leaves and actual elevator travel accepted
+
+Same fresh R2 run: f406 green use arrow at the parent doorway, real Up,
+f412/f424 genuine depth passage. Source room connection886, ACK892–893,
+avatar895, paired saves896–898 and HUD905 distinguish the actual retained
+room return. f440/445 visible room/corridor with unchanged health58,
+pistol109 and pipe10; actual Left f450/454 passes the cleared corridor.
+Previously blocked left passage is now accessible, and the red upper
+pair is closed at f454/f456 and f489.
+
+Fresh Up with aligned cue at f489–490 and neutral through f494/495
+produced actual depth entry. **Both upper red leaves visibly opened at
+f496/497; Duke passed through the aperture into the mesh elevator cage.**
+At f499 both leaves were closed behind him. With no additional input,
+f513/523 showed the upper floor moving out of view as camera followed
+the shaft down; f548/558 revealed the distinct lower floor, enemy and
+lower red pair. The lower pair remained closed at f563/566/576; one
+fresh Up and neutral at f580 did not establish exit. f605 shaft wall,
+f630 upper door reappearing and f645 Duke standing in front of that
+upper closed pair independently confirm automatic upward return, with
+health58/pistol109/pipe10 retained.
+
+A second actual Up from f645 repeated the upper opening and entrance
+f652, descended through f682/697/707 to the lower floor f713. Separate
+genuine Left, Right, Up, Down attempts and neutral intervals at
+f716/719/725/732 left the lower pair closed. The visible fragments at
+the central seam do not establish player coordinates, switch state,
+or a collision failure. Actual host stop while held f732, not original
+Quit, no new map arrival, no lower exit or red-key pickup.
+
+Original source audit: lower leaves use a stop at both endpoints
+(unlike upper 0.7s open pause), so no sustained lower opening was
+observed. Original lift uses a timed lower pause and automatic return;
+running-off and the separate pressure-switch signal both feed the
+same NOT owner. Actual automatic exit requires active track and
+geometry overlap; physical movement may separately be blocked.
+No specific source defect established by the present observations.
+Do not edit thresholds, collision, data, or manually open the door to
+satisfy acceptance. The **paired upper doors, player aperture passage
+and both directions of elevator motion are positive distinct native
+interaction evidence**, not completed room/campaign progression.
+All independently reviewed captures through f576 were status3,
+completed=attempts and GL0. Sampled free physical minimum was 914p at
+f433 (3.570 MiB headroom); resource counts and review-held timing do
+not qualify FPS, prove leak, or establish the memory target.
