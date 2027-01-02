@@ -634,3 +634,67 @@ F9 confirmation restored original sky from saved file (884–885),
 with connection ACK888 and actual completed f771 at the same wall
 with HP52/pistol107/Nuke1. Normal later shutdown and cold named
 file verification remain separate.
+
+The later genuine Right input produced distinct post-F9 f820 with
+the same HUD. The independent first-epoch census ended at f856
+with 1,079 free pages at both endpoints, stack483, image1258,
+CRT25,776,128 bytes (used21,038,264, internal free4,737,864,
+top20,512). Final completed-display f858 had GL0 and 1,079 free
+pages (59.785 MiB occupied, 9.785 MiB over target). The earlier
+2 MiB comparison's lowest whole census was 1,014 pages, but these
+are distinct dynamic histories; only the 128-page stack owner
+difference is exact. All nine valid 1536 KiB first-epoch whole-memory
+samples retain the 128-page stack reduction, including the matching
+later 96-page worker increment.
+
+The runner was externally interrupted at the turn/service boundary
+with no source Quit, display status5, HAL terminal close or fresh
+entry publication. Do not interpret that as an original game exit
+or stack fault. After confirming no original guest process remained,
+the actual modified HDD was preserved and copied separately for
+an ordinary cold-launch test (the immutable starting master stays
+untouched). A cold-copy restoration alone is not clean-quit campaign
+acceptance or independent named-file byte verification.
+
+### Actual separate 1536 KiB cold-copy restore and normal close
+
+The quiescent modified HDD from the interrupted first epoch had
+SHA-256 `0edcf7fdc43071ab1589820f39fde76ecf7028efab18da969093613378bc8482`.
+An independent copy was booted with the same exact candidate XBE,
+26 unchanged data files, HDTV EEPROM and original entry. Actual
+cold entry span1,572,864, available14319, f0 kernel stack387 and
+image1258; HAL returned 900 pages (6414→7314). Original menu Load
+Game → named My Game → Episode Play (f439/f507), source ACK745,
+actual f575 returned directly to the previously saved wall with
+HP52/pistol107/Nuke1. Genuine Right180 changed position/facing
+(f592) without a new save; two original F9 invocations showed
+f604 confirmation, original saved sky restored878/879 and ACK882,
+then actual f684 returned to the previous wall with equal HUD.
+A distinct Right90 after restore produced f711. These are positive
+ordinary cold-copy saved-game and further quickload observations;
+no independent byte-level named-save audit or prior clean-quit
+checkpoint is inferred.
+
+Ordinary Escape saved the original 64-row menu thumbnail
+(source883–888). Quit selected through the actual menu and YES
+confirmation f789; genuine Y invoked Quit891, map/sky saves895–896,
+module unload897–901. Actual terminal display f797/status5 has
+797 completed equal to 797 attempts, no GL errors, zero backing,
+3210 free pages. Actual HAL seq4/status3 recorded one successful
+close, zero borrow, 7,372,800 adopted bytes and 3210 free pages.
+A new original native entry stage7 followed with real 1.5 MiB stack
+bound and retained14322 pages, then actual new f0 image1258,
+kernel stack387 and same HAL+900 (6416→7316). The tool captured no
+trailing source shutdown logs after901; observed close/new boot is
+not a full source shutdown marker assertion. The host then stopped
+normally. This separate run does not retroactively qualify the
+first externally interrupted shutdown.
+
+All valid first-epoch memory samples retained stack483 after worker
+creation, image1258. At f735 free967 pages (60.223 MiB occupied),
+CRT footprint25,710,592; lowest sampled completed display 1029
+pages, independently non-atomic. Despite the exact fixed stack
+saving, this later dynamic low-water was worse than the earlier
+2 MiB run. It is not a demonstrated leak or source parity defect.
+The 50 MiB target and sustained hardware frame rate remain open;
+no new production default is selected.

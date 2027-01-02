@@ -879,3 +879,36 @@ save; no normal Quit claim. The 81 retained genuine frame receipts
 and 39 passive completed-display samples both reached minimum1356
 available physical pages and all sampled GL0. Bounded host review
 pauses are excluded from timing and ordered campaign acceptance.
+
+Independent original source and authored-track review narrowed the
+E04 captive issue. `player_state_3.cpp::check_interactions` uses a
+strict full three-dimensional mass-position distance squared below
+3600, grounded player, Up without Down/Look; it is not just screen
+or horizontal overlap. The original upper track endpoint and
+captive authored coordinates differ horizontally by approximately
+53.7 units, allowing only about 26.8 units of vertical center
+separation at that nominal endpoint. The original
+`game_track_e.cpp::pre_init` removes route y before building its
+curve: authored route y cannot establish actual player mass height.
+The true runtime grounded position/radius predicate was not
+observed, and the source's ordinary green triangular use hint
+must be distinguished from a visible background medical cross.
+Original Up aim alone is insufficient evidence of use eligibility;
+if use state11 actually begins, allow its original hand animation
+and neutral running before evaluating activation. Do not widen
+the source distance, modify authored data, or infer a generic
+rescue failure. The original f317 saved arrival remains preserved
+for a separate cold/internal replay, not ordered campaign credit.
+
+A separate original-supported `e07p01_a03` scenario was strictly
+linked for the next alternate captive approach. Its authored
+captive is adjacent to the interior of a long upper track rather
+than a nominal track endpoint; a nearer track interior does not
+prove actual vertical eligibility. Its original start is below
+and to the left, connected by a genuine authored auto-track;
+ordinary transfer and combat are required before approach. Exact
+private XBE `183b3fd5c353694d240b17539181641744ef8a430a9cee47cdbac015f3f9dccb`,
+ISO `bd47e07537960a94089acafeda1d041a7460863ff7f0d4ca5b9ceaff85d96333`.
+The shared recovered3 scenario builder passed same strict
+entry/constructor/import/data isolation checks. Link evidence only;
+no native play or rescue claim yet.
