@@ -956,3 +956,117 @@ receipts had minimum820 pages free; 16 passive completed samples
 minimum1379, all sampled GL0. The host-review diagnostic was
 stopped while held, not original Quit; excluded from timing and
 ordered campaign acceptance.
+
+### Actual E02P03_A01_R01: combat, paired-door route and transfer
+
+Original supported recovered3 direct-map diagnostic separately linked
+strictly: private XBE
+`859378c7dc3a11b3dcb4d28fd535279f45399d817a33ac66cf1dbaf2e453935a`,
+ISO `75dfadf19c430b5b52e62d4bb2c70d832a4de6199da7d1b8ff0dafdb778b609b`,
+one entry-only symbol delta, 29 original constructor sections,
+198 ordered pointers and 88 original imports, private data unchanged.
+Actual first room connection ACK593/594, avatar597; subsequent same
+room reload and ACK703/704/avatar707/HUD715 preceded f122 original
+controllable view HP100/pistol25. This is a separate diagnostic, not
+normal campaign startup continuity.
+
+Ordinary Left exposed the paired closed red sliding leaves at
+f127/130, but another white-bar field at an intervening pillar
+prevented a direct approach. Genuine horizontal fire and crouching
+repeated attacks reduced pistol25→15; f166 HP28 with living Pig,
+f179 HP34 and the foe absent with a newly visible orange pickup,
+f182 subsequent movement and f186 actual `50 AMMO` (15→65). The
+first defeat is corroborated by original reward and distinct pickup,
+not merely shot consumption. Retried ordinary Left f189 showed
+unchanged obstruction and still closed red pair after the enemy
+was removed. Genuine F5 f193 showed PROGRESS SAVED. No door opening
+or passage through that pair is claimed.
+
+Ordinary alternative Right traversed the corridor and met a distinct
+second Pig. Actual crouch/pistol combat f224 HP22/ammo61; f241
+HP28/ammo57 and foe absent with a separate orange drop; f245 actual
+`50 AMMO` (57→107) after genuine movement. Both +6 health changes
+are consistent with original enemy rewards; this is distinct actual
+combat/drop collection, not a key pickup. The nearby dark doorway
+showed the original green use cue. After ordinary position alignment
+and genuine Up followed by neutral input/braking, f289 was visibly
+running into the dark doorway, f297 farther through the passage in
+depth, f305 original `LOADING...` with retained HP28/ammo107. Delay
+and host review capture are excluded from frame-rate measurement.
+The passage is distinct from the original closed red sliding pair.
+The destination genuinely arrived: source828/830 identifies parent
+`e02p03_a01` entity/avatar, source834/835 saves the original room
+and parent, and HUD842. Actual f374 was the distinct DJ-booth-side
+brick doorway/rail in the parent map, same HP28/ammo107. Real Left
+f376 showed distinct control on the higher booth track. This is an
+actual authored room→parent transition reached through ordinary
+play from the isolated diagnostic. The destination checkpoint name
+was not independently observed in the source ring; the visible
+DJ-booth scene is consistent with the authored return route, not
+an inferred precise checkpoint ID.
+
+Original authored prerequisite analysis clarifies why the room's
+white barriers remained closed. The parent map's manual-once
+`area_switch3` is linked to both cross-map signals
+`e02p03_a01_r01.back_ffield1.active` and
+`e02p03_a01_r01.back_ffield2.active`, and its switch prop is on the
+DJ-booth track at x1520, near the upper left endpoint. The isolated
+room cannot be assumed to have received these original signals
+from its missing parent play history. This is a genuine authored
+route prerequisite, not a reason to open fields manually or change
+source. Actual f378 showed the switch vicinity and living Gatoroid;
+a subsequent ordinary Up near the doorway instead initiated the
+original return passage f383/f393 and loading f401. The switch
+activation itself was not confirmed. The correct next attempt
+requires actual approach and genuine visible switch/use response,
+then natural return to the previously visited room, not an injected
+unlock.
+
+The return genuinely connected to the earlier room: source848–850
+requested/connected `e02p03_a01_r01`, ACK854/spawn855/avatar857,
+original room and parent saves858–860 and HUD867. Actual f445 showed
+the same dark doorway in the room, blood from the earlier second
+fight and no living Pig at that spot, with HP28/ammo107 retained.
+No new ammo or artificial enemy deletion was introduced. This is
+positive original room revisit and observed local enemy/reward
+retention, not proof of every other room entity's persistence.
+
+A second ordinary entry through the same actual room doorway f456
+naturally returned to the parent: source958–963 requested/ACKed
+`e02p03_a01`, original avatar964 and saves968/969, actual f488
+same DJ-booth green marker, HP28/ammo107. Genuine crouched pistol
+combat with the original upper Gatoroid f498–515 used ammunition
+107→100. The foe disappeared and actual green +8 reward/HP36
+was observed, strongly corroborating ordinary defeat; no exact
+corpse/individual final hit assertion. With the booth clear, actual
+Left f517–519 approached the visible originally red switch,
+settled f522. Fresh ordinary Up, neutral original running and
+subsequent Right movement revealed the same switch visibly GREEN
+at f538 and f545 (no data/flag edit). The parent-authored manual
+switch has genuine observed activation evidence; the room's two
+cross-map barrier responses must be verified separately. Ordinary
+movement also collected +10 PIPEBOMBS f551, retaining HP36/pistol100.
+The operator returned toward the original dark doorway f563,
+with actual green use cue visible, and invoked fresh Up. Subsequent
+room barrier state, paired red opening and passage remain separate
+pending observations.
+
+The activated-switch return genuinely succeeded: source988–997
+requested/connected original `e02p03_a01_r01`, ACK994/spawn995,
+original room/parent saves998–999 and actual live f664. HP36,
+pistol100 and pipe10 remained. The previous right-side white-bar
+field visible f445 was now absent. Genuine Left f669/673 also
+reached the original first corridor with the left white-bar field
+now absent (compare its actual white bars in f124/186). Further
+ordinary Left crossed the previously impassable region to the red
+paired door f676, with green original use cue and the two leaves
+still visibly closed. This proves the authentic parent switch's
+cross-map barrier effects and genuine access to the previously
+blocked red-door approach. Actual player reached its immediate
+front f678. The ordinary host review runner's elapsed-time limit
+ended this session while held before the next Up could execute
+(no corresponding genuine input receipt). Host teardown was not
+an original game Quit. The actual modified disposable HDD was
+preserved; original room/parent saves had already completed. The
+paired red leaves' movement and traversal remain pending, distinct
+from the positively proven barrier removal and room↔parent passage.
