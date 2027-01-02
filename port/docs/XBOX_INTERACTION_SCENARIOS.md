@@ -708,3 +708,17 @@ actual process cleanup independently guaranteed. Eleven synthetic
 host-state tests pass including all new edge cases. The existing
 successful native run predates this hardening; no failure-path native
 experiment is needed or claimed.
+
+The isolated review run subsequently delivered further genuine
+pistol inputs: f67 HP84/ammo21, f73 HP76/ammo20, f79 HP76/ammo19.
+The original Gatoroid was still alive; the f79 airborne maneuver
+was followed by an upright f82 guard at the opposite side of Duke.
+The player genuinely turned, retreated and fired again. An actual
+Up+Alt sequence showed an upward muzzle and ammo15 at f112 (HP8).
+A later real Ctrl attempt was followed by f114 HP0; no independent
+airborne player pose was captured. No guard defeat, pressure trigger
+or blue key is claimed. The operator abandoned the verified host
+review pause and stopped the isolated guest, never interpreting
+that as original Quit. The user-visible game events are only those
+captured during genuine original running intervals, and the review
+time remains excluded from both timing and ordered campaign results.
