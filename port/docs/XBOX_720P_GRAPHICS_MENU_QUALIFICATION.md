@@ -328,3 +328,33 @@ Do not infer per-frame 33.33 ms pacing from sparse records, count
 in-flight presents as completed, or use Xemu host throughput as a
 physical rate. This physical test remains outstanding; there is no
 current physical-console timing acquisition in the cloud environment.
+
+### Pinned HD isolated original-map test build
+
+The existing original-supported diagnostic builder now has a separate
+explicit `--profile recovered3-hd` option (the existing defaults and
+480 profile stay unchanged). The retained ordinary HD baseline has
+dual color, D16 depth, true widescreen and original 720p menu enabled;
+its canonical entry source and normalized entry object are identical
+to the already-qualified 480 builder. The HD executable/map/XBE and
+Makefile have independent exact hashes, original pinned PBGL head,
+and an independently rechecked ordered 71-input hash manifest.
+The link recipe's separate exact 78-argument shape is checked;
+only map output, PE output and the original entry object carrying
+the existing read-only `-map` literal may differ. No original
+function, gameplay state, data file, device settings or import
+substitution. Baseline default remains recovered2.
+
+Actual private builds of E02P03_A02 and E03P03_A03_R01 produced
+32318→32319 exact symbol identities (sole pre-existing diagnostic
+readonly literal identity), unchanged 29 constructor segments/
+198 pointers, identical 88 original kernel imports, original CRT
+entry owner and 2 MiB stack reserve. All linked inputs remained
+identical and all 26 original data files remained byte-identical.
+A fresh stock480 E06P03_A02 regression also passed original
+32311→32312 identity rule and the same import/constructor guards.
+Link/build only; no native geometry or FPS claim at this stage.
+An actual HD scenario must use previously persisted legitimate
+original 720p preference disk and HDTV EEPROM, and show actual
+1280×720 completed-mode evidence. An isolated original map never
+counts as ordered campaign progress.

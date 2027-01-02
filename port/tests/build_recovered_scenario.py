@@ -5,10 +5,10 @@ if not __debug__:
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument("map")
 parser.add_argument("--workspace",type=pathlib.Path,default=pathlib.Path.cwd())
-parser.add_argument("--profile",choices=("recovered2","recovered3"),default="recovered2")
+parser.add_argument("--profile",choices=("recovered2","recovered3","recovered3-hd"),default="recovered2")
 options=parser.parse_args()
 root=options.workspace.resolve(strict=True)
-# Two independently qualified ordinary entry baselines; strict exact pins
+# Independently qualified ordinary entry baselines; strict exact pins
 # are separate and the existing recovered2 behavior remains the default.
 profiles={
  'recovered2':('duke-private/recovered2-game-pinned-display','duke-private/recovered2-game-pinned-display/disc',
@@ -21,6 +21,11 @@ profiles={
  '54371361d5322a2ed02ee736d74c77dfc9c9d5fe107727b8bfb4dbcac06d5ff2',
  'ade82fc70fc7b05285367dcdf26db1ae6e909d103a59c793f8381eee4141c61e',
  '2d626d027ba17d323c84353e951c5b2833b2bfa3925358055b0a2e5986ed7076',32311),
+ 'recovered3-hd':('duke-work/recovered3-game-hd-thumbnail','duke-private/xemu/recovered3-hd-thumbnail-config-r1/disc',
+ '7615844e9a976c4bbbc35138863091a2f31daa9cf1aff5387fe7fb00825083fc',
+ '4dfcfe2324951b6344755411331ddf8b7e4919e9241a4d778c618525b810f762',
+ '0d940e09f2454547a34e9f7364e2570a7258b33bee28856141a68eda2a56d350',
+ '0d3e6d983f81dda938d744c9f40159ab820569ce5350aa3f745bc33b22883f1a',32318),
 }
 base_path,disc_path,make_sha,pe_sha,xbe_sha,map_sha,symbol_count=profiles[options.profile]
 O=root/base_path;D=root/disc_path
@@ -30,7 +35,7 @@ name=options.map; assert re.fullmatch(r'[a-z0-9_]{1,64}',name)
 d=root/'duke-private'/(options.profile+'-scenario-'+name)
 assert not d.exists(); (d/'src').mkdir(parents=True); (d/'bin').mkdir()
 env=dict(os.environ,NXDK_DIR=str(N),PATH=str(L)+':'+str(N/'bin')+':'+os.environ['PATH'])
-if options.profile=='recovered3':env['PBGL_DIR']=str(root/'duke-private/deps/pbgl')
+if options.profile in ('recovered3','recovered3-hd'):env['PBGL_DIR']=str(root/'duke-private/deps/pbgl')
 def run(args, **kw):return subprocess.run(args,cwd=O,env=env,check=True,**kw)
 def sha(p):return hashlib.sha256(pathlib.Path(p).read_bytes()).hexdigest()
 def norm(p):
@@ -55,6 +60,8 @@ def mapids(p):
 src=O/'src/xbox_main.cpp'; orig=O/'src/xbox_main.obj'
 assert run(['git','-C',str(N),'rev-parse','HEAD'],capture_output=True,text=True).stdout.strip()=='112f0f4a52076a6db1f8f67c6ca7b118cc9341e9'
 assert run([str(L/'clang'),'--version'],capture_output=True,text=True).stdout.splitlines()[0]=='clang version 20.1.8 (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)'
+if options.profile=='recovered3-hd':
+ assert run(['git','-C',env['PBGL_DIR'],'rev-parse','HEAD'],capture_output=True,text=True).stdout.strip()=='017ab17c4530bf3e2ad446a50de9b18ea6011548'
 assert sha(O/'Makefile')==make_sha
 assert sha(O/'main.exe')==pe_sha
 assert sha(src)=='a82c8fd6938f10ced16e41803e6f5908c7b1e27b7eebd46e51f3e3685a2207e6'
@@ -79,7 +86,11 @@ a,b=nm(orig),nm(newobj)
 assert b-a==collections.Counter({(literal,'R'):1}) and not a-b,(b-a,a-b)
 print('COFF baseline',norm(orig),'candidate',norm(newobj),'sole added literal',flush=True)
 link=dry('main.exe',orig,'nxdk-link')
-assert len(link)==75 and link[27:33]==['-stack:2097152','-opt:noref','-opt:noicf','-map:'+str(O/'main.map'),'-out:main.exe',str(orig)],link[27:33]
+# Exact profile-specific link shape; HD has three additional pinned
+# inputs before the stack/map/output/entry arguments.
+link_length,stack_index={'recovered2':(75,27),'recovered3':(75,27),
+                         'recovered3-hd':(78,30)}[options.profile]
+assert len(link)==link_length and link[stack_index:stack_index+6]==['-stack:2097152','-opt:noref','-opt:noicf','-map:'+str(O/'main.map'),'-out:main.exe',str(orig)],link[stack_index:stack_index+6]
 def hashed_inputs(args):
  files=[]
  for x in args[1:]:
@@ -87,8 +98,14 @@ def hashed_inputs(args):
   if pathlib.Path(y).is_file():files.append((y,sha(y)))
  return files
 pre=hashed_inputs(link)
-newlink=link.copy();newlink[30]='-map:'+str(d/'main.map');newlink[31]='-out:'+str(d/'main.exe');newlink[32]=str(newobj)
-assert [(i,x) for i,x in enumerate(link) if x!=newlink[i]]==[(30,link[30]),(31,link[31]),(32,link[32])]
+if options.profile=='recovered3-hd':
+ # Pin all 71 ordered inputs independently of the checkout's absolute path.
+ ordered=[(str(pathlib.Path(p).relative_to(root)),h) for p,h in pre]
+ assert len(ordered)==71
+ assert hashlib.sha256(json.dumps(ordered,separators=(',',':')).encode()).hexdigest()=='f485ed00afe86e501d5c803b17433bc261433daa8d9b782148076bbceef96fa8'
+map_index,out_index,entry_index=stack_index+3,stack_index+4,stack_index+5
+newlink=link.copy();newlink[map_index]='-map:'+str(d/'main.map');newlink[out_index]='-out:'+str(d/'main.exe');newlink[entry_index]=str(newobj)
+assert [(i,x) for i,x in enumerate(link) if x!=newlink[i]]==[(map_index,link[map_index]),(out_index,link[out_index]),(entry_index,link[entry_index])]
 run(newlink)
 assert hashed_inputs(link)==pre
 oldids,oldctors=mapids(O/'main.map');newids,newctors=mapids(d/'main.map')
