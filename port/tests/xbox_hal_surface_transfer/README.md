@@ -139,3 +139,19 @@ seq2/status1, 266 checks, zero hold, 3,408,359 bytes across 834 reads,
 complete quicksave SHA-256 d50ae0922e4e05d36e0bd7cf4745fb7379af3fe00f5e7aaef4e9adce1ecb288d,
 host exit0. This independently verifies persistence despite the later
 shutdown hold; it does not establish clean shutdown or reopen.
+
+### Repeat R3, menu-only normal Quit and reopen, Jan 2 12:04 AM ET
+Same verified private XBE/ISO and independent copy of the prior durable HDD.
+First real present again recovered exactly 900 pages (6,226 to 7,126).
+Original 720p menu loaded normally. Genuine keyboard Quit accepted; original
+source 620–627 completed skmod, duke_base, loaders, GL, DS8 and input
+unloads, then sys shutdown. Display close status5 at f279, cumulative GL0,
+free5,933. HAL ownership receipt seq4/status3, adopted 7,372,800 B, no
+borrow, one successful close, free5,933. Same guest then observed expected new
+entry stage7 with distinct stack allocation and a fresh 720p first present,
+again +900 pages (6,231 to 7,131); genuine reopened main menu visible.
+Thus menu-only normal Quit/reopen passes with this candidate. The earlier
+post-reload full game shutdown hold remains separate and unresolved.
+Next repeat from the reopened instance: actual saved-level Play, normal Quit
+without F9, to distinguish a general loaded-world teardown issue from the
+reload path. Neither default promotion nor campaign progress is implied.
