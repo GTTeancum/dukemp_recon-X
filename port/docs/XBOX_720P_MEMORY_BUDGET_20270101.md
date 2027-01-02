@@ -460,3 +460,48 @@ later gameplay headroom must still be established independently.
 This is actual early 720 native memory evidence, not a sustained
 physical frame-rate or full game/campaign result. Production
 promotion and loaded-world combined shutdown remain pending.
+
+### Combined 720p saved Play, gameplay, quickload and Quit
+
+Same actual native combined build and original saved-ledge master as
+above. Normal menu Load Game selected the named My Game slot and
+Episode Play; original source reached existing avatar/camera/HUD
+and map connection ACK 745. Actual completed 1280x720 frame 5451
+showed Duke on the lower billboard/AC ledge with HP52, pistol107,
+and Nuke1. Genuine Left moved Duke toward the wall (frame 5473).
+Normal F5 executed screenshot, map and sky save and all 64 original
+thumbnail row reads/callback (source 746–751); completed frame 5490
+showed PROGRESS SAVED. First genuine F9 opened the original
+confirmation (frame 5501), second restored the saved world and sky,
+with actual connection ACK 888. Completed frame 5531 showed the same
+lower ledge and HUD values; distinct genuine Right input produced
+frame 5553. This is normal live input and named quickload evidence,
+not a fresh named-file byte audit or ordered campaign completion.
+
+The independent matched load-frontier comparison found 499 uploads
+and one subimage in both prior HAL R3 and the combined build.
+Physical free pages at the closely matched whole-memory receipt were
+1767 versus 1915, with image 1315 versus 1258 and CRT mapped bytes
+3100776 versus 2732136; the 148-page difference is therefore not all
+attributable to image size. Several subsequent completed display
+samples at the same upload frontier were 1559 versus 1616, and
+1557 versus 1614 at 506 uploads: exactly the 57-page advantage.
+The combined game's available whole-memory sample after reload and
+before menu was 1014 pages at f5579 (approximately 60.04 MiB occupied),
+with 1258 image pages retained. The true 50 MiB target still needs
+substantial savings; no sustained physical FPS claim follows.
+
+Normal Escape saved the menu thumbnail (889–894), selected Quit
+and displayed the original confirmation (5639), then genuine Y
+invoked source Quit 897, saved both worlds and unloaded through
+source 907. Terminal display receipt f5661/status5 had zero backing,
+GL0 and 2816 available pages. Actual HAL close seq4/status3 records
+no outstanding borrow, one close and 7,372,800 adopted bytes. A fresh
+native entry stage7 followed with 14,194 available pages and a new
+first-mode/transfer receipt (6288→7188); the host runner was then
+stopped. Trailing source messages after 907 were not independently
+captured: this proves the display/HAL close and actual new entry,
+not a complete observed source log through final shutdown. The
+production default remains unchanged; full campaign, 50 MiB and
+sustained 30 FPS remain held. No original assets or captures are
+part of this source checkpoint.
