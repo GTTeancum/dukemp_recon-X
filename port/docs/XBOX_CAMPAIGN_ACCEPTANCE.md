@@ -183,3 +183,33 @@ covered by the shared host map (`kp_1`/`kp_0`, set-1 0x4F/0x52). The same
 positive and wrong-key fixture cases pass; the preflight total is now
 729 checks. This is host-only, not observed weapon selection in a live
 run.
+
+### Second independent fresh start and actual input actions
+
+The second separate fresh normal HDD selected Easy in the original
+menu (source601 `new 0`); intro626/627, natural TV dismissal675,
+A01 loaded/allocated752/753, spawn ACK785, avatar788, HUD803 and
+sky809. The original nonletterboxed f405 shows HP100 and pistol
+ammunition25. Actual Ctrl (set-1 29) and Alt (56) single-key releases
+were independently matched but the short presses did not demonstrate
+an airborne pose or shot: observed HP60 then30, ammunition still25.
+The original same-map restore at source818–821 preceded the later
+Escape request; source control flow is consistent with automatic
+death recovery, but an actual death frame was not sampled. The
+subsequent connection ACK939 and live f514 HP100/ammunition25
+establish recovered play. The second fresh run also reproduced the
+source-pool validity failure during the TV introduction, before
+A01 loading, so the formal proof remains held.
+
+The real F5 release reached original source944 `quicksave`, source945
+`cannot quick-save at this time`. This is an original refusal, not
+a completed save. A real left input followed by a longer, individually
+matched Alt input produced f570: the player faced left, HP40, pistol
+ammunition24 after 25 in the previous frame. Thus firing and actual
+ammunition consumption are now independently positive. Later source
+loads bullet-hole/concrete/dust scripts (948–950) are supporting
+context, not evidence of an enemy hit. A real Right input then
+produced f586 with the character at the crate/vent relative to the
+prior shed position, facing right; health10. No enemy defeat, durable
+quicksave, or jump action is claimed from this sequence. All raw
+receipts, frames and data remain private.
