@@ -1291,3 +1291,42 @@ quicksave nor artificial inventory. Continue independent original
 control/health route tests rather than changing authored difficulty
 or damage behavior. All cited display captures were status3,
 presents=attempts, GL0. Review-held timing is not hardware FPS.
+
+### E08P02_A01 captive route, initial native attempt
+
+Original-supported isolated fresh map build (stock480) independently
+matched all 68 original link inputs, 198 constructor pointers and
+all original identities other than the expected readonly entry
+literal. XBE 6624ac07e93974006820f98f1c7cf17cf34bcb5ae8ae7883a5a89b9608ef2f75,
+ISO 989fbfc772110d2ffdbdf96caedca0525e0d69ccc7462b3062bfef9ca5d61029.
+Actual source loaded538/alloc539, ACK569–570, avatar572, HUD580–581,
+sky587. Original supplied SecurityMech3 rocket shader has a
+misspelled ColorMod keyword. Independent read-only comparison of
+the authorized installed and staged exact named shader confirmed
+identical 361 ASCII bytes, CRC818b9382, SHA256
+7cf04264907df207a6db15e02b71ee660e1cd0f21f73557cb1d38fc4b776e68e.
+Original case-insensitive parser grammar and its line-accounting
+explain token warnings531–532; it continues as observed in
+source533 onward. Selected effective parser and text tokenization
+owners retain the original grammar/error path. No asset correction
+or parser change was made; these warnings were not shown to prevent
+actual normal map creation or control.
+
+f26 actual health100/pistol25 on a cyan-edged starting platform,
+hovering enemy to the left, PROGRESS SAVED. Two genuine Alt shots
+f32 ammo23 and HP40; Ctrl+Left f35 visible airborne movement,
+then actual Left f37 HP10. Initial hover enemy is dangerous; don't
+replay stationary firing while exposed. Actual F9 invoked original
+quickload597 and loaded original modal script598–599, but the last
+completed display f38 retained gameplay without the dialog visible.
+The active host waited the ordinary bounded frame deadline and
+received no new completed display; a second genuine F9 edge was
+delivered without a subsequent source receipt or actual restored
+frame before deliberate host stop. This is a real incomplete
+diagnostic recovery attempt, not proof of a particular game-side
+hang owner, successful restore, or a machine reset. Source
+shader warnings are separate and not established causal. Continue
+a fresh original entry with a different legitimate movement route.
+At f35 sampled free2446 pages, no settled whole census attribution;
+GL0 completed, review-held non-timing evidence. No lift boarding,
+upper arrival, captive opening or bomb credit claimed yet.
