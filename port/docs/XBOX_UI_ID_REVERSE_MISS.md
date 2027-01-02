@@ -66,3 +66,82 @@ walks for early-hit workloads. No physical FPS or memory
 savings are established. Full normal linked and native
 look/menu/HUD/save/load and campaign behavior qualification is
 still required. No default change.
+
+## Native lookup workload: retain default OFF
+
+A separate **count-only** private diagnostic used the exact
+original lookup (optimization not enabled). Every 64th
+outer group-origin lookup counted full nested group visits,
+found outer results, child misses, terminal wraps, wraps with
+actual head identity, existing wrap-forward checks and
+initial-forward checks. No extra traversal, IDs, names,
+addresses, new dynamic owner, game-state or outcome changes.
+Only sequential original UI lifecycle is qualified; deterministic
+sampling may alias periodic HUD work and is not all-lookups
+coverage. Independent host model verified result/visit identity
+and every sampled numeric counter, 264,000 searches and
+3,765,881 matching visits each at O0 and O2.
+
+Original object disabled normalized exact baseline. Observer
+ON raw target normalized
+61c56b7d5cb7cf2a1e320316d1d45be40f2302888608f6c756c2ff8951ae8460
+(14,616 bytes); no old symbol removed, one new numeric receipt
+and 13 private helper/storage symbols; constructor identity
+unchanged. Exact original archive replay changed only
+duke_base member303, all other members byte-identical, original
+normal combined baseline PE replay matched (timestamp
+normalized), 72 ordered link input pins. One archive position
+changed, 198 original constructor pointers / 88 imports and
+ordinary 2 MiB stack retained. Observer XBE
+5df000f2f32f3a68eb344106df3e20e8c1b2556da665365f146ef21052b6c575,
+ISO 1f12bbc727f88178eed03fc6349ecd08666ceb91ff1476c6581ef212c9f0192a.
+No diagnostic map selection. Original saved 720p profile and
+normal Load→Play, exact 1280×720 pitch5120 / GL0.
+
+First observed valid startup cohort through seq98: 49 sampled
+outer, 97 groups, 3 found, 370 child misses, 92 terminal wraps
+all actual heads, 368 redundant forward checks, 377 initial
+checks. Candidate would remove 368 next-link checks, add
+278 net nonterminal previous-link checks and replace terminal
+helper, net 90 fewer simple link checks out of 1115 (8.07%) in
+that sampled cohort only; not a CPU duration.
+
+Actual settled menu source seq100→116 (t128.606→150.252)
+8 sampled outer all found, 16 nested group visits, 72 misses,
+8 terminal wraps all head, 24 redundant next checks, 104 initial
+checks. Sibling traversal cost accounting: original simple
+prev+next checks200, candidate adds64 nonterminal prev checks,
+removes24 next checks, giving 240 (+20%), before costs of
+head compare/read and eliminated helper-call implementation.
+Not a timing measurement. Startup pattern does not represent
+steady menu.
+
+Normal saved actual source ACK745, visually verified f466
+original lower ledge HP52/pistol107/Nuke1. Neutral through
+actual f522 same pose, independently bounded post-resume
+seq182→206 t284.923→310.858: 12 sampled outer (out of 768
+sample spacing), 12 groups, 12 found, zero misses, wraps or
+redundant checks, 12 initial checks. All sampled group
+lookups hit first traversal. **Zero observed savings in
+sampled saved-play cohort**; deterministic sampling can
+alias periodic HUD call order. Do not extrapolate to all 768
+calls, claim generic zero misses, or infer CPU/FPS. Actual
+genuine Right+Alt f529 ammo106, standing Alt f540 ammo105,
+HP52 and actual enemies visible; original control works in
+tested scope. No claim every interaction passed.
+
+Critical memory: actual f466 free1485p, f522720p, f529418p,
+f54071p (284 KiB), all submitted GL0. Whole f508 free1021p
+CRT25,526,272=25,464,184 live+62,088 interior, not an individual
+owner attribution. Fresh Escape f540→ next wait incomplete,
+then **new original stage7 entry receipt** with changed entry
+addresses, 640×480 initial entry and fresh memory/counter
+epoch; actual previous 720p Escape→normal menu/quit did NOT
+complete. No established causal explanation for reset; count
+observer build is not a release candidate and was stopped.
+No forced room/campaign state, no release default change.
+Existing shared ID leaf remains OFF, no more performance
+speculation on this measured low-yield path; no physical FPS
+or memory-saving claim. Important: severe dynamic RAM pressure
+remains, unrelated observer overhead is small but not a
+controlled causal comparison.
