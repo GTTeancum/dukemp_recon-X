@@ -246,3 +246,26 @@ Preserve the original callback and full capture for ineligible users;
 no fence/synchronization change, forced capture success, lower
 quality, artificial state or held diagnostic lane. Actual 720p save
 and independent cold replay must be established separately.
+
+## January 1, 22:19 ET: persisted resolution through normal Quit
+
+Separate ordinary run of the verified non-HD-thumbnail D16 title
+(same XBE `e1785ce06f3c844f065a10a2c7fde65496cf7f1e009a4e480c8d4b1047e48487`)
+started from a fresh exact GraffitiRoof save copy and the independently
+verified private HDTV settings. Original Graphics menu selected 1280x720x32
+(f720, Accept f809), first ordinary normalization reopened 640x480
+(source616–620, context2); actual second selection f1016 and Accept f1105
+changed to 1280x720x32 (621–628, context3). Main menu completed f1282
+with pitch5120, and actual keyboard Down navigation selected Quit at f1480.
+The original Quit dialog appeared (629–630/f1592); a real Y input invoked
+source631 `quit` and module unload through source642 `shutting down`.
+Completed display close status5 at f1705/1705 with 7,104 free physical
+pages, no GL errors. The expected new entry stage7 followed with a different
+stack base, and the first completed frame on that reboot was again
+1280x720/pitch5120 (t386.153, context1/f1), rather than the initial legacy
+640x480. The host then stopped the guest normally. This is actual persistence
+of the original resolution setting without touching the game configuration
+file manually, not a new gameplay checkpoint. The independently retained
+original GraffitiRoof master remains byte-identical; a private stopped copy
+of the new settings-bearing HDD is available for the candidate's normal
+cold-start test. No game content or private artifacts are included here.
