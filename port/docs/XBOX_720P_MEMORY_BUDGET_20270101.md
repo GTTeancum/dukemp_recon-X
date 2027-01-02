@@ -424,3 +424,39 @@ image 5,390,336→5,156,864 bytes, exactly 57 static pages, actual XBE
 HAL transfer's intermittent final teardown scope is not presumed
 fixed. The production default and all prior held paths remain
 unchanged.
+
+### Actual combined 720p normal startup
+
+The combined optional build genuinely booted with the same exact
+private saved-ledge HDD master and HDTV EEPROM as the previous
+normal HAL R3 trial. All 26 game data files were independently
+unchanged. Both actual source entry scopes retained the same 2 MiB
+primary stack and 16 MiB original game pool. Actual matched initial
+kernel/CRT census and first display/transfer receipts were reviewed
+independently:
+
+| Actual normal 720p scope | Prior HAL R3 | Combined SDK-size + HAL |
+|---|---:|---:|
+| Initial retained available physical pages | 14,132 | 14,189 |
+| Available before 720 display mode | 9,149 | 9,206 |
+| Available directly after mode | 6,227 | 6,284 |
+| Native committed image pages, forced f0 census | 1,315 | 1,258 |
+| Available after first HAL transfer | 7,127 | 7,184 |
+| Actual HAL backing returned | 900 pages | 900 pages |
+| f120 whole-memory available pages | 4,839 | 4,896 |
+| f240 whole-memory available pages | 4,033 | 4,090 |
+
+The true native image reduction is exactly 57 pages / 233,472 bytes
+in addition to retaining the earlier separately qualified HAL
+surface return. This is not an additional 957-page gain over the
+already-transfer-enabled baseline. Both actual modes are 1280x720,
+32-bit color/pitch5120, one successful mode, GL0, genuine first
+completed present and distinct buffers. Initial CRT footprint
+3,670,016 B, stack515 pages, cache16 and kernel pool7 are equal;
+VM committed and reserved bytes each decrease by 233,472. The
+f120 and f240 actual CRT footprint also matches in the compared
+published scopes. Logical source-pool accounting validity and
+later gameplay headroom must still be established independently.
+This is actual early 720 native memory evidence, not a sustained
+physical frame-rate or full game/campaign result. Production
+promotion and loaded-world combined shutdown remain pending.
