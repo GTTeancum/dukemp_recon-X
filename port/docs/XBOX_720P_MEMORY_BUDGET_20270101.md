@@ -505,3 +505,33 @@ not a complete observed source log through final shutdown. The
 production default remains unchanged; full campaign, 50 MiB and
 sustained 30 FPS remain held. No original assets or captures are
 part of this source checkpoint.
+
+### Remaining physical budget at the sampled low-water point
+
+At the valid combined f5579 whole-memory census, 16,384 total and
+1,014 available physical pages imply 15,370 occupied (60.039 MiB),
+10.039 MiB above the stated 50 MiB target. The actual CRT footprint
+was 21,888,888 arena + 3,100,808 mapped = 24,989,696 bytes; the
+allocator reported 20,459,032 used and 4,530,664 internal free,
+with a 57,936-byte top chunk and 504 free chunks. Internal free
+space is not equivalent to releasable physical pages. At native
+Quit the mapped owner fell to 815,240 bytes and CRT used to
+14,346,728 as regular teardown ran; that does not establish a
+leak or earlier disposal opportunity.
+
+The adjacent f5578 cache publication (t657.254 versus memory
+t657.237; independently stable receipts, not atomic) reports
+2,928,640 physical GPU bytes across 132 live cache entries;
+97 referenced owners hold 2,629,632 GPU bytes, while 27 strictly
+cold candidates hold 348,160 GPU bytes. Their additional 1,179,848
+CPU bytes overlap the original source owner and cannot be counted
+again as separate reclaimed physical RAM. The earlier f5568 cache
+sample was materially different (2,396,160 GPU bytes; only 8,192
+strict-cold GPU bytes). The adjacent earlier valid source-pool
+receipt reports original 16,777,216 capacity, 10,645,156 used,
+6,127,016 free and 2,401,064 largest free block. Reserved-pool
+slack is not removable backing. Existing standalone image, typed
+metadata and source lifecycle audits do not establish an additional
+quality-neutral, safely disposable half-MiB owner. Do not sum
+non-atomic or overlapping owner receipts, shrink the original pool,
+or treat a transient allocator high-water as a proven leak.
