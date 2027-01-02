@@ -12,7 +12,7 @@ start as an ordered campaign transition, supply missing inventory or
 keys from outside ordinary play, unlock a part artificially, execute
 later routines manually, or manufacture source outcomes.
 
-## Representative interaction matrix (updated Jan 2, 11:56 ET)
+## Representative interaction matrix (updated Jan 2, 12:31 ET)
 
 Use ordinary native HID/UI only. A source owner or authored map is
 identification, not proof. Record build hash, boot path, map,
@@ -30,7 +30,7 @@ user-facing visual proofs are needed.
 | UI-01 | Menu, pause, Play/Replay, availability, quit | normal boot/menu | Original source/UI actions and authentic unlocked part state | Partial: normal Play/pause/quit and graphics mode changes observed; repeat-restore teardown and Replay pending |
 | SW-01 | Green-arrow/use switch and map room | e01p01_a02 to r01 | Fresh ordinary Up at valid overlap, visible response, normal source map connection, genuine playable arrival | Partial: E02 green-arrow switch/forcefield deactivation, room arrival, and E05 blue deck switch/vertical carry observed; specific A01/A02 route pending |
 | KEY-01 | Key pickup and lock denial/unlock | A02_r01 then A02 | Actual yellow key contact, visible inventory/object removal, ordinary room return; denied before prerequisites if naturally reachable, then genuine unlock/passability | Pending: E07 blue key visibly identified but upper route/contact not achieved |
-| RES-01 | Captive rescue/defuse | e04p02_a02; e01p01_a02 | Ordinary Up at eligible grounded captive, opened container, bomb credit +1 and health +20 unless capped, no duplicate rescue | E04 isolated original rescue, repeated interaction and same-session restored objective observed PASS; other rescues pending |
+| RES-01 | Captive rescue/defuse | e04p02_a02; e01p01_a02 | Ordinary Up at eligible grounded captive, opened container, bomb credit +1 and health +20 unless capped, no duplicate rescue | E04 isolated original rescue, repeated interaction and same-session restored objective observed PASS in stock and combined 640; other rescues pending |
 | DOOR-01 | Hinged/sliding/powered door, use/touch, lock | E02 paired doors/elevator; other authored examples | Prior blocked, actual input/touch, expected original animation, traversable collision, close/reopen where authored | Partial: E02 upper pair actual passage/elevator descent and return and A03→A02→A03 ordinary doorway traversal and E03 destructible gate passage and E01 rifle secret breakable-wall passage; lower pair, key locks and other variants pending |
 | DROP-01 | Key-of enemy | e01p02_a02 | Defeat real enemy, original key drop, pickup, original lock/rescue and result | Pending |
 | PRESS-01 | Step-in trigger/pressure | e02p02_a03_r01; e08p02_a06 | Natural eligible contact followed by authored response | Partial: E02 first guard death/upper automatic trigger/car/Pig/parapet opening PASS; lower pressure/key and safe passage pending |
@@ -2301,3 +2301,72 @@ load before deferred release (normal change_map path); source
 owner behavior preserved. Deliberately stopped f146 after
 genuine movement and valid framebuffer. Not a native crash,
 physical FPS, or full campaign result.
+
+
+### E04P02_A02 combined original 640 R1: rescue and same-session F9 PASS
+
+Exact existing combined HAL R3/guarded SDK23 baseline replay (72
+ordered pins, timestamp-normalized PE/map exact, sole supported map
+literal32303→32304, 198 constructors/29 segments/88 kernel imports,
+2MiB stack, 26 unchanged private data files). XBE
+7d6f48e7ace86d28ba5041eee02f8be3be7047424997688336dd1f9b2ba4b697,
+ISO e142a08f111b260666527e2351b598abdd452a03dad8bdfd1b12bfc161bcbc55.
+Actual 640×480 pitch2560, source ACK597/598/avatar600/HUD608/609.
+Initial whole f0 free8267 versus stock8212 (+55p, image56p
+and kernel variation), first completed8567 vs stock8212 (+355p).
+Original first player view f34 HP100/pistol25/Nuke0, free2278
+vs prior stock f21 1902 (+376, descriptive). Right f43 middle
+track, ignored first downward connector, f47 living first
+Roachoid; ordinary repeated crouched/standing Alt through
+f57/67/77 ammo22→20→18, HP100, enemy absent at previous rail,
+genuine movement to second central stair f84 HP97. No exact
+killing hit attribution. f77 free2188 vs stockf64 1831 (+357p).
+
+Actual green staircase cue at f97 and106, ordinary approach
+corrections (fresh Up and Left+Up) f117 then original automatic
+rear-facing walk f122, neutral f132 actual stairs ascent and
+f142 upper landing. Physical free1954/1943/1941 vs prior
+stock f115/125/135 1498/1483/1473 (+456/460/468p). Actual
+Left to higher catwalk f148/153 and second living Roachoid;
+ordinary crouch/standing fire to ammo9, f201 enemy absent and
+green +10 reward with simultaneous incoming −12 popups,
+HP47. Real Left f207/210 to intact green capsule and original
+PROGRESS SAVED, f216 50 AMMO ammo9→59. Several apparent
+overlaps/Up aim did not qualify item; actual Up+Right/Left
+adjustments and neutral until f243 genuine triangular green
+hint. Fresh Up with lateral released, f251 physically released
+woman, explicit BOMB DEFUSED and +20, HP47→67, yellow bomb
+indicator, ammo59/Nuke0 unchanged. f271 normal camera and
+separate standing woman. Repeat genuine Up f279 close-camera,
+no additional reward or health increase, f299 same HP67/
+ammo59/bomb icon. Because below max this is particularly
+clear no duplicate health reward, not a numeric bomb count
+assertion. Actual F5 f303 PROGRESS SAVED at normal standing
+pose, Rightf307 away, first F9 f311 original confirmation,
+second F9 f313 then f319 black PROGRESS RESTORED with same
+HUD. f327 actual restored original woman still free and bomb
+marker/HP67/59, Right f331/334 pillar obscures avatar, f338
+actual Duke visibly beyond pillar after more Right, f368
+settled original upper passage and exact retained HUD.
+Original source723 existing avatar/724 camera, HUD732 and
+genuine E04 ACK735. No cold-relaunch or campaign credit.
+
+57/57 actual submitted native completed GL0 frames, min1637p
+at f311/313 modal versus stock R2 captured371p f288; 58 valid
+ordinary named samples min1677p, finalf3681677. Actual same
+rescue phase f251 free1768 vs stock f2241299 (+469p), f303
+F5 1767 vs1299 (+468p); f311 confirmation1637 vs1169 (+468p).
+Black f319 free2446 vs stockf280536 (+1910 at nonidentical
+load phase); restored f3271683 vs stockf288371 (+1312), f338
+1677 vs stock f307413 (+1264), differing HP and frame/workload
+history. No valid combined sampling of the same loading
+whole-memory phase as stock named f275 min64p; cannot assert
+the transient low was eliminated or causal uniform saving.
+Actual combined pre-reload whole f284 at1767p CRT26,288,128
+=arena24,313,720+mapped1,974,408 and used22,643,576+internal
+3,644,552, top740,928. Actual cache f320 37 slabs,9472 slots,
+4914 used/GPU3,715,072B/releasable925,696; later f352 4679
+used/GPU3,739,648B/releasable294,912, capacity unchanged.
+No newer whole after restore or independent large reclaimable
+owner. Deliberate host stop f368, not native crash, timing,
+physical FPS, or full campaign acceptance.
