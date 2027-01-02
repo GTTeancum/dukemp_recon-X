@@ -315,7 +315,7 @@ archive payloads are byte-identical in the original 106-member order;
 no input, audio, decoder, application object, or runtime source changed.
 
 `port/tools/build_xbox_sdl_video_size_trial.py` is explicit, detached,
-stock-profile only and never stages game data. It requires the exact
+stock-profile by default and never stages game data. It requires the exact
 pinned baseline SDK archive, compiler and ordinary link, first
 reconstructs the entire original archive byte-for-byte then the
 original PE timestamp-only identity, and rejects an actual owner,
@@ -379,3 +379,48 @@ Do not generalize the 55-page free increase to every map or restore.
 No boot-time host throughput, physical 30 FPS, 720p or full campaign
 claim follows. Normal candidate gameplay and save/reload qualification
 continue; the original production defaults remain unchanged.
+
+### Native stock-480 matched gameplay and optional combined 720 link
+
+Both ordinary test copies of the verified GraffitiRoof HDD followed
+original Load Game / Play and rendered the same upper rooftop with
+HP52, pistol107 and one Nuke. A genuine Right input produced the
+original walk-off descent, followed by a grounded lower ledge under
+the billboard and AC, in both runs. Independently reviewed B f1416
+and f1441 had 2,885 and 2,863 available physical pages versus A f1160
+2,734 and f1199 2,712; the 151-page free increase at both particular
+observations includes dynamic layout/working-set variability and is
+not all attributed to the SDK size change. The direct measured
+committed image remained exactly 1,257 pages for B across the native
+census and 1,314 for A. Do not extrapolate those matched frame
+observations to another level or the whole campaign.
+
+Candidate B's ordinary F5 reached original source748–753 with actual
+thumbnail and both world saves. Genuine F9 confirmation at f1487,
+second F9 source759/760 `load My Game q`, connect ACK889, visible
+f1537 lower ledge with matching HUD, and a distinct real Left input
+at f1554 establish the same normal save/reload and renewed control
+scope as baseline. Camera and enemy positions vary; no exact state
+identity is asserted from HUD alone. Candidate original Quit
+source898–912 completed the complete module teardown and system
+shutdown; terminal display status5, 1,732/1,732 completed presents,
+zero accumulated GL errors, no retained display backing, 4,517
+available pages, then expected fresh original entry. Baseline actual
+Quit reached display status5 and expected reentry; its trailing
+source unload messages were not retained. These are ordinary
+stock-480 functional results, not full-campaign or physical-30FPS
+qualification. User assets and save files were never published.
+
+The same optional builder now also accepts explicit `--profile
+720hal-r3`, requiring exact prior individually qualified normal HD
+and three retained HAL-transfer owner identities, and replays that
+baseline PE/map exactly before changing the same 23 SDK member
+archive. Actual combined link passed all previous owner/ctor/import
+checks and the existing independent module audit (12 modules, 3,111
+API identities, 198 ctor slots, 28 receipt roots). Actual mapped
+image 5,390,336→5,156,864 bytes, exactly 57 static pages, actual XBE
+4,718,592→4,485,120 bytes. This is linked verification; actual native
+720p memory and ordinary functional tests are separate. The prior
+HAL transfer's intermittent final teardown scope is not presumed
+fixed. The production default and all prior held paths remain
+unchanged.
