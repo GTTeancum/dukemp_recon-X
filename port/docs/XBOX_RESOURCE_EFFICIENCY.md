@@ -2607,3 +2607,29 @@ campaign acceptance. Next compare same ordinary checkpoint
 and mode-specific ledge with preserved known profiles and
 normal 640p mode, while keeping original data and source
 lifetimes unchanged.
+
+Independent second-restore audit: f1329 whole487 is the
+**first confirmation prompt before the second F9 make**.
+Prior f1286/f1305 stable649, unchanged CRT footprint/arena/
+mapped/VM at f1329, used +114,544/internal −114,544.
+Adjacent cache f1331 shows GPU2,899,968 B versus
+2,236,416 (+663,552 B =162 pages, exactly the free-page
+drop); slabs24 unchanged/used2960, no cold items. Last
+old audio receipt after prompt valid logical referenced
+3,805,324 B (+4,242), encoded3,400,786 (+12,321), ring
+196,608 unchanged, eligibility0. This correlates prompt
+texture ownership numerically; not a fault-time allocation
+attribution. Actual second confirmation source893–894,
+disconnect902/save903/restore910, A01 restored983/allocated984,
+existing avatar1008/1009, camera1012/HUD1017, sky1022.
+Late cache f1369/1373 12 live/274,432 B GPU versus earlier
+101/2,162,688 B at f1367, original source allocations still
+changing, 24 metadata slabs. The final f1374 display remained
+471 free; late whole/worker samples did not arrive, so no
+valid terminal CRT or audio delta. Existing stderr did not
+identify an aligned failure/allocator/GL reason. Explicit
+source normal sound deletion is queued through the actual
+worker, and shared/stream owners differ; aggregate referenced
+decoded growth does not establish duplicate sound identity
+or a missing ordinary release. No safe current decoded
+release, no held path or conjectural disposal.
